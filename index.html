@@ -5965,7 +5965,7 @@ html:root:root:root[data-ui="celsan"] #csbg{transform:translateZ(0)}
   <div class="impnote" id="wipenote" hidden></div>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 01.12 12:33</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 01.12 12:38</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -18555,15 +18555,17 @@ html:root:root:root[data-ui="celsan"] #csbg{transform:translateZ(0)}
     im.onerror=function(){res(null)}; im.src=src;
   })}
   function prExportList(){
-    var st=$("prstatus");
-    if(!prLoaded||!db){st.textContent="Ürünler yükleniyor, birkaç saniye sonra tekrar dene."; return}
-    if(!downloadsApi){st.textContent="İndirme şu an kullanılamıyor. Sayfayı yenileyip tekrar dene."; return}
+    var st=$("prstatus"), bt=$("prexp"), lbl="⇩ Ürünlerimi dışa aktar (fiyat listesi için)";
+    function say(m){if(st)st.textContent=m; if(bt)bt.textContent=m}
+    if(!prLoaded||!db){say("Ürünler yükleniyor, birkaç saniye sonra tekrar dene."); setTimeout(function(){if(bt)bt.textContent=lbl},3500); return}
+    if(bt&&bt.dataset.busy)return;
+    if(bt)bt.dataset.busy="1";
     var list=products.slice(), out=[], done=0, i0=0;
-    st.textContent="Dışa aktarma hazırlanıyor… 0/"+list.length;
+    say("Hazırlanıyor… 0/"+list.length);
     function one(p){
       return db.doc("pimg/"+p.id).get().then(function(sn){return sn.exists&&sn.data()&&sn.data().d?sn.data().d:null}).catch(function(){return null})
       .then(function(full){return prShrink(full||p.th||null,720)})
-      .then(function(img){out.push({id:p.id,code:p.code||"",name:p.name||"",cat:ORDER_CATS[p.cat]||"",oem:p.oem||"",veh:p.veh||"",nw:p.nw||"",len:p.len||"",thr:p.thr||"",note:p.note||"",th:p.th||"",img:img||""}); done++; if(done%10===0||done===list.length)st.textContent="Dışa aktarma hazırlanıyor… "+done+"/"+list.length});
+      .then(function(img){out.push({id:p.id,code:p.code||"",name:p.name||"",cat:ORDER_CATS[p.cat]||"",oem:p.oem||"",veh:p.veh||"",nw:p.nw||"",len:p.len||"",thr:p.thr||"",note:p.note||"",th:p.th||"",img:img||""}); done++; if(done%10===0||done===list.length)say("Hazırlanıyor… "+done+"/"+list.length)});
     }
     function next(){
       if(i0>=list.length)return Promise.resolve();
@@ -18573,12 +18575,12 @@ html:root:root:root[data-ui="celsan"] #csbg{transform:translateZ(0)}
     next().then(function(){
       var pack={app:"urunlerim-liste",version:1,division:window.__DIV||"rotil",exportedAt:new Date().toISOString(),cats:ORDER_CATS,products:out};
       var filename="urunlerim-liste-"+(window.__DIV||"rotil")+"-"+todayIso+".json";
-      var blob=new Blob([JSON.stringify(pack)],{type:"application/json"});
-      return downloadsApi.save({filename:filename,data:blob}).then(function(){st.textContent="Dışa aktarıldı: "+filename+" ("+out.length+" ürün)"});
-    }).catch(function(err){
-      if(err&&err.code==="declined"){st.textContent="İndirme iptal edildi."; return}
-      st.textContent="Dışa aktarılamadı. Tekrar dene.";
-    });
+      var blob=new Blob([JSON.stringify(pack)],{type:"application/json"}), a=document.createElement("a");
+      a.href=URL.createObjectURL(blob); a.download=filename; document.body.appendChild(a); a.click();
+      setTimeout(function(){URL.revokeObjectURL(a.href); a.remove()},4000);
+      say("✓ İndirildi: "+filename+" ("+out.length+" ürün)");
+    }).catch(function(){say("Dışa aktarılamadı. Tekrar dene.")})
+    .then(function(){if(bt){delete bt.dataset.busy; setTimeout(function(){bt.textContent=lbl},6000)}});
   }
   function watchProducts(){
     if(unsubProd||!db)return;
@@ -20836,7 +20838,7 @@ html:root:root:root[data-ui="celsan"] #csbg{transform:translateZ(0)}
     return o;
   }
   document.addEventListener("click",function(e){
-    var t=e.target.closest&&e.target.closest("[data-prods],[data-prview],[data-prcedit],[data-prlg],[data-prek],[data-prrf],[data-prrs],#prTabR,#prvedit,#prvclose,[data-prcat],[data-prccat],[data-prfcat],[data-prpo],[data-prpadv],[data-prpadd],[data-prprm],[data-pprmimg],[data-prpick],[data-prunlink],[data-prpcat],[data-prpm],#prnew,#prcnew,#primp,#prdata,#prdov,#prdovcancel,#prdovgo,#prbulk,#prdovfix,#prfixcancel,#prfixgo,#prdup,#prdupcancel,#prdupgo,#prbkcancel,#prbkgo,[data-prbks],#prback,#prcancel,#prccancel,#prcsave,#primgrm,#prsave,#prdel,#primpcancel,#primpgo,#prdcancel,#prdgo,#prpickback,#prTabP,#prTabC");
+    var t=e.target.closest&&e.target.closest("[data-prods],[data-prview],[data-prcedit],[data-prlg],[data-prek],[data-prrf],[data-prrs],#prTabR,#prvedit,#prvclose,[data-prcat],[data-prccat],[data-prfcat],[data-prpo],[data-prpadv],[data-prpadd],[data-prprm],[data-pprmimg],[data-prpick],[data-prunlink],[data-prpcat],[data-prpm],#prnew,#prcnew,#primp,#prdata,#prdov,#prdovcancel,#prdovgo,#prbulk,#prdovfix,#prfixcancel,#prfixgo,#prexp,#prdup,#prdupcancel,#prdupgo,#prbkcancel,#prbkgo,[data-prbks],#prback,#prcancel,#prccancel,#prcsave,#primgrm,#prsave,#prdel,#primpcancel,#primpgo,#prdcancel,#prdgo,#prpickback,#prTabP,#prTabC");
     if(!t)return;
     if(t.dataset.prods){openProds(); return}
     if(t.id==="prback"){prodsHome(); return}
