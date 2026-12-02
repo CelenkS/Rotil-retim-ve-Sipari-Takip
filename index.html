@@ -2858,6 +2858,7 @@ button.doth{border:1px solid color-mix(in srgb,var(--c1) 26%,var(--line))}
 .pcrr{border-top:1px solid var(--line);align-items:start}
 .pcrr.edt{cursor:pointer}.pcrr.edt:hover{background:color-mix(in srgb,var(--divc1,#0f8b8d) 8%,var(--bg))}
 .pcrr.chg{background:rgba(255,190,70,.12)}
+.pcrr .nm .pcrth,.rv-row .nm .pcrth{float:left;width:40px;height:40px;object-fit:contain;border-radius:9px;background:#fff;border:1px solid var(--line);margin:0 10px 2px 0}
 .pcrr .n{color:var(--ink2);font:700 12px var(--font-num);text-align:center;padding-top:2px}
 .pcrr .nm{min-width:0}.pcrr .nm b{display:block;font:700 14px/1.3 var(--font-ui);overflow-wrap:anywhere}
 .pcrr .nm small{display:block;font:600 11.5px/1.4 var(--font-ui);color:var(--ink2);margin-top:1px}.pcrr .nm small.w{color:var(--bad)}
@@ -5965,7 +5966,7 @@ html:root:root:root[data-ui="celsan"] #csbg{transform:translateZ(0)}
   <div class="impnote" id="wipenote" hidden></div>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 01.12 12:38</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 02.12 11:50</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -19078,7 +19079,7 @@ html:root:root:root[data-ui="celsan"] #csbg{transform:translateZ(0)}
       sub=(q<1?q.toLocaleString("tr-TR",{maximumFractionDigits:5}):nf.format(q))+" "+(p.k==="lab"?"adet":(p.u||"adet"))+(u?" × "+pf(u)+" ₺":""); if(!u)w="fiyat girilmemiş";
     }
     var edt=(p.k==="buy"||p.k==="lab"||(p.k==="made"&&pnum(p.d)>0&&pnum(p.l)>0&&(pnum(p.wt)>0||pnum(p.wa)>0)))&&idx!==undefined, chg=orig&&JSON.stringify(orig)!==JSON.stringify(p), oc=orig?partCost(orig):0;
-    return '<div class="rv-row'+(c>0?'':' miss')+(edt?' edt':'')+(chg?' chg':'')+'"'+(edt?' role="button" tabindex="0" data-prvr="'+idx+'"':'')+'><div class="nm"><b>'+(tag?'<span class="rv-tag">'+esc(tag)+'</span>':'')+esc(nm)+(p.k==="buy"&&p.m?'<span class="lk" title="Bileşen listesine bağlı">🔗</span>':'')+'</b><small'+(w?' class="w"':'')+'>'+esc(w||sub)+'</small>'+(p.nt?'<small>'+esc(p.nt)+'</small>':'')+zsDetRow(p)+((p.k==="buy"&&lm)?(function(){var sk=+lm.stock||0, lw=(sk<=0)||(+lm.crit>0&&sk<=+lm.crit)||sk<q; return '<small class="rvstk'+(lw?' low':'')+'">📦 Stok: <b>'+nf.format(sk)+'</b> '+esc(lm.unit||"adet")+(lw?(sk<=0?' · stokta yok':' · az'):'')+'</small>'})():'')+'</div><div class="am">'+(chg&&oc!==c?'<span class="was">'+(oc>0?pf(oc)+' ₺':'—')+'</span>':'')+(c>0?pf(c)+' ₺':'—')+'</div>'+(edt?'<span class="ed">✎</span>':'')+((IS_RZ&&p.k==="made"&&idx!==undefined)?'<button type="button" class="prpnb" data-prpn="'+idx+'" aria-label="Parçanın adını değiştir">Ad ✎</button>':'')+'</div>';
+    return '<div class="rv-row'+(c>0?'':' miss')+(edt?' edt':'')+(chg?' chg':'')+'"'+(edt?' role="button" tabindex="0" data-prvr="'+idx+'"':'')+'><div class="nm">'+(p.th&&p.th.length>50?'<img class="pcrth" alt="" src="'+p.th+'">':'')+'<b>'+(tag?'<span class="rv-tag">'+esc(tag)+'</span>':'')+esc(nm)+(p.k==="buy"&&p.m?'<span class="lk" title="Bileşen listesine bağlı">🔗</span>':'')+'</b><small'+(w?' class="w"':'')+'>'+esc(w||sub)+'</small>'+(p.nt?'<small>'+esc(p.nt)+'</small>':'')+zsDetRow(p)+((p.k==="buy"&&lm)?(function(){var sk=+lm.stock||0, lw=(sk<=0)||(+lm.crit>0&&sk<=+lm.crit)||sk<q; return '<small class="rvstk'+(lw?' low':'')+'">📦 Stok: <b>'+nf.format(sk)+'</b> '+esc(lm.unit||"adet")+(lw?(sk<=0?' · stokta yok':' · az'):'')+'</small>'})():'')+'</div><div class="am">'+(chg&&oc!==c?'<span class="was">'+(oc>0?pf(oc)+' ₺':'—')+'</span>':'')+(c>0?pf(c)+' ₺':'—')+'</div>'+(edt?'<span class="ed">✎</span>':'')+((IS_RZ&&p.k==="made"&&idx!==undefined)?'<button type="button" class="prpnb" data-prpn="'+idx+'" aria-label="Parçanın adını değiştir">Ad ✎</button>':'')+'</div>';
   }
   function prEndHtml(b){
     function row(c,t,v,sm){return '<div class="r"><i class="rv-d" style="--c:var('+c+')"></i><span>'+t+(sm?' <small>'+sm+'</small>':'')+'</span><b>'+pmon(v)+' ₺</b></div>'}
@@ -19557,7 +19558,7 @@ html:root:root:root[data-ui="celsan"] #csbg{transform:translateZ(0)}
     }
     var edt=(p.k==="buy"||p.k==="lab"||(p.k==="made"&&pnum(p.d)>0&&pnum(p.l)>0&&(pnum(p.wt)>0||pnum(p.wa)>0)))&&idx!==undefined, chg=orig&&JSON.stringify(orig)!==JSON.stringify(p), oc=orig?partCost(orig):0;
     var smp=(p.k==="buy"||p.k==="lab"||zrm);
-    return '<div class="pcrr'+(c>0?'':' miss')+(edt?' edt':'')+(chg?' chg':'')+(smp?' smp':'')+'"'+(edt?' role="button" tabindex="0" data-prvr="'+idx+'"':'')+'><span class="n">'+n+'</span><div class="nm"><b>'+(tag?'<span class="rv-tag">'+esc(tag)+'</span>':'')+esc(nm)+(p.k==="buy"&&p.m?'<span class="lk" title="Bileşen listesine bağlı">🔗</span>':'')+'</b><small class="sb'+(w?' w':'')+'">'+esc(w||sub)+'</small>'+(p.nt?'<small>'+esc(p.nt)+'</small>':'')+zsDetRow(p)+((p.k==="buy"&&lm)?(function(){var sk=+lm.stock||0, lw=(sk<=0)||(+lm.crit>0&&sk<=+lm.crit)||sk<q; return '<small class="rvstk'+(lw?' low':'')+'">📦 Stok: <b>'+nf.format(sk)+'</b> '+esc(lm.unit||"adet")+(lw?(sk<=0?' · stokta yok':' · az'):'')+'</small>'})():'')+((IS_RZ&&p.k==="made"&&idx!==undefined)?'<button type="button" class="prpnb" data-prpn="'+idx+'" aria-label="Parçanın adını değiştir">Ad ✎</button>':'')+'</div>'+
+    return '<div class="pcrr'+(c>0?'':' miss')+(edt?' edt':'')+(chg?' chg':'')+(smp?' smp':'')+'"'+(edt?' role="button" tabindex="0" data-prvr="'+idx+'"':'')+'><span class="n">'+n+'</span><div class="nm">'+(p.th&&p.th.length>50?'<img class="pcrth" alt="" src="'+p.th+'">':'')+'<b>'+(tag?'<span class="rv-tag">'+esc(tag)+'</span>':'')+esc(nm)+(p.k==="buy"&&p.m?'<span class="lk" title="Bileşen listesine bağlı">🔗</span>':'')+'</b><small class="sb'+(w?' w':'')+'">'+esc(w||sub)+'</small>'+(p.nt?'<small>'+esc(p.nt)+'</small>':'')+zsDetRow(p)+((p.k==="buy"&&lm)?(function(){var sk=+lm.stock||0, lw=(sk<=0)||(+lm.crit>0&&sk<=+lm.crit)||sk<q; return '<small class="rvstk'+(lw?' low':'')+'">📦 Stok: <b>'+nf.format(sk)+'</b> '+esc(lm.unit||"adet")+(lw?(sk<=0?' · stokta yok':' · az'):'')+'</small>'})():'')+((IS_RZ&&p.k==="made"&&idx!==undefined)?'<button type="button" class="prpnb" data-prpn="'+idx+'" aria-label="Parçanın adını değiştir">Ad ✎</button>':'')+'</div>'+
       '<span class="q">'+mq+'</span><span class="u">'+esc(un)+'</span><span class="up">'+up+'</span><div class="am">'+(chg&&oc!==c?'<span class="was">'+(oc>0?pf(oc)+' ₺':'—')+'</span>':'')+(c>0?pf(c)+' ₺':'—')+(edt?'<span class="ed">✎</span>':'')+'</div></div>';
   }
   function pcCostCard(b){
@@ -25541,7 +25542,7 @@ html:root:root:root[data-ui="celsan"] #csbg{transform:translateZ(0)}
   function dashLoad(force,extra){
     if(dashBusy)return;
     var mks=[], add=function(m){if(m&&mks.indexOf(m)<0)mks.push(m)};
-    add(dashMonthOf(todayIso)); add(dashMonthOf(isoAdd(todayIso,-1))); add(dashMonthOf(isoAdd(todayIso,-7))); if(dashDay)add(dashMonthOf(dashDay)); (extra||[]).forEach(add);
+    add(dashMonthOf(todayIso)); add(dashMonthOf(isoAdd(todayIso,-1))); add(dashMonthOf(isoAdd(todayIso,-7))); if(dashDay)add(dashMonthOf(dashDay)); if(dashMon)add(dashMon); (extra||[]).forEach(add);
     var jobs=[], t=Date.now();
     SECTIONS.forEach(function(x){mks.forEach(function(mk){
       var kk=x.id+"|"+mk;
@@ -25608,12 +25609,14 @@ html:root:root:root[data-ui="celsan"] #csbg{transform:translateZ(0)}
       dashMsDocs=arr; dashMsRecalc();
     },function(){dashMs.unsub=null});
   }
-  var dashTg="gun";
+  var dashTg="gun", dashMon=null; // dashMon: Aylık ciro görünümünde seçilen ay (YYYY-AA); null = bu ay
+  function dashMonKey(){return dashMon||monthKeyNow()}
+  function dashMonLabel(k){var y=+k.slice(0,4), mi=+k.slice(5,7)-1; return AY[mi]+" "+y}
   function dashMetric(id,per,di){
     var mk, days;
     if(per==="gun"){mk=dashMonthOf(di); days=[di]}
     else if(per==="hafta"){mk=dashMonthOf(di); days=isoWeekRange(isoWeekMonday(di))}
-    else{mk=monthKeyNow(); days=null}
+    else{mk=dashMonKey(); days=null}
     var tg=pmTg[id+"|"+mk]||{}, ta=+(per==="gun"?tg.da:per==="hafta"?tg.wa:tg.ma)||0, tr=+(per==="gun"?tg.dr:per==="hafta"?tg.wr:tg.mr)||0, a=0, r=0, miss=false;
     if(days){days.forEach(function(iso){var m=pmDay[id+"|"+dashMonthOf(iso)]; if(!m){miss=true; return} var e=m[iso]; if(e){a+=e.a; r+=e.r}})}
     else{var m=pmDay[id+"|"+mk]; if(!m)miss=true; Object.keys(m||{}).forEach(function(k){a+=m[k].a; r+=m[k].r})}
@@ -25639,7 +25642,7 @@ html:root:root:root[data-ui="celsan"] #csbg{transform:translateZ(0)}
   function dashSecCards(di,per){
     var wdEl=0, wdTot=0, miss=false;
     if(per==="hafta"){var wm=isoWeekMonday(di), wf=isoAdd(wm,4); wdTot=5; wdEl=Math.max(1,wdCount(wm,todayIso<wf?todayIso:wf))}
-    else if(per==="ay"){var k1=monthKeyNow(), f1=k1+"-01", l1=k1+"-"+pad(new Date(+k1.slice(0,4),+k1.slice(5,7),0).getDate()); wdTot=wdCount(f1,l1); wdEl=Math.max(1,wdCount(f1,todayIso<l1?todayIso:l1))}
+    else if(per==="ay"){var k1=dashMonKey(), f1=k1+"-01", l1=k1+"-"+pad(new Date(+k1.slice(0,4),+k1.slice(5,7),0).getDate()); wdTot=wdCount(f1,l1); wdEl=Math.max(1,wdCount(f1,todayIso<l1?todayIso:l1))}
     var ms={}, mxr=1;
     SECTIONS.forEach(function(x){var m=dashMetric(x.id,per,di); ms[x.id]=m; if(m.miss)miss=true; if(DASH_SECS.indexOf(x.id)>-1&&m.r>mxr)mxr=m.r});
     function pill(v,t){var pc=Math.round(v/t*100); return '<span class="dtp '+(pc>=100?'ok':(pc>=60?'mid':'low'))+'">%'+pc+'</span>'}
@@ -25661,7 +25664,7 @@ html:root:root:root[data-ui="celsan"] #csbg{transform:translateZ(0)}
   function dashTgBox(di){
     var per=dashTg, miss=false, any=false, wdEl=0, wdTot=0;
     if(per==="hafta"){var wm=isoWeekMonday(di), wf=isoAdd(wm,4); wdTot=5; wdEl=Math.max(1,wdCount(wm,todayIso<wf?todayIso:wf))}
-    else if(per==="ay"){var k1=monthKeyNow(), f1=k1+"-01", l1=k1+"-"+pad(new Date(+k1.slice(0,4),+k1.slice(5,7),0).getDate()); wdTot=wdCount(f1,l1); wdEl=Math.max(1,wdCount(f1,todayIso<l1?todayIso:l1))}
+    else if(per==="ay"){var k1=dashMonKey(), f1=k1+"-01", l1=k1+"-"+pad(new Date(+k1.slice(0,4),+k1.slice(5,7),0).getDate()); wdTot=wdCount(f1,l1); wdEl=Math.max(1,wdCount(f1,todayIso<l1?todayIso:l1))}
     var rows=SECTIONS.map(function(x){
       var m=dashMetric(x.id,per,di); if(m.miss)miss=true; if(m.ta||m.tr)any=true;
       function meter(lbl,v,t,fmt){
@@ -25673,8 +25676,8 @@ html:root:root:root[data-ui="celsan"] #csbg{transform:translateZ(0)}
       return '<div class="dtr" style="--c1:'+x.h1+';--c2:'+x.h2+'"><div class="dtn">'+dicon(x.id,"sm")+'<b>'+esc(x.name)+'</b></div>'+
         meter("Adet",m.a,m.ta,function(v){return nf.format(Math.round(v))})+meter("Ciro",m.r,m.tr,function(v){return money(Math.round(v))+' ₺'})+'</div>';
     }).join("");
-    if(miss)dashLoad(false,[dashMonthOf(di),monthKeyNow()]);
-    var lbl=per==="gun"?isoDayLabel(di):(per==="hafta"?isoWeekLabel(isoWeekMonday(di)):AY[now.getMonth()]+" ayı");
+    if(miss)dashLoad(false,[dashMonthOf(di),monthKeyNow(),dashMonKey()]);
+    var lbl=per==="gun"?isoDayLabel(di):(per==="hafta"?isoWeekLabel(isoWeekMonday(di)):dashMonLabel(dashMonKey()));
     return '<div class="dbox dtg"><div class="dboxh"><div class="dtitle">'+dicon("plans")+'<div><h3>Hedefe göre durum</h3><small>'+esc(lbl)+(wdEl?' · <b class="dwdn">'+wdEl+' / '+wdTot+' iş günü</b>':'')+' · her bölüm kendi hedefiyle</small></div></div>'+
       '<div class="ddnav dtgtabs">'+[["gun","Günlük"],["hafta","Haftalık"],["ay","Aylık"]].map(function(t){return '<button type="button" data-dtg="'+t[0]+'" class="'+(per===t[0]?'on':'')+'">'+t[1]+'</button>'}).join("")+'</div></div>'+
       (any?'<div class="dtgrid">'+rows+'</div>':'<div class="dnempty"><span class="dic big"><svg viewBox="0 0 24 24" aria-hidden="true">'+HC_ICONS.plans+'</svg></span><b>'+(miss?'Hedefler yükleniyor…':'Bu dönem için hedef girilmemiş')+'</b><small>Bir bölümde hedef ekranından gir, “Tüm bölümlere uygula”ya bas</small></div>')+'</div>';
@@ -25722,13 +25725,13 @@ html:root:root:root[data-ui="celsan"] #csbg{transform:translateZ(0)}
     var leg=wk.rows.map(function(r){return '<div class="dlr"><i style="background:'+r.s.h1+'"></i><span>'+short[r.s.id]+'</span><b>'+(wk.miss?'…':dashTr(r.r))+'</b><em>'+(wk.miss?'':dashTr(r.r/wWdEl)+' / gün')+'</em></div>'}).join("");
     var mDayN=+todayIso.slice(8,10), wDayN=((now.getDay()+6)%7)+1, wWdCur=Math.max(1,Math.min(5,wDayN)), wkC=dashWeekRow(todayIso); if(wkC.miss)dashLoad(false,wkC.months);
     var per=dashTg, sc=dashSecCards(di,per);
-    if(sc.miss)dashLoad(false,[dashMonthOf(di),monthKeyNow()]);
+    if(sc.miss)dashLoad(false,[dashMonthOf(di),monthKeyNow(),dashMonKey()]);
     var ttl=per==="gun"?(isY?"Dünün cirosu":"Günün cirosu"):(per==="hafta"?"Haftalık ciro":"Aylık ciro");
-    var sub=per==="gun"?"Bölümlere göre ciro · hedefe göre":(per==="hafta"?isoWeekLabel(isoWeekMonday(di)).replace(" haftası","")+" · "+sc.wdEl+" / "+sc.wdTot+" iş günü":AY[m]+" · "+sc.wdEl+" / "+sc.wdTot+" iş günü");
+    var sub=per==="gun"?"Bölümlere göre ciro · hedefe göre":(per==="hafta"?isoWeekLabel(isoWeekMonday(di)).replace(" haftası","")+" · "+sc.wdEl+" / "+sc.wdTot+" iş günü":dashMonLabel(dashMonKey())+" · "+sc.wdEl+" / "+sc.wdTot+" iş günü");
     var navLbl=per==="gun"?dlabel:isoWeekLabel(isoWeekMonday(di)).replace(" haftası",""), navDis=per==="gun"?(di>=yIso):(isoWeekMonday(di)>=isoWeekMonday(yIso));
     var rev='<div class="dbox dday"><div class="dboxh"><div class="dtitle">'+dicon("prod")+'<div><h3>'+ttl+'</h3><small>'+esc(sub)+'</small></div></div>'+
       '<div class="dctl"><div class="ddnav dtgtabs">'+[["gun","Günlük"],["hafta","Haftalık"],["ay","Aylık"]].map(function(t){return '<button type="button" data-dtg="'+t[0]+'" class="'+(per===t[0]?'on':'')+'">'+t[1]+'</button>'}).join("")+'</div>'+
-      (per==="ay"?'':'<div class="ddnav"><button type="button" data-dday="-1" aria-label="Önceki">‹</button><span>'+esc(navLbl)+'</span><button type="button" data-dday="1" aria-label="Sonraki"'+(navDis?' disabled':'')+'>›</button></div>')+'</div></div>'+
+      (per==="ay"?'<div class="ddnav"><button type="button" data-dmon="-1" aria-label="Önceki ay">‹</button><span>'+esc(dashMonLabel(dashMonKey()))+'</span><button type="button" data-dmon="1" aria-label="Sonraki ay"'+(dashMonKey()>=monthKeyNow()?' disabled':'')+'>›</button></div>':'<div class="ddnav"><button type="button" data-dday="-1" aria-label="Önceki">‹</button><span>'+esc(navLbl)+'</span><button type="button" data-dday="1" aria-label="Sonraki"'+(navDis?' disabled':'')+'>›</button></div>')+'</div></div>'+
       '<div class="ddgrid">'+
       '<div class="dleft">'+sc.html+'</div>'+
       '<div class="dtot dtotc"><div class="dkm"><small>'+esc(AY[m])+' · tamamlanan sipariş</small><div class="dkn"><b>'+(pend?'…':cDone)+'</b><span>sipariş</span></div>'+
@@ -25767,6 +25770,13 @@ html:root:root:root[data-ui="celsan"] #csbg{transform:translateZ(0)}
   $("dash").addEventListener("click",function(e){
     var tgb=e.target.closest("[data-dtg]");
     if(tgb){dashTg=tgb.dataset.dtg; paintDash(); return}
+    var dm=e.target.closest("[data-dmon]");
+    if(dm){
+      if(dm.disabled)return;
+      var cm=dashMonKey(), py=+cm.slice(0,4), pm=+cm.slice(5,7)-1+(+dm.dataset.dmon), nd=new Date(py,pm,1), nk=nd.getFullYear()+"-"+pad(nd.getMonth()+1);
+      if(nk>monthKeyNow())return;
+      dashMon=(nk===monthKeyNow())?null:nk; dashLoad(false,[nk]); paintDash(); return;
+    }
     var dn=e.target.closest("[data-dday]");
     if(dn){
       if(dn.disabled)return;
