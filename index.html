@@ -2909,7 +2909,14 @@ button.doth{border:1px solid color-mix(in srgb,var(--c1) 26%,var(--line))}
 .rzs b{font:700 12px/1.2 var(--font-ui,system-ui);text-align:center;overflow-wrap:anywhere}.rzs small{font:600 10px var(--font-ui,system-ui);color:rgba(238,242,251,.5)}
 .rzs:hover{transform:translateY(-3px);background:rgba(255,255,255,.1)}.rzs.on{background:rgba(255,255,255,.16);border-color:var(--rz-a);box-shadow:0 12px 30px -14px var(--rz-a)}
 .prvtog{display:inline-flex;gap:2px;padding:3px;border-radius:99px;background:var(--bg2,rgba(127,127,127,.14))}.prvtog button{border:0;background:transparent;color:inherit;padding:6px 12px;border-radius:99px;font:700 12px var(--font-ui,system-ui);cursor:pointer}.prvtog button[aria-pressed=true]{background:var(--ac,#0f8b8d);color:#fff}
-@media (max-width:900px){.rzv-main{grid-template-columns:1fr}.rzv-panel{margin:0 12px 14px;max-height:none}.rzv-stage{padding:20px 18px 12px}.rzv-wm{top:84px;font-size:clamp(70px,24vw,130px)}.rzv-ph{width:min(300px,70vw)}.rzv-nav{width:36px;height:36px;font-size:20px}.rzv-strip{padding:4px 14px 16px}.rzs{width:92px}}
+@container rzc (max-width:820px){.rzv-main{grid-template-columns:1fr}.rzv-panel{margin:0 12px 14px;max-height:none}.rzv-stage{padding:20px 18px 12px}.rzv-wm{top:84px;font-size:clamp(70px,24vw,130px)}.rzv-ph{width:min(300px,70vw)}.rzv-nav{width:36px;height:36px;font-size:20px}.rzv-strip{padding:4px 14px 16px}.rzs{width:92px}}
+html:root #prods.rzvit{grid-template-columns:minmax(0,1fr)!important}
+html:root #prods.rzvit>*{grid-column:1/-1!important}
+html:root #prods.rzvit>.ohero{position:static;max-height:none;grid-row:auto;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:24px;padding:16px 24px}
+html:root #prods.rzvit>.ohero .hirow{grid-column:1/-1}
+html:root #prods.rzvit>.ohero .obig{display:flex;flex-direction:row;align-items:baseline;flex-wrap:wrap;gap:6px 16px;grid-column:1/-1}
+html:root #prods.rzvit>.ohero .obig b{font-size:34px}
+html:root #prods.rzvit #prlist{display:block!important;container:rzc/inline-size;min-width:0}
 @media (prefers-reduced-motion:reduce){.rzo,.rzv-ph::before,.rzv-stage{animation:none}}
 .pcrr .n{color:var(--ink2);font:700 12px var(--font-num);text-align:center;padding-top:2px}
 .pcrr .nm{min-width:0}.pcrr .nm b{display:block;font:700 14px/1.3 var(--font-ui);overflow-wrap:anywhere}
@@ -6018,7 +6025,7 @@ html:root:root:root[data-ui="celsan"] #csbg{transform:translateZ(0)}
   <div class="impnote" id="wipenote" hidden></div>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 02.12 12:40</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 02.12 13:00</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -18765,6 +18772,7 @@ html:root:root:root[data-ui="celsan"] #csbg{transform:translateZ(0)}
   }
   function renderProds(){
     var comp=prTab==="comp", rec=prTab==="rec", raw=prTab==="raw"&&IS_RZ, plt=prTab==="pl"&&IS_RZ;
+    try{$("prods").classList.toggle("rzvit",!!(IS_RZ&&prTab==="prod"&&rzView==="vitrin"))}catch(e){}
     $("prTabP").setAttribute("aria-pressed",prTab==="prod"); $("prTabR").setAttribute("aria-pressed",rec); $("prTabC").setAttribute("aria-pressed",comp); if($("prTabH"))$("prTabH").setAttribute("aria-pressed",raw); if($("prTabF"))$("prTabF").setAttribute("aria-pressed",plt);
     $("prnew").hidden=comp||raw||plt; $("primp").hidden=comp||rec||raw||plt; $("prcnew").hidden=!comp; $("prsum").hidden=!rec;
     $("prsearch").placeholder=comp?"Bileşen ara (ad, kategori, tedarikçi)…":raw?"Hammadde ara (ölçü, cins, ürün)…":plt?"Ürün ara…":"Ürün kodu, ad veya müşteri ara…";
