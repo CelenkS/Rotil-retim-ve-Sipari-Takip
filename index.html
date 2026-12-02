@@ -2859,6 +2859,58 @@ button.doth{border:1px solid color-mix(in srgb,var(--c1) 26%,var(--line))}
 .pcrr.edt{cursor:pointer}.pcrr.edt:hover{background:color-mix(in srgb,var(--divc1,#0f8b8d) 8%,var(--bg))}
 .pcrr.chg{background:rgba(255,190,70,.12)}
 .pcrr .nm .pcrth,.rv-row .nm .pcrth{float:left;width:40px;height:40px;object-fit:contain;border-radius:9px;background:#fff;border:1px solid var(--line);margin:0 10px 2px 0}
+.rzv{--rz-a:#7fb2ff;--rz-g1:#243b66;--rz-g2:#1b1738;--rz-g3:#0b1020;position:relative;isolation:isolate;overflow:hidden;border-radius:26px;margin:6px 0 24px;color:#eef2fb;background:radial-gradient(90% 70% at 22% 18%,var(--rz-g1) 0,transparent 60%),radial-gradient(70% 60% at 88% 12%,var(--rz-g2) 0,transparent 62%),linear-gradient(160deg,var(--rz-g3),#06080f);box-shadow:0 30px 70px -30px rgba(0,0,0,.65),inset 0 0 0 1px rgba(255,255,255,.07);font-family:var(--font-ui,system-ui,sans-serif);transition:background .6s}
+.rzv[data-tone=krom]{--rz-a:#9cc4ff;--rz-g1:#2c4a7e;--rz-g2:#3a2d63;--rz-g3:#0c1426}
+.rzv[data-tone=sari]{--rz-a:#f0cb6a;--rz-g1:#7a5b1c;--rz-g2:#4a2a3d;--rz-g3:#16110a}
+.rzv[data-tone=saten]{--rz-a:#c9c4ba;--rz-g1:#4b4f63;--rz-g2:#2c2a4a;--rz-g3:#0f111a}
+.rzv[data-tone=siyah]{--rz-a:#a99cff;--rz-g1:#2a2450;--rz-g2:#3a1d4a;--rz-g3:#07070d}
+.rzv[data-tone=pasl]{--rz-a:#a9d3d9;--rz-g1:#27555f;--rz-g2:#2a3358;--rz-g3:#0a1216}
+.rzo{position:absolute;z-index:-1;border-radius:50%;filter:blur(38px);opacity:.45;background:radial-gradient(circle at 35% 30%,var(--rz-a),transparent 68%);animation:rzfloat 14s ease-in-out infinite}
+.rzo.o1{width:240px;height:240px;left:-60px;top:12%}.rzo.o2{width:200px;height:200px;right:34%;top:-50px;animation-delay:-5s}.rzo.o3{width:280px;height:280px;left:36%;bottom:-120px;animation-delay:-9s}
+@keyframes rzfloat{0%,100%{transform:translate(0,0)}50%{transform:translate(18px,-22px)}}
+.rzv-main{display:grid;grid-template-columns:minmax(0,1fr) 392px;gap:0;min-height:600px}
+.rzv-stage{position:relative;padding:26px 30px 22px;display:flex;flex-direction:column;align-items:flex-start;min-width:0;animation:rzin .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes rzin{from{opacity:.0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.rzv-eye{font:700 11px/1 var(--font-ui,system-ui);letter-spacing:.22em;text-transform:uppercase;color:rgba(238,242,251,.7)}.rzv-eye b{color:var(--rz-a);font-weight:800}
+.rzv-title{margin:10px 0 0;font:italic 600 clamp(34px,5vw,60px)/1.02 "Iowan Old Style","Palatino Linotype",Palatino,"Playfair Display",Georgia,serif;letter-spacing:-.01em;background:linear-gradient(180deg,#fff,color-mix(in srgb,var(--rz-a) 55%,#fff));-webkit-background-clip:text;background-clip:text;color:transparent;position:relative;z-index:2}
+.rzv-title small{display:inline-block;margin-left:14px;vertical-align:middle;font:700 11px/1 var(--font-ui,system-ui);font-style:normal;letter-spacing:.2em;text-transform:uppercase;color:#0b1020;background:var(--rz-a);-webkit-text-fill-color:#0b1020;padding:6px 11px;border-radius:99px}
+.rzv-wm{position:absolute;left:18px;right:0;top:96px;font:900 clamp(90px,17vw,210px)/1 var(--font-ui,system-ui);letter-spacing:-.04em;color:rgba(255,255,255,.055);white-space:nowrap;overflow:hidden;pointer-events:none;z-index:0}
+.rzv-pw{position:relative;z-index:1;align-self:stretch;display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0 4px}
+.rzv-ph{width:min(420px,62vw);aspect-ratio:1;display:grid;place-items:center;position:relative}
+.rzv-ph::before{content:"";position:absolute;inset:6%;border-radius:50%;border:1px dashed rgba(255,255,255,.14);animation:rzspin 60s linear infinite}
+@keyframes rzspin{to{transform:rotate(360deg)}}
+.rzv-img{position:relative;width:88%;height:88%;object-fit:contain;filter:drop-shadow(0 26px 34px rgba(0,0,0,.55));border-radius:50%;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .4s}.rzv-ph:hover .rzv-img{transform:scale(1.04) rotate(-2deg)}
+.rzv-img.ph{display:grid;place-items:center;align-content:center;gap:6px;width:62%;height:62%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);filter:none}.rzv-img.ph span{font:italic 700 54px/1 Georgia,serif;color:var(--rz-a)}.rzv-img.ph small{font:600 11px var(--font-ui,system-ui);color:rgba(238,242,251,.55)}
+.rzv-nav{flex:none;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font:400 24px/1 system-ui;cursor:pointer;backdrop-filter:blur(8px);transition:.2s}.rzv-nav:hover{background:rgba(255,255,255,.18);transform:scale(1.07)}
+.rzv-dots{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-self:stretch;margin:8px 0 6px;position:relative;z-index:2}
+.rzv-dots button{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 7px;border-radius:99px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#eef2fb;font:700 12.5px var(--font-ui,system-ui);cursor:pointer;transition:.2s;backdrop-filter:blur(6px)}
+.rzv-dots button i{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),0 2px 6px rgba(0,0,0,.4)}
+.rzv-dots button[aria-pressed=true]{background:#fff;color:#0b1020;border-color:#fff;box-shadow:0 8px 22px -8px var(--rz-a)}
+.rzv-cost{position:relative;z-index:2;margin-top:8px}.rzv-cost small{display:block;font:700 10.5px/1 var(--font-ui,system-ui);letter-spacing:.18em;text-transform:uppercase;color:rgba(238,242,251,.6)}
+.rzv-cost b{display:block;margin-top:6px;font:italic 700 clamp(34px,4.6vw,52px)/1 "Iowan Old Style","Palatino Linotype",Georgia,serif;letter-spacing:-.01em}.rzv-cost b i{font-style:normal;font-size:.5em;margin-left:6px;color:var(--rz-a)}.rzv-cost b.no{font-size:26px;color:rgba(238,242,251,.55)}
+.rzv-cost span{display:block;margin-top:6px;font:600 12.5px var(--font-ui,system-ui);color:rgba(238,242,251,.65)}
+.rzv-acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;position:relative;z-index:2}
+.rzb{padding:11px 18px;border-radius:99px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font:700 13.5px var(--font-ui,system-ui);cursor:pointer;backdrop-filter:blur(8px);transition:.2s}.rzb:hover{background:rgba(255,255,255,.18)}.rzb.pri{background:#fff;color:#0b1020;border-color:#fff;box-shadow:0 12px 28px -12px var(--rz-a)}.rzb.pri:hover{background:var(--rz-a)}
+.rzv-panel{display:flex;flex-direction:column;margin:16px 16px 16px 0;border-radius:22px;background:rgba(10,14,28,.55);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(18px);overflow:hidden;min-height:0;max-height:640px}
+.rzp-h{padding:16px 18px 12px;border-bottom:1px solid rgba(255,255,255,.1)}.rzp-h b{display:block;font:800 11px/1 var(--font-ui,system-ui);letter-spacing:.2em;text-transform:uppercase}.rzp-h span{display:block;margin-top:6px;font:600 12.5px var(--font-ui,system-ui);color:rgba(238,242,251,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rzp-b{overflow:auto;padding:12px 14px 16px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}
+.rzp-cost{padding:14px;border-radius:16px;background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.12);margin-bottom:10px}.rzp-cost small{font:700 10.5px var(--font-ui,system-ui);letter-spacing:.14em;text-transform:uppercase;color:rgba(238,242,251,.65)}.rzp-cost>div>b{display:block;margin-top:4px;font:italic 700 34px/1 Georgia,serif}.rzp-cost>div>b i{font-style:normal;font-size:16px;margin-left:5px;color:var(--rz-a)}
+.rzp-bar{display:flex;height:7px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.1);margin:12px 0 8px}.rzp-bar i{display:block;height:100%}
+.rzp-leg{display:flex;flex-wrap:wrap;gap:6px 14px;font:600 11.5px var(--font-ui,system-ui);color:rgba(238,242,251,.7)}.rzp-leg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}.rzp-leg b{color:#fff;margin-left:3px}
+.rzp-warn{margin-top:8px;font:600 11.5px var(--font-ui,system-ui);color:#ffcf8a}
+.rzg{display:flex;align-items:center;gap:8px;margin:14px 2px 6px;font:800 10.5px var(--font-ui,system-ui);letter-spacing:.16em;text-transform:uppercase;color:var(--rz-a)}.rzg u{text-decoration:none;font-weight:600;letter-spacing:.04em;text-transform:none;color:rgba(238,242,251,.5)}.rzg em{margin-left:auto;font-style:normal;color:#fff;letter-spacing:0;font-weight:700;font-size:12px}
+.rzr{display:flex;align-items:center;gap:11px;padding:8px;border-radius:14px;transition:background .2s}.rzr:hover{background:rgba(255,255,255,.07)}
+.rzr-i{flex:none;width:44px;height:44px;border-radius:11px;object-fit:contain;background:#fff;border:1px solid rgba(255,255,255,.2)}.rzr-i.ph{display:grid;place-items:center;background:rgba(255,255,255,.08);color:rgba(238,242,251,.55);font-size:18px}
+.rzr-t{min-width:0;flex:1}.rzr-t b{display:block;font:700 13px/1.25 var(--font-ui,system-ui);overflow-wrap:anywhere}.rzr-t small{display:block;margin-top:2px;font:600 11px var(--font-ui,system-ui);color:rgba(238,242,251,.55)}
+.rzr em{flex:none;font:800 13px var(--font-num,var(--font-ui,system-ui));font-style:normal}.rzr.miss em{color:#ffb4a8}
+.rzp-empty{display:grid;justify-items:center;text-align:center;gap:8px;padding:36px 18px}.rzp-ei{font-size:34px}.rzp-empty b{font:700 15px var(--font-ui,system-ui)}.rzp-empty small{font:600 12.5px/1.45 var(--font-ui,system-ui);color:rgba(238,242,251,.6);max-width:240px}.rzp-empty .rzb{margin-top:8px}
+.rzv-strip{display:flex;gap:10px;overflow-x:auto;padding:6px 22px 22px;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}
+.rzs{flex:none;scroll-snap-align:center;width:104px;display:grid;justify-items:center;gap:4px;padding:10px 6px 9px;border-radius:18px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:#eef2fb;cursor:pointer;transition:.25s}.rzs img,.rzs .ph{width:60px;height:60px;border-radius:50%;object-fit:cover;background:rgba(255,255,255,.08)}.rzs .ph{display:grid;place-items:center;font:italic 700 20px Georgia,serif;color:var(--rz-a)}
+.rzs b{font:700 12px/1.2 var(--font-ui,system-ui);text-align:center;overflow-wrap:anywhere}.rzs small{font:600 10px var(--font-ui,system-ui);color:rgba(238,242,251,.5)}
+.rzs:hover{transform:translateY(-3px);background:rgba(255,255,255,.1)}.rzs.on{background:rgba(255,255,255,.16);border-color:var(--rz-a);box-shadow:0 12px 30px -14px var(--rz-a)}
+.prvtog{display:inline-flex;gap:2px;padding:3px;border-radius:99px;background:var(--bg2,rgba(127,127,127,.14))}.prvtog button{border:0;background:transparent;color:inherit;padding:6px 12px;border-radius:99px;font:700 12px var(--font-ui,system-ui);cursor:pointer}.prvtog button[aria-pressed=true]{background:var(--ac,#0f8b8d);color:#fff}
+@media (max-width:900px){.rzv-main{grid-template-columns:1fr}.rzv-panel{margin:0 12px 14px;max-height:none}.rzv-stage{padding:20px 18px 12px}.rzv-wm{top:84px;font-size:clamp(70px,24vw,130px)}.rzv-ph{width:min(300px,70vw)}.rzv-nav{width:36px;height:36px;font-size:20px}.rzv-strip{padding:4px 14px 16px}.rzs{width:92px}}
+@media (prefers-reduced-motion:reduce){.rzo,.rzv-ph::before,.rzv-stage{animation:none}}
 .pcrr .n{color:var(--ink2);font:700 12px var(--font-num);text-align:center;padding-top:2px}
 .pcrr .nm{min-width:0}.pcrr .nm b{display:block;font:700 14px/1.3 var(--font-ui);overflow-wrap:anywhere}
 .pcrr .nm small{display:block;font:600 11.5px/1.4 var(--font-ui);color:var(--ink2);margin-top:1px}.pcrr .nm small.w{color:var(--bad)}
@@ -5966,7 +6018,7 @@ html:root:root:root[data-ui="celsan"] #csbg{transform:translateZ(0)}
   <div class="impnote" id="wipenote" hidden></div>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 02.12 11:50</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 02.12 12:40</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -18610,6 +18662,95 @@ html:root:root:root[data-ui="celsan"] #csbg{transform:translateZ(0)}
   function partName(x){if(!x)return ""; if(IS_RZ&&x.k==="made"&&x.m){var lm=matById(x.m); if(lm&&lm.name)return matBase(lm.name,x)} return x.n||""}
   function pTi(p){return (IS_RZ||(IS_CV&&p.cv))?(p.name||p.code||"—"):(p.code||"—")}
   function pSubFirst(p){return (IS_RZ||(IS_CV&&p.cv))?"":p.name}
+  /* ---------- Rozet · Ürünlerim VİTRİN (fiyat listesi görünümü): büyük fotoğraf, renk noktaları, model şeridi, sağda reçete paneli ---------- */
+  var rzView=(function(){try{return localStorage.getItem("rzView")||"vitrin"}catch(e){return "vitrin"}})(), rzSel="", rzList=[], rzFull={}, rzDir=1;
+  var RZ_COL=[["Krom","krom","#cfd8e3"],["Sarı","sari","#e9c45f"],["Saten","saten","#b9b4aa"],["Siyah","siyah","#1d1d22"],["Paslanmaz","pasl","#c9ced6"]];
+  var RZ_ORD=["Klasik","Menekşe","Orkide","Irmak","Kare","Kardelen","Mercan","Zambak","Bombeli","Açılı"];
+  function rzParse(p){
+    var tk=String(p.name||p.code||"").split(/\s+/).filter(Boolean), col=null, fam=[];
+    tk.forEach(function(t){var c=!col&&RZ_COL.filter(function(x){return x[0]===t})[0]; if(c)col=c; else fam.push(t)});
+    var f=fam.join(" "), ttl=f.replace(/^Çelik\s+/,"");
+    return {col:col,fam:f||"Diğer",ttl:ttl||f||"Ürün"};
+  }
+  function rzFamOrder(f){var n=-1; RZ_ORD.forEach(function(k,i){if(n<0&&f.indexOf(k)>-1)n=i}); return n<0?99:n}
+  function rzGroups(list){
+    var g={}, ord=[];
+    list.forEach(function(p){var x=rzParse(p), k=(p.cat||0)+"|"+x.fam; if(!g[k]){g[k]={k:k,cat:p.cat||0,fam:x.fam,ttl:x.ttl,vars:[]}; ord.push(g[k])} g[k].vars.push({p:p,col:x.col})});
+    ord.forEach(function(f){f.vars.sort(function(a,b){var ia=a.col?RZ_COL.indexOf(a.col):9, ib=b.col?RZ_COL.indexOf(b.col):9; return ia-ib})});
+    ord.sort(function(a,b){return a.cat-b.cat||rzFamOrder(a.fam)-rzFamOrder(b.fam)||a.fam.localeCompare(b.fam,"tr")});
+    return ord;
+  }
+  function rzTone(v){return v&&v.col?v.col[1]:"def"}
+  function rzCost(p){try{return prBreak(p.parts||[])}catch(e){return {tot:0,mat:0,isc:0,mas:0,miss:0}}}
+  function rzPhoto(p,cls){return p.th&&p.th.length>50?'<img class="'+cls+'" alt="" data-rzimg="'+p.id+'" src="'+(rzFull[p.id]||p.th)+'">':'<div class="'+cls+' ph"><span>'+esc(String(pTi(p)).replace(/[^A-Za-zÇĞİÖŞÜçğıöşü0-9]/g,"").slice(0,2))+'</span><small>Fotoğraf yok</small></div>'}
+  function rzRow(x,n){
+    var c=0,u=0,q=pnum(x.q)||1,lm=null,nm="Parça",sub="",un="adet";
+    try{c=partCost(x); u=partUnit(x); lm=matById(x.m); nm=(lm&&x.k==="buy"?lm.name:(x.k==="made"?partName(x):x.n))||x.n||"Parça";
+      if(x.k==="made"){sub=gFmt(pBrut(x))+(u?" × "+pf(u)+" ₺/kg":"")+(q>1?" × "+nf.format(q)+" adet":"")}
+      else{un=x.k==="lab"?"adet":(x.u||"adet"); sub=(q<1?q.toLocaleString("tr-TR",{maximumFractionDigits:5}):nf.format(q))+" "+un+(u?" × "+pf(u)+" ₺":"")}
+    }catch(e){}
+    var th=x.th&&x.th.length>50?'<img class="rzr-i" alt="" src="'+x.th+'">':'<span class="rzr-i ph">'+(x.k==="lab"?"⚙":x.k==="made"?"◐":"▫")+'</span>';
+    return '<div class="rzr'+(c>0?'':' miss')+'">'+th+'<div class="rzr-t"><b>'+esc(nm)+'</b><small>'+esc(sub||"—")+'</small></div><em>'+(c>0?pmon(c)+' ₺':'—')+'</em></div>';
+  }
+  function rzPanel(p){
+    var parts=p.parts||[];
+    if(!parts.length)return '<div class="rzp-empty"><div class="rzp-ei">🧾</div><b>Reçete henüz girilmedi</b><small>“Düzenle” ile parça ekleyebilirsin; ekledikçe maliyet burada görünür.</small><button type="button" class="rzb pri" data-rzact="edit">✏️ Reçeteyi doldur</button></div>';
+    var b=rzCost(p), T=b.tot||1, n=0, h='';
+    h+='<div class="rzp-cost"><div><small>Reçete maliyeti · 1 adet</small><b>'+pmon(b.tot)+'<i>₺</i></b></div><div class="rzp-bar"><i style="width:'+(b.mat/T*100)+'%;background:#7fb2ff"></i><i style="width:'+(b.isc/T*100)+'%;background:#f2c46d"></i><i style="width:'+(b.mas/T*100)+'%;background:#c39bff"></i></div>'+
+      '<div class="rzp-leg"><span><i style="background:#7fb2ff"></i>Bileşen <b>'+pmon(b.mat)+'</b></span><span><i style="background:#f2c46d"></i>İşçilik <b>'+pmon(b.isc)+'</b></span>'+(b.mas>0?'<span><i style="background:#c39bff"></i>Masraf <b>'+pmon(b.mas)+'</b></span>':'')+'</div>'+(b.miss?'<div class="rzp-warn">⚠ '+b.miss+' satırın fiyatı girilmemiş, toplam eksik olabilir.</div>':'')+'</div>';
+    PR_SECS.forEach(function(sc){
+      var l=parts.filter(function(x){return sc.f(x)}); if(!l.length)return;
+      h+='<div class="rzg"><span>'+esc(sc.t)+'</span><u>'+l.length+' kalem</u><em>'+pmon(b[sc.k])+' ₺</em></div>'+l.map(function(x){n++; return rzRow(x,n)}).join("");
+    });
+    return h;
+  }
+  function rzHtml(){
+    var G=rzGroups(rzList); if(!G.length)return '<div class="empty">'+(products.length?"Eşleşen ürün yok.":"Henüz ürün kartı yok.")+'</div>';
+    var sel=rzList.filter(function(x){return x.id===rzSel})[0];
+    if(!sel){var g0=G.filter(function(g){return g.vars.some(function(v){return v.p.th})})[0]||G[0]; sel=(g0.vars.filter(function(v){return v.p.th})[0]||g0.vars[0]).p; rzSel=sel.id}
+    var fam=G.filter(function(g){return g.vars.some(function(v){return v.p.id===sel.id})})[0], sv=fam.vars.filter(function(v){return v.p.id===sel.id})[0], gi=G.indexOf(fam);
+    var b=rzCost(sel), tone=rzTone(sv), fcount=G.length;
+    var dots=fam.vars.length>1||(sv.col&&fam.vars.length===1)?'<div class="rzv-dots">'+fam.vars.map(function(v){var c=v.col; return '<button type="button" data-rzsel="'+v.p.id+'" aria-pressed="'+(v.p.id===sel.id)+'" title="'+esc(c?c[0]:"Standart")+'"><i style="background:'+(c?c[2]:"#9aa3b2")+'"></i><span>'+esc(c?c[0]:"Standart")+'</span></button>'}).join("")+'</div>':'';
+    var strip=G.map(function(g,i){
+      var v=g.vars.filter(function(x){return x.p.id===sel.id})[0]||g.vars.filter(function(x){return sv.col&&x.col===sv.col&&x.p.th})[0]||g.vars.filter(function(x){return x.p.th})[0]||g.vars[0], on=(g===fam);
+      return '<button type="button" class="rzs'+(on?' on':'')+'" data-rzsel="'+v.p.id+'" aria-pressed="'+on+'">'+(v.p.th?'<img alt="" loading="lazy" src="'+v.p.th+'">':'<span class="ph">'+esc(g.ttl.slice(0,2))+'</span>')+'<b>'+esc(g.ttl.replace(/\s*Rozet$/,""))+'</b><small>'+g.vars.length+' renk'+(g.vars.some(function(x){return x.p.parts&&x.p.parts.length})?'':' · reçetesiz')+'</small></button>';
+    }).join("");
+    var tech=[+sel.nw>0?"⚖ "+nf.format(+sel.nw)+" kg":"", +sel.len>0?"↔ "+nf.format(+sel.len)+" mm":"", sel.thr||""].filter(Boolean).join(" · ");
+    return '<div class="rzv" data-tone="'+tone+'"><span class="rzo o1"></span><span class="rzo o2"></span><span class="rzo o3"></span>'+
+      '<div class="rzv-main"><section class="rzv-stage" key="'+sel.id+'">'+
+        '<div class="rzv-eye"><b>'+String(gi+1).padStart(2,"0")+'</b> / '+String(fcount).padStart(2,"0")+' — '+esc(prCatName(sel.cat||0))+'</div>'+
+        '<h2 class="rzv-title">'+esc(fam.ttl)+(sv.col?'<small>'+esc(sv.col[0])+'</small>':'')+'</h2>'+
+        '<div class="rzv-wm" aria-hidden="true">'+esc(fam.ttl.replace(/\s*Rozet$/,"").toUpperCase())+'</div>'+
+        '<div class="rzv-pw"><button type="button" class="rzv-nav l" data-rzgo="-1" aria-label="Önceki model">‹</button><div class="rzv-ph">'+rzPhoto(sel,"rzv-img")+'</div><button type="button" class="rzv-nav r" data-rzgo="1" aria-label="Sonraki model">›</button></div>'+
+        dots+
+        '<div class="rzv-cost"><small>Reçete maliyeti · 1 adet</small>'+(b.tot>0?'<b>'+pmon(b.tot)+'<i>₺</i></b>':'<b class="no">Reçete yok</b>')+'<span>'+((sel.parts||[]).length?(sel.parts.length+' kalem'):'Henüz reçete girilmedi')+(tech?' · '+esc(tech):'')+'</span></div>'+
+        '<div class="rzv-acts"><button type="button" class="rzb pri" data-rzact="order">📋 Sipariş oluştur</button><button type="button" class="rzb" data-rzact="edit">✏️ Düzenle</button><button type="button" class="rzb" data-rzact="open">⤢ Tam sayfa</button></div>'+
+      '</section>'+
+      '<aside class="rzv-panel"><div class="rzp-h"><b>Reçete &amp; Maliyet</b><span>'+esc(sel.name||sel.code||"")+'</span></div><div class="rzp-b">'+rzPanel(sel)+'</div></aside></div>'+
+      '<div class="rzv-strip">'+strip+'</div></div>';
+  }
+  function rzPaint(){
+    var el=$("prlist"); if(!el)return;
+    var sc=el.querySelector(".rzp-b"), st=sc?sc.scrollTop:0, ss=el.querySelector(".rzv-strip"), sl=ss?ss.scrollLeft:0;
+    el.innerHTML=rzHtml();
+    var s2=el.querySelector(".rzv-strip"); if(s2){s2.scrollLeft=sl; var on=s2.querySelector(".rzs.on"); if(on&&!ss){var l=on.offsetLeft-s2.clientWidth/2+on.offsetWidth/2; s2.scrollLeft=Math.max(0,l)}}
+    rzHydrate();
+  }
+  function rzHydrate(){
+    var im=document.querySelector("#prlist img[data-rzimg]"); if(!im)return; var id=im.getAttribute("data-rzimg");
+    if(rzFull[id]||!db)return;
+    try{db.doc("pimg/"+id).get().then(function(sn){var d=sn.exists&&sn.data()&&sn.data().d; if(!d)return; rzFull[id]=d; var cur=document.querySelector("#prlist img[data-rzimg=\""+id+"\"]"); if(cur){var t=new Image(); t.onload=function(){cur.src=d; cur.classList.add("hd")}; t.src=d}}).catch(function(){})}catch(e){}
+  }
+  document.addEventListener("click",function(e){
+    var t=e.target.closest&&e.target.closest("[data-rzview],[data-rzsel],[data-rzgo],[data-rzact]"); if(!t||!IS_RZ)return;
+    if(t.dataset.rzview){rzView=t.dataset.rzview; try{localStorage.setItem("rzView",rzView)}catch(x){} renderProds(); return}
+    if(t.dataset.rzsel){rzSel=t.dataset.rzsel; rzPaint(); return}
+    if(t.dataset.rzgo){var G=rzGroups(rzList), cur=rzList.filter(function(x){return x.id===rzSel})[0], gi=0; G.forEach(function(g,i){if(g.vars.some(function(v){return v.p===cur}))gi=i}); var n=G[(gi+(+t.dataset.rzgo)+G.length)%G.length], sv=cur&&rzParse(cur).col, v=n.vars.filter(function(x){return sv&&x.col===sv})[0]||n.vars.filter(function(x){return x.p.th})[0]||n.vars[0]; rzSel=v.p.id; rzPaint(); return}
+    var p=rzList.filter(function(x){return x.id===rzSel})[0]; if(!p)return;
+    if(t.dataset.rzact==="order"){pcNewOrder(p); return}
+    if(t.dataset.rzact==="edit"){openProdForm(p.id); return}
+    if(t.dataset.rzact==="open"){prViewId=p.id; prVW=null; sheetMode="prview"; $("ov").hidden=false; renderSheet(); $("sheet").scrollTop=0; return}
+  });
   function prCardHtml(p){
     var parts=p.parts||[], st=pSteelTotal(parts), cs=prodCost(parts);
     return '<div class="fcard"><button type="button" class="fgo" data-prview="'+p.id+'">'+
@@ -18649,13 +18790,14 @@ html:root:root:root[data-ui="celsan"] #csbg{transform:translateZ(0)}
     var nfav=products.filter(function(p){return pcIsFav(p.id)}).length;
     var fl=[{k:-1,l:"Hepsi",n:products.length},{k:-2,l:"Reçetesi yok",n:nr}].concat(nfav?[{k:-3,l:"★ Favoriler",n:nfav}]:[]).concat(ORDER_CATS.map(function(c,i){return {k:i,l:c,n:products.filter(function(p){return (p.cat||0)===i}).length}}).filter(function(x){return x.n}));
     if(fl.every(function(x){return x.k!==prCatF}))prCatF=-1;
-    $("prfilt").innerHTML=fl.map(function(x){return '<button type="button" data-prcat="'+x.k+'" aria-pressed="'+(prCatF===x.k)+'">'+esc(x.l)+'<i>'+x.n+'</i></button>'}).join("");
+    $("prfilt").innerHTML=fl.map(function(x){return '<button type="button" data-prcat="'+x.k+'" aria-pressed="'+(prCatF===x.k)+'">'+esc(x.l)+'<i>'+x.n+'</i></button>'}).join("")+(IS_RZ?'<span class="prvtog" role="group" aria-label="Görünüm"><button type="button" data-rzview="vitrin" aria-pressed="'+(rzView==="vitrin")+'">✨ Vitrin</button><button type="button" data-rzview="liste" aria-pressed="'+(rzView!=="vitrin")+'">☰ Liste</button></span>':"");
     var list=products.filter(function(p){
       if(prCatF===-2&&(p.parts&&p.parts.length))return false;
       if(prCatF===-3&&!pcIsFav(p.id))return false;
       if(prCatF>=0&&(p.cat||0)!==prCatF)return false;
       return !q||prTok([p.code,p.name,p.cust,p.oem,p.veh,p.raf].join(" "),q);
     });
+    if(IS_RZ&&rzView==="vitrin"){rzList=list; rzPaint(); return}
     $("prlist").innerHTML=list.length?list.slice(0,300).map(prCardHtml).join("")+(list.length>300?'<div class="note" style="text-align:center">İlk 300 gösteriliyor — aramayı daralt.</div>':''):'<div class="empty">'+(products.length?"Eşleşen ürün yok.":"Henüz ürün kartı yok.<br>“+ Yeni ürün” ile ekle, “Siparişlerden getir” ile siparişlerdeki ürünleri toplu oluştur ya da “📦 Excel verisini içe aktar” kullan.")+'</div>';
   }
   /* ---------- Rozet: Hammaddeler (ürün reçetelerindeki üretilen parçaların sac / lama / çubuk cinsleri; ürünlerden canlı türetilir) ---------- */
