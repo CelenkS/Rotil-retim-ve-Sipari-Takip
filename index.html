@@ -6532,7 +6532,7 @@ html:root:root:root #app .line .lgr{grid-template-columns:repeat(auto-fit,minmax
   <div class="impnote" id="wipenote" hidden></div>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 07.12 21:52</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 07.12 22:00</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -18594,6 +18594,7 @@ html:root:root:root #app .line .lgr{grid-template-columns:repeat(auto-fit,minmax
         if(c.dk>0)sp.push('<span>⏱ <b>'+esc(wkSn(c.dk))+'</b> / adet</span>');
         if(hr)sp.push('<span>saatte <b>'+hr+'</b> adet</span>');
         if(c.tgt>0)sp.push('<span>hedef <b>'+nf.format(Math.round(c.tgt))+'</b></span>');
+        if(c.q!==null)sp.push('<span>yapılan <b>'+nf.format(c.q)+'</b></span>');
         if(!sp.length)sp.push('<span class="bad">'+(c.st==="sure"?'operasyon süresi yok':'saat girilmemiş')+'</span>');
         return '<div class="ec-ep"><div class="ec-ep1">'+ecPth(ecProdImg(r),nm)+'<div class="ec-epn"><b>'+esc(nm)+'</b><small>'+esc(o.sec)+(o.sd?' · '+esc(o.sd):'')+(o.mac?' · '+esc(o.mac):'')+'</small></div><b class="ec-epq">'+(c.q===null?'adet yok':nf.format(c.q)+' adet')+'</b></div><div class="ec-ep2">'+sp.join("")+'</div></div>'}).join("")+'</div>':'';
       return '<div class="ec-ev'+(x.iso===t?' td':'')+'"><i class="ec-nd">'+ecI(x.A?"pu":(st?"ms":"ck"),13)+'</i><div class="ec-evb"><b>'+ecDayTxt(x.iso)+(x.iso===t?' <em>Bugün</em>':'')+'</b><div class="ec-evc">'+chips+'</div>'+prods+'</div></div>';
