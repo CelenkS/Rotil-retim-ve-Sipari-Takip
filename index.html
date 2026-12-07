@@ -6546,7 +6546,7 @@ html:root:root:root[data-ui="celsan"] .ost.late b{color:#fff!important}
   <div class="impnote" id="wipenote" hidden></div>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 07.12 22:07</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 07.12 22:18</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -19568,7 +19568,7 @@ html:root:root:root[data-ui="celsan"] .ost.late b{color:#fff!important}
   function rzTone(v){return v&&v.col?v.col[1]:"def"}
   function rzCost(p){try{return prBreak(p.parts||[])}catch(e){return {tot:0,mat:0,isc:0,mas:0,miss:0}}}
   function rzIsPlate(u){return /^data:image\/jpe?g/.test(u||"")}
-  function rzPhoto(p,cls){var u=rzSrc(rzFull[p.id]||p.th); return p.th&&p.th.length>50?'<span class="rzv-glow"></span><img class="'+cls+(rzIsPlate(u)?' plate':'')+'" alt="" data-rzimg="'+p.id+'" src="'+u+'">':'<div class="'+cls+' ph"><span>'+esc(String(pTi(p)).replace(/[^A-Za-zÇĞİÖŞÜçğıöşü0-9]/g,"").slice(0,2))+'</span><small>Fotoğraf yok</small></div>'}
+  function rzPhoto(p,cls){var u=rzSrcL(rzFull[p.id]||p.th); return p.th&&p.th.length>50?'<span class="rzv-glow"></span><img class="'+cls+(rzIsPlate(u)?' plate':'')+'" alt="" data-rzimg="'+p.id+'" src="'+u+'">':'<div class="'+cls+' ph"><span>'+esc(String(pTi(p)).replace(/[^A-Za-zÇĞİÖŞÜçğıöşü0-9]/g,"").slice(0,2))+'</span><small>Fotoğraf yok</small></div>'}
   function rzRow(x,n){
     var c=0,u=0,q=pnum(x.q)||1,lm=null,nm="Parça",sub="",un="adet";
     try{c=partCost(x); u=partUnit(x); lm=matById(x.m); nm=(lm&&x.k==="buy"?lm.name:(x.k==="made"?partName(x):x.n))||x.n||"Parça";
@@ -19615,41 +19615,90 @@ html:root:root:root[data-ui="celsan"] .ost.late b{color:#fff!important}
       '<aside class="rzv-panel"><div class="rzp-h"><b>Reçete &amp; Maliyet</b><span>'+esc(sel.name||sel.code||"")+'</span></div><div class="rzp-b">'+rzPanel(sel)+'</div></aside></div>'+
       '<div class="rzv-strip">'+strip+'</div></div>';
   }
-  /* Beyaz zeminli (jpeg) fotoğrafların zeminini kenardan başlayarak şeffaflaştırır; içteki parlak noktalara dokunmaz */
-  var rzKeyCache={};
-  function rzKey(src,cb){
-    if(rzKeyCache[src]){cb(rzKeyCache[src]); return}
+  /* Fotoğraf zemini temizleme (v2): küçük görseli yumuşakça büyütür, beyaz zemini (kenardan, içteki boşluklardan ve yumuşak gölgeden) siler,
+     kenar piksellerinden beyaz bulaşığı çıkarır, alfa kenarını 1px içeri çekip yumuşatır, iç kısmı hafifçe keskinleştirir. İşler sıraya girer, sayfa donmaz. */
+  var rzKeyCache={}, rzKeyQ=[], rzKeyBusy=false;
+  function rzKey(src,cb,maxSide){
+    maxSide=maxSide||1100; var ck=src+"|"+maxSide;
+    if(rzKeyCache[ck]){cb(rzKeyCache[ck]); return}
+    rzKeyQ.push([src,ck,maxSide,cb]); rzKeyNext();
+  }
+  function rzKeyNext(){
+    if(rzKeyBusy||!rzKeyQ.length)return; rzKeyBusy=true;
+    var j=rzKeyQ.shift(), done=function(u){rzKeyBusy=false; try{j[3](u)}catch(e){} setTimeout(rzKeyNext,0)};
+    if(rzKeyCache[j[1]]){done(rzKeyCache[j[1]]); return}
     var im=new Image();
-    im.onload=function(){
-      try{
-        var w=im.naturalWidth, h=im.naturalHeight; if(w>900){h=Math.round(h*900/w); w=900}
-        var c=document.createElement("canvas"); c.width=w; c.height=h; var x=c.getContext("2d",{willReadFrequently:true}); x.drawImage(im,0,0,w,h);
-        var id=x.getImageData(0,0,w,h), d=id.data, n=w*h, bg=new Uint8Array(n), st=new Int32Array(n), sp=0, T=244;
-        function mn(i){var j=i*4, a=d[j], b=d[j+1], e=d[j+2]; return a<b?(a<e?a:e):(b<e?b:e)}
-        function push(i){if(!bg[i]&&mn(i)>=T){bg[i]=1; st[sp++]=i}}
-        for(var k=0;k<w;k++){push(k); push((h-1)*w+k)} for(k=0;k<h;k++){push(k*w); push(k*w+w-1)}
-        while(sp){var p=st[--sp], px=p%w; if(px>0)push(p-1); if(px<w-1)push(p+1); if(p>=w)push(p-w); if(p<n-w)push(p+w)}
-        /* kenar yumuşatma: zeminle komşu pikselleri, beyazlığına göre yarı saydam yap */
-        var R=3, out=new Uint8Array(n);
-        for(var y=0;y<h;y++)for(var xx=0;xx<w;xx++){var i=y*w+xx; if(bg[i]){out[i]=1; continue}
-          var near=false; for(var dy=-R;dy<=R&&!near;dy++){var yy=y+dy; if(yy<0||yy>=h)continue; for(var dx=-R;dx<=R;dx++){var x2=xx+dx; if(x2<0||x2>=w)continue; if(bg[yy*w+x2]){near=true;break}}}
-          out[i]=near?2:0}
-        for(i=0;i<n;i++){var j=i*4;
-          if(out[i]===1){d[j+3]=0}
-          else if(out[i]===2){var m=mn(i), a=(250-m)/(250-205); a=a<0?0:a>1?1:a; if(a<=0){d[j+3]=0}else{ for(var q=0;q<3;q++){var v=(d[j+q]-(1-a)*255)/a; d[j+q]=v<0?0:v>255?255:v} d[j+3]=Math.round(a*255)}}}
-        x.putImageData(id,0,0);
-        var u=c.toDataURL("image/png"); rzKeyCache[src]=u; cb(u);
-      }catch(e){cb(null)}
-    };
-    im.onerror=function(){cb(null)}; im.src=src;
+    im.onload=function(){setTimeout(function(){var u=null; try{u=rzCutout(im,j[2])}catch(e){u=null} if(u)rzKeyCache[j[1]]=u; done(u)},0)};
+    im.onerror=function(){done(null)}; im.src=j[0];
+  }
+  function rzCutout(im,maxSide){
+    var sw=im.naturalWidth, sh=im.naturalHeight; if(!sw||!sh)return null;
+    var f=Math.min(4,maxSide/Math.max(sw,sh)); if(f<1)f=1;
+    var w=Math.round(sw*f), h=Math.round(sh*f), n=w*h, i, j, k;
+    var c=document.createElement("canvas"), x=c.getContext("2d",{willReadFrequently:true}); x.imageSmoothingEnabled=true; x.imageSmoothingQuality="high";
+    var cw=sw, src=im; c.width=sw; c.height=sh; x.drawImage(im,0,0); src=c;
+    while(cw<w){var nw=Math.min(w,cw*2), nh=Math.round(nw*sh/sw), c2=document.createElement("canvas"); c2.width=nw; c2.height=nh; var x2=c2.getContext("2d"); x2.imageSmoothingEnabled=true; x2.imageSmoothingQuality="high"; x2.drawImage(src,0,0,nw,nh); src=c2; cw=nw}
+    c=document.createElement("canvas"); c.width=w; c.height=h; x=c.getContext("2d",{willReadFrequently:true}); x.imageSmoothingEnabled=true; x.imageSmoothingQuality="high";
+    try{x.filter="blur("+(0.35*f).toFixed(2)+"px)"}catch(e){}
+    x.drawImage(src,0,0,w,h); try{x.filter="none"}catch(e){}
+    var id=x.getImageData(0,0,w,h), d=id.data;
+    var cand=new Uint8Array(n), mA=new Uint8Array(n), cA=new Uint8Array(n);
+    for(i=0,j=0;i<n;i++,j+=4){var r=d[j], g=d[j+1], b=d[j+2], mn=r<g?(r<b?r:b):(g<b?g:b), mx=r>g?(r>b?r:b):(g>b?g:b); mA[i]=mn; cA[i]=mx-mn; cand[i]=(mn>=236&&mx-mn<=22)?1:0}
+    var bg=new Uint8Array(n), st=new Int32Array(n), sp=0;
+    function seed(p){if(cand[p]&&!bg[p]){bg[p]=1; st[sp++]=p}}
+    for(k=0;k<w;k++){seed(k); seed((h-1)*w+k)} for(k=0;k<h;k++){seed(k*w); seed(k*w+w-1)}
+    while(sp){var p=st[--sp], px=p%w; if(px>0)seed(p-1); if(px<w-1)seed(p+1); if(p>=w)seed(p-w); if(p<n-w)seed(p+w)}
+    /* içteki büyük beyaz boşluklar (halka, tutacak arası vb.) da zemindir */
+    var lab=new Uint8Array(n), minA=Math.max(300,n*0.0006), comp=new Int32Array(n);
+    for(i=0;i<n;i++){ if(!cand[i]||bg[i]||lab[i])continue; var cs=0, q=0; comp[q++]=i; lab[i]=1;
+      while(cs<q){var p2=comp[cs++], px2=p2%w, nb; if(px2>0&&cand[nb=p2-1]&&!bg[nb]&&!lab[nb]){lab[nb]=1; comp[q++]=nb} if(px2<w-1&&cand[nb=p2+1]&&!bg[nb]&&!lab[nb]){lab[nb]=1; comp[q++]=nb} if(p2>=w&&cand[nb=p2-w]&&!bg[nb]&&!lab[nb]){lab[nb]=1; comp[q++]=nb} if(p2<n-w&&cand[nb=p2+w]&&!bg[nb]&&!lab[nb]){lab[nb]=1; comp[q++]=nb}}
+      if(q>=minA){for(k=0;k<q;k++){bg[comp[k]]=1}} }
+    /* zemine bitişik, yumuşak açık gri gölge/hale: en fazla 10 piksel derinliğe kadar (gümüş parçaları yemesin) */
+    var dist=new Uint8Array(n), qq=new Int32Array(n), qh=0, qt=0;
+    for(i=0;i<n;i++){ if(!bg[i])continue; var pz=i%w; if((pz>0&&!bg[i-1])||(pz<w-1&&!bg[i+1])||(i>=w&&!bg[i-w])||(i<n-w&&!bg[i+w]))qq[qt++]=i }
+    while(qh<qt){var p3=qq[qh++], px3=p3%w, dd=dist[p3], mq=mA[p3]; if(dd>=10)continue;
+      var tg=function(nb){ if(!bg[nb]&&mA[nb]>=200&&cA[nb]<=18&&Math.abs(mA[nb]-mq)<=8){bg[nb]=1; dist[nb]=dd+1; qq[qt++]=nb} };
+      if(px3>0)tg(p3-1); if(px3<w-1)tg(p3+1); if(p3>=w)tg(p3-w); if(p3<n-w)tg(p3+w)}
+    /* zemine yakın şerit: R piksel içinde */
+    var R=Math.max(3,Math.round(1.6*f)), near=new Uint8Array(n), tmp=new Uint8Array(n);
+    for(i=0;i<h;i++){var row=i*w, run=-9999; for(k=0;k<w;k++){ if(bg[row+k])run=k; tmp[row+k]=(k-run<=R)?1:0 } run=9999; for(k=w-1;k>=0;k--){ if(bg[row+k])run=k; if(run-k<=R)tmp[row+k]=1 } }
+    for(k=0;k<w;k++){var run2=-9999; for(i=0;i<h;i++){ if(tmp[i*w+k]&&bg[i*w+k])run2=i; near[i*w+k]=(i-run2<=R)?1:0 } run2=9999; for(i=h-1;i>=0;i--){ if(tmp[i*w+k]&&bg[i*w+k])run2=i; if(run2-i<=R)near[i*w+k]=1 } }
+    /* gövde koyuluğu: yakın olmayan nesne piksellerinin alt %15'i */
+    var hist=new Uint32Array(256), cnt=0; for(i=0;i<n;i++){ if(!bg[i]&&!near[i]){hist[mA[i]]++; cnt++} }
+    var m0v=110, acc=0; if(cnt>50){for(k=0;k<256;k++){acc+=hist[k]; if(acc>=cnt*0.15){m0v=k; break}} } m0v=Math.max(50,Math.min(190,m0v));
+    /* alfa + renk bulaşığı arındırma */
+    var al=new Uint8Array(n);
+    for(i=0,j=0;i<n;i++,j+=4){
+      if(bg[i]){al[i]=0; continue}
+      if(!near[i]){al[i]=255; continue}
+      var rr=d[j], gg=d[j+1], bb=d[j+2], a=(255-mA[i])/(255-m0v)*1.08; a=a<0?0:a>1?1:a;
+      if(a<0.04){al[i]=0; continue}
+      al[i]=Math.round(a*255);
+      if(a<1){ var v; v=(rr-(1-a)*255)/a; d[j]=v<0?0:v>255?255:v; v=(gg-(1-a)*255)/a; d[j+1]=v<0?0:v>255?255:v; v=(bb-(1-a)*255)/a; d[j+2]=v<0?0:v>255?255:v }
+    }
+    /* alfayı yumuşat + kenarı içeri çek */
+    var ac=document.createElement("canvas"); ac.width=w; ac.height=h; var ax=ac.getContext("2d",{willReadFrequently:true}), aid=ax.createImageData(w,h), ad=aid.data;
+    for(i=0,j=0;i<n;i++,j+=4){ad[j]=ad[j+1]=ad[j+2]=al[i]; ad[j+3]=255} ax.putImageData(aid,0,0);
+    var bc=document.createElement("canvas"); bc.width=w; bc.height=h; var bx=bc.getContext("2d",{willReadFrequently:true}); try{bx.filter="blur("+(0.5*f).toFixed(2)+"px)"}catch(e){} bx.drawImage(ac,0,0); try{bx.filter="none"}catch(e){}
+    var bd=bx.getImageData(0,0,w,h).data;
+    for(i=0,j=0;i<n;i++,j+=4){ var v2=(bd[j]-70)/165; v2=v2<0?0:v2>1?1:v2; v2=v2*v2*(3-2*v2); d[j+3]=Math.round(v2*255) }
+    /* iç bölgeyi hafif keskinleştir (yalnızca tam opak, kenara uzak pikseller) */
+    var sc=document.createElement("canvas"); sc.width=w; sc.height=h; var sx=sc.getContext("2d",{willReadFrequently:true}); x.putImageData(id,0,0);
+    try{sx.filter="blur("+(1.1*f).toFixed(2)+"px)"}catch(e){} sx.drawImage(c,0,0); try{sx.filter="none"}catch(e){}
+    var sd=sx.getImageData(0,0,w,h).data, amt=0.55;
+    for(i=0,j=0;i<n;i++,j+=4){ if(d[j+3]>=250&&!near[i]){ var v3; v3=d[j]+amt*(d[j]-sd[j]); d[j]=v3<0?0:v3>255?255:v3; v3=d[j+1]+amt*(d[j+1]-sd[j+1]); d[j+1]=v3<0?0:v3>255?255:v3; v3=d[j+2]+amt*(d[j+2]-sd[j+2]); d[j+2]=v3<0?0:v3>255?255:v3 } }
+    x.putImageData(id,0,0);
+    return c.toDataURL("image/png");
   }
   function rzKeyAll(){
     var l=document.querySelectorAll("#prlist img.plate"); for(var i=0;i<l.length;i++)(function(el){
       var s=el.getAttribute("src"); if(!s||el.dataset.rzk===s)return; el.dataset.rzk=s;
-      rzKey(s,function(u){if(el.getAttribute("src")!==s)return; if(u){el.src=u; el.dataset.rzk=u; el.classList.remove("plate"); el.classList.add("cut")}else{el.classList.remove("plate"); el.classList.add("raw")}})
+      var big=el.classList.contains("rzv-img");
+      rzKey(s,function(u){if(el.getAttribute("src")!==s)return; if(u){el.src=u; el.dataset.rzk=u; el.classList.remove("plate"); el.classList.add("cut")}else{el.classList.remove("plate"); el.classList.add("raw")}},big?1100:360)
     })(l[i]);
   }
-  function rzSrc(u){return rzKeyCache[u]||u}
+  function rzSrc(u){return rzKeyCache[u+"|360"]||rzKeyCache[u+"|1100"]||u}
+  function rzSrcL(u){return rzKeyCache[u+"|1100"]||u}
   function rzPaint(){
     var el=$("prlist"); if(!el)return;
     var html=rzHtml(), cur=el.querySelector(".rzv");
@@ -19668,7 +19717,7 @@ html:root:root:root[data-ui="celsan"] .ost.late b{color:#fff!important}
   function rzHydrate(){
     var im=document.querySelector("#prlist img[data-rzimg]"); if(!im)return; var id=im.getAttribute("data-rzimg");
     if(rzFull[id]||!db)return;
-    try{db.doc("pimg/"+id).get().then(function(sn){var d=sn.exists&&sn.data()&&sn.data().d; if(!d)return; rzFull[id]=d; var cur=document.querySelector("#prlist img[data-rzimg=\""+id+"\"]"); if(cur){var t=new Image(); t.onload=function(){cur.classList.add("hd"); if(rzIsPlate(d)){rzKey(d,function(u){if(document.body.contains(cur)&&cur.getAttribute("data-rzimg")===id)cur.src=u||d})}else cur.src=d}; t.src=d}}).catch(function(){})}catch(e){}
+    try{db.doc("pimg/"+id).get().then(function(sn){var d=sn.exists&&sn.data()&&sn.data().d; if(!d)return; rzFull[id]=d; var cur=document.querySelector("#prlist img[data-rzimg=\""+id+"\"]"); if(cur){var t=new Image(); t.onload=function(){cur.classList.add("hd"); if(rzIsPlate(d)){rzKey(d,function(u){if(document.body.contains(cur)&&cur.getAttribute("data-rzimg")===id)cur.src=u||d},1100)}else cur.src=d}; t.src=d}}).catch(function(){})}catch(e){}
   }
   document.addEventListener("click",function(e){
     var t=e.target.closest&&e.target.closest("[data-rzview],[data-rzsel],[data-rzgo],[data-rzact]"); if(!t||!RZ_ON)return;
