@@ -6373,6 +6373,64 @@ html.ec-lock,html.ec-lock body{overflow:hidden!important}
 #ecard .ec-ep2{margin-left:0}
 }
 /*EC-CSS-END*/
+/* ---- Üretim satırı: sade, gruplu düzen (üst bilgi · durum · seçimler · saat · adet) ---- */
+html:root:root:root #app .line{display:flex;flex-direction:column;gap:12px;padding:14px 16px 14px 20px}
+html:root:root:root #app .line .ltop{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"th code amt" "th time amt";align-items:center;column-gap:12px;row-gap:2px}
+html:root:root:root #app .line .lthumb{grid-area:th;width:48px;height:48px;flex:none;border-radius:12px}
+html:root:root:root #app .line .code{grid-area:code;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font:800 16px/1.25 var(--font-ui)}
+html:root:root:root #app .line .ltime{grid-area:time;font:600 12px var(--font-ui);color:var(--ink2)}
+html:root:root:root #app .line .ltime:not(:empty)::before{content:"Son giriş ";opacity:.8}
+html:root:root:root #app .line .amt{grid-area:amt;align-self:center;font:800 18px var(--font-ui);font-variant-numeric:tabular-nums;color:var(--money,var(--accent))}
+html:root:root:root #app .line .lord{margin:0;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--ink) 4.5%,transparent);display:flex;flex-direction:column;gap:6px}
+html:root:root:root #app .line .lord:empty{display:none}
+html:root:root:root #app .line .lord .opboth{margin:0;font:600 12.5px var(--font-ui);color:var(--ink2)}
+html:root:root:root #app .line .lord .lt{font:600 12.5px var(--font-ui);align-items:center}
+html:root:root:root #app .line .lord .lt .ok b{display:inline-block;padding:2px 9px;border-radius:99px;background:color-mix(in srgb,var(--good,#2E9E6B) 16%,transparent);color:var(--good,#2E9E6B);font-weight:800}
+html:root:root:root #app .line .lord .lb{margin:0;height:6px}
+html:root:root:root #app .line .sdsel{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;margin:0;padding:4px;border-radius:14px;background:color-mix(in srgb,var(--ink) 7%,transparent)}
+html:root:root:root #app .line .sdsel button{border:0;background:transparent;border-radius:11px;padding:10px 8px;font:700 13.5px var(--font-ui);color:var(--ink2);box-shadow:none}
+html:root:root:root #app .line .sdsel button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink,#fff);box-shadow:0 2px 8px color-mix(in srgb,var(--accent) 35%,transparent)}
+html:root:root:root #app .line .sdsel .sdold{grid-column:1/-1;margin:2px 4px 0;font:600 11.5px var(--font-ui)}
+html:root:root:root #app .line .lgr{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+html:root:root:root #app .line .lg{display:flex;flex-direction:column;gap:4px;min-width:0}
+html:root:root:root #app .line .lg small,html:root:root:root #app .line .lbc small{font:700 11px var(--font-ui);letter-spacing:.05em;text-transform:uppercase;color:var(--ink2)}
+html:root:root:root #app .line .lg .lsel{width:100%;max-width:none;height:44px;margin:0;padding:0 12px;border-radius:12px;font:600 14.5px var(--font-ui);color:var(--ink);background:color-mix(in srgb,var(--ink) 5%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--ink) 18%,transparent)!important;box-shadow:none}
+html:root:root:root #app .line .lg .lsel:focus{border-color:var(--accent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+html:root:root:root #app .line .ltmw{display:flex;flex-direction:column;gap:10px;padding-top:12px;border-top:1px dashed color-mix(in srgb,var(--ink) 16%,transparent)}
+html:root:root:root #app .line .ltm{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0}
+html:root:root:root #app .line .ltg{display:flex;flex-direction:column;gap:4px;min-width:0}
+html:root:root:root #app .line .ltg small{font:700 11px var(--font-ui);letter-spacing:.05em;text-transform:uppercase;color:var(--ink2)}
+html:root:root:root #app .line .ltr{display:flex;align-items:center;gap:6px;min-width:0}
+html:root:root:root #app .line .ltm input[type=time]{height:44px;flex:1;min-width:0;width:auto;border-radius:12px;padding:0 8px;font:600 15px var(--font-num);background:color-mix(in srgb,var(--ink) 5%,var(--surface));border:1px solid color-mix(in srgb,var(--ink) 18%,transparent)}
+html:root:root:root #app .line .ltm .ltn{height:30px;padding:0 10px;border-radius:99px;border:0;background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--accent);font:700 12px var(--font-ui);flex:none}
+html:root:root:root #app .line .ltmi{margin:0;gap:6px;font:600 12.5px var(--font-ui);color:var(--ink2)}
+html:root:root:root #app .line .ltmi>*{padding:4px 10px;border-radius:10px;background:color-mix(in srgb,var(--ink) 5%,transparent)}
+html:root:root:root #app .line .ltmi b{color:var(--ink)}
+html:root:root:root #app .line .lbot{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:end;gap:10px;margin:0;padding-top:12px;border-top:1px dashed color-mix(in srgb,var(--ink) 16%,transparent)}
+html:root:root:root #app .line .lbc{display:flex;flex-direction:column;gap:4px;min-width:0}
+html:root:root:root #app .line .lbot .x{align-self:end;padding-bottom:12px;color:var(--ink2);font:600 15px var(--font-num)}
+html:root:root:root #app .line .lbot .step{gap:6px}
+html:root:root:root #app .line .lbot .step button{width:44px;height:46px;border-radius:12px;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink);font:500 24px var(--font-num)}
+html:root:root:root #app .line .lbot .step input{width:70px;height:46px;border-radius:12px;font:700 19px var(--font-num);background:color-mix(in srgb,var(--ink) 5%,var(--surface));border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);color:var(--ink)}
+html:root:root:root #app .line .lbot .money{flex:none}
+html:root:root:root #app .line .lbot .money input{height:46px;border-radius:12px;font:700 18px var(--font-num);background:color-mix(in srgb,var(--ink) 5%,var(--surface));border:1px solid color-mix(in srgb,var(--ink) 18%,transparent)}
+html:root:root:root #app .line .lbot .rm{width:40px;height:40px;margin-bottom:3px;background:transparent;color:var(--ink2);border:1px solid color-mix(in srgb,var(--ink) 16%,transparent);border-radius:12px;font-size:20px}
+html:root:root:root #app .line .lsib{margin:0;border-top:1px dashed color-mix(in srgb,var(--ink) 16%,transparent);padding-top:8px}
+html:root:root:root #app .line{container-type:inline-size}
+html:root:root:root #app .line .lgr{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+@container (max-width:520px){
+  html:root:root:root #app .line .lgr .lg:first-child:nth-last-child(3){grid-column:1/-1}
+}
+@container (max-width:420px){
+  html:root:root:root #app .line .lbot .x{display:none}
+  html:root:root:root #app .line .lbot{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr) auto}
+  html:root:root:root #app .line .lbot .step{width:100%;gap:4px}
+  html:root:root:root #app .line .lbot .step button{width:34px;flex:none}
+  html:root:root:root #app .line .lbot .step input{width:auto;flex:1;min-width:54px}
+  html:root:root:root #app .line .ltr input[type=time]{flex:none;width:100%}
+  html:root:root:root #app .line .ltr{flex-direction:column;align-items:stretch;gap:5px}
+  html:root:root:root #app .line .ltm .ltn{width:100%;height:28px}
+}
 </style>
 </head>
 <body>
@@ -6430,7 +6488,7 @@ html.ec-lock,html.ec-lock body{overflow:hidden!important}
   <div class="impnote" id="wipenote" hidden></div>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 07.12 21:31</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 07.12 21:44</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -8530,18 +8588,18 @@ html.ec-lock,html.ec-lock body{overflow:hidden!important}
             ((l.o||l.cj)?'<div class="lord" id="lo'+i+'"></div>':'')+
             ((opSplit(sec.id,l.c)&&!l.cj)?'<div class="sdsel" role="group" aria-label="Ön veya kanal işleme">'+RT_OPS.map(function(x){return '<button type="button" data-sdset="'+i+'" data-sdv="'+x[0]+'" aria-pressed="'+((l.sd||"")===x[0])+'">'+x[1]+'</button>'}).join("")+((l.sd||"")?'':'<em class="sdold">eski kayıt · ön + kanal birlikte</em>')+'</div>':'')+
             ((IS_RZ&&sec.id==="cncg"&&!l.cj)?'<div class="sdsel" role="group" aria-label="Ön veya arka işleme">'+[["","Genel"],["o","Ön işleme"],["a","Arka işleme"]].map(function(x){return '<button type="button" data-sdset="'+i+'" data-sdv="'+x[0]+'" aria-pressed="'+((l.sd||"")===x[0])+'">'+x[1]+'</button>'}).join("")+'</div>':'')+
-            '<select class="lsel" data-f="u" aria-label="'+esc(l.c)+' müşteri">'+custOptions(l.u||"")+'</select>'+
-            (showEM?'<div class="lem">'+
-              (secEmps.length?'<select class="lsel" data-f="emp" aria-label="'+esc(l.c)+' eleman">'+empOptions(l.e||"")+'</select>':'')+
-              (secMacs.length?'<select class="lsel" data-f="mac" aria-label="'+esc(l.c)+' makine">'+macOptions(l.m||"")+'</select>':'')+
-              '</div>':'')+
-            '<div class="ltm"><span class="ltl">⏱</span><input type="time" data-f="a" value="'+esc(l.a||"")+'" aria-label="'+esc(l.c)+' başlangıç saati"><button type="button" class="ltn" data-tnow="'+i+':a" aria-label="Başlangıç şimdi">şimdi</button><span class="lts">–</span><input type="time" data-f="b" value="'+esc(l.b||"")+'" aria-label="'+esc(l.c)+' bitiş saati"><button type="button" class="ltn" data-tnow="'+i+':b" aria-label="Bitiş şimdi">şimdi</button></div><div class="ltmi" id="ln'+i+'"></div>'+
-            '<div class="lbot"><div class="step">'+
+            '<div class="lgr">'+
+              '<label class="lg"><small>Müşteri</small><select class="lsel" data-f="u" aria-label="'+esc(l.c)+' müşteri">'+custOptions(l.u||"")+'</select></label>'+
+              (showEM?(secEmps.length?'<label class="lg"><small>Eleman</small><select class="lsel" data-f="emp" aria-label="'+esc(l.c)+' eleman">'+empOptions(l.e||"")+'</select></label>':'')+
+              (secMacs.length?'<label class="lg"><small>Makine</small><select class="lsel" data-f="mac" aria-label="'+esc(l.c)+' makine">'+macOptions(l.m||"")+'</select></label>':''):'')+
+            '</div>'+
+            '<div class="ltmw"><div class="ltm"><div class="ltg"><small>Başlangıç</small><div class="ltr"><input type="time" data-f="a" value="'+esc(l.a||"")+'" aria-label="'+esc(l.c)+' başlangıç saati"><button type="button" class="ltn" data-tnow="'+i+':a" aria-label="Başlangıç şimdi">şimdi</button></div></div><div class="ltg"><small>Bitiş</small><div class="ltr"><input type="time" data-f="b" value="'+esc(l.b||"")+'" aria-label="'+esc(l.c)+' bitiş saati"><button type="button" class="ltn" data-tnow="'+i+':b" aria-label="Bitiş şimdi">şimdi</button></div></div></div><div class="ltmi" id="ln'+i+'"></div></div>'+
+            '<div class="lbot"><div class="lbc"><small>Adet</small><div class="step">'+
             '<button type="button" data-act="dec" aria-label="Azalt">−</button>'+
             '<input type="number" inputmode="numeric" min="0" data-f="q" value="'+l.q+'" aria-label="'+esc(l.c)+' adet">'+
-            '<button type="button" data-act="inc" aria-label="Artır">+</button></div>'+
+            '<button type="button" data-act="inc" aria-label="Artır">+</button></div></div>'+
             '<span class="x">×</span>'+
-            '<div class="money"><input type="number" inputmode="decimal" min="0" step="any" data-f="p" value="'+l.p+'" aria-label="'+esc(l.c)+' birim fiyat"><span>₺</span></div>'+
+            '<div class="lbc grow"><small>Birim fiyat</small><div class="money"><input type="number" inputmode="decimal" min="0" step="any" data-f="p" value="'+l.p+'" aria-label="'+esc(l.c)+' birim fiyat"><span>₺</span></div></div>'+
             '<button type="button" class="rm" data-act="rm" aria-label="'+esc(l.c)+' satırını sil">×</button></div>'+((l.cj||l.zs)?'':lineOrdsHtml(l))+'</div>';
         });
       }
