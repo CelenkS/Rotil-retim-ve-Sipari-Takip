@@ -2979,7 +2979,7 @@ button.doth{border:1px solid color-mix(in srgb,var(--c1) 26%,var(--line))}
 .rzv-ph{width:min(420px,62vw);aspect-ratio:1;display:grid;place-items:center;position:relative}
 .rzv-ph::before{content:"";position:absolute;inset:4%;border-radius:50%;border:1px dashed rgba(255,255,255,.14);animation:rzspin 60s linear infinite}.rzv-ph::after{content:"";position:absolute;left:14%;right:14%;bottom:1%;height:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent);filter:blur(6px);z-index:0}.rzv-glow{position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--rz-a) 55%,transparent) 0,transparent 66%);opacity:.14;filter:blur(28px);z-index:0}
 @keyframes rzspin{to{transform:rotate(360deg)}}
-.rzv-img{position:relative;z-index:1;width:92%;height:92%;object-fit:contain;filter:drop-shadow(0 22px 26px rgba(0,0,0,.5));transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .4s}.rzv-img.plate,.rzs img.plate{opacity:0}.rzv-img.cut{animation:rzin .45s ease}.rzv-img.raw{border-radius:18px;background:#fff}.rzv-ph:hover .rzv-img{transform:scale(1.04) rotate(-2deg)}
+.rzv-img{position:relative;z-index:1;width:92%;height:92%;object-fit:contain;filter:drop-shadow(0 22px 26px rgba(0,0,0,.5));transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .4s}.rzv-img.plate,.rzs img.plate{opacity:0}.rzv-img.cut{animation:rzin .45s ease}.rzv-img.raw{background:transparent;object-fit:contain;mix-blend-mode:multiply;filter:none;position:relative;z-index:1}.rzv-ph:has(.rzv-img.raw){isolation:isolate;border-radius:30px;overflow:hidden;background:radial-gradient(circle at 50% 36%,#d3d8e0,#9aa3b3);box-shadow:0 26px 54px -20px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.25)}.rzv-ph:has(.rzv-img.raw)::before,.rzv-ph:has(.rzv-img.raw)::after,.rzv-ph:has(.rzv-img.raw) .rzv-glow{display:none}.rzv-ph:hover .rzv-img.raw{transform:scale(1.03)}.rzt{display:grid;place-items:center;width:64px;height:64px;border-radius:16px;overflow:hidden;isolation:isolate;background:radial-gradient(circle at 50% 36%,#d3d8e0,#9aa3b3)}.rzt img{width:100%;height:100%;border-radius:0;background:none;mix-blend-mode:multiply}.rzv-ph:hover .rzv-img{transform:scale(1.04) rotate(-2deg)}
 .rzv-img.ph{display:grid;place-items:center;align-content:center;gap:6px;width:62%;height:62%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);filter:none}.rzv-img.ph span{font:italic 700 54px/1 Georgia,serif;color:var(--rz-a)}.rzv-img.ph small{font:600 11px var(--font-ui,system-ui);color:rgba(238,242,251,.55)}
 .rzv-nav{flex:none;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font:400 24px/1 system-ui;cursor:pointer;backdrop-filter:blur(8px);transition:.2s}.rzv-nav:hover{background:rgba(255,255,255,.18);transform:scale(1.07)}
 .rzv-dots{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-self:stretch;margin:8px 0 6px;position:relative;z-index:2}
@@ -6546,7 +6546,7 @@ html:root:root:root[data-ui="celsan"] .ost.late b{color:#fff!important}
   <div class="impnote" id="wipenote" hidden></div>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 07.12 22:18</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 07.12 23:20</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -19599,7 +19599,7 @@ html:root:root:root[data-ui="celsan"] .ost.late b{color:#fff!important}
     var dots=fam.vars.length>1||(sv.col&&fam.vars.length===1)?'<div class="rzv-dots">'+fam.vars.map(function(v){var c=v.col; return '<button type="button" data-rzsel="'+v.p.id+'" aria-pressed="'+(v.p.id===sel.id)+'" title="'+esc(c?c[0]:"Standart")+'"><i style="background:'+(c?c[2]:"#9aa3b2")+'"></i><span>'+esc(c?c[0]:"Standart")+'</span></button>'}).join("")+'</div>':'';
     var strip=G.map(function(g,i){
       var v=g.vars.filter(function(x){return x.p.id===sel.id})[0]||g.vars.filter(function(x){return sv.col&&x.col===sv.col&&x.p.th})[0]||g.vars.filter(function(x){return x.p.th})[0]||g.vars[0], on=(g===fam);
-      return '<button type="button" class="rzs'+(on?' on':'')+'" data-rzsel="'+v.p.id+'" aria-pressed="'+on+'">'+(v.p.th?'<img'+(rzIsPlate(rzSrc(v.p.th))?' class="plate"':'')+' alt="" loading="lazy" src="'+rzSrc(v.p.th)+'">':'<span class="ph">'+esc(g.ttl.slice(0,2))+'</span>')+'<b>'+esc(g.ttl.replace(/\s*Rozet$/,""))+'</b><small>'+(IS_RT?(g.vars[0].p.parts&&g.vars[0].p.parts.length?(g.sub||g.vars[0].p.parts.length+' kalem'):'Reçetesiz'):g.vars.length+' renk'+(g.vars.some(function(x){return x.p.parts&&x.p.parts.length})?'':' · reçetesiz'))+'</small></button>';
+      return '<button type="button" class="rzs'+(on?' on':'')+'" data-rzsel="'+v.p.id+'" aria-pressed="'+on+'">'+(v.p.th?'<span class="rzt"><img alt="" loading="lazy" src="'+rzSrc(v.p.th)+'"></span>':'<span class="ph">'+esc(g.ttl.slice(0,2))+'</span>')+'<b>'+esc(g.ttl.replace(/\s*Rozet$/,""))+'</b><small>'+(IS_RT?(g.vars[0].p.parts&&g.vars[0].p.parts.length?(g.sub||g.vars[0].p.parts.length+' kalem'):'Reçetesiz'):g.vars.length+' renk'+(g.vars.some(function(x){return x.p.parts&&x.p.parts.length})?'':' · reçetesiz'))+'</small></button>';
     }).join("");
     var tech=[+sel.nw>0?"⚖ "+nf.format(+sel.nw)+" kg":"", +sel.len>0?"↔ "+nf.format(+sel.len)+" mm":"", sel.thr||""].filter(Boolean).join(" · ");
     return '<div class="rzv" data-tone="'+tone+'"><span class="rzo o1"></span><span class="rzo o2"></span><span class="rzo o3"></span>'+
@@ -19690,15 +19690,15 @@ html:root:root:root[data-ui="celsan"] .ost.late b{color:#fff!important}
     x.putImageData(id,0,0);
     return c.toDataURL("image/png");
   }
+  function rzFitImg(el){var w=el.naturalWidth,h=el.naturalHeight; if(!w||!h)return; var k=Math.min(1.5,Math.max(1,320/Math.max(w,h))); el.style.width=Math.round(w*k)+"px"; el.style.height="auto"; el.style.maxWidth="92%"; el.style.maxHeight="92%"; el.style.aspectRatio=w+"/"+h}
   function rzKeyAll(){
     var l=document.querySelectorAll("#prlist img.plate"); for(var i=0;i<l.length;i++)(function(el){
-      var s=el.getAttribute("src"); if(!s||el.dataset.rzk===s)return; el.dataset.rzk=s;
-      var big=el.classList.contains("rzv-img");
-      rzKey(s,function(u){if(el.getAttribute("src")!==s)return; if(u){el.src=u; el.dataset.rzk=u; el.classList.remove("plate"); el.classList.add("cut")}else{el.classList.remove("plate"); el.classList.add("raw")}},big?1100:360)
+      el.classList.remove("plate"); el.classList.add("raw");
+      if(el.classList.contains("rzv-img")){if(el.complete)rzFitImg(el); else el.addEventListener("load",function(){rzFitImg(el)})}
     })(l[i]);
   }
-  function rzSrc(u){return rzKeyCache[u+"|360"]||rzKeyCache[u+"|1100"]||u}
-  function rzSrcL(u){return rzKeyCache[u+"|1100"]||u}
+  function rzSrc(u){return u}
+  function rzSrcL(u){return u}
   function rzPaint(){
     var el=$("prlist"); if(!el)return;
     var html=rzHtml(), cur=el.querySelector(".rzv");
@@ -19717,7 +19717,7 @@ html:root:root:root[data-ui="celsan"] .ost.late b{color:#fff!important}
   function rzHydrate(){
     var im=document.querySelector("#prlist img[data-rzimg]"); if(!im)return; var id=im.getAttribute("data-rzimg");
     if(rzFull[id]||!db)return;
-    try{db.doc("pimg/"+id).get().then(function(sn){var d=sn.exists&&sn.data()&&sn.data().d; if(!d)return; rzFull[id]=d; var cur=document.querySelector("#prlist img[data-rzimg=\""+id+"\"]"); if(cur){var t=new Image(); t.onload=function(){cur.classList.add("hd"); if(rzIsPlate(d)){rzKey(d,function(u){if(document.body.contains(cur)&&cur.getAttribute("data-rzimg")===id)cur.src=u||d},1100)}else cur.src=d}; t.src=d}}).catch(function(){})}catch(e){}
+    try{db.doc("pimg/"+id).get().then(function(sn){var d=sn.exists&&sn.data()&&sn.data().d; if(!d)return; rzFull[id]=d; var cur=document.querySelector("#prlist img[data-rzimg=\""+id+"\"]"); if(cur){var t=new Image(); t.onload=function(){cur.classList.add("hd"); cur.src=d; rzFitImg(cur); cur.classList.add("raw"); cur.classList.remove("plate")}; t.src=d}}).catch(function(){})}catch(e){}
   }
   document.addEventListener("click",function(e){
     var t=e.target.closest&&e.target.closest("[data-rzview],[data-rzsel],[data-rzgo],[data-rzact]"); if(!t||!RZ_ON)return;
