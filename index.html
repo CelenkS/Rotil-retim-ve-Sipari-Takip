@@ -1227,6 +1227,104 @@ tr.grand td.s-good,tr.grand td.s-bad,tr.grand td.s-warn{color:#fff}
 .dst summary{cursor:pointer;font:700 12px var(--font-ui);color:var(--ink2)}
 .dst .ent{display:flex;justify-content:space-between;font:600 13px var(--font-ui);padding:5px 0;border-top:1px dashed var(--line)}
 .dst .btn.sm{height:38px;padding:0 12px;font-size:13px;margin-top:8px;width:100%}
+/* ---------- Sipariş detayı (yeni tasarım) ---------- */
+.odx{display:flex;flex-direction:column;gap:14px;text-align:left}
+.odx-top{display:flex;align-items:center;gap:12px}
+.odx-back{flex:0 0 42px;width:42px;height:42px;border-radius:50%;border:0;background:var(--soft);color:var(--ink);font:600 26px/1 var(--font-ui);cursor:pointer;display:grid;place-items:center;padding:0 0 3px}
+.odx-tt{flex:1;min-width:0}
+.odx-tt small{display:block;font:700 11px var(--font-ui);color:var(--ink2);text-transform:uppercase;letter-spacing:.05em}
+.odx-tt h2{margin:1px 0 0;font:800 20px/1.2 var(--font-head);color:var(--ink);overflow-wrap:anywhere}
+.odx-pill{flex:none;font:800 12px var(--font-ui);padding:7px 12px;border-radius:99px;background:var(--soft);color:var(--ink2)}
+.odx-pill.done{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
+.odx-pill.ship{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.odx-pill.open{background:color-mix(in srgb,var(--warn) 22%,transparent);color:var(--warn)}
+.odx-hero{display:grid;grid-template-columns:minmax(120px,220px) 1fr;gap:16px;align-items:center;background:var(--soft);border-radius:22px;padding:14px}
+.odx-img{aspect-ratio:1;border-radius:18px;background:#fff;display:grid;place-items:center;overflow:hidden;border:1px solid var(--line)}
+.odx-img .oimg{width:100%;height:100%;max-height:none;object-fit:contain;border-radius:0}
+.odx-ph{font:800 54px var(--font-head);color:var(--ink2);opacity:.5}
+.odx-hb{min-width:0;display:flex;flex-direction:column;gap:12px}
+.odx-cust{font:700 15px var(--font-ui);color:var(--ink)}
+.odx-chips{display:flex;flex-wrap:wrap;gap:6px}
+.odx-chips span{font:700 12px var(--font-ui);padding:6px 11px;border-radius:99px;background:var(--surface,#fff);color:var(--ink2);border:1px solid var(--line)}
+.odx-chips span b{color:var(--ink);font-weight:800}
+.odx-chips span.due.ok{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good);border-color:transparent}
+.odx-chips span.due.warn{background:color-mix(in srgb,var(--warn) 22%,transparent);color:var(--warn);border-color:transparent}
+.odx-chips span.due.bad{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad);border-color:transparent}
+.odx-prog{margin-top:2px}
+.odx-pt{display:flex;align-items:baseline;gap:10px}
+.odx-pt b{font:800 30px/1 var(--font-head);color:var(--ink)}
+.odx-pt small{font:600 12.5px var(--font-ui);color:var(--ink2)}
+.odx-bar{height:10px;border-radius:99px;background:var(--line);margin-top:8px;overflow:hidden}
+.odx-bar i{display:block;height:100%;border-radius:99px;background:var(--accent)}
+.odx-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.odx-kpis div{background:var(--soft);border-radius:16px;padding:12px 14px}
+.odx-kpis small{display:block;font:700 11px var(--font-ui);color:var(--ink2);text-transform:uppercase;letter-spacing:.04em}
+.odx-kpis b{font:800 19px var(--font-head);color:var(--ink)}
+.odx-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.odx-lk{display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--line);background:var(--soft);border-radius:18px;padding:12px 14px;cursor:pointer;color:var(--ink);font:inherit;width:100%}
+.odx-lk i{flex:0 0 42px;height:42px;border-radius:13px;background:var(--surface,#fff);display:grid;place-items:center;font-style:normal;font-size:20px;border:1px solid var(--line)}
+.odx-lk span{flex:1;min-width:0;font:800 15px var(--font-head)}
+.odx-lk small{display:block;font:600 12px var(--font-ui);color:var(--ink2);margin-top:2px}
+.odx-lk em{font:600 24px/1 var(--font-ui);color:var(--ink2);font-style:normal}
+.odx-lk.pri{background:var(--accent);color:var(--accent-ink,#fff);border-color:transparent}
+.odx-lk.pri i{background:rgba(255,255,255,.22);border-color:transparent}
+.odx-lk.pri small,.odx-lk.pri em{color:inherit;opacity:.85}
+.odx-lk.off{opacity:.6;cursor:default}
+.odx-lk:not(.off):hover{filter:brightness(1.04)}
+.odx-note{font:600 13px var(--font-ui);color:var(--ink2);background:var(--soft);border-radius:14px;padding:11px 14px}
+.odx-note .edit{background:none;border:0;padding:0;color:var(--accent);font:700 13px var(--font-ui);cursor:pointer;text-decoration:underline}
+.odx-sec h3,.odx-ch h3{margin:0;font:800 16px var(--font-head);color:var(--ink)}
+.odx-sec>h3{margin-bottom:10px}
+.odx-stages{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.odx-sc{background:var(--soft);border-radius:20px;padding:14px;position:relative;overflow:hidden;border:1px solid transparent}
+.odx-sc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--sc)}
+.odx-sc.done{border-color:color-mix(in srgb,var(--good) 35%,transparent)}
+.odx-sh{display:flex;align-items:center;gap:9px;padding-left:4px}
+.odx-sd{flex:none;width:11px;height:11px;border-radius:50%;background:var(--sc);box-shadow:0 0 0 4px color-mix(in srgb,var(--sc) 25%,transparent)}
+.odx-sh b{flex:1;min-width:0;font:800 15.5px var(--font-head);color:var(--ink)}
+.odx-sh b small{font:700 12px var(--font-ui);color:var(--ink2)}
+.odx-sn{font:800 17px var(--font-head);color:var(--ink);white-space:nowrap}
+.odx-sn i{font:600 13px var(--font-ui);color:var(--ink2);font-style:normal}
+.odx-sc.done .odx-sn{color:var(--good)}
+.odx-sb{height:9px;border-radius:99px;background:var(--line);margin:11px 0 9px 4px;overflow:hidden}
+.odx-sb i{display:block;height:100%;border-radius:99px;background:var(--sc)}
+.odx-sm{display:flex;flex-wrap:wrap;gap:5px;padding-left:4px}
+.odx-sm span{font:700 11.5px var(--font-ui);padding:4px 9px;border-radius:99px;background:var(--surface,#fff);color:var(--ink2);border:1px solid var(--line)}
+.odx-sm span.pc{color:var(--ink)}
+.odx-sm span.rest{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn);border-color:transparent}
+.odx-sx{font:600 12px var(--font-ui);color:var(--ink2);margin:8px 0 0 4px}
+.odx-sx b{color:var(--ink)}
+.odx-sa{display:flex;flex-direction:column;gap:6px;margin:10px 0 0 4px}
+.odx-sc .btn.sm,.odx-card .btn.sm{height:40px;padding:0 14px;font-size:13px;width:100%;margin:0}
+.odx-dt{margin:10px 0 0 4px}
+.odx-dt summary{cursor:pointer;font:700 12.5px var(--font-ui);color:var(--ink2);list-style:none;display:flex;align-items:center;gap:6px}
+.odx-dt summary::-webkit-details-marker{display:none}
+.odx-dt summary::before{content:"▸";transition:transform .15s}
+.odx-dt[open] summary::before{transform:rotate(90deg)}
+.odx-dt summary em{font-style:normal;background:var(--line);border-radius:99px;padding:1px 8px;color:var(--ink)}
+.odx-dt .ent{display:flex;justify-content:space-between;font:600 13px var(--font-ui);padding:6px 0;border-top:1px dashed var(--line);color:var(--ink)}
+.odx-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;align-items:start}
+.odx-card{background:var(--soft);border-radius:20px;padding:15px}
+.odx-ch{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.odx-mini{border:0;background:var(--surface,#fff);color:var(--accent);font:800 12.5px var(--font-ui);padding:7px 12px;border-radius:99px;cursor:pointer;border:1px solid var(--line)}
+.odx-rl{display:flex;flex-direction:column}
+.odx-rr{display:flex;align-items:center;gap:9px;padding:9px 0;border-top:1px solid var(--line)}
+.odx-rr:first-child{border-top:0}
+.odx-rr b{flex:1;min-width:0;font:700 13.5px var(--font-ui);color:var(--ink);overflow-wrap:anywhere}
+.odx-rr em{font:700 12.5px var(--font-ui);color:var(--ink2);font-style:normal}
+.odx-rr .t{font:800 10.5px var(--font-ui);padding:3px 8px;border-radius:99px;text-transform:uppercase;letter-spacing:.03em}
+.odx-rr .t.made{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.odx-rr .t.buy{background:color-mix(in srgb,var(--warn) 22%,transparent);color:var(--warn)}
+.odx-rr .tot{font:700 12.5px var(--font-ui);color:var(--ink);white-space:nowrap}
+.odx-rr .tot.bad{color:var(--bad)}
+.odx-more{font:700 12px var(--font-ui);color:var(--ink2);padding-top:8px;border-top:1px solid var(--line)}
+.odx-card textarea.fin{width:100%;min-height:86px;resize:vertical}
+.odx-card textarea.fin+.btn{margin-top:8px}
+.odx-bar2{position:sticky;bottom:0;margin:4px -4px -4px;padding:10px 4px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--surface,var(--bg)) 70%,transparent);z-index:3}
+.odx-bar2 .frow{display:flex;flex-wrap:wrap;gap:8px}
+.odx-bar2 .frow .btn{flex:1 1 180px}
+.odx-bar2 .btn.ghost{background:var(--soft);border:1px solid var(--line)}
+@media(max-width:560px){.odx-bar2 .frow{flex-wrap:nowrap;gap:6px}.odx-bar2 .frow .btn{flex:1 1 0;min-width:0;height:48px;padding:0 6px;font-size:12px;line-height:1.15;white-space:normal}.odx-hero{grid-template-columns:110px 1fr;gap:12px;padding:12px}.odx-pt b{font-size:26px}.odx-tt h2{font-size:18px}}
 .ccbox{margin-top:8px;padding:10px;border-radius:14px;background:var(--surface);border:1px dashed var(--line)}
 .ccbox .fin{height:42px;margin:6px 0}
 .ccbox .frow{margin-top:0}
@@ -5490,6 +5588,19 @@ html:root:root:root[data-ui="celsan"] #pu .pvk.avg{background:var(--cs-glassf)!i
 html:root:root:root[data-ui="celsan"] :is(.ohero,.hero) button[aria-pressed="true"]{background:var(--cs-grad);color:#fff;box-shadow:0 6px 18px rgba(var(--cs-glow),.4)}
 html:root:root:root[data-ui="celsan"] .hero::before,html:root:root:root[data-ui="celsan"] .hero::after{background:radial-gradient(circle,rgba(var(--cs-rgb3),.22),transparent 70%)}
 html:root:root:root[data-ui="celsan"] .hero .hi,html:root:root:root[data-ui="celsan"] .hero .plabel,html:root:root:root[data-ui="celsan"] .ohero .oeyebrow{color:var(--ink2)}
+/* Üretim ana sayfa: açık/şeftali temada kategori-müşteri listesi okunaklı olsun (beyaz yazı açık zeminde görünmüyordu) */
+html:root:root:root[data-ui="celsan"][data-gmode="light"] #app #clegend .bk{background:rgba(255,255,255,.62);border:1px solid rgba(var(--cs-rgb2),.16)}
+html:root:root:root[data-ui="celsan"][data-gmode="light"] #app #clegend .bkcat:hover .bk{background:rgba(255,255,255,.9)}
+html:root:root:root[data-ui="celsan"][data-gmode="light"] #app #clegend .bk .nm{color:var(--ink)}
+html:root:root:root[data-ui="celsan"][data-gmode="light"] #app #clegend .bk .sub{color:var(--ink2)}
+html:root:root:root[data-ui="celsan"][data-gmode="light"] #app #clegend .bk .pc b{color:var(--ink)}
+html:root:root:root[data-ui="celsan"][data-gmode="light"] #app #clegend .bk .pc small{color:var(--ink2);opacity:1}
+html:root:root:root[data-ui="celsan"][data-gmode="light"] #app #clegend .bk .chevmini{color:var(--ink2);opacity:.7}
+html:root:root:root[data-ui="celsan"][data-gmode="light"] #app #clegend .bk .bkb{height:8px;background:color-mix(in srgb,var(--ink) 11%,transparent)}
+html:root:root:root[data-ui="celsan"][data-gmode="light"] #app #clegend .bk .bkb i{box-shadow:none}
+html:root:root:root[data-ui="celsan"][data-gmode="light"] #app #clegend .bk .dot{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 26%,transparent)}
+html:root:root:root[data-ui="celsan"][data-gmode="light"] #app #clegend .bk.none{color:var(--ink2)}
+
 html:root:root:root[data-ui="celsan"] .tbtn{background:var(--cs-glassf);border:1px solid var(--cs-bd);color:var(--ink);border-radius:14px}
 html:root:root:root[data-ui="celsan"] .tbtn.hl{background:var(--cs-grad);color:#fff;border-color:transparent}
 html:root:root:root[data-ui="celsan"] .btn{border-radius:16px;font-weight:800}
@@ -6212,6 +6323,32 @@ html.ec-lock,html.ec-lock body{overflow:hidden!important}
 @media(prefers-reduced-motion:reduce){#ecard *{transition:none!important}
 }
 #ecard :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+/* fotoğraf, ürün görseli, son hareket ürünleri */
+.fav{overflow:hidden}
+.fav>img{width:100%;height:100%;object-fit:cover;display:block}
+#ecard .ec-avw{position:relative;flex:none}
+#ecard .ec-av{padding:0;overflow:hidden;cursor:pointer}
+#ecard .ec-av>img,#ecard .ec-pa>img{width:100%;height:100%;object-fit:cover;display:block}
+#ecard .ec-pa{overflow:hidden}
+#ecard .ec-cam{position:absolute;right:-4px;bottom:-4px;width:30px;height:30px;border-radius:99px;background:var(--ac);color:var(--aci);display:inline-flex;align-items:center;justify-content:center;border:3px solid var(--pg)}
+#ecard .ec-rt{display:flex;align-items:center;gap:11px;min-width:0}
+#ecard .ec-pth{width:48px;height:48px;border-radius:13px;object-fit:contain;background:#fff;border:1px solid var(--ln);flex:none;cursor:zoom-in}
+#ecard .ec-pth.ph{display:inline-flex;align-items:center;justify-content:center;background:var(--in2);color:var(--tx2);font-weight:700;font-size:17px;cursor:default}
+#ecard .ec-evb{flex:1;min-width:0}
+#ecard .ec-evp{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+#ecard .ec-ep{display:flex;align-items:center;gap:10px;background:var(--in);border-radius:14px;padding:6px 12px 6px 6px}
+#ecard .ec-ep .ec-pth{width:36px;height:36px;border-radius:10px;font-size:14px}
+#ecard .ec-epn{flex:1;min-width:0;font-weight:600;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ecard .ec-ep b{font-weight:700;font-size:13.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#eclb{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:20px}
+#eclb[hidden]{display:none!important}
+.lb-i{max-width:min(92vw,520px);width:100%;display:flex;flex-direction:column;align-items:center;gap:14px}
+.lb-i img{max-width:100%;max-height:70vh;border-radius:20px;background:#fff;object-fit:contain}
+.lb-b{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.lb-b button{height:42px;padding:0 18px;border-radius:99px;background:rgba(255,255,255,.16);color:#fff;font:inherit;font-weight:600;border:0;cursor:pointer}
+.lb-b button.bad{background:#C4473B}
+#ectoast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;background:#16181f;color:#fff;padding:11px 18px;border-radius:99px;font-size:14px;font-weight:600;line-height:1.2;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:90vw;text-align:center}
+#ectoast[hidden]{display:none!important}
 /*EC-CSS-END*/
 </style>
 </head>
@@ -6270,7 +6407,7 @@ html.ec-lock,html.ec-lock body{overflow:hidden!important}
   <div class="impnote" id="wipenote" hidden></div>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 07.12 21:01</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 07.12 21:18</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -8563,7 +8700,7 @@ html.ec-lock,html.ec-lock body{overflow:hidden!important}
     $("ov").hidden=false;renderSheet();
     if(orders.length)loadProgress(true).then(function(){if(!$("ov").hidden&&sheetMode==="list"&&(addTab==="order"||addTab==="plan")&&document.activeElement!==$("ssearch")){var sc=$("sheet").scrollTop;renderSheet();$("sheet").scrollTop=sc}});
   }
-  function closeSheet(){$("ov").hidden=true; shipAskOid=null; shipDateOid=null; msSub="month"; msRet=""; prDraft=null; if(typeof MP!=="undefined"&&MP)MP.pick=false; try{if(typeof puWatch==="function"&&$("pu")&&!$("pu").hidden){puWatch(); puRender()}}catch(e){}}
+  function closeSheet(){$("ov").hidden=true; odBackOid=""; shipAskOid=null; shipDateOid=null; msSub="month"; msRet=""; prDraft=null; if(typeof MP!=="undefined"&&MP)MP.pick=false; try{if(typeof puWatch==="function"&&$("pu")&&!$("pu").hidden){puWatch(); puRender()}}catch(e){}}
   // Alt sayfadan geri dönünce üst sayfa kaldığı yerden açılsın (ör. reçete kartı → malzeme seç → geri: en başa atmasın)
   var shStack=[], shPos={};
   var pvWant=null, ordStatWant=null, ordSort="auto"; try{ordSort=localStorage.getItem("ud_osort")||"auto"}catch(e){}
@@ -8596,53 +8733,7 @@ html.ec-lock,html.ec-lock body{overflow:hidden!important}
       var od=orders.filter(function(x){return x.id===curOid})[0];
       if(!od){html='<div class="empty">Sipariş bulunamadı.</div>'}
       else{
-        html+='<div class="shead"><div><h2 id="sh-title">'+esc(oTi(od))+'</h2><small>'+esc(od.cust||"Müşteri yok")+' · '+esc(ORDER_CATS[od.cat]||"")+' · sipariş '+nf.format(od.qty)+' adet</small></div><button class="btn" id="odclose">Kapat</button></div>';
-        var otot=orderTotal(od), ocomp=isComplete(od);
-        var im0=imgCache[od.id]||od.th;
-        if(im0)html+='<img class="oimg" id="odimg" alt="" src="'+im0+'">';
-        html+='<div class="otot"><div><small>Sipariş tutarı</small><b>'+(otot?money(otot)+' ₺':'—')+'</b></div><div><small>Birim fiyat</small><b>'+(od.up?money(od.up)+' ₺':'—')+'</b></div>'+(od.shipped&&shQty(od)!==od.qty?'<div><small>Gönderilen tutar ('+nf.format(shQty(od))+' adet)</small><b>'+(shTotal(od)?money(shTotal(od))+' ₺':'—')+'</b></div>':'')+'</div>';
-        if(od.od||od.dd)html+='<div class="odates">'+(od.od?'<span>Sipariş '+fmtD(od.od)+'</span>':'')+dueChip(od,ocomp)+'</div>';
-        var mcit=catItemByCode(od.code);
-        html+='<button type="button" class="btn ghost" data-techcode="'+esc(od.code)+'" style="width:100%;margin:8px 0">📐 Teknik resim</button>';
-        if(mcit&&mcit.rec&&mcit.rec.length){
-          html+='<div class="dst" style="--sc:#0F8B8D"><div class="h"><b>Reçete (malzeme ihtiyacı)</b></div>'+
-            mcit.rec.map(function(r){
-              var mm=materials.filter(function(x){return x.id===r.m})[0];
-              var mname=mm?mm.name:"(silinmiş malzeme)";
-              var tot=r.q*od.qty, stock=mm?(+mm.stock||0):null, short=stock!==null&&stock<tot;
-              return '<div class="ent"><span>'+esc(mname)+' ×'+r.q+'</span><span'+(short?' style="color:#E0506A;font-weight:700"':'')+'>'+nf.format(tot)+' adet gerekli'+(stock!==null?' · stok '+nf.format(stock):'')+'</span></div>';
-            }).join("")+'</div>';
-        }
-        html+='<div class="dst" style="--sc:#8460E6"><div class="h"><b>Not</b></div><textarea class="fin" id="odnote" rows="2" placeholder="Bu sipariş için not ekle…" style="margin-top:8px">'+esc(od.not||"")+'</textarea><button type="button" class="btn ghost sm" id="odnotesave" data-oid="'+od.id+'" style="margin-top:8px">Notu kaydet</button></div>';
-        if(IS_RZ&&od.cn)html+='<div class="note" style="margin:6px 0">CNC işleme: <b>'+(od.cn==="oa"?"Ön + Arka işleme":od.cn==="o"?"Sadece ön işleme":"Sadece arka işleme")+'</b></div>';
-        html+=cpDetailHtml(od)+zsDetailHtml(od);
-        SORD.forEach(function(i){
-          var sg=STAGES[i];
-          if(!(od.st||[])[i])return;
-          var nd=od.qty*muOf(od,i), mu=muOf(od,i), dn=doneOf(od.id,sg.sec), pc=nd?Math.round(dn.q/nd*100):0, so=SECTIONS.filter(function(x){return x.id===sg.sec})[0];
-          var ents=dn.e.slice().sort(function(a,b){return a.d<b.d?1:-1});
-          var open=ccOpen&&ccOpen.scope==="stage"&&ccOpen.oid===od.id&&ccOpen.i===i;
-          var clz=stClosed(od,i), fin=dn.q>=nd||clz;
-          html+='<div class="dst'+(fin?' done':'')+'" style="--sc:'+so.h1+'"><div class="h"><b>'+sg.name+(mu>1?' <small style="font:700 12px var(--font-ui);color:var(--ink2)">×'+mu+'</small>':'')+(i===5&&od.kp?' <small style="font:700 12px var(--font-ui);color:var(--ink2)">· '+esc(od.kp)+'</small>':'')+'</b><span class="n">'+(fin?'✓ ':'')+nf.format(dn.q)+' / '+nf.format(nd)+'</span></div>'+
-            '<div class="bar2"><i style="width:'+Math.min(100,pc)+'%"></i></div>'+
-            (opSplit(sg.sec,od)?'<div class="opboth">Ön işleme <b>'+nf.format(Math.min(dn.qo,nd))+'</b> / '+nf.format(nd)+' · Kanal işleme <b>'+nf.format(Math.min(dn.qk,nd))+'</b> / '+nf.format(nd)+'</div>':'')+
-            ((IS_RZ&&sg.sec==="cncg"&&dn.s&&(dn.s.o||dn.s.a))?'<div class="m">Ön işleme '+nf.format(dn.s.o||0)+' · Arka işleme '+nf.format(dn.s.a||0)+'</div>':'')+
-            '<div class="m">%'+pc+(clz&&dn.q<nd?' · ✓ Tamamlandı ('+nf.format(dn.q)+' adette)':' tamamlandı')+(dn.q?' · ciro '+money(dn.r)+' ₺ · ort. '+money(dn.r/dn.q)+' ₺':'')+(!fin?' · kalan '+nf.format(nd-dn.q):'')+'</div>'+
-            (!fin?('<button type="button" class="btn ghost sm" data-ccopen="stage" data-ci="'+i+'" data-oid="'+od.id+'">✓ Kalan '+nf.format(nd-dn.q)+' adedi tamamlandı say</button>'+
-              (dn.q>0?'<button type="button" class="btn ghost sm" data-clstage="'+i+'" data-oid="'+od.id+'" style="margin-left:6px">✓ Bu adette tamamla ('+nf.format(dn.q)+')</button>':'')+
-              (open?'<div class="ccbox"><label class="fl">Hangi tarihe (haftaya/aya) eklensin?</label><input class="fin" type="date" id="ccdate" value="'+(ccDate||todayIso)+'"><div class="frow"><button type="button" class="btn" id="ccyes">Ekle</button><button type="button" class="btn ghost" id="ccno">Vazgeç</button></div></div>':'')):'')+
-            (clz?'<button type="button" class="btn ghost sm" data-clundo="'+i+'" data-oid="'+od.id+'">↺ Tamamlamayı geri al</button>':'')+
-            (ents.length?'<details><summary>Günlük girişler ('+ents.length+')</summary>'+ents.map(function(e){var pp=e.d.split("-");return '<div class="ent"><span>'+(+pp[2])+' '+AY[+pp[1]-1]+' '+pp[0]+(e.sd?' · '+opName(e.sd):(opSplit(sg.sec,od)?' · eski kayıt':''))+'</span><span>'+nf.format(e.q)+' adet</span></div>'}).join("")+'</details>':'')+'</div>';
-        });
-        var openOrder=ccOpen&&ccOpen.scope==="order"&&ccOpen.oid===od.id;
-        html+='<div class="frow">'+(ocomp?'':'<button class="btn" data-ccopen="order" data-oid="'+od.id+'">✓ Tamamlandı olarak işaretle</button>')+
-          (od.shipped?'':'<button class="btn ghost" id="odship" data-oid="'+od.id+'">📦 Gönderildi olarak işaretle</button>')+
-          '<button class="btn ghost" id="odedit">Siparişi düzenle</button></div>'+
-          (shipAskOid===od.id&&!od.shipped?'<div class="ccbox"><label class="fl" for="shipq">Kaç adet gönderildi?</label><input class="fin" type="number" inputmode="numeric" min="1" id="shipq" value="'+od.qty+'"><div class="note" style="margin:6px 0 0">Sipariş adedi: '+nf.format(od.qty)+'</div><div class="frow" style="margin-top:8px"><button type="button" class="btn" id="shipyes" data-oid="'+od.id+'">Gönderildi</button><button type="button" class="btn ghost" id="shipno">Vazgeç</button></div></div>':'')+
-          (od.shipped?'<div class="note">📦 Gönderildi'+(od.shipQty>0?' · '+nf.format(od.shipQty)+(od.shipQty!==od.qty?' / '+nf.format(od.qty):'')+' adet':'')+(od.shipDate?(' · '+fmtD(od.shipDate)):'')+' — <button type="button" class="edit" id="odshipdate" data-oid="'+od.id+'">tarihi değiştir</button> · <button type="button" class="edit" id="odunship" data-oid="'+od.id+'">geri al</button></div>':'')+
-          (shipDateOid===od.id&&od.shipped?'<div class="ccbox"><label class="fl" for="shipdt">Gönderim tarihi</label><input class="fin" type="date" id="shipdt" value="'+(od.shipDate||todayIso)+'"><div class="note" style="margin:6px 0 0">Gönderilen tutar, seçtiğin tarihin ayına yazılır.</div><div class="frow" style="margin-top:8px"><button type="button" class="btn" id="shipdtyes" data-oid="'+od.id+'">Tarihi kaydet</button><button type="button" class="btn ghost" id="shipdtno">Vazgeç</button></div></div>':'')+
-          (openOrder?'<div class="ccbox"><label class="fl">Kalan tüm bölümler hangi tarihe (haftaya/aya) eklensin?</label><input class="fin" type="date" id="ccdate" value="'+(ccDate||todayIso)+'"><div class="frow"><button type="button" class="btn" id="ccyes">Ekle</button><button type="button" class="btn ghost" id="ccno">Vazgeç</button></div></div>':'')+
-          (ocomp?'<div class="note">Bu sipariş tüm bölümlerde girilen üretim sayılarıyla tamamlandı.</div>':'<div class="note">Tamamlandı işaretlersen, kalan adetler seçtiğin tarihte normal üretim girişi gibi eklenir ve o haftanın/ayın adet ve ciro toplamlarına yansır.</div>');
+        html+=odxHtml(od);
         if(!imgCache[od.id]&&od.th){var oid0=od.id; loadFullImg(oid0,function(u){var e=$("odimg"); if(e&&curOid===oid0&&sheetMode==="odetail")e.src=u})}
       }
     }else if(sheetMode==="oform"){
@@ -9306,6 +9397,7 @@ html.ec-lock,html.ec-lock body{overflow:hidden!important}
   });
   $("sheet").addEventListener("click",function(e){
     var t=e.target.closest("button"); if(!t)return;
+    if(t.dataset.odrec!==undefined){var rp0=odxProdOf(t.dataset.odrec); if(rp0){odBackOid=curOid; prViewId=rp0.id; prVW=null; sheetMode="prview"; renderSheet(); $("sheet").scrollTop=0} return}
     if(t.dataset.techcode!==undefined){techOpen(t.dataset.techcode,sheetMode==="odetail"?"odetail":"list"); return}
     if(sheetMode==="tech"){
       var tk0=techKey(techCode), tmeta=techMeta[tk0]||{};
@@ -16442,7 +16534,7 @@ html.ec-lock,html.ec-lock body{overflow:hidden!important}
   function puEmpCard(e,iso){
     var rows=puRowsOf(e.id,iso), A=puAgg(rows), sb=subOf(e.sub), dr=[sb?subLabel(sb):e.dept,e.role].filter(Boolean).join(" · ");
     var open=puOpen[e.id]===undefined?rows.length>0:puOpen[e.id];
-    return '<div class="pue'+(open?' open':'')+'" data-pue="'+e.id+'"><button type="button" class="puh" data-puop="'+e.id+'"><span class="fav" style="--c:'+stfColor(e)+'">'+esc(stfInit(e.name))+'</span><span class="ftx"><b>'+esc(e.name)+'</b><small>'+esc(dr||"Bölüm atanmadı")+'</small></span>'+
+    return '<div class="pue'+(open?' open':'')+'" data-pue="'+e.id+'"><button type="button" class="puh" data-puop="'+e.id+'"><span class="fav" style="--c:'+stfColor(e)+'">'+stfAvIn(e)+'</span><span class="ftx"><b>'+esc(e.name)+'</b><small>'+esc(dr||"Bölüm atanmadı")+'</small></span>'+
       '<span class="pusum">'+(A.n?'<small>'+nf.format(Math.round(A.q))+' / '+nf.format(Math.round(A.tgt))+'</small>':(rows.length?'<small>'+rows.length+' satır · eksik</small>':'<small>giriş yok</small>'))+puPill(A.c,A.pct)+'</span><i class="puchev">›</i></button>'+
       (open?'<div class="pub">'+(rows.length?rows.map(puRowHtml).join(""):'<div class="puempty">Bu gün için satır yok.</div>')+
         '<div class="pubtn"><button type="button" class="btn" data-puadd="'+e.id+'">+ Satır ekle</button><button type="button" class="btn ghost" data-puempdet="'+e.id+'">📅 Takvim / Geçmiş</button></div></div>':'')+'</div>';
@@ -16475,7 +16567,7 @@ html.ec-lock,html.ec-lock body{overflow:hidden!important}
     var rows=puRowsOf(e.id,iso), A=puAgg(rows), sb=subOf(e.sub), dr=[sb?subLabel(sb):e.dept,e.role].filter(Boolean).join(" · ");
     var open=puOpen[e.id]===undefined?rows.length>0:puOpen[e.id], w=A.tgt>0?Math.min(100,A.q/A.tgt*100):0;
     var sub=A.n?nf.format(Math.round(A.q))+' / '+nf.format(Math.round(A.tgt))+' adet':(rows.length?rows.length+' satır · eksik bilgi':'Bu gün giriş yok');
-    return '<div class="pvcard '+(A.c||"n")+(open?' open':'')+'" data-pue="'+e.id+'"><button type="button" class="pvch" data-puop="'+e.id+'"><span class="fav" style="--c:'+stfColor(e)+'">'+esc(stfInit(e.name))+'</span>'+
+    return '<div class="pvcard '+(A.c||"n")+(open?' open':'')+'" data-pue="'+e.id+'"><button type="button" class="pvch" data-puop="'+e.id+'"><span class="fav" style="--c:'+stfColor(e)+'">'+stfAvIn(e)+'</span>'+
       '<span class="ftx"><b>'+esc(e.name)+'</b><small>'+esc(dr||"Bölüm atanmadı")+'</small></span>'+pvRing(A.c,A.pct)+'<i class="puchev">›</i></button>'+
       '<div class="pvcs"><div class="pvbar"><i style="width:'+w+'%"></i></div><small>'+sub+'</small></div>'+
       (open?'<div class="pvcb">'+(rows.length?rows.map(puRowHtml).join(""):'<div class="puempty">Bu gün için satır yok.</div>')+'<div class="pubtn"><button type="button" class="btn" data-puadd="'+e.id+'">+ Satır ekle</button><button type="button" class="btn ghost" data-puempdet="'+e.id+'">📅 Takvim / Geçmiş</button></div></div>':'')+'</div>';
@@ -16516,7 +16608,7 @@ html.ec-lock,html.ec-lock body{overflow:hidden!important}
         return '<button type="button" class="pvd '+(A.c||"inc")+we+'" data-pugo="'+iso+'" data-puemp="'+s.e.id+'" title="'+esc(s.e.name)+' · '+(+iso.slice(8))+' '+AY[+a[1]-1]+(A.c?' · '+puPctTxt(A.pct):' · eksik veri')+'">'+(A.c?Math.floor(A.pct+1e-9):'!')+'</button>';
       }).join("");
       var cn=['g','y','o','r'].map(function(k){return '<span class="pucn" style="--pc:'+PU_COL[k]+'"><b>'+s[k]+'</b></span>'}).join("");
-      return '<div class="pvmr" style="'+cols+'"><button type="button" class="pvmn" data-puempdet="'+s.e.id+'"><span class="fav" style="--c:'+stfColor(s.e)+'">'+esc(stfInit(s.e.name))+'</span><span class="ftx"><b>'+esc(s.e.name)+'</b><small>'+(s.n?s.n+' gün veri'+(s.inc?' · '+s.inc+' eksik':''):(s.inc?s.inc+' gün eksik veri':'bu ay veri yok'))+'</small></span></button>'+cells+
+      return '<div class="pvmr" style="'+cols+'"><button type="button" class="pvmn" data-puempdet="'+s.e.id+'"><span class="fav" style="--c:'+stfColor(s.e)+'">'+stfAvIn(s.e)+'</span><span class="ftx"><b>'+esc(s.e.name)+'</b><small>'+(s.n?s.n+' gün veri'+(s.inc?' · '+s.inc+' eksik':''):(s.inc?s.inc+' gün eksik veri':'bu ay veri yok'))+'</small></span></button>'+cells+
         '<div class="pvms">'+cn+'<span class="puavg pvavg">'+(s.pct===null?'—':'%'+Math.floor(s.pct+1e-9))+'</span></div></div>';
     }).join("");
     var sortSel='<select class="fin pvsort" id="pusort" aria-label="Sırala"><option value="name"'+(puSort==="name"?' selected':'')+'>İsme göre</option><option value="red"'+(puSort==="red"?' selected':'')+'>Kırmızı gün çok olan önce</option><option value="green"'+(puSort==="green"?' selected':'')+'>Yeşil gün çok olan önce</option><option value="pct"'+(puSort==="pct"?' selected':'')+'>Ortalaması düşük olan önce</option></select>';
@@ -17744,7 +17836,7 @@ html.ec-lock,html.ec-lock body{overflow:hidden!important}
       pfHtml='<span class="stfpill'+(ok?' on':'')+'" style="margin-top:6px;display:inline-block">Bugün '+nf.format(Math.round(pf.mins))+' dk · %'+Math.round(pf.mins/SHIFT_MIN*100)+'</span>';
     }
     var S=stpuStats[e.id]||puEmpMonth(e.id,stpuMk);
-    return '<div class="fcard ecard" style="--c:'+stfColor(e)+'"><button type="button" class="fgo" data-empdet="'+e.id+'"><div class="fav">'+esc(stfInit(e.name))+'</div>'+
+    return '<div class="fcard ecard" style="--c:'+stfColor(e)+'"><button type="button" class="fgo" data-empdet="'+e.id+'"><div class="fav">'+stfAvIn(e)+'</div>'+
       '<div class="ftx"><b>'+esc(e.name)+'</b><small>'+esc(dr||"Bölüm atanmadı")+'</small>'+
       (e.nat?'<div class="stfchips"><span class="stfnat'+(EMP_NATS.indexOf(e.nat)>0||e.nat!=="Türk"?' fo':'')+'">'+esc(e.nat)+'</span></div>':'')+(chips.length?'<div class="stfchips">'+chips.slice(0,4).map(function(c){return '<span>'+esc(c)+'</span>'}).join("")+(chips.length>4?'<span>+'+(chips.length-4)+'</span>':'')+'</div>':'')+pfHtml+'</div>'+
       empPuBox(S,stpuMk)+
@@ -18070,7 +18162,7 @@ html.ec-lock,html.ec-lock body{overflow:hidden!important}
     var sb=subOf(e.sub), pf=empPerf[e.id];
     var row=function(k,v){return '<div class="mdrow"><span>'+k+'</span><b>'+(v?esc(v):"—")+'</b></div>'};
     var macs=(e.machines||[]).map(machineNameOf).filter(Boolean), secs=(e.secs||[]).map(secNameOf);
-    return '<div class="shead"><div class="edhead"><div class="fav" style="--c:'+stfColor(e)+'">'+esc(stfInit(e.name))+'</div><div><h2 id="sh-title">'+esc(e.name)+'</h2><small>'+esc([e.role,sb?subLabel(sb):e.dept].filter(Boolean).join(" · ")||"Bölüm atanmadı")+'</small></div></div></div>'+
+    return '<div class="shead"><div class="edhead"><div class="fav" style="--c:'+stfColor(e)+'">'+stfAvIn(e)+'</div><div><h2 id="sh-title">'+esc(e.name)+'</h2><small>'+esc([e.role,sb?subLabel(sb):e.dept].filter(Boolean).join(" · ")||"Bölüm atanmadı")+'</small></div></div></div>'+
       '<div class="form">'+
       empPuHtml(e)+empMsHtml(e)+
       '<div class="edsec">Bilgiler</div>'+
@@ -18086,6 +18178,7 @@ html.ec-lock,html.ec-lock body{overflow:hidden!important}
   var ecId=null, ecTab="ozet", ecOpen=false, ecCkDay="", ecPickOpen=false, ecQ="", ecAllTl=false, msCk={};
   var EC_P={
     ozet:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
+    cam:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/>',
     pu:'<path d="M22 7l-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>',
     ms:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
     kiy:'<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>',
@@ -18156,6 +18249,19 @@ html.ec-lock,html.ec-lock body{overflow:hidden!important}
   function ecPill(c,p){return '<span class="ec-pp '+(c||"n")+'">'+(c?puPctTxt(p):"—")+'</span>'}
   function ecColOf(c){return c?PU_COL[c]:"#9AA7A0"}
   /* ---- üst şerit ---- */
+  /* ---- fotoğraflar ---- */
+  function ecPhoto(e){return e&&typeof e.photo==="string"&&e.photo.indexOf("data:image")===0?e.photo:""}
+  function stfAvIn(e){var p=ecPhoto(e); return p?'<img alt="" src="'+p+'">':esc(stfInit(e&&e.name))}
+  function ecProdImg(r){try{if(r&&r.code&&(!r.div||r.div===window.__DIV))return codeThumb(r.code)||""}catch(er){} return ""}
+  function ecPth(img,name){return img?'<img class="ec-pth" data-ecimg alt="" src="'+img+'">':'<span class="ec-pth ph">'+esc(String(name||"?").trim().charAt(0).toLocaleUpperCase("tr"))+'</span>'}
+  function ecShrink(file,cb){
+    var url=URL.createObjectURL(file), im=new Image();
+    im.onload=function(){try{var w=im.naturalWidth,h=im.naturalHeight,sq=Math.min(w,h),c=document.createElement("canvas"); c.width=c.height=256; c.getContext("2d").drawImage(im,(w-sq)/2,(h-sq)/2,sq,sq,0,0,256,256); URL.revokeObjectURL(url); cb(c.toDataURL("image/jpeg",.78))}catch(er){cb("")}};
+    im.onerror=function(){URL.revokeObjectURL(url); cb("")};
+    im.src=url;
+  }
+  var ecToastT=0;
+  function ecToast(t){var el=$("ectoast"); if(!el)return; el.textContent=t; el.hidden=false; clearTimeout(ecToastT); ecToastT=setTimeout(function(){el.hidden=true},3200)}
   function ecTopHtml(e){
     var tabs=EC_TABS.map(function(t){return '<button type="button" class="ec-tab'+(ecTab===t[0]?' on':'')+'" data-ectab="'+t[0]+'">'+ecI(t[0],15)+'<span>'+t[1]+'</span></button>'}).join("");
     var pick='';
@@ -18170,7 +18276,7 @@ html.ec-lock,html.ec-lock body{overflow:hidden!important}
   }
   function ecPickList(list){
     if(!list.length)return '<div class="ec-pn">Bulunamadı</div>';
-    return list.slice(0,60).map(function(x){var sb=subOf(x.sub); return '<button type="button" class="ec-pi'+(x.id===ecId?' on':'')+'" data-ecsw="'+x.id+'"><span class="ec-pa" style="--c:'+ecCol(x)+'">'+esc(stfInit(x.name))+'</span><span><b>'+esc(x.name)+'</b><small>'+esc((sb?subLabel(sb):x.dept)||"Bölüm yok")+'</small></span></button>'}).join("")+(list.length>60?'<div class="ec-pn">Aramayı daralt ('+list.length+' kişi)</div>':'');
+    return list.slice(0,60).map(function(x){var sb=subOf(x.sub); return '<button type="button" class="ec-pi'+(x.id===ecId?' on':'')+'" data-ecsw="'+x.id+'"><span class="ec-pa" style="--c:'+ecCol(x)+'">'+stfAvIn(x)+'</span><span><b>'+esc(x.name)+'</b><small>'+esc((sb?subLabel(sb):x.dept)||"Bölüm yok")+'</small></span></button>'}).join("")+(list.length>60?'<div class="ec-pn">Aramayı daralt ('+list.length+' kişi)</div>':'');
   }
   /* ---- profil + gösterge satırı ---- */
   function ecProfHtml(e){
@@ -18185,7 +18291,7 @@ html.ec-lock,html.ec-lock body{overflow:hidden!important}
       ['Temizlik · kıyafet',K.m+' · '+K.k,'',K.bad?K.bad+' gün eksik':(K.n?'tamam':'kayıt yok'),K.bad?'s-bad':(K.n?'s-ok':'s-mute')],
       ['Kıyafet teslimi',ecKitStat(e)+'/'+EC_KIT.length,'',ecKitStat(e)===EC_KIT.length?'tamamı verildi':(EC_KIT.length-ecKitStat(e))+' eksik',ecKitStat(e)===EC_KIT.length?'s-ok':'s-warn']
     ];
-    return '<section class="ec-prof"><div class="ec-id"><div class="ec-av" style="--c:'+ecCol(e)+'">'+esc(stfInit(e.name))+'</div>'+
+    return '<section class="ec-prof"><div class="ec-id"><div class="ec-avw"><button type="button" class="ec-av" data-ecav style="--c:'+ecCol(e)+'" aria-label="Fotoğraf">'+stfAvIn(e)+'</button><button type="button" class="ec-cam" data-ecphoto aria-label="Fotoğraf ekle">'+ecI("cam",14)+'</button></div>'+
       '<div class="ec-idt"><small>'+(age!==null?age+' yaşında':'Eleman')+(ten?' · '+ten+' çalışıyor':'')+'</small><h1>'+esc(e.name)+'</h1><div class="ec-chips">'+chips+'</div></div></div>'+
       '<div class="ec-kpis">'+kp.map(function(x){return '<div class="ec-kp"><small>'+x[0]+'</small><b>'+x[1]+(x[2]?'<i>'+x[2]+'</i>':'')+'</b><em class="'+x[4]+'"><u></u>'+x[3]+'</em></div>'}).join("")+'</div></section>';
   }
@@ -18238,7 +18344,7 @@ html.ec-lock,html.ec-lock body{overflow:hidden!important}
   function ecRowHtml(r){
     var c=puCalc(r), mac=r.mac?machineNameOf(r.mac):"", why=c.st==="saat"?"saat girilmemiş":c.st==="sure"?"operasyon süresi yok":c.st==="adet"?"adet girilmemiş":"";
     var pc=c.c||"", w=c.pct===null?0:Math.min(100,c.pct);
-    return '<div class="ec-row"><div class="ec-r1"><div><b>'+esc(cvTi(r.code,r.div||window.__DIV)||r.code||"—")+'</b><small>'+esc(puSecName(r.div,r.sec))+(mac?' · '+esc(mac):'')+'</small></div>'+ecPill(pc,c.pct)+'</div>'+
+    return '<div class="ec-row"><div class="ec-r1"><div class="ec-rt">'+ecPth(ecProdImg(r),cvTi(r.code,r.div||window.__DIV)||r.code)+'<div><b>'+esc(cvTi(r.code,r.div||window.__DIV)||r.code||"—")+'</b><small>'+esc(puSecName(r.div,r.sec))+(mac?' · '+esc(mac):'')+'</small></div></div>'+ecPill(pc,c.pct)+'</div>'+
       '<div class="ec-pb"><i style="width:'+w+'%;background:'+ecColOf(pc)+'"></i></div>'+
       '<div class="ec-r2">'+(r.a&&r.b?'<span>'+esc(r.a)+'–'+esc(r.b)+'</span>':'')+(c.net?'<span>net '+wkFmt(c.net)+'</span>':'')+(c.tgt>0?'<span>hedef <b>'+nf.format(Math.round(c.tgt))+'</b></span>':'')+'<span>yapılan <b>'+(c.q===null?'—':nf.format(c.q))+'</b></span>'+(why?'<span class="bad">'+why+'</span>':'')+'</div></div>';
   }
@@ -18334,7 +18440,7 @@ html.ec-lock,html.ec-lock body{overflow:hidden!important}
     var mk=stpuMk, t=isoToday(), ev=[];
     puDaysOf(mk).forEach(function(iso){
       if(iso>t)return; var dd=iso.slice(8), A=S.days[iso], m=(msDocs[e.id]||{})[dd], c=ecCkOf(e.id,iso);
-      if(A||(m&&m.s)||c)ev.push({iso:iso,A:A,m:m,c:c});
+      if(A||(m&&m.s)||c)ev.push({iso:iso,A:A,m:m,c:c,rows:A?puRowsOf(e.id,iso):[]});
     });
     ev.reverse(); var all=ecAllTl, list=all?ev:ev.slice(0,6);
     if(!ev.length)return '<div class="ec-none">Bu ay henüz hareket yok.</div>';
@@ -18343,7 +18449,9 @@ html.ec-lock,html.ec-lock body{overflow:hidden!important}
       if(x.A)chips+=x.A.c?ecPill(x.A.c,x.A.pct):'<span class="ec-pp n">eksik</span>';
       if(st)chips+='<span class="ec-ms" style="--c:'+st.c+'"><i></i>'+esc(st.n)+'</span>';
       if(x.c){if(x.c.m!==undefined)chips+='<span class="ec-cm '+(x.c.m===1?'ok':'bad')+'">'+ecI(x.c.m===1?"ok":"x",12)+'Temizlik</span>'; if(x.c.k!==undefined)chips+='<span class="ec-cm '+(x.c.k===1?'ok':'bad')+'">'+ecI(x.c.k===1?"ok":"x",12)+'Kıyafet</span>'}
-      return '<div class="ec-ev'+(x.iso===t?' td':'')+'"><i class="ec-nd">'+ecI(x.A?"pu":(st?"ms":"ck"),13)+'</i><div><b>'+ecDayTxt(x.iso)+(x.iso===t?' <em>Bugün</em>':'')+'</b><div class="ec-evc">'+chips+'</div></div></div>';
+      var pm={}, po=[]; (x.rows||[]).forEach(function(r){var k=(r.div||"")+"|"+(r.code||""); if(!pm[k]){pm[k]={r:r,q:null}; po.push(pm[k])} var cq=puCalc(r).q; if(cq!==null&&cq!==undefined)pm[k].q=(pm[k].q||0)+cq});
+      var prods=po.length?'<div class="ec-evp">'+po.map(function(g){var nm=cvTi(g.r.code,g.r.div||window.__DIV)||g.r.code||"—"; return '<div class="ec-ep">'+ecPth(ecProdImg(g.r),nm)+'<span class="ec-epn">'+esc(nm)+'</span><b>'+(g.q===null?'adet yok':nf.format(g.q)+' adet')+'</b></div>'}).join("")+'</div>':'';
+      return '<div class="ec-ev'+(x.iso===t?' td':'')+'"><i class="ec-nd">'+ecI(x.A?"pu":(st?"ms":"ck"),13)+'</i><div class="ec-evb"><b>'+ecDayTxt(x.iso)+(x.iso===t?' <em>Bugün</em>':'')+'</b><div class="ec-evc">'+chips+'</div>'+prods+'</div></div>';
     }).join("")+'</div>'+(ev.length>6?'<button type="button" class="ec-more" data-ectl="1">'+(all?'Daha az göster':'Tümünü göster ('+ev.length+')')+'</button>':'');
   }
   function ecOzetHtml(e){
@@ -18367,11 +18475,35 @@ html.ec-lock,html.ec-lock body{overflow:hidden!important}
     box.scrollTop=keep;
   }
   (function ecInit(){
+    var fin=document.createElement("input"); fin.type="file"; fin.accept="image/*"; fin.hidden=true; fin.id="ecfile"; document.body.appendChild(fin);
+    var lb=document.createElement("div"); lb.id="eclb"; lb.className="nocap"; lb.hidden=true; document.body.appendChild(lb);
+    var tst=document.createElement("div"); tst.id="ectoast"; tst.className="nocap"; tst.hidden=true; tst.setAttribute("role","status"); document.body.appendChild(tst);
+    function lbShow(src,own){
+      lb.innerHTML='<div class="lb-i"><img alt="" src="'+src+'">'+(own?'<div class="lb-b"><button type="button" data-lb="change">Değiştir</button><button type="button" data-lb="del" class="bad">Kaldır</button><button type="button" data-lb="x">Kapat</button></div>':'<div class="lb-b"><button type="button" data-lb="x">Kapat</button></div>')+'</div>'; lb.hidden=false;
+    }
+    lb.addEventListener("click",function(ev){
+      var b=ev.target.closest("[data-lb]"), k=b?b.dataset.lb:"x";
+      if(k==="x"){lb.hidden=true; return}
+      if(k==="change"){lb.hidden=true; fin.value=""; fin.click(); return}
+      if(k==="del"){var e=ecEmp(); lb.hidden=true; if(!e)return; e.photo=""; if(db)db.doc("employees/"+e.id).set({photo:""},{merge:true}).catch(function(){ecToast("Fotoğraf silinemedi")}); ecRender()}
+    });
+    fin.addEventListener("change",function(){
+      var f=fin.files&&fin.files[0], e=ecEmp(); if(!f||!e)return; var id=e.id;
+      ecShrink(f,function(d){
+        if(!d){ecToast("Fotoğraf okunamadı, başka bir fotoğraf dene"); return}
+        var e2=employees.filter(function(x){return x.id===id})[0]; if(e2)e2.photo=d;
+        if(db)db.doc("employees/"+id).set({photo:d},{merge:true}).then(function(){ecToast("Fotoğraf kaydedildi")}).catch(function(){ecToast("Fotoğraf kaydedilemedi (yetki/bağlantı)")}); else ecToast("Bağlantı yok, fotoğraf kaydedilemedi");
+        ecRender();
+      });
+    });
     var box=document.createElement("div"); box.id="ecard"; box.className="nocap"; box.hidden=true; box.setAttribute("role","dialog"); box.setAttribute("aria-label","Eleman kartı"); document.body.appendChild(box);
     box.addEventListener("click",function(ev){
-      var t=ev.target.closest("[data-ecclose],[data-ectab],[data-ecpick],[data-ecsw],[data-ecedit],[data-ecmk],[data-ecd],[data-ecmd],[data-eckd],[data-eckset],[data-eckit],[data-ecpugo],[data-ecmsgo],[data-ectl]"); if(!t){if(ecPickOpen&&!ev.target.closest(".ec-pick")){ecPickOpen=false; ecRender()} return}
+      var t=ev.target.closest("[data-ecclose],[data-ectab],[data-ecpick],[data-ecsw],[data-ecedit],[data-ecmk],[data-ecd],[data-ecmd],[data-eckd],[data-eckset],[data-eckit],[data-ecpugo],[data-ecmsgo],[data-ectl],[data-ecav],[data-ecphoto],[data-ecimg]"); if(!t){if(ecPickOpen&&!ev.target.closest(".ec-pick")){ecPickOpen=false; ecRender()} return}
       var d=t.dataset, e=ecEmp();
       if(d.ecclose!==undefined){ecClose(); return}
+      if(d.ecimg!==undefined){lbShow(t.src,false); return}
+      if(d.ecphoto!==undefined){fin.value=""; fin.click(); return}
+      if(d.ecav!==undefined&&e){var ph=ecPhoto(e); if(ph)lbShow(ph,true); else{fin.value=""; fin.click()} return}
       if(d.ectab){ecTab=d.ectab; ecPickOpen=false; box.scrollTop=0; ecRender(); return}
       if(d.ecpick!==undefined){ecPickOpen=!ecPickOpen; ecRender(); if(ecPickOpen){var q=$("ecq"); if(q)q.focus()} return}
       if(d.ecsw){ecId=d.ecsw; empDetId=d.ecsw; ecPickOpen=false; stDay=""; edMsDay=""; ecCkDay=""; box.scrollTop=0; ecRender(); return}
@@ -18823,7 +18955,7 @@ html.ec-lock,html.ec-lock body{overflow:hidden!important}
     $("stfsum").innerHTML='<div data-msdept="all" role="button" tabindex="0"><b>'+fmtHM(totM)+'</b><small>Toplam mesai ›</small></div><div data-msdept="who" role="button" tabindex="0"><b>'+who+'</b><small>Mesai yapan ›</small></div><div data-msdept="abs" role="button" tabindex="0"><b style="color:'+(absD?'#E35050':'inherit')+'">'+absD+'</b><small>Gelmedi (gün)'+(totD?' · −'+fmtHM(totD):'')+' ›</small></div>';
     var dedBar=totD?'<div class="msded" style="margin:0 0 10px"><div class="msdh">🔻 Yabancı uyruklu · gelmeyen günler düşüldü</div><div class="msdg"><div><small>Normalde yapılan</small><b>'+fmtHM(totG)+'</b></div><div class="neg" data-msdept="ded" role="button" tabindex="0" style="cursor:pointer"><small>Düşülen ›</small><b>−'+fmtHM(totD)+'</b></div><div class="net"><small>Net toplam</small><b>'+fmtHM(totM)+'</b></div></div>'+
       '<div class="msdlist">'+rows.filter(function(r){return r.t.dd>0}).sort(function(a,b){return b.t.dd-a.t.dd||String(a.e.name).localeCompare(String(b.e.name),"tr")}).map(function(r){var e=r.e;
-        return '<button type="button" class="msdrow" data-msemp="'+e.id+'"><div class="fav" style="--c:'+stfColor(e)+'">'+esc(stfInit(e.name))+'</div><div class="msdwho"><b>'+esc(e.name)+'</b><small>'+esc(e.nat||"")+' · '+esc(msDeptKey(e))+' · normal '+fmtHM(r.t.g)+' → net '+fmtHM(r.t.m)+'</small></div><span class="msdhrs"><b>−'+fmtHM(r.t.dd)+'</b><small>'+r.t.dn+' gün gelmedi</small></span><em>›</em></button>'}).join("")+'</div></div>':'';
+        return '<button type="button" class="msdrow" data-msemp="'+e.id+'"><div class="fav" style="--c:'+stfColor(e)+'">'+stfAvIn(e)+'</div><div class="msdwho"><b>'+esc(e.name)+'</b><small>'+esc(e.nat||"")+' · '+esc(msDeptKey(e))+' · normal '+fmtHM(r.t.g)+' → net '+fmtHM(r.t.m)+'</small></div><span class="msdhrs"><b>−'+fmtHM(r.t.dd)+'</b><small>'+r.t.dn+' gün gelmedi</small></span><em>›</em></button>'}).join("")+'</div></div>':'';
     if(msView==="cal"){$("stffilt").innerHTML=""; $("stfsearch").hidden=true; $("stflist").innerHTML=employees.length?msCalHtml():'<div class="empty">Önce Elemanlar sekmesinden eleman ekle.</div>'; return}
     var none=employees.filter(function(e){return !stfGrpName(e)}).length;
     var fl=[{k:"",l:"Hepsi",n:employees.length}].concat(EMP_DEPTS.map(function(g){return {k:g,l:g,n:employees.filter(function(e){return stfGrpName(e)===g}).length}}));
@@ -18857,7 +18989,7 @@ html.ec-lock,html.ec-lock body{overflow:hidden!important}
   }
   function msEmpRow(r){
     var e=r.e, t=r.t, sb=subOf(e.sub), dr=[sb?subLabel(sb):e.dept,e.role].filter(Boolean).join(" · ");
-    return '<div class="fcard"><button type="button" class="fgo" data-msemp="'+e.id+'"><div class="fav" style="--c:'+stfColor(e)+'">'+esc(stfInit(e.name))+'</div>'+
+    return '<div class="fcard"><button type="button" class="fgo" data-msemp="'+e.id+'"><div class="fav" style="--c:'+stfColor(e)+'">'+stfAvIn(e)+'</div>'+
       '<div class="ftx"><b>'+esc(e.name)+'</b><small>'+esc(dr||"Bölüm atanmadı")+(t.days?' · '+t.days+' gün':'')+(t.ad?' · <span style="color:#E35050">'+t.ad+' gün gelmedi</span>':'')+(t.dd?' · <span style="color:#E35050">−'+fmtHM(t.dd)+' düşüldü (normal '+fmtHM(t.g)+')</span>':'')+'</small></div>'+
       '<span class="stfpill'+(t.m>0?' on':'')+'">'+((t.m>0||t.dd)?fmtHM(t.m)+' mesai':'—')+'</span><span class="fchev">›</span></button></div>';
   }
@@ -18867,7 +18999,7 @@ html.ec-lock,html.ec-lock body{overflow:hidden!important}
     var e=employees.filter(function(x){return x.id===msEmp})[0];
     if(!e)return '<div class="shead"><div><h2 id="sh-title">Eleman bulunamadı</h2></div></div><div class="form"><button type="button" class="btn ghost" id="msclose" style="width:100%">Kapat</button></div>';
     var p=msYm.split("-"), nd=msMonDays(msYm), recs=msDocs[e.id]||{}, t=msTotals(e.id);
-    var h='<div class="shead"><div class="edhead"><div class="fav" style="--c:'+stfColor(e)+'">'+esc(stfInit(e.name))+'</div><div><h2 id="sh-title">'+esc(e.name)+'</h2><small>Personel çalışma ve mesai takip çizelgesi</small></div></div><button type="button" class="tpill" id="msclose">Kapat</button></div>'+
+    var h='<div class="shead"><div class="edhead"><div class="fav" style="--c:'+stfColor(e)+'">'+stfAvIn(e)+'</div><div><h2 id="sh-title">'+esc(e.name)+'</h2><small>Personel çalışma ve mesai takip çizelgesi</small></div></div><button type="button" class="tpill" id="msclose">Kapat</button></div>'+
       '<div class="form"><div class="msmon"><button type="button" class="tpill" data-msmon="-1">‹</button><b>'+AY[+p[1]-1]+' '+p[0]+'</b><button type="button" class="tpill" data-msmon="1">›</button></div>'+
       '<div class="stfsum" style="margin-top:0"><div><b>'+fmtHM(t.n)+'</b><small>Çalışma · '+(t.n/MS_STD).toFixed(1).replace(".",",")+' gün</small></div><div><b style="color:var(--accent)">'+fmtHM(t.m)+'</b><small>Mesai saati</small></div><div><b style="color:'+(t.sh?'#E35050':'inherit')+'">'+fmtHM(t.sh)+'</b><small>Gelmedi'+(t.ad?' · '+t.ad+' gün':'')+'</small></div></div>'+
       msDedNote(t)+'<button type="button" class="btn ghost" id="msfill">Boş günleri varsayılanla doldur (bugüne kadar)</button>';
@@ -18976,7 +19108,7 @@ html.ec-lock,html.ec-lock body{overflow:hidden!important}
     mes.sort(function(a,b){return b.c.m-a.c.m});
     var rowH=function(x,kind){
       var r=x.r, e=x.e;
-      return '<div class="msdp"><button type="button" class="msdph" data-mscalemp="'+e.id+'"><div class="fav" style="--c:'+stfColor(e)+'">'+esc(stfInit(e.name))+'</div><div class="ftx"><b>'+esc(e.name)+'</b><small>'+esc(msDeptKey(e))+'</small></div>'+(kind==="m"?'<span class="stfpill on">'+fmtHM(x.c.m)+'</span>':'')+'<span class="fchev">›</span></button>'+
+      return '<div class="msdp"><button type="button" class="msdph" data-mscalemp="'+e.id+'"><div class="fav" style="--c:'+stfColor(e)+'">'+stfAvIn(e)+'</div><div class="ftx"><b>'+esc(e.name)+'</b><small>'+esc(msDeptKey(e))+'</small></div>'+(kind==="m"?'<span class="stfpill on">'+fmtHM(x.c.m)+'</span>':'')+'<span class="fchev">›</span></button>'+
         '<div class="msdl"><div style="flex:1">'+msStChip(r)+(x.c.m?'<span class="mst mm">'+((r.ma&&r.mb)?esc(r.ma)+'–'+esc(r.mb)+' · ':'')+fmtHM(x.c.m)+'</span>':'')+(x.c.dd?'<span class="mst msdd">−'+fmtHM(x.c.dd)+' mesaiden düşüldü</span>':'')+msJobsHtml(r.j,false)+(r.n?'<div class="msnote">'+esc(r.n)+'</div>':'')+(!(r.j&&r.j.length)&&!r.n&&kind==="m"?'<div class="note" style="margin:3px 0 0">İş/neden girilmemiş</div>':'')+'</div></div></div>';
     };
     var h='<div class="shead"><div><h2 id="sh-title">'+(+dd)+' '+AY[+p[1]-1]+' '+GUN[dw]+'</h2><small>O günün mesai ve devamsızlık özeti</small></div><button type="button" class="tpill" id="msclose">Kapat</button></div><div class="form">'+
@@ -19006,7 +19138,7 @@ html.ec-lock,html.ec-lock body{overflow:hidden!important}
         var c=msCalc(x,r.t.fe); if(key==="__ded"){if(!(c.dd>0))continue}else if(isAbs){if(!c.ad)continue}else if(!(c.m>0||x.s==="hsm"||(x.j&&x.j.length)||x.n||c.ad))continue;
         rows+='<div class="msdl"><b>'+d+' '+GUNK[msDow(msYm,dd)]+'</b><div>'+msStChip(x)+(c.m?'<span class="mst mm">Mesai '+((x.ma&&x.mb)?esc(x.ma)+'–'+esc(x.mb)+' · ':'')+fmtHM(c.m)+'</span>':'')+(c.dd?'<span class="mst msdd">−'+fmtHM(c.dd)+' mesaiden düşüldü</span>':'')+(x.s==="hsm"&&c.n?'<span class="mst">'+esc(x.a)+'–'+esc(x.b)+' · '+fmtHM(c.n)+'</span>':'')+msJobsHtml(x.j,false)+(x.n?'<div class="msnote">'+esc(x.n)+'</div>':'')+'</div></div>';
       }
-      h+='<div class="msdp"><button type="button" class="msdph" data-msemp="'+e.id+'" data-msfd="1"><div class="fav" style="--c:'+stfColor(e)+'">'+esc(stfInit(e.name))+'</div><div class="ftx"><b>'+esc(e.name)+'</b><small>'+esc(msDeptKey(e))+(r.t.ad?' · '+r.t.ad+' gün gelmedi':'')+(r.t.dd?' · −'+fmtHM(r.t.dd)+' düşüldü (normal '+fmtHM(r.t.g)+' → net '+fmtHM(r.t.m)+')':(isAbs&&r.t.ad?(' · '+(e.nat&&e.nat!=="Türk"?esc(e.nat):'Türk')+': düşüm yok'):''))+'</small></div><span class="stfpill'+(isAbs?'':(r.t.m>0?' on':''))+'">'+(isAbs?r.t.ad+' gün'+(r.t.dd?' · −'+fmtHM(r.t.dd):''):(r.t.m>0?fmtHM(r.t.m):'—'))+'</span><span class="fchev">›</span></button>'+(rows||'<div class="note" style="margin:6px 4px 2px">Bu ay mesai kaydı yok.</div>')+'</div>';
+      h+='<div class="msdp"><button type="button" class="msdph" data-msemp="'+e.id+'" data-msfd="1"><div class="fav" style="--c:'+stfColor(e)+'">'+stfAvIn(e)+'</div><div class="ftx"><b>'+esc(e.name)+'</b><small>'+esc(msDeptKey(e))+(r.t.ad?' · '+r.t.ad+' gün gelmedi':'')+(r.t.dd?' · −'+fmtHM(r.t.dd)+' düşüldü (normal '+fmtHM(r.t.g)+' → net '+fmtHM(r.t.m)+')':(isAbs&&r.t.ad?(' · '+(e.nat&&e.nat!=="Türk"?esc(e.nat):'Türk')+': düşüm yok'):''))+'</small></div><span class="stfpill'+(isAbs?'':(r.t.m>0?' on':''))+'">'+(isAbs?r.t.ad+' gün'+(r.t.dd?' · −'+fmtHM(r.t.dd):''):(r.t.m>0?fmtHM(r.t.m):'—'))+'</span><span class="fchev">›</span></button>'+(rows||'<div class="note" style="margin:6px 4px 2px">Bu ay mesai kaydı yok.</div>')+'</div>';
     });
     return h+'</div>';
   }
@@ -21620,7 +21752,7 @@ html.ec-lock,html.ec-lock body{overflow:hidden!important}
     if(t.id==="prTabC"){prTab="comp"; renderProds(); return}
     if(t.id==="prnew"){prCopyQ=""; sheetMode="prstart"; $("ov").hidden=false; renderSheet(); $("sheet").scrollTop=0; return}
     if(t.dataset.prview){var pv0=products.filter(function(x){return x.id===t.dataset.prview})[0]; if(pv0){prViewId=pv0.id; prVW=null; sheetMode="prview"; $("ov").hidden=false; renderSheet(); $("sheet").scrollTop=0} else openProdForm(t.dataset.prview); return}
-    if(t.id==="prvclose"){prVW=null; closeSheet(); return}
+    if(t.id==="prvclose"){prVW=null; if(odBackOid){var bk0=odBackOid; odBackOid=""; if(orders.some(function(x){return x.id===bk0})){openOrderDetail(bk0); return}} closeSheet(); return}
     if(t.id==="prvedit"){prVW=null; openProdForm(prViewId); return}
     if(t.id==="prTabR"){prTab="rec"; renderProds(); return}
     if(t.dataset.prrf!==undefined){prRecF=t.dataset.prrf; renderProds(); return}
@@ -23315,6 +23447,82 @@ html.ec-lock,html.ec-lock body{overflow:hidden!important}
     var id=b.dataset.editplan, ps=planScope;
     enterSection(id,function(){openPlanForm(ps)});
   });
+  /* ---------- Sipariş detayı (yeni tasarım) ---------- */
+  var odBackOid="";
+  function odxProdOf(code){try{return products.filter(function(x){return prKey(x.code)===prKey(code)})[0]||null}catch(e){return null}}
+  function odxHtml(od){
+    var otot=orderTotal(od), ocomp=isComplete(od), im0=imgCache[od.id]||od.th, ttl=oTi(od)||od.code||"Sipariş";
+    var stt=od.shipped?["ship","📦 Gönderildi"]:ocomp?["done","✓ Tamamlandı"]:["open","Devam ediyor"];
+    var rows=[], sum=0, doneCnt=0;
+    SORD.forEach(function(i){
+      if(!(od.st||[])[i])return;
+      var sg=STAGES[i], nd=od.qty*muOf(od,i), dn=doneOf(od.id,sg.sec), pc=nd?Math.round(dn.q/nd*100):0, clz=stClosed(od,i), fin=dn.q>=nd||clz;
+      rows.push({i:i,sg:sg,nd:nd,dn:dn,pc:pc,clz:clz,fin:fin}); sum+=(fin?100:Math.min(100,pc)); if(fin)doneCnt++;
+    });
+    var ovp=rows.length?Math.round(sum/rows.length):0;
+    try{watchProducts()}catch(e){}
+    var pr=odxProdOf(od.code), parts=(pr&&pr.parts)||[];
+    var h='<div class="odx">';
+    /* üst şerit */
+    h+='<div class="odx-top"><button type="button" class="odx-back" id="odclose" aria-label="Kapat">‹</button><div class="odx-tt"><small>'+esc(ORDER_CATS[od.cat]||"Sipariş")+'</small><h2 id="sh-title">'+esc(ttl)+'</h2></div><span class="odx-pill '+stt[0]+'">'+stt[1]+'</span></div>';
+    /* ürün kartı */
+    h+='<section class="odx-hero"><div class="odx-img">'+(im0?'<img class="oimg" id="odimg" alt="" src="'+im0+'">':'<span class="odx-ph">'+esc(String(ttl).replace(/^M/,"").charAt(0).toUpperCase())+'</span>')+'</div>'+
+      '<div class="odx-hb"><div class="odx-cust">'+esc(od.cust||"Müşteri belirtilmemiş")+'</div>'+
+      '<div class="odx-chips"><span><b>'+nf.format(od.qty)+'</b> adet sipariş</span>'+(od.od?'<span>Sipariş '+fmtD(od.od)+'</span>':'')+dueChip(od,ocomp)+'</div>'+
+      '<div class="odx-prog"><div class="odx-pt"><b>%'+ovp+'</b><small>'+doneCnt+' / '+rows.length+' aşama tamam</small></div><div class="odx-bar"><i style="width:'+Math.min(100,ovp)+'%"></i></div></div></div></section>';
+    /* tutarlar */
+    h+='<section class="odx-kpis"><div><small>Sipariş tutarı</small><b>'+(otot?money(otot)+' ₺':'—')+'</b></div><div><small>Birim fiyat</small><b>'+(od.up?money(od.up)+' ₺':'—')+'</b></div>'+
+      (od.shipped&&shQty(od)!==od.qty?'<div><small>Gönderilen ('+nf.format(shQty(od))+' adet)</small><b>'+(shTotal(od)?money(shTotal(od))+' ₺':'—')+'</b></div>':'')+'</section>';
+    /* kısayollar */
+    h+='<div class="odx-links">'+(pr?'<button type="button" class="odx-lk pri" data-odrec="'+esc(od.code)+'"><i>📋</i><span>Ürün reçetesine git<small>'+(parts.length?parts.length+' kalem · maliyet ve parçalar':'Reçeteyi aç / düzenle')+'</small></span><em>›</em></button>':
+      '<div class="odx-lk off"><i>📋</i><span>Ürün reçetesi yok<small>Bu kod için Ürünlerim’de kart bulunamadı</small></span></div>')+
+      '<button type="button" class="odx-lk" data-techcode="'+esc(od.code)+'"><i>📐</i><span>Teknik resim<small>Ölçüler ve çizim</small></span><em>›</em></button></div>';
+    if(IS_RZ&&od.cn)h+='<div class="odx-note">CNC işleme: <b>'+(od.cn==="oa"?"Ön + Arka işleme":od.cn==="o"?"Sadece ön işleme":"Sadece arka işleme")+'</b></div>';
+    /* aşamalar */
+    h+='<section class="odx-sec"><h3>Üretim aşamaları</h3><div class="odx-stages">';
+    rows.forEach(function(r){
+      var i=r.i, sg=r.sg, nd=r.nd, dn=r.dn, pc=r.pc, clz=r.clz, fin=r.fin, mu=muOf(od,i), so=SECTIONS.filter(function(x){return x.id===sg.sec})[0];
+      var ents=dn.e.slice().sort(function(a,b){return a.d<b.d?1:-1});
+      var open=ccOpen&&ccOpen.scope==="stage"&&ccOpen.oid===od.id&&ccOpen.i===i;
+      h+='<div class="odx-sc'+(fin?' done':'')+'" style="--sc:'+so.h1+'"><div class="odx-sh"><span class="odx-sd"></span><b>'+sg.name+(mu>1?' <small>×'+mu+'</small>':'')+(i===5&&od.kp?' <small>· '+esc(od.kp)+'</small>':'')+'</b><span class="odx-sn">'+(fin?'✓ ':'')+nf.format(dn.q)+' <i>/ '+nf.format(nd)+'</i></span></div>'+
+        '<div class="odx-sb"><i style="width:'+Math.min(100,pc)+'%"></i></div>'+
+        '<div class="odx-sm"><span class="pc">%'+pc+(clz&&dn.q<nd?' · ✓ '+nf.format(dn.q)+' adette tamamlandı':'')+'</span>'+(dn.q?'<span>ciro '+money(dn.r)+' ₺</span><span>ort. '+money(dn.r/dn.q)+' ₺</span>':'')+(!fin?'<span class="rest">kalan '+nf.format(nd-dn.q)+'</span>':'')+'</div>'+
+        (opSplit(sg.sec,od)?'<div class="odx-sx">Ön işleme <b>'+nf.format(Math.min(dn.qo,nd))+'</b> / '+nf.format(nd)+' · Kanal işleme <b>'+nf.format(Math.min(dn.qk,nd))+'</b> / '+nf.format(nd)+'</div>':'')+
+        ((IS_RZ&&sg.sec==="cncg"&&dn.s&&(dn.s.o||dn.s.a))?'<div class="odx-sx">Ön işleme '+nf.format(dn.s.o||0)+' · Arka işleme '+nf.format(dn.s.a||0)+'</div>':'')+
+        (!fin?('<div class="odx-sa"><button type="button" class="btn ghost sm" data-ccopen="stage" data-ci="'+i+'" data-oid="'+od.id+'">✓ Kalan '+nf.format(nd-dn.q)+' adedi tamamlandı say</button>'+
+          (dn.q>0?'<button type="button" class="btn ghost sm" data-clstage="'+i+'" data-oid="'+od.id+'">✓ Bu adette tamamla ('+nf.format(dn.q)+')</button>':'')+'</div>'+
+          (open?'<div class="ccbox"><label class="fl">Hangi tarihe (haftaya/aya) eklensin?</label><input class="fin" type="date" id="ccdate" value="'+(ccDate||todayIso)+'"><div class="frow"><button type="button" class="btn" id="ccyes">Ekle</button><button type="button" class="btn ghost" id="ccno">Vazgeç</button></div></div>':'')):'')+
+        (clz?'<div class="odx-sa"><button type="button" class="btn ghost sm" data-clundo="'+i+'" data-oid="'+od.id+'">↺ Tamamlamayı geri al</button></div>':'')+
+        (ents.length?'<details class="odx-dt"><summary>Günlük girişler <em>'+ents.length+'</em></summary>'+ents.map(function(e){var pp=e.d.split("-");return '<div class="ent"><span>'+(+pp[2])+' '+AY[+pp[1]-1]+' '+pp[0]+(e.sd?' · '+opName(e.sd):(opSplit(sg.sec,od)?' · eski kayıt':''))+'</span><span>'+nf.format(e.q)+' adet</span></div>'}).join("")+'</details>':'')+'</div>';
+    });
+    h+='</div></section>';
+    /* reçete parçaları + malzeme ihtiyacı + not */
+    h+='<div class="odx-two">';
+    if(parts.length){
+      h+='<section class="odx-card"><div class="odx-ch"><h3>Ürün reçetesi</h3><button type="button" class="odx-mini" data-odrec="'+esc(od.code)+'">Tümünü gör ›</button></div><div class="odx-rl">'+
+        parts.slice(0,8).map(function(x){var q=pnum(x.q)||1, buy=x.k==="buy"; return '<div class="odx-rr"><span class="t '+(buy?'buy':'made')+'">'+(buy?'Alınan':'Üretim')+'</span><b>'+esc(partName(x)||"Parça")+'</b><em>×'+q+'</em><span class="tot">'+nf.format(q*od.qty)+' adet</span></div>'}).join("")+
+        (parts.length>8?'<div class="odx-more">+'+(parts.length-8)+' kalem daha</div>':'')+'</div></section>';
+    }
+    var mcit=catItemByCode(od.code);
+    if(mcit&&mcit.rec&&mcit.rec.length){
+      h+='<section class="odx-card"><div class="odx-ch"><h3>Malzeme ihtiyacı</h3></div><div class="odx-rl">'+mcit.rec.map(function(r){
+        var mm=materials.filter(function(x){return x.id===r.m})[0], mname=mm?mm.name:"(silinmiş malzeme)", tot=r.q*od.qty, stock=mm?(+mm.stock||0):null, short=stock!==null&&stock<tot;
+        return '<div class="odx-rr"><b>'+esc(mname)+'</b><em>×'+r.q+'</em><span class="tot'+(short?' bad':'')+'">'+nf.format(tot)+' gerekli'+(stock!==null?' · stok '+nf.format(stock):'')+'</span></div>';
+      }).join("")+'</div></section>';
+    }
+    h+='<section class="odx-card"><div class="odx-ch"><h3>Not</h3></div><textarea class="fin" id="odnote" rows="3" placeholder="Bu sipariş için not ekle…">'+esc(od.not||"")+'</textarea><button type="button" class="btn ghost sm" id="odnotesave" data-oid="'+od.id+'">Notu kaydet</button></section></div>';
+    var ex=cpDetailHtml(od)+zsDetailHtml(od); if(ex)h+='<div class="odx-ex">'+ex+'</div>';
+    /* onay kutuları */
+    var openOrder=ccOpen&&ccOpen.scope==="order"&&ccOpen.oid===od.id;
+    h+=(shipAskOid===od.id&&!od.shipped?'<div class="ccbox"><label class="fl" for="shipq">Kaç adet gönderildi?</label><input class="fin" type="number" inputmode="numeric" min="1" id="shipq" value="'+od.qty+'"><div class="note" style="margin:6px 0 0">Sipariş adedi: '+nf.format(od.qty)+'</div><div class="frow" style="margin-top:8px"><button type="button" class="btn" id="shipyes" data-oid="'+od.id+'">Gönderildi</button><button type="button" class="btn ghost" id="shipno">Vazgeç</button></div></div>':'')+
+      (od.shipped?'<div class="odx-note">📦 Gönderildi'+(od.shipQty>0?' · '+nf.format(od.shipQty)+(od.shipQty!==od.qty?' / '+nf.format(od.qty):'')+' adet':'')+(od.shipDate?(' · '+fmtD(od.shipDate)):'')+' — <button type="button" class="edit" id="odshipdate" data-oid="'+od.id+'">tarihi değiştir</button> · <button type="button" class="edit" id="odunship" data-oid="'+od.id+'">geri al</button></div>':'')+
+      (shipDateOid===od.id&&od.shipped?'<div class="ccbox"><label class="fl" for="shipdt">Gönderim tarihi</label><input class="fin" type="date" id="shipdt" value="'+(od.shipDate||todayIso)+'"><div class="note" style="margin:6px 0 0">Gönderilen tutar, seçtiğin tarihin ayına yazılır.</div><div class="frow" style="margin-top:8px"><button type="button" class="btn" id="shipdtyes" data-oid="'+od.id+'">Tarihi kaydet</button><button type="button" class="btn ghost" id="shipdtno">Vazgeç</button></div></div>':'')+
+      (openOrder?'<div class="ccbox"><label class="fl">Kalan tüm bölümler hangi tarihe (haftaya/aya) eklensin?</label><input class="fin" type="date" id="ccdate" value="'+(ccDate||todayIso)+'"><div class="frow"><button type="button" class="btn" id="ccyes">Ekle</button><button type="button" class="btn ghost" id="ccno">Vazgeç</button></div></div>':'')+
+      (ocomp?'<div class="odx-note">Bu sipariş tüm bölümlerde girilen üretim sayılarıyla tamamlandı.</div>':'<div class="odx-note">Tamamlandı işaretlersen, kalan adetler seçtiğin tarihte normal üretim girişi gibi eklenir ve o haftanın/ayın adet ve ciro toplamlarına yansır.</div>');
+    /* alt işlem çubuğu */
+    h+='<div class="odx-bar2"><div class="frow">'+(ocomp?'':'<button class="btn" data-ccopen="order" data-oid="'+od.id+'">✓ Tamamlandı olarak işaretle</button>')+(od.shipped?'':'<button class="btn ghost" id="odship" data-oid="'+od.id+'">📦 Gönderildi olarak işaretle</button>')+'<button class="btn ghost" id="odedit">Siparişi düzenle</button></div></div></div>';
+    return h;
+  }
   function openOrderDetail(id){
     curOid=id; sheetMode="odetail"; $("ov").hidden=false; renderSheet(); $("sheet").scrollTop=0;
   }
