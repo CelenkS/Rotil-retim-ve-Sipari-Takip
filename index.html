@@ -2972,6 +2972,7 @@ button.doth{border:1px solid color-mix(in srgb,var(--c1) 26%,var(--line))}
 @keyframes rzin{from{opacity:.0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .rzv-eye{font:700 11px/1 var(--font-ui,system-ui);letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.85);text-shadow:0 1px 8px rgba(0,0,0,.35)}.rzv-eye b{color:#fff;font-weight:800}
 .rzv-title{margin:10px 0 0;font:italic 600 clamp(34px,5vw,60px)/1.02 "Iowan Old Style","Palatino Linotype",Palatino,"Playfair Display",Georgia,serif;letter-spacing:-.01em;background:linear-gradient(180deg,#fff,color-mix(in srgb,var(--rz-a) 55%,#fff));-webkit-background-clip:text;background-clip:text;color:transparent;position:relative;z-index:2;filter:drop-shadow(0 2px 14px rgba(0,0,0,.4))}
+.rzv-title small.rzv-sub{display:block;margin:10px 0 0;width:fit-content;max-width:100%;text-transform:none;letter-spacing:.02em;font-size:12.5px;line-height:1.3;white-space:normal}
 .rzv-title small{display:inline-block;margin-left:14px;vertical-align:middle;font:700 11px/1 var(--font-ui,system-ui);font-style:normal;letter-spacing:.2em;text-transform:uppercase;color:#0b1020;background:var(--rz-a);-webkit-text-fill-color:#0b1020;padding:6px 11px;border-radius:99px}
 .rzv-wm{position:absolute;left:18px;right:0;top:96px;font:900 clamp(90px,17vw,210px)/1 var(--font-ui,system-ui);letter-spacing:-.04em;color:color-mix(in srgb,var(--rz-g1) 24%,transparent);mix-blend-mode:multiply;white-space:nowrap;overflow:hidden;pointer-events:none;z-index:0}
 .rzv-pw{position:relative;z-index:1;align-self:stretch;display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0 4px}
@@ -3009,6 +3010,14 @@ button.doth{border:1px solid color-mix(in srgb,var(--c1) 26%,var(--line))}
 .rzs:hover{transform:translateY(-3px);background:rgba(255,255,255,.1)}.rzs.on{background:rgba(255,255,255,.16);border-color:var(--rz-a);box-shadow:0 12px 30px -14px var(--rz-a)}
 .prvtog{display:inline-flex;gap:2px;padding:3px;border-radius:99px;background:var(--bg2,rgba(127,127,127,.14))}.prvtog button{border:0;background:transparent;color:inherit;padding:6px 12px;border-radius:99px;font:700 12px var(--font-ui,system-ui);cursor:pointer}.prvtog button[aria-pressed=true]{background:var(--ac,#0f8b8d);color:#fff}
 @container rzc (max-width:820px){.rzv{--rz-cx:50%}.rzv-main{grid-template-columns:1fr}.rzv-panel{margin:0 12px 14px;max-height:none}.rzv-stage{padding:20px 18px 12px}.rzv-wm{top:84px;font-size:clamp(70px,24vw,130px)}.rzv-ph{width:min(300px,70vw)}.rzv-nav{width:36px;height:36px;font-size:20px}.rzv-strip{padding:4px 14px 16px}.rzs{width:92px}}
+@media (min-width:1000px){
+html:root #prods{grid-template-columns:minmax(0,1fr)!important}
+html:root #prods>*{grid-column:1/-1!important}
+html:root #prods>.ohero{position:static;max-height:none;grid-row:auto;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:24px;padding:16px 24px}
+html:root #prods>.ohero .hirow{grid-column:1/-1}
+html:root #prods>.ohero .obig{display:flex;flex-direction:row;align-items:baseline;flex-wrap:wrap;gap:6px 16px;grid-column:1/-1}
+html:root #prods>.ohero .obig b{font-size:34px}
+}
 html:root #prods.rzvit{grid-template-columns:minmax(0,1fr)!important}
 html:root #prods.rzvit>*{grid-column:1/-1!important}
 html:root #prods.rzvit>.ohero{position:static;max-height:none;grid-row:auto;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:24px;padding:16px 24px}
@@ -6475,6 +6484,11 @@ html:root:root:root #app .line .lgr{grid-template-columns:repeat(auto-fit,minmax
   html:root:root:root #app .line .ltr{flex-direction:column;align-items:stretch;gap:5px}
   html:root:root:root #app .line .ltm .ltn{width:100%;height:28px}
 }
+/* sipariş özeti seçili kutu: Çelsan'da beyaz dolgu yazıyı yutuyordu -> yarı saydam cam */
+html:root:root:root[data-ui="celsan"] .ost[aria-pressed="true"]{background:rgba(255,255,255,.12)!important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.85)}
+html:root:root:root[data-ui="celsan"] .ost[aria-pressed="true"] b,html:root:root:root[data-ui="celsan"] .ost[aria-pressed="true"] span{color:#fff!important}
+html:root:root:root[data-ui="celsan"] .ost.late[aria-pressed="true"]{background:rgba(220,38,38,.45)!important}
+html:root:root:root[data-ui="celsan"] .ost.late b{color:#fff!important}
 </style>
 </head>
 <body>
@@ -6532,7 +6546,7 @@ html:root:root:root #app .line .lgr{grid-template-columns:repeat(auto-fit,minmax
   <div class="impnote" id="wipenote" hidden></div>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 07.12 22:00</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 07.12 22:07</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -19528,7 +19542,8 @@ html:root:root:root #app .line .lgr{grid-template-columns:repeat(auto-fit,minmax
   function pTi(p){return (IS_RZ||(IS_CV&&p.cv))?(p.name||p.code||"—"):(p.code||"—")}
   function pSubFirst(p){return (IS_RZ||(IS_CV&&p.cv))?"":p.name}
   /* ---------- Rozet · Ürünlerim VİTRİN (fiyat listesi görünümü): büyük fotoğraf, renk noktaları, model şeridi, sağda reçete paneli ---------- */
-  var rzView=(function(){try{return localStorage.getItem("rzView")||"vitrin"}catch(e){return "vitrin"}})(), rzSel="", rzList=[], rzFull={}, rzDir=1;
+  var RZ_KEY=IS_RT?"rtView":"rzView", RZ_ON=IS_RZ||IS_RT;
+  var rzView=(function(){try{return localStorage.getItem(RZ_KEY)||"vitrin"}catch(e){return "vitrin"}})(), rzSel="", rzList=[], rzFull={}, rzDir=1;
   var RZ_COL=[["Krom","krom","#cfd8e3"],["Sarı","sari","#e9c45f"],["Saten","saten","#b9b4aa"],["Siyah","siyah","#1d1d22"],["Paslanmaz","pasl","#c9ced6"]];
   var RZ_ORD=["Klasik","Menekşe","Orkide","Irmak","Kare","Kardelen","Mercan","Zambak","Bombeli","Açılı"];
   function rzParse(p){
@@ -19540,6 +19555,11 @@ html:root:root:root #app .line .lgr{grid-template-columns:repeat(auto-fit,minmax
   function rzFamOrder(f){var n=-1; RZ_ORD.forEach(function(k,i){if(n<0&&f.indexOf(k)>-1)n=i}); return n<0?99:n}
   function rzGroups(list){
     var g={}, ord=[];
+    if(IS_RT){
+      list.forEach(function(p){var t=String(p.code||p.name||"—"); ord.push({k:"rt|"+p.id,cat:p.cat||0,fam:t,ttl:t,sub:(p.name&&p.name!==p.code)?p.name:"",vars:[{p:p,col:null}]})});
+      ord.sort(function(a,b){return a.cat-b.cat||a.fam.localeCompare(b.fam,"tr",{numeric:true})});
+      return ord;
+    }
     list.forEach(function(p){var x=rzParse(p), k=(p.cat||0)+"|"+x.fam; if(!g[k]){g[k]={k:k,cat:p.cat||0,fam:x.fam,ttl:x.ttl,vars:[]}; ord.push(g[k])} g[k].vars.push({p:p,col:x.col})});
     ord.forEach(function(f){f.vars.sort(function(a,b){var ia=a.col?RZ_COL.indexOf(a.col):9, ib=b.col?RZ_COL.indexOf(b.col):9; return ia-ib})});
     ord.sort(function(a,b){return a.cat-b.cat||rzFamOrder(a.fam)-rzFamOrder(b.fam)||a.fam.localeCompare(b.fam,"tr")});
@@ -19579,13 +19599,13 @@ html:root:root:root #app .line .lgr{grid-template-columns:repeat(auto-fit,minmax
     var dots=fam.vars.length>1||(sv.col&&fam.vars.length===1)?'<div class="rzv-dots">'+fam.vars.map(function(v){var c=v.col; return '<button type="button" data-rzsel="'+v.p.id+'" aria-pressed="'+(v.p.id===sel.id)+'" title="'+esc(c?c[0]:"Standart")+'"><i style="background:'+(c?c[2]:"#9aa3b2")+'"></i><span>'+esc(c?c[0]:"Standart")+'</span></button>'}).join("")+'</div>':'';
     var strip=G.map(function(g,i){
       var v=g.vars.filter(function(x){return x.p.id===sel.id})[0]||g.vars.filter(function(x){return sv.col&&x.col===sv.col&&x.p.th})[0]||g.vars.filter(function(x){return x.p.th})[0]||g.vars[0], on=(g===fam);
-      return '<button type="button" class="rzs'+(on?' on':'')+'" data-rzsel="'+v.p.id+'" aria-pressed="'+on+'">'+(v.p.th?'<img'+(rzIsPlate(rzSrc(v.p.th))?' class="plate"':'')+' alt="" loading="lazy" src="'+rzSrc(v.p.th)+'">':'<span class="ph">'+esc(g.ttl.slice(0,2))+'</span>')+'<b>'+esc(g.ttl.replace(/\s*Rozet$/,""))+'</b><small>'+g.vars.length+' renk'+(g.vars.some(function(x){return x.p.parts&&x.p.parts.length})?'':' · reçetesiz')+'</small></button>';
+      return '<button type="button" class="rzs'+(on?' on':'')+'" data-rzsel="'+v.p.id+'" aria-pressed="'+on+'">'+(v.p.th?'<img'+(rzIsPlate(rzSrc(v.p.th))?' class="plate"':'')+' alt="" loading="lazy" src="'+rzSrc(v.p.th)+'">':'<span class="ph">'+esc(g.ttl.slice(0,2))+'</span>')+'<b>'+esc(g.ttl.replace(/\s*Rozet$/,""))+'</b><small>'+(IS_RT?(g.vars[0].p.parts&&g.vars[0].p.parts.length?(g.sub||g.vars[0].p.parts.length+' kalem'):'Reçetesiz'):g.vars.length+' renk'+(g.vars.some(function(x){return x.p.parts&&x.p.parts.length})?'':' · reçetesiz'))+'</small></button>';
     }).join("");
     var tech=[+sel.nw>0?"⚖ "+nf.format(+sel.nw)+" kg":"", +sel.len>0?"↔ "+nf.format(+sel.len)+" mm":"", sel.thr||""].filter(Boolean).join(" · ");
     return '<div class="rzv" data-tone="'+tone+'"><span class="rzo o1"></span><span class="rzo o2"></span><span class="rzo o3"></span>'+
       '<div class="rzv-main"><section class="rzv-stage" key="'+sel.id+'">'+
         '<div class="rzv-eye"><b>'+String(gi+1).padStart(2,"0")+'</b> / '+String(fcount).padStart(2,"0")+' — '+esc(prCatName(sel.cat||0))+'</div>'+
-        '<h2 class="rzv-title">'+esc(fam.ttl)+(sv.col?'<small>'+esc(sv.col[0])+'</small>':'')+'</h2>'+
+        '<h2 class="rzv-title">'+esc(fam.ttl)+(sv.col?'<small>'+esc(sv.col[0])+'</small>':(fam.sub?'<small class="rzv-sub">'+esc(fam.sub)+'</small>':''))+'</h2>'+
         '<div class="rzv-wm" aria-hidden="true">'+esc(fam.ttl.replace(/\s*Rozet$/,"").toUpperCase())+'</div>'+
         '<div class="rzv-pw"><button type="button" class="rzv-nav l" data-rzgo="-1" aria-label="Önceki model">‹</button><div class="rzv-ph">'+rzPhoto(sel,"rzv-img")+'</div><button type="button" class="rzv-nav r" data-rzgo="1" aria-label="Sonraki model">›</button></div>'+
         dots+
@@ -19651,8 +19671,8 @@ html:root:root:root #app .line .lgr{grid-template-columns:repeat(auto-fit,minmax
     try{db.doc("pimg/"+id).get().then(function(sn){var d=sn.exists&&sn.data()&&sn.data().d; if(!d)return; rzFull[id]=d; var cur=document.querySelector("#prlist img[data-rzimg=\""+id+"\"]"); if(cur){var t=new Image(); t.onload=function(){cur.classList.add("hd"); if(rzIsPlate(d)){rzKey(d,function(u){if(document.body.contains(cur)&&cur.getAttribute("data-rzimg")===id)cur.src=u||d})}else cur.src=d}; t.src=d}}).catch(function(){})}catch(e){}
   }
   document.addEventListener("click",function(e){
-    var t=e.target.closest&&e.target.closest("[data-rzview],[data-rzsel],[data-rzgo],[data-rzact]"); if(!t||!IS_RZ)return;
-    if(t.dataset.rzview){rzView=t.dataset.rzview; try{localStorage.setItem("rzView",rzView)}catch(x){} renderProds(); return}
+    var t=e.target.closest&&e.target.closest("[data-rzview],[data-rzsel],[data-rzgo],[data-rzact]"); if(!t||!RZ_ON)return;
+    if(t.dataset.rzview){rzView=t.dataset.rzview; try{localStorage.setItem(RZ_KEY,rzView)}catch(x){} renderProds(); return}
     if(t.dataset.rzsel){rzSel=t.dataset.rzsel; rzPaint(); return}
     if(t.dataset.rzgo){var G=rzGroups(rzList), cur=rzList.filter(function(x){return x.id===rzSel})[0], gi=0; G.forEach(function(g,i){if(g.vars.some(function(v){return v.p===cur}))gi=i}); var n=G[(gi+(+t.dataset.rzgo)+G.length)%G.length], sv=cur&&rzParse(cur).col, v=n.vars.filter(function(x){return sv&&x.col===sv})[0]||n.vars.filter(function(x){return x.p.th})[0]||n.vars[0]; rzSel=v.p.id; rzPaint(); return}
     var p=rzList.filter(function(x){return x.id===rzSel})[0]; if(!p)return;
@@ -19674,7 +19694,7 @@ html:root:root:root #app .line .lgr{grid-template-columns:repeat(auto-fit,minmax
   }
   function renderProds(){
     var comp=prTab==="comp", rec=prTab==="rec", raw=prTab==="raw"&&IS_RZ, plt=prTab==="pl"&&IS_RZ;
-    try{$("prods").classList.toggle("rzvit",!!(IS_RZ&&prTab==="prod"&&rzView==="vitrin"))}catch(e){}
+    try{$("prods").classList.toggle("rzvit",!!(RZ_ON&&prTab==="prod"&&rzView==="vitrin"))}catch(e){}
     $("prTabP").setAttribute("aria-pressed",prTab==="prod"); $("prTabR").setAttribute("aria-pressed",rec); $("prTabC").setAttribute("aria-pressed",comp); if($("prTabH"))$("prTabH").setAttribute("aria-pressed",raw); if($("prTabF"))$("prTabF").setAttribute("aria-pressed",plt);
     $("prnew").hidden=comp||raw||plt; $("primp").hidden=comp||rec||raw||plt; $("prcnew").hidden=!comp; $("prsum").hidden=!rec;
     $("prsearch").placeholder=comp?"Bileşen ara (ad, kategori, tedarikçi)…":raw?"Hammadde ara (ölçü, cins, ürün)…":plt?"Ürün ara…":"Ürün kodu, ad veya müşteri ara…";
@@ -19700,14 +19720,14 @@ html:root:root:root #app .line .lgr{grid-template-columns:repeat(auto-fit,minmax
     var nfav=products.filter(function(p){return pcIsFav(p.id)}).length;
     var fl=[{k:-1,l:"Hepsi",n:products.length},{k:-2,l:"Reçetesi yok",n:nr}].concat(nfav?[{k:-3,l:"★ Favoriler",n:nfav}]:[]).concat(ORDER_CATS.map(function(c,i){return {k:i,l:c,n:products.filter(function(p){return (p.cat||0)===i}).length}}).filter(function(x){return x.n}));
     if(fl.every(function(x){return x.k!==prCatF}))prCatF=-1;
-    $("prfilt").innerHTML=fl.map(function(x){return '<button type="button" data-prcat="'+x.k+'" aria-pressed="'+(prCatF===x.k)+'">'+esc(x.l)+'<i>'+x.n+'</i></button>'}).join("")+(IS_RZ?'<span class="prvtog" role="group" aria-label="Görünüm"><button type="button" data-rzview="vitrin" aria-pressed="'+(rzView==="vitrin")+'">✨ Vitrin</button><button type="button" data-rzview="liste" aria-pressed="'+(rzView!=="vitrin")+'">☰ Liste</button></span>':"");
+    $("prfilt").innerHTML=fl.map(function(x){return '<button type="button" data-prcat="'+x.k+'" aria-pressed="'+(prCatF===x.k)+'">'+esc(x.l)+'<i>'+x.n+'</i></button>'}).join("")+(RZ_ON?'<span class="prvtog" role="group" aria-label="Görünüm"><button type="button" data-rzview="vitrin" aria-pressed="'+(rzView==="vitrin")+'">✨ Vitrin</button><button type="button" data-rzview="liste" aria-pressed="'+(rzView!=="vitrin")+'">☰ Liste</button></span>':"");
     var list=products.filter(function(p){
       if(prCatF===-2&&(p.parts&&p.parts.length))return false;
       if(prCatF===-3&&!pcIsFav(p.id))return false;
       if(prCatF>=0&&(p.cat||0)!==prCatF)return false;
       return !q||prTok([p.code,p.name,p.cust,p.oem,p.veh,p.raf].join(" "),q);
     });
-    if(IS_RZ&&rzView==="vitrin"){rzList=list; rzPaint(); return}
+    if(RZ_ON&&rzView==="vitrin"){rzList=list; rzPaint(); return}
     $("prlist").innerHTML=list.length?list.slice(0,300).map(prCardHtml).join("")+(list.length>300?'<div class="note" style="text-align:center">İlk 300 gösteriliyor — aramayı daralt.</div>':''):'<div class="empty">'+(products.length?"Eşleşen ürün yok.":"Henüz ürün kartı yok.<br>“+ Yeni ürün” ile ekle, “Siparişlerden getir” ile siparişlerdeki ürünleri toplu oluştur ya da “📦 Excel verisini içe aktar” kullan.")+'</div>';
   }
   /* ---------- Rozet: Hammaddeler (ürün reçetelerindeki üretilen parçaların sac / lama / çubuk cinsleri; ürünlerden canlı türetilir) ---------- */
