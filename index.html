@@ -6780,7 +6780,7 @@ html:root:root:root #ov[data-sm="odetail"] #sheet{max-width:none!important;width
   <div class="impnote" id="wipenote" hidden></div>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 08.12 15:10</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 08.12 16:00</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -7537,7 +7537,7 @@ html:root:root:root #ov[data-sm="odetail"] #sheet{max-width:none!important;width
   function need(o,secId){return o.qty*muOf(o,stageIdx(secId))}
   function shownStage(o,i){return IS_RZ||(IS_CV?(i===0||i===1||i===2):(i<4||(i===4&&o.cat===0)))||!!(o.st||[])[i]}
   var ORDER_CATS=window.__DIV==="rozet"?["Çelik rozet","DKP rozet","Alm rozet","Bileşen siparişi"]:window.__DIV==="civata"?["Cıvata"]:["Z-Rot","Rotil","Rot başı","Rot mili","Yağlı Burç","Z-Rot Gövde"];
-  var shipAskOid=null, shipDateOid=null, orders=[], pm={}, pmTot={}, pmFull=false, ordTab="open", ordQ="", ordCatF=null, ordCustF=null, addTab="order", curOid=null, orderFormId=null, ordCat=1, sugCust=[], sugCodes=[], mCatItems=[], ordKp="", unsubOrd=null, ccOpen=null, ccDate=null;
+  var shArm="", shipAskOid=null, shipDateOid=null, orders=[], pm={}, pmTot={}, pmFull=false, ordTab="open", ordQ="", ordCatF=null, ordCustF=null, addTab="order", curOid=null, orderFormId=null, ordCat=1, sugCust=[], sugCodes=[], mCatItems=[], ordKp="", unsubOrd=null, ccOpen=null, ccDate=null;
   var ordScope="all", ordY=0, ordM=0;
   var COLS=[], catsSaved=true, promptShown=false, sec=(IS_RZ&&SECTIONS.filter(function(x){return x.id==="cncg"})[0])||SECTIONS[0], catRows=1, catDraft=null, catDraftT=null;
   // Her kategorinin (COLS ile aynı sırada) standart üretim süresi — dakika/adet. Kullanıcı
@@ -9850,32 +9850,31 @@ html:root:root:root #ov[data-sm="odetail"] #sheet{max-width:none!important;width
     if(t.id==="odedit"){openOrderForm(curOid);return}
     if(t.id==="odship"){shipAskOid=t.dataset.oid; renderSheet(); var sq0=$("shipq"); if(sq0){sq0.focus();sq0.select()} return}
     if(t.id==="shipno"){shipAskOid=null; renderSheet(); return}
-    if(t.id==="odshipdate"){shipDateOid=t.dataset.oid; renderSheet(); return}
+    if(t.dataset.shldt){shipDateOid=t.dataset.shldt; shArm=""; renderSheet(); return}
     if(t.id==="shipdtno"){shipDateOid=null; renderSheet(); return}
+    if(t.dataset.shldel){
+      var dl=t.dataset.shldel.split("|"), dlo=orders.filter(function(x){return x.id===dl[0]})[0]; if(!dlo)return;
+      if(shArm!==t.dataset.shldel){shArm=t.dataset.shldel; renderSheet(); return}
+      shArm=""; var nl=shLots(dlo).filter(function(l){return l.id!==dl[1]}); shApply(dlo,nl);
+      logActivity("Gönderim partisi silindi: "+dlo.code+(dlo.cust?" · "+dlo.cust:""),"ship",{oid:dlo.id,code:dlo.code});
+      renderSheet(); return;
+    }
     if(t.id==="shipdtyes"){
-      var dtoid=t.dataset.oid, dto=orders.filter(function(x){return x.id===dtoid})[0], dtv=($("shipdt")&&$("shipdt").value)||"";
+      var dtp=(shipDateOid||"").split("|"), dto=orders.filter(function(x){return x.id===dtp[0]})[0], dtv=($("shipdt")&&$("shipdt").value)||"";
       if(!dto||!/^\d{4}-\d{2}-\d{2}$/.test(dtv)){var dti=$("shipdt"); if(dti)dti.focus(); return}
-      var dtold=dto.shipDate||"";
-      orders=orders.map(function(x){return x.id===dtoid?Object.assign({},x,{shipDate:dtv}):x}); lsOrdersSet(); shipDateOid=null;
-      if(db)db.doc("orders/"+dtoid).update({shipDate:dtv}).catch(function(){});
-      logActivity("Gönderim tarihi değişti: "+dto.code+(dto.cust?" · "+dto.cust:"")+" · "+(dtold?fmtD(dtold)+" → ":"")+fmtD(dtv),"ship",{oid:dto.id,code:dto.code});
-      renderSheet(); renderOrders(); try{paintDash()}catch(e){} return;
+      var dtl=shLots(dto).map(function(l){return l.id===dtp[1]?{id:l.id,d:dtv,q:l.q}:{id:l.id,d:l.d,q:l.q}}); shipDateOid=null; shApply(dto,dtl);
+      logActivity("Gönderim tarihi değişti: "+dto.code+(dto.cust?" · "+dto.cust:"")+" · "+fmtD(dtv),"ship",{oid:dto.id,code:dto.code});
+      renderSheet(); return;
     }
     if(t.id==="shipyes"){
       var soid=t.dataset.oid, so5=orders.filter(function(x){return x.id===soid})[0]; if(!so5)return;
       var sqv=cleanNum(($("shipq")&&$("shipq").value)||0,99999999,true); if(!sqv){var sq1=$("shipq"); if(sq1)sq1.focus(); return}
-      var so6=Object.assign({},so5,{shipped:true,shipDate:todayIso,shipQty:sqv});
-      orders=orders.map(function(x){return x.id===soid?so6:x}); lsOrdersSet(); shipAskOid=null;
-      if(db)db.doc("orders/"+soid).update({shipped:true,shipDate:todayIso,shipQty:sqv}).catch(function(){});
-      logActivity("Sipariş gönderildi: "+so6.code+(so6.cust?" · "+so6.cust:"")+" · "+nf.format(sqv)+" adet","ship",{oid:so6.id,code:so6.code});
-      renderSheet(); renderOrders(); return;
+      var got=shAddLot(soid,sqv,($("shipd")&&$("shipd").value)||todayIso); if(!got){var sq2=$("shipq"); if(sq2)sq2.focus(); return}
+      shipAskOid=null; renderSheet(); return;
     }
     if(t.id==="odunship"){
       var uoid=t.dataset.oid, uo5=orders.filter(function(x){return x.id===uoid})[0]; if(!uo5)return;
-      var uo6=Object.assign({},uo5,{shipped:false,shipQty:0});
-      orders=orders.map(function(x){return x.id===uoid?uo6:x}); lsOrdersSet();
-      if(db)db.doc("orders/"+uoid).update({shipped:false,shipQty:0}).catch(function(){});
-      renderSheet(); renderOrders(); return;
+      shApply(uo5,[]); renderSheet(); return;
     }
     if(t.id==="odnotesave"){
       var noid=t.dataset.oid, nv=($("odnote")&&$("odnote").value||"").trim();
@@ -11032,6 +11031,48 @@ html:root:root:root #ov[data-sm="odetail"] #sheet{max-width:none!important;width
   function amtChip(os){var t=0; (os||[]).forEach(function(o){t+=orderTotal(o)}); return t>0?'<div class="nlq amt"><span>Toplam tutar</span><b>'+money(t)+' ₺</b></div>':''}
   function shQty(o){return (o.shipped&&o.shipQty>0)?o.shipQty:o.qty}
   function shTotal(o){return shQty(o)*(+o.up||0)}
+  /* ---- Parti parti gönderim: o.shl = [{id,d:tarih,q:adet}] ; eski kayıtlar (shipped+shipDate+shipQty) tek parti sayılır ---- */
+  function shLots(o){
+    var l=(o.shl||[]).filter(function(x){return x&&+x.q>0});
+    if(o.shipped){
+      var t=0; l.forEach(function(x){t+=+x.q}); var want=shQty(o);
+      if(!l.length)return [{id:"l0",d:o.shipDate||"",q:want}];
+      if(t<want)return l.concat([{id:"l0",d:o.shipDate||"",q:want-t}]);
+    }
+    return l;
+  }
+  function shDone(o){var s0=0; shLots(o).forEach(function(l){s0+=+l.q||0}); return s0}
+  function shInMonth(o,mk){var s0=0; shLots(o).forEach(function(l){if(!mk||(l.d||"").slice(0,7)===mk)s0+=+l.q||0}); return s0}
+  function shPatch(o,lots){
+    var tot=0, ds=[]; lots.forEach(function(l){tot+=+l.q||0; if(l.d)ds.push(l.d)}); ds.sort();
+    return {shl:lots,shipped:lots.length>0&&tot>=o.qty,shipQty:tot,shipDate:ds.length?ds[ds.length-1]:""};
+  }
+  function shApply(o,lots){
+    var p=shPatch(o,lots);
+    orders=orders.map(function(x){return x.id===o.id?Object.assign({},x,p):x}); lsOrdersSet();
+    if(db)db.doc("orders/"+o.id).update(p).catch(function(){});
+    try{renderOrders(); paintOrdersHome(); paintDash()}catch(e){}
+  }
+  function shAddLot(oid,q,d){
+    var o=orders.filter(function(x){return x.id===oid})[0]; if(!o)return 0;
+    var lots=shLots(o).map(function(l){return {id:l.id,d:l.d,q:l.q}}), rem=o.qty-shDone(o);
+    q=Math.min(Math.round(+q||0),Math.max(0,rem)); if(!(q>0))return 0;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d||""))d=todayIso;
+    lots.push({id:uid(),d:d,q:q}); shApply(o,lots);
+    logActivity("Sipariş gönderildi: "+o.code+(o.cust?" · "+o.cust:"")+" · "+nf.format(q)+" adet · "+fmtD(d),"ship",{oid:o.id,code:o.code});
+    return q;
+  }
+  /* montajı (son aşama) biten adet: montaj yoksa gerekli aşamaların en azı */
+  function finQty(o){
+    try{
+      if(isComplete(o))return o.qty;
+      var mi=-1; STAGES.forEach(function(sg,i){if(sg.sec==="montaj")mi=i});
+      var cnt=function(i){if(stClosed(o,i))return o.qty; var mu=muOf(o,i)||1; return Math.max(0,Math.min(o.qty,Math.floor(doneOf(o.id,STAGES[i].sec).q/mu)))};
+      if(mi>-1&&(o.st||[])[mi])return cnt(mi);
+      var m=o.qty, any=false; STAGES.forEach(function(sg,i){if(!(o.st||[])[i])return; any=true; m=Math.min(m,cnt(i))});
+      return any?m:0;
+    }catch(e){return 0}
+  }
   function isoToday(){return now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate())}
   function daysTo(iso){if(!iso)return null; var a=iso.split("-"); return Math.round((new Date(+a[0],+a[1]-1,+a[2])-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5)}
   function fmtD(iso){if(!iso)return ""; var a=iso.split("-"); return (+a[2])+" "+AY[+a[1]-1]+" "+a[0]}
@@ -11094,7 +11135,7 @@ html:root:root:root #ov[data-sm="odetail"] #sheet{max-width:none!important;width
     return orders.filter(function(o){return (o.code||"").toLowerCase().trim()===cd});
   }
   function statusChips(o){
-    return (isComplete(o)?'<span class="stchip ok">Tamamlandı</span>':'')+(o.shipped?'<span class="stchip ship">Gönderildi</span>':'');
+    return (isComplete(o)?'<span class="stchip ok">Tamamlandı</span>':'')+(o.shipped?'<span class="stchip ship">Gönderildi</span>':(shDone(o)>0?'<span class="stchip ship">Kısmen gönderildi '+nf.format(shDone(o))+' / '+nf.format(o.qty)+'</span>':''));
   }
   // Üst kutulardaki sayıları oluşturan siparişler (aynı dönem kuralı: Toplam ya da seçili ay)
   var ostatKey=null, ostatCat=null, ostatCust="", ostatQ="";
@@ -11114,22 +11155,20 @@ html:root:root:root #ov[data-sm="odetail"] #sheet{max-width:none!important;width
         return true;
       }
       if(key==="ship"){
-        if(!o.shipped)return false;
-        if(mk&&(o.shipDate||"").slice(0,7)!==mk)return false;
-        return true;
+        return shInMonth(o,mk)>0;
       }
       return false;
     });
   }
   function statRowHtml(o){
-    var c=isComplete(o), tot=o.shipped?shTotal(o):orderTotal(o);
+    var c=isComplete(o), isSh=ostatKey==="ship", mkS=ordScope==="month"?(ordY+"-"+pad(ordM+1)):null, sq=isSh?shInMonth(o,mkS):0, tot=isSh?sq*(+o.up||0):(o.shipped?shTotal(o):orderTotal(o));
     return '<div role="button" tabindex="0" class="nli" data-oid="'+o.id+'">'+
       (o.th?'<img class="nlth" alt="" src="'+o.th+'">':'<div class="nlth ph">'+esc((oTi(o)||"?").charAt(0).toUpperCase())+'</div>')+
       '<div class="nlb"><div class="nlt"><b>'+esc(oTi(o))+'</b></div>'+
       '<div class="nlc">'+esc(o.cust||"Müşteri yok")+'</div>'+
       '<div class="nlcat"><span class="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--p'+(o.cat%6)+');margin-right:5px"></span>'+esc(ORDER_CATS[o.cat]||"")+'</div>'+
       '<div class="nlchips">'+statusChips(o)+(o.shipped&&o.shipDate?'<span class="due ok">Gönderim '+fmtD(o.shipDate)+'</span>':dueChip(o,c||o.shipped))+'</div></div>'+
-      '<div class="nlr"><b>'+nf.format(o.shipped?shQty(o):o.qty)+'</b><small>adet'+(o.shipped&&shQty(o)!==o.qty?' / '+nf.format(o.qty):'')+'</small>'+(tot?'<small>'+money(tot)+' ₺</small>':'')+'</div>'+stagesRowHtml(o,null)+'</div>';
+      '<div class="nlr"><b>'+nf.format(isSh?sq:(o.shipped?shQty(o):o.qty))+'</b><small>adet'+(isSh?(sq!==o.qty?' / '+nf.format(o.qty):''):(o.shipped&&shQty(o)!==o.qty?' / '+nf.format(o.qty):''))+'</small>'+(tot?'<small>'+money(tot)+' ₺</small>':'')+'</div>'+stagesRowHtml(o,null)+'</div>';
   }
   function renderStatPanel(){
     var card=$("ostatcard"); if(!card)return;
@@ -11148,7 +11187,7 @@ html:root:root:root #ov[data-sm="odetail"] #sheet{max-width:none!important;width
       var hay=fold([o.code,oTi(o),o.name,o.cust,o.ref,o.note].join(" "));
       return oq.every(function(t){return hay.indexOf(t)>-1});
     });
-    var q=0,t=0; list.forEach(function(o){if(ostatKey==="ship"){q+=shQty(o); t+=shTotal(o)}else{q+=o.qty; t+=orderTotal(o)}});
+    var q=0,t=0; var mkQ=ordScope==="month"?(ordY+"-"+pad(ordM+1)):null; list.forEach(function(o){if(ostatKey==="ship"){var sq=shInMonth(o,mkQ); q+=sq; t+=sq*(+o.up||0)}else{q+=o.qty; t+=orderTotal(o)}});
     list.sort(function(a,b){
       if(ostatKey==="ship")return (b.shipDate||"")<(a.shipDate||"")?-1:((b.shipDate||"")>(a.shipDate||"")?1:0);
       if(ostatKey==="done")return (completionDateOf(b)||"")<(completionDateOf(a)||"")?-1:1;
@@ -11405,9 +11444,8 @@ html:root:root:root #ov[data-sm="odetail"] #sheet{max-width:none!important;width
     });
     var shipped=0, shipAmt=0, shipQty=0;
     orders.forEach(function(o){
-      if(!o.shipped)return;
-      if(mk){var sd=o.shipDate||""; if(sd.slice(0,7)!==mk)return}
-      shipped++; shipAmt+=(o.shipQty>0?o.shipQty*(+o.up||0):orderTotal(o)); shipQty+=(o.shipQty>0?o.shipQty:o.qty);
+      var sq=shInMonth(o,mk); if(!(sq>0))return;
+      shipped++; shipAmt+=sq*(+o.up||0); shipQty+=sq;
     });
     var scopeTxt=ordScope==="month"?(" · "+omLabel()):"";
     $("oopen").textContent=open; $("odone").textContent=done; $("oshipn").textContent=shipped; $("oamt").textContent=money(amt)+" ₺"; $("olate").textContent=late; $("olatebox").classList.toggle("late",late>0); $("oamtsub").textContent=(open?open+" açık siparişin toplamı":"Açık sipariş yok")+scopeTxt;
@@ -24175,11 +24213,11 @@ function plzAutoReset(){
     });
   });
   /* ---------- Tamamlanan / gönderilen farkı: hangi siparişler neden farklı ---------- */
-  var farkConfirm=false;
+  var farkConfirm=false, farkQ="", farkShipOid=null;
   function farkData(){
-    var comp=[], ship=[], shipNotDone=[], doneNotShip=[];
+    var comp=[], ship=[], shipNotDone=[], pend=[];
     orders.forEach(function(o){
-      var c=isComplete(o); if(c)comp.push(o); if(o.shipped)ship.push(o);
+      var c=isComplete(o); if(c)comp.push(o); if(shDone(o)>0)ship.push(o);
       if(o.shipped&&!c){
         var miss=[];
         STAGES.forEach(function(sg,i){
@@ -24189,22 +24227,38 @@ function plzAutoReset(){
         });
         shipNotDone.push({o:o,miss:miss});
       }
-      if(c&&!o.shipped)doneNotShip.push(o);
+      /* montajı biten ama (tamamı) gönderilmemiş: parti parti gönderilenler de burada kalan adetle görünür */
+      if(!o.shipped||(o.shl&&o.shl.length)){
+        var fq=finQty(o), sd=shDone(o), p=Math.min(fq,o.qty)-sd;
+        if(!o.shipped&&p>0)pend.push({o:o,fin:fq,sd:sd,p:p});
+      }
     });
-    return {comp:comp,ship:ship,shipNotDone:shipNotDone,doneNotShip:doneNotShip};
+    return {comp:comp,ship:ship,shipNotDone:shipNotDone,pend:pend};
   }
-  function sumOrders(a,sh){var q=0,t=0; a.forEach(function(o){if(sh){q+=shQty(o); t+=shTotal(o)}else{q+=o.qty; t+=orderTotal(o)}}); return {n:a.length,q:q,t:t}}
+  function sumOrders(a,sh){var q=0,t=0; a.forEach(function(o){if(sh){var d=shDone(o); q+=d; t+=d*(+o.up||0)}else{q+=o.qty; t+=orderTotal(o)}}); return {n:a.length,q:q,t:t}}
   function frkTh(o){var th=o.th||""; if(!th){try{var cp=(typeof cpProdOf==="function"&&IS_RZ)?cpProdOf(o):null; th=(cp&&cp.th)||codeThumb(o.code)||""}catch(e){}} return th&&th.length>50?'<img class="frkth" alt="" loading="lazy" src="'+th+'">':'<span class="frkth ph">'+esc((oTi(o)||"?").charAt(0).toUpperCase())+'</span>'}
-  function farkHtml(){
-    var d=farkData(), c=sumOrders(d.comp), s=sumOrders(d.ship,1), sn=sumOrders(d.shipNotDone.map(function(x){return x.o}),1), dn=sumOrders(d.doneNotShip);
-    var h='<b>Tamamlanan:</b> '+c.n+' sipariş · '+nf.format(c.q)+' adet · '+money(c.t)+' ₺<br><b>Gönderilen:</b> '+s.n+' sipariş · '+nf.format(s.q)+' adet · '+money(s.t)+' ₺<br><i>(tüm zamanlar; aylık görünümde tarihe göre süzülür)</i>';
-    h+='<br><br><b>Gönderilmiş ama tamamlanmamış görünen:</b> '+sn.n+' sipariş · '+nf.format(sn.q)+' adet · '+money(sn.t)+' ₺';
-    d.shipNotDone.forEach(function(x){
-      h+='<button type="button" class="frk" data-oid="'+x.o.id+'">'+frkTh(x.o)+'<span class="frkb"><b>'+esc(oTi(x.o))+'</b> · '+esc(x.o.cust||"—")+' · '+nf.format(shQty(x.o))+' adet · '+money(shTotal(x.o))+' ₺<br><small>eksik: '+(x.miss.length?x.miss.map(function(m){return esc(m.name)+' %'+m.pc}).join(", "):'?')+'</small></span><span class="go">›</span></button>';
+  function farkMatch(o){
+    var q=fold(farkQ.trim()); if(!q)return true;
+    var hay=fold([oTi(o),o.code,o.cust,o.ref,ORDER_CATS[o.cat]||"",o.name].join(" "));
+    return q.split(/\s+/).every(function(w){return hay.indexOf(w)>-1});
+  }
+  function farkBody(){
+    var d=farkData(), c=sumOrders(d.comp), s=sumOrders(d.ship,1);
+    var h='<b>Tamamlanan:</b> '+c.n+' sipariş · '+nf.format(c.q)+' adet · '+money(c.t)+' ₺<br><b>Gönderilen:</b> '+s.n+' sipariş · '+nf.format(s.q)+' adet · '+money(s.t)+' ₺<br><i>(tüm zamanlar; aylık görünümde gönderim tarihine göre süzülür)</i>';
+    var pend=d.pend.filter(function(x){return farkMatch(x.o)}).sort(function(a,b){return b.p*(+b.o.up||0)-a.p*(+a.o.up||0)||b.p-a.p});
+    var pq=0, pt=0; pend.forEach(function(x){pq+=x.p; pt+=x.p*(+x.o.up||0)});
+    h+='<br><br><b>Montajı biten, gönderilmemiş / eksik gönderilmiş:</b> '+pend.length+' sipariş · '+nf.format(pq)+' adet · '+money(pt)+' ₺ <i>(parti parti gönderim dahil; her kayıtta adet ve gönderim tarihi seçebilirsin)</i>';
+    if(!pend.length)h+='<div class="empty" style="margin-top:8px">'+(farkQ.trim()?'“'+esc(farkQ.trim())+'” ile eşleşen bekleyen sevkiyat yok.':'Bekleyen sevkiyat yok.')+'</div>';
+    pend.slice(0,150).forEach(function(x){
+      var o=x.o, open=farkShipOid===o.id;
+      h+='<div class="frkw"><button type="button" class="frk" data-oid="'+o.id+'">'+frkTh(o)+'<span class="frkb"><b>'+esc(oTi(o))+'</b> · '+esc(o.cust||"—")+'<br><small>Sipariş '+nf.format(o.qty)+' · montajda biten <b>'+nf.format(x.fin)+'</b> · gönderilen '+nf.format(x.sd)+' · <b>gönderilebilir '+nf.format(x.p)+'</b>'+((+o.up||0)>0?' · '+money(x.p*(+o.up||0))+' ₺':'')+'</small></span><span class="go">›</span></button>'+
+        (open?'<div class="ccbox"><div class="frow"><label class="fl" for="farksq" style="flex:1">Adet<input class="fin" type="number" inputmode="numeric" min="1" max="'+(o.qty-x.sd)+'" id="farksq" value="'+x.p+'"></label><label class="fl" for="farksd" style="flex:1">Gönderim tarihi<input class="fin" type="date" id="farksd" value="'+todayIso+'"></label></div><div class="note" style="margin:6px 0 0">Tutar, seçtiğin tarihin ayına yazılır (geçen ay seçersen bu aya ciro girmez).</div><div class="frow" style="margin-top:8px"><button type="button" class="btn" id="farkshipyes" data-foid="'+o.id+'">📦 Gönderildi</button><button type="button" class="btn ghost" id="farkshipno">Vazgeç</button></div></div>':'<div class="frow" style="margin:4px 0 8px"><button type="button" class="btn ghost" data-farkship="'+o.id+'">📦 Gönder</button></div>')+'</div>';
     });
-    h+='<br><br><b>Tamamlanmış ama henüz gönderilmemiş:</b> '+dn.n+' sipariş · '+nf.format(dn.q)+' adet · '+money(dn.t)+' ₺ (bu bir hata değil, bekleyen sevkiyat).';
-    d.doneNotShip.forEach(function(o){
-      h+='<button type="button" class="frk" data-oid="'+o.id+'">'+frkTh(o)+'<span class="frkb"><b>'+esc(oTi(o))+'</b> · '+esc(o.cust||"—")+' · '+nf.format(o.qty)+' adet · '+money(orderTotal(o))+' ₺<br><small>'+esc(ORDER_CATS[o.cat]||"")+'</small></span><span class="go">›</span></button>';
+    if(pend.length>150)h+='<div class="note">İlk 150 gösteriliyor — aramayla daralt.</div>';
+    var sn=d.shipNotDone.filter(function(x){return farkMatch(x.o)}), snS=sumOrders(sn.map(function(x){return x.o}),1);
+    h+='<br><br><b>Gönderilmiş ama tamamlanmamış görünen:</b> '+snS.n+' sipariş · '+nf.format(snS.q)+' adet · '+money(snS.t)+' ₺';
+    sn.forEach(function(x){
+      h+='<button type="button" class="frk" data-oid="'+x.o.id+'">'+frkTh(x.o)+'<span class="frkb"><b>'+esc(oTi(x.o))+'</b> · '+esc(x.o.cust||"—")+' · '+nf.format(shQty(x.o))+' adet · '+money(shTotal(x.o))+' ₺<br><small>eksik: '+(x.miss.length?x.miss.map(function(m){return esc(m.name)+' %'+m.pc}).join(", "):'?')+'</small></span><span class="go">›</span></button>';
     });
     var fixable=d.shipNotDone.filter(function(x){return x.miss.some(function(m){return m.i===5||m.i===6})});
     if(fixable.length){
@@ -24213,16 +24267,31 @@ function plzAutoReset(){
     }
     return h;
   }
+  function farkHtml(){
+    return '<input class="search" id="farkq" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Kod, müşteri veya kategori ara…" aria-label="Fark listesinde ara" value="'+esc(farkQ)+'" style="margin-bottom:10px"><div id="farkbody">'+farkBody()+'</div>';
+  }
   $("ofark").addEventListener("click",function(){
     var note=$("farknote");
     if(!note.hidden){note.hidden=true; return}
     farkConfirm=false; note.hidden=false; note.className="impnote"; note.innerHTML=farkHtml();
   });
+  $("farknote").addEventListener("input",function(e){
+    if(e.target.id==="farkq"){farkQ=e.target.value; var fb=$("farkbody"); if(fb)fb.innerHTML=farkBody()}
+  });
   $("farknote").addEventListener("click",function(e){
+    var note=$("farknote");
+    var fs=e.target.closest("[data-farkship]");
+    if(fs){farkShipOid=fs.dataset.farkship; $("farkbody").innerHTML=farkBody(); var q0=$("farksq"); if(q0){q0.focus(); q0.select()} return}
+    if(e.target.closest("#farkshipno")){farkShipOid=null; $("farkbody").innerHTML=farkBody(); return}
+    var fy=e.target.closest("#farkshipyes");
+    if(fy){
+      var got=shAddLot(fy.dataset.foid,cleanNum(($("farksq")&&$("farksq").value)||0,99999999,true),($("farksd")&&$("farksd").value)||todayIso);
+      if(!got){var q1=$("farksq"); if(q1)q1.focus(); return}
+      farkShipOid=null; $("farkbody").innerHTML=farkBody(); return;
+    }
     var fo=e.target.closest("[data-oid]");
     if(fo){openOrderDetail(fo.dataset.oid); return}
     var b=e.target.closest("button"); if(!b)return;
-    var note=$("farknote");
     if(b.id==="farkfix"){farkConfirm=true; note.innerHTML=farkHtml(); return}
     if(b.id==="farkno"){farkConfirm=false; note.innerHTML=farkHtml(); return}
     if(b.id!=="farkyes")return;
@@ -24768,13 +24837,16 @@ function plzAutoReset(){
     var ex=cpDetailHtml(od)+zsDetailHtml(od); if(ex)h+='<div class="odx-ex">'+ex+'</div>';
     /* onay kutuları */
     var openOrder=ccOpen&&ccOpen.scope==="order"&&ccOpen.oid===od.id;
-    h+=(shipAskOid===od.id&&!od.shipped?'<div class="ccbox"><label class="fl" for="shipq">Kaç adet gönderildi?</label><input class="fin" type="number" inputmode="numeric" min="1" id="shipq" value="'+od.qty+'"><div class="note" style="margin:6px 0 0">Sipariş adedi: '+nf.format(od.qty)+'</div><div class="frow" style="margin-top:8px"><button type="button" class="btn" id="shipyes" data-oid="'+od.id+'">Gönderildi</button><button type="button" class="btn ghost" id="shipno">Vazgeç</button></div></div>':'')+
-      (od.shipped?'<div class="odx-note">📦 Gönderildi'+(od.shipQty>0?' · '+nf.format(od.shipQty)+(od.shipQty!==od.qty?' / '+nf.format(od.qty):'')+' adet':'')+(od.shipDate?(' · '+fmtD(od.shipDate)):'')+' — <button type="button" class="edit" id="odshipdate" data-oid="'+od.id+'">tarihi değiştir</button> · <button type="button" class="edit" id="odunship" data-oid="'+od.id+'">geri al</button></div>':'')+
-      (shipDateOid===od.id&&od.shipped?'<div class="ccbox"><label class="fl" for="shipdt">Gönderim tarihi</label><input class="fin" type="date" id="shipdt" value="'+(od.shipDate||todayIso)+'"><div class="note" style="margin:6px 0 0">Gönderilen tutar, seçtiğin tarihin ayına yazılır.</div><div class="frow" style="margin-top:8px"><button type="button" class="btn" id="shipdtyes" data-oid="'+od.id+'">Tarihi kaydet</button><button type="button" class="btn ghost" id="shipdtno">Vazgeç</button></div></div>':'')+
+    var shL=shLots(od), shD=shDone(od), shR=Math.max(0,od.qty-shD), shF=finQty(od), shDef=shF>shD?Math.min(shR,shF-shD):shR, shUp=+od.up||0;
+    h+=(shipAskOid===od.id&&shR>0?'<div class="ccbox"><label class="fl" for="shipq">Kaç adet gönderildi?</label><input class="fin" type="number" inputmode="numeric" min="1" max="'+shR+'" id="shipq" value="'+shDef+'"><label class="fl" for="shipd" style="margin-top:8px">Gönderim tarihi</label><input class="fin" type="date" id="shipd" value="'+todayIso+'"><div class="note" style="margin:6px 0 0">Sipariş '+nf.format(od.qty)+' adet · daha önce gönderilen '+nf.format(shD)+' · kalan '+nf.format(shR)+(shF>0?' · montajda biten '+nf.format(shF):'')+'. Tutar, seçtiğin tarihin ayına yazılır.</div><div class="frow" style="margin-top:8px"><button type="button" class="btn" id="shipyes" data-oid="'+od.id+'">Gönderildi</button><button type="button" class="btn ghost" id="shipno">Vazgeç</button></div></div>':'')+
+      (shL.length?'<div class="odx-note">📦 Gönderim: <b>'+nf.format(shD)+' / '+nf.format(od.qty)+'</b> adet'+(od.shipped?' · tamamı gönderildi':' · kalan '+nf.format(shR))+
+        shL.slice().sort(function(a,b){return (a.d||"")<(b.d||"")?-1:1}).map(function(l){return '<div class="shlot" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px"><span>'+(l.d?fmtD(l.d):'tarihsiz')+' · <b>'+nf.format(l.q)+'</b> adet'+(shUp>0?' · '+money(l.q*shUp)+' ₺':'')+'</span><button type="button" class="edit" data-shldt="'+od.id+'|'+esc(l.id)+'">tarih</button><button type="button" class="edit" data-shldel="'+od.id+'|'+esc(l.id)+'">'+(shArm===od.id+'|'+l.id?'emin misin? sil':'sil')+'</button></div>'}).join("")+
+        '<div style="margin-top:6px"><button type="button" class="edit" id="odunship" data-oid="'+od.id+'">tüm gönderimleri geri al</button></div></div>':'')+
+      (shipDateOid&&shipDateOid.split("|")[0]===od.id?(function(){var lid=shipDateOid.split("|")[1], lt=shL.filter(function(l){return l.id===lid})[0]; return lt?'<div class="ccbox"><label class="fl" for="shipdt">Gönderim tarihi ('+nf.format(lt.q)+' adet)</label><input class="fin" type="date" id="shipdt" value="'+(lt.d||todayIso)+'"><div class="note" style="margin:6px 0 0">Gönderilen tutar, seçtiğin tarihin ayına yazılır.</div><div class="frow" style="margin-top:8px"><button type="button" class="btn" id="shipdtyes" data-oid="'+od.id+'">Tarihi kaydet</button><button type="button" class="btn ghost" id="shipdtno">Vazgeç</button></div></div>':''})():'')+
       (openOrder?'<div class="ccbox"><label class="fl">Kalan tüm bölümler hangi tarihe (haftaya/aya) eklensin?</label><input class="fin" type="date" id="ccdate" value="'+(ccDate||todayIso)+'"><div class="frow"><button type="button" class="btn" id="ccyes">Ekle</button><button type="button" class="btn ghost" id="ccno">Vazgeç</button></div></div>':'')+
       (ocomp?'<div class="odx-note">Bu sipariş tüm bölümlerde girilen üretim sayılarıyla tamamlandı.</div>':'<div class="odx-note">Tamamlandı işaretlersen, kalan adetler seçtiğin tarihte normal üretim girişi gibi eklenir ve o haftanın/ayın adet ve ciro toplamlarına yansır.</div>');
     /* alt işlem çubuğu */
-    h+='<div class="odx-bar2"><div class="frow">'+(ocomp?'':'<button class="btn" data-ccopen="order" data-oid="'+od.id+'">✓ Tamamlandı olarak işaretle</button>')+(od.shipped?'':'<button class="btn ghost" id="odship" data-oid="'+od.id+'">📦 Gönderildi olarak işaretle</button>')+'<button class="btn ghost" id="odedit">Siparişi düzenle</button></div></div></div>';
+    h+='<div class="odx-bar2"><div class="frow">'+(ocomp?'':'<button class="btn" data-ccopen="order" data-oid="'+od.id+'">✓ Tamamlandı olarak işaretle</button>')+(od.shipped?'':'<button class="btn ghost" id="odship" data-oid="'+od.id+'">📦 '+(shD>0?'Gönderim ekle':'Gönderildi olarak işaretle')+'</button>')+'<button class="btn ghost" id="odedit">Siparişi düzenle</button></div></div></div>';
     return h;
   }
   function openOrderDetail(id){
@@ -24860,6 +24932,7 @@ function plzAutoReset(){
     if(IS_RZ){var pli=plPriceFor(code,cust); if(pli&&pli.price>0){obj.pl=pli.list.name; obj.upm=Math.abs((+obj.up||0)-pli.price)>1e-9?1:0}else if(old&&old.pl){obj.pl=old.pl; obj.upm=old.upm||0}}
     if(old&&old.shipped){obj.shipped=true; if(old.shipDate)obj.shipDate=old.shipDate; if(old.shipQty>0)obj.shipQty=old.shipQty}
     if(old&&old.cj)obj.cj=old.cj;
+    if(old&&old.shl&&old.shl.length){var shp=shPatch({qty:qty},old.shl); obj.shl=old.shl; obj.shipped=shp.shipped; obj.shipQty=shp.shipQty; obj.shipDate=shp.shipDate}
     if(IS_RZ)obj.cn=st[0]?ordCn:"";
     if(IS_RZ){var nmt=($("onmt")?$("onmt").value.trim():ordNmT.trim()).slice(0,80); if(ordNm){obj.nm=1; obj.nmt=nmt}else{obj.nm=0; obj.nmt=""}}
     // Rozet: yeni siparişte reçetedeki bileşenlerin stoğu kontrol edilir; üretilenlerde eksik adet için iş emri (bileşen planı) otomatik açılır
@@ -27949,7 +28022,7 @@ function plzAutoReset(){
       var c=false; try{c=isComplete(o)}catch(e){}
       if(!c&&!o.shipped){open++; openAmt+=orderTotal(o); var n=daysTo(o.dd); if(n!==null&&n<0)late++; if(o.dd)up.push({o:o,n:n})}
       else if(c){var cd=completionDateOf(o); if(cd&&cd.slice(0,7)===mk)comp++}
-      if(o.shipped){var sk=(o.shipDate||"").slice(0,7); if(sk){byM[sk]=(byM[sk]||0)+shTotal(o); if(sk===mk){shipQ+=shQty(o); shipA+=shTotal(o)}}}
+      shLots(o).forEach(function(l){var sk=(l.d||"").slice(0,7); if(sk){var lv=(+l.q||0)*(+o.up||0); byM[sk]=(byM[sk]||0)+lv; if(sk===mk){shipQ+=(+l.q||0); shipA+=lv}}});
     });
     up.sort(function(a,b){return a.n-b.n}); up=up.slice(0,6);
     var ms=[], y=now.getFullYear(), m=now.getMonth();
