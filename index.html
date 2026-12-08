@@ -6780,7 +6780,7 @@ html:root:root:root #ov[data-sm="odetail"] #sheet{max-width:none!important;width
   <div class="impnote" id="wipenote" hidden></div>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 08.12 16:00</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 08.12 16:30</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -19979,12 +19979,7 @@ html:root:root:root #ov[data-sm="odetail"] #sheet{max-width:none!important;width
     x.drawImage(src,0,0,w,h); try{x.filter="none"}catch(e){}
     var id=x.getImageData(0,0,w,h), d=id.data;
     var cand=new Uint8Array(n), mA=new Uint8Array(n), cA=new Uint8Array(n);
-    /* zemin açığı: kenar piksellerinin ortanca parlaklığına göre eşik (gri/mavimsi zeminli fotoğraflar da temizlensin) */
-    var bh=new Uint32Array(256), bn=0, bT=236, bC=22;
-    for(k=0;k<w;k+=2){var t1=k*4, t2=((h-1)*w+k)*4; bh[Math.min(d[t1],d[t1+1],d[t1+2])]++; bh[Math.min(d[t2],d[t2+1],d[t2+2])]++; bn+=2}
-    for(k=0;k<h;k+=2){var t3=(k*w)*4, t4=(k*w+w-1)*4; bh[Math.min(d[t3],d[t3+1],d[t3+2])]++; bh[Math.min(d[t4],d[t4+1],d[t4+2])]++; bn+=2}
-    for(k=0,i=0;k<256;k++){i+=bh[k]; if(i>=bn*0.5){ if(k>=205&&k<236){bT=Math.max(198,k-14); bC=28} break}}
-    for(i=0,j=0;i<n;i++,j+=4){var r=d[j], g=d[j+1], b=d[j+2], mn=r<g?(r<b?r:b):(g<b?g:b), mx=r>g?(r>b?r:b):(g>b?g:b); mA[i]=mn; cA[i]=mx-mn; cand[i]=(mn>=bT&&mx-mn<=bC)?1:0}
+    for(i=0,j=0;i<n;i++,j+=4){var r=d[j], g=d[j+1], b=d[j+2], mn=r<g?(r<b?r:b):(g<b?g:b), mx=r>g?(r>b?r:b):(g>b?g:b); mA[i]=mn; cA[i]=mx-mn; cand[i]=(mn>=236&&mx-mn<=22)?1:0}
     var bg=new Uint8Array(n), st=new Int32Array(n), sp=0;
     function seed(p){if(cand[p]&&!bg[p]){bg[p]=1; st[sp++]=p}}
     for(k=0;k<w;k++){seed(k); seed((h-1)*w+k)} for(k=0;k<h;k++){seed(k*w); seed(k*w+w-1)}
@@ -20034,8 +20029,15 @@ html:root:root:root #ov[data-sm="odetail"] #sheet{max-width:none!important;width
   function rzFitImg(el){var w=el.naturalWidth,h=el.naturalHeight; if(!w||!h)return; var k=Math.min(1.5,Math.max(1,320/Math.max(w,h))); el.style.width=Math.round(w*k)+"px"; el.style.height="auto"; el.style.maxWidth="92%"; el.style.maxHeight="92%"; el.style.aspectRatio=w+"/"+h}
   function rzKeyAll(){
     var l=document.querySelectorAll("#prlist img.plate"); for(var i=0;i<l.length;i++)(function(el){
-      if(el.classList.contains("rzv-img")){ el.classList.remove("plate"); el.classList.add("raw"); if(el.complete)rzFitImg(el); else el.addEventListener("load",function(){rzFitImg(el)}); return }
-      el.classList.remove("plate"); el.classList.add("raw");
+      if(!IS_RZ){
+        el.classList.remove("plate"); el.classList.add("raw");
+        if(el.classList.contains("rzv-img")){if(el.complete)rzFitImg(el); else el.addEventListener("load",function(){rzFitImg(el)})}
+        return;
+      }
+      /* Rozet: ESKİ HAL — zemin silinir (şeffaf kesim); kesilemezse levhasız ham */
+      var s=el.getAttribute("src"); if(!s||el.dataset.rzk===s)return; el.dataset.rzk=s;
+      var big=el.classList.contains("rzv-img");
+      rzKey(s,function(u){if(el.getAttribute("src")!==s)return; if(u){el.src=u; el.dataset.rzk=u; el.classList.remove("plate"); el.classList.add("cut")}else{el.classList.remove("plate"); el.classList.add("raw"); if(big){if(el.complete)rzFitImg(el)}}},big?1100:360)
     })(l[i]);
   }
   /* Vitrin ana fotoğrafı: zemini sil (beyaz/gri levha görünmesin); olmazsa levhasız "multiply" yedeği */
@@ -20067,7 +20069,7 @@ html:root:root:root #ov[data-sm="odetail"] #sheet{max-width:none!important;width
   function rzHydrate(){
     var im=document.querySelector("#prlist img[data-rzimg]"); if(!im)return; var id=im.getAttribute("data-rzimg");
     if(rzFull[id]||!db)return;
-    try{db.doc("pimg/"+id).get().then(function(sn){var d=sn.exists&&sn.data()&&sn.data().d; if(!d)return; rzFull[id]=d; var cur=document.querySelector("#prlist img[data-rzimg=\""+id+"\"]"); if(cur){var t=new Image(); t.onload=function(){cur.classList.add("hd"); cur.classList.remove("cut"); cur.src=d; rzFitImg(cur); cur.classList.add("raw"); cur.classList.remove("plate"); }; t.src=d}}).catch(function(){})}catch(e){}
+    try{db.doc("pimg/"+id).get().then(function(sn){var d=sn.exists&&sn.data()&&sn.data().d; if(!d)return; rzFull[id]=d; var cur=document.querySelector("#prlist img[data-rzimg=\""+id+"\"]"); if(cur){var t=new Image(); t.onload=function(){cur.classList.add("hd"); if(IS_RZ){ if(rzIsPlate(d)){rzKey(d,function(u){if(document.body.contains(cur)&&cur.getAttribute("data-rzimg")===id){cur.src=u||d; if(!u){cur.classList.add("raw"); cur.classList.remove("plate"); rzFitImg(cur)}}},1100)}else cur.src=d }else{ cur.classList.remove("cut"); cur.src=d; rzFitImg(cur); cur.classList.add("raw"); cur.classList.remove("plate") } }; t.src=d}}).catch(function(){})}catch(e){}
   }
   document.addEventListener("click",function(e){
     var t=e.target.closest&&e.target.closest("[data-rzview],[data-rzsel],[data-rzgo],[data-rzact]"); if(!t||!RZ_ON)return;
@@ -21782,7 +21784,6 @@ function plzImgTag(p,max,cls,alt){
   return '<img class="'+(cls||"")+' '+(cut?"cut":"raw")+'" alt="'+esc(alt||"")+'" data-zk="'+max+'" data-zid="'+p.id+'" src="'+(cut||src)+'">';
 }
 function plzKeyAll(){
-  return; /* kesme kapalı: ham fotoğraf */
   if(!plzRoot)return; var l=plzRoot.querySelectorAll("img[data-zk]");
   for(var i=0;i<l.length;i++)(function(el){
     if(el.classList.contains("cut")||el.dataset.zq)return; el.dataset.zq="1"; var src=el.getAttribute("src"), mx=+el.dataset.zk||600;
