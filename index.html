@@ -6645,6 +6645,9 @@ html.shfs-on,html.shfs-on body{overflow:hidden}
 .shk-i.hl{background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 60%,#000));}.shk-i.hl span,.shk-i.hl b{color:#fff}
 @media (max-width:640px){.shk{grid-template-columns:repeat(2,minmax(0,1fr))}.shk-i b{font-size:18px}}
 .shfs-open{width:100%;margin-top:10px}
+.shclose{display:flex;gap:10px;align-items:flex-start;margin:10px 0 0;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--accent) 10%,transparent);font:700 13.5px var(--font-ui);color:var(--ink);cursor:pointer}
+.shclose input{width:20px;height:20px;flex:0 0 auto;margin-top:1px;accent-color:var(--accent)}
+.shclose small{display:block;font:600 12px var(--font-ui);color:var(--ink2);margin-top:2px}
 .shfs-top{display:flex;gap:10px;flex:none}.shfs-top .btn{flex:1;padding:13px 8px;font-size:14px;white-space:nowrap}
 .shfs-rows{flex:1;min-height:0;overflow:auto;padding:0 2px 14px;-webkit-overflow-scrolling:touch}
 .shfs-rows .sh-row:first-child{margin-top:0}
@@ -6658,21 +6661,26 @@ html.shfs-on,html.shfs-on body{overflow:hidden}
 .shfs .sh-row .sh-t{font-size:17px}
 @media (max-width:520px){.shfs .sh-row{grid-template-columns:80px minmax(0,1fr);gap:8px 12px}.shfs .sh-row .th{width:80px;height:80px}}
 
+.ohsearch,.ohero .opin{display:none}
 /* ---- Siparişler: tam sayfa, özet üstte sabit ---- */
 @media (min-width:900px){
 html:root:root:root #ords.wrap:not([hidden]){display:flex!important;flex-direction:column;max-width:none!important;width:100%;gap:14px;align-items:stretch!important}
 html:root:root:root #ords.wrap>*{grid-column:1/-1!important;grid-row:auto!important;width:100%!important;max-width:none!important;align-self:stretch!important;margin-inline:0!important;box-sizing:border-box}
-html:root:root:root #ords.wrap>.hero.ohero{position:sticky!important;top:72px;z-index:30;max-height:none!important;overflow:visible!important;display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px 22px;align-items:center;padding:16px 22px!important}
+html:root:root:root #ords.wrap>.hero.ohero{position:sticky!important;top:72px;z-index:30;max-height:none!important;overflow:visible!important;display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px 22px;align-items:center;padding:16px 22px!important}
 #ords>.hero.ohero>*{grid-column:1/-1;min-width:0}
-#ords>.hero.ohero>.hirow{grid-column:1/3;grid-row:1}
-#ords>.hero.ohero>.pbar{grid-column:3/5;grid-row:1}
-#ords>.hero.ohero>.onewbtn{grid-column:5/7;grid-row:1;margin:0}
+#ords>.hero.ohero>.hirow{grid-column:1/6;grid-row:1}
+#ords>.hero.ohero>.pbar{grid-column:6/8;grid-row:1}
+#ords>.hero.ohero>.ohsearch{grid-column:8/11;grid-row:1;display:block}
+#ords>.hero.ohero>.ohsearch .search{width:100%;margin:0;background:rgba(255,255,255,.96);color:#1c1c1e}
+#ords>.hero.ohero>.onewbtn{grid-column:11/13;grid-row:1;margin:0}
+#ords>.hero.ohero .hirow .opin{display:inline-flex;align-items:center;margin-left:auto;margin-right:8px;white-space:nowrap}
+html:root:root:root:root #ords.wrap.unpin>.hero.ohero{position:static!important}
 #ords>.hero.ohero>.mnav{grid-column:1/-1;grid-row:2}
-#ords>.hero.ohero>.obig{grid-row:3;grid-column:span 2;padding:0!important}
+#ords>.hero.ohero>.obig{grid-row:3;grid-column:span 4;padding:0!important}
 #ords>.hero.ohero>.obig.sm{padding:0!important}
 #ords>.hero.ohero .obig b{font-size:clamp(22px,2.4vw,32px)!important}
-#ords>.hero.ohero>.ostats{grid-row:4;grid-column:1/4}
-#ords>.hero.ohero>.oprog{grid-row:4;grid-column:4/7}
+#ords>.hero.ohero>.ostats{grid-row:4;grid-column:1/7}
+#ords>.hero.ohero>.oprog{grid-row:4;grid-column:7/13}
 #ords>.hero.ohero>.oprog[hidden]{display:none}
 }
 /* ---- Planlar: komple sayfa, sol özet kartı yok ---- */
@@ -6780,7 +6788,7 @@ html:root:root:root #ov[data-sm="odetail"] #sheet{max-width:none!important;width
   <div class="impnote" id="wipenote" hidden></div>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 08.12 16:30</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 08.12 17:20</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -6846,8 +6854,9 @@ html:root:root:root #ov[data-sm="odetail"] #sheet{max-width:none!important;width
 
 <div class="wrap" id="ords" hidden style="--hero1:#3A4A63;--hero2:#151E33">
   <section class="hero ohero">
-    <div class="hirow"><div class="oeyebrow">Sipariş takibi</div><button class="tbtn" id="oback">‹ Bölümler</button></div>
+    <div class="hirow"><div class="oeyebrow">Sipariş takibi</div><button class="tbtn opin" id="opin" type="button" aria-pressed="true" title="Özeti sayfanın üstünde sabit tut / sabitlemeyi kapat">📌 Sabit · kapat</button><button class="tbtn" id="oback">‹ Bölümler</button></div>
     <div class="pbar" role="group" aria-label="Sipariş dönemi"><button id="osAll" aria-pressed="true">Toplam</button><button id="osMonth" aria-pressed="false">Aylık</button></div>
+    <div class="ohsearch"><input class="search" id="osearch2" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Sipariş ara…" aria-label="Sipariş ara"></div>
     <div class="mnav" id="omnav" hidden><button type="button" id="oprevm" aria-label="Önceki ay">‹</button><h1 id="omtitle"></h1><button type="button" id="onextm" aria-label="Sonraki ay">›</button></div>
     <div class="obig click" data-ostat="open"><span class="obl">Açık sipariş tutarı</span><b id="oamt">0 ₺</b><span class="obs" id="oamtsub"></span></div>
     <div class="obig sm click" data-ostat="done"><span class="obl">Tamamlanan sipariş cirosu</span><b id="oamtdone">0 ₺</b><span class="obs" id="oamtdonesub"></span></div>
@@ -9094,7 +9103,7 @@ html:root:root:root #ov[data-sm="odetail"] #sheet{max-width:none!important;width
     $("ov").hidden=false;renderSheet();
     if(orders.length)loadProgress(true).then(function(){if(!$("ov").hidden&&sheetMode==="list"&&(addTab==="order"||addTab==="plan")&&document.activeElement!==$("ssearch")){var sc=$("sheet").scrollTop;renderSheet();$("sheet").scrollTop=sc}});
   }
-  function closeSheet(){$("ov").hidden=true; odBackOid=""; shipAskOid=null; shipDateOid=null; msSub="month"; msRet=""; prDraft=null; if(typeof MP!=="undefined"&&MP)MP.pick=false; try{if(typeof puWatch==="function"&&$("pu")&&!$("pu").hidden){puWatch(); puRender()}}catch(e){}}
+  function closeSheet(){$("ov").hidden=true; odBackOid=""; shipAskOid=null; shipDateOid=null; closeQOid=null; msSub="month"; msRet=""; prDraft=null; if(typeof MP!=="undefined"&&MP)MP.pick=false; try{if(typeof puWatch==="function"&&$("pu")&&!$("pu").hidden){puWatch(); puRender()}}catch(e){}}
   // Alt sayfadan geri dönünce üst sayfa kaldığı yerden açılsın (ör. reçete kartı → malzeme seç → geri: en başa atmasın)
   var shStack=[], shPos={};
   var pvWant=null, ordStatWant=null, ordSort="auto"; try{ordSort=localStorage.getItem("ud_osort")||"auto"}catch(e){}
@@ -9866,10 +9875,18 @@ html:root:root:root #ov[data-sm="odetail"] #sheet{max-width:none!important;width
       logActivity("Gönderim tarihi değişti: "+dto.code+(dto.cust?" · "+dto.cust:"")+" · "+fmtD(dtv),"ship",{oid:dto.id,code:dto.code});
       renderSheet(); return;
     }
+    if(t.id==="odcloseq"){closeQOid=t.dataset.oid; renderSheet(); var cq0=$("closeqv"); if(cq0){cq0.focus();cq0.select()} return}
+    if(t.id==="closeqno"){closeQOid=null; renderSheet(); return}
+    if(t.id==="closeqyes"){
+      var cqo=t.dataset.oid, cqv=cleanNum(($("closeqv")&&$("closeqv").value)||0,99999999,true);
+      if(!cqv||!closeAtQty(cqo,cqv)){var cq1=$("closeqv"); if(cq1)cq1.focus(); return}
+      closeQOid=null; renderSheet(); return;
+    }
+    if(t.id==="odreopen"){reopenQty(t.dataset.oid); renderSheet(); return}
     if(t.id==="shipyes"){
       var soid=t.dataset.oid, so5=orders.filter(function(x){return x.id===soid})[0]; if(!so5)return;
       var sqv=cleanNum(($("shipq")&&$("shipq").value)||0,99999999,true); if(!sqv){var sq1=$("shipq"); if(sq1)sq1.focus(); return}
-      var got=shAddLot(soid,sqv,($("shipd")&&$("shipd").value)||todayIso); if(!got){var sq2=$("shipq"); if(sq2)sq2.focus(); return}
+      var got=shAddLot(soid,sqv,($("shipd")&&$("shipd").value)||todayIso,!!($("shipclose")&&$("shipclose").checked)); if(!got){var sq2=$("shipq"); if(sq2)sq2.focus(); return}
       shipAskOid=null; renderSheet(); return;
     }
     if(t.id==="odunship"){
@@ -11053,13 +11070,44 @@ html:root:root:root #ov[data-sm="odetail"] #sheet{max-width:none!important;width
     if(db)db.doc("orders/"+o.id).update(p).catch(function(){});
     try{renderOrders(); paintOrdersHome(); paintDash()}catch(e){}
   }
-  function shAddLot(oid,q,d){
+  /* "Bu adette kapat": 300 adetlik sipariş 270 adette tamamlandı/gönderildi sayılır. Sipariş adedi 270'e iner (tutar buna göre),
+     eksik kalan aşamalar o adette kapanır, asıl adet o.oq'da saklanır; geri alınabilir. */
+  var closeQOid=null;
+  function closeAtQty(oid,Q){
+    var o=orders.filter(function(x){return x.id===oid})[0]; if(!o)return 0;
+    Q=Math.round(+Q||0); if(!(Q>0))return 0; Q=Math.max(Q,shDone(o)); if(Q>=o.qty)return 0;
+    var cl=(o.cl||[]).slice(); while(cl.length<STAGES.length)cl.push(0); var set=[];
+    STAGES.forEach(function(sg,i){
+      if(!(o.st||[])[i])return; var nd=Q*muOf(o,i), dn=doneOf(o.id,sg.sec).q;
+      if(dn<nd&&!(+cl[i]>0)){cl[i]=dn>0?Math.round(dn):nd; set.push(i)}
+    });
+    var oq=o.oq||o.qty, lots=shLots(o).map(function(l){return {id:l.id,d:l.d,q:l.q}}), tmp=Object.assign({},o,{qty:Q});
+    var p={qty:Q,oq:oq,cl:cl,clx:(o.clx||[]).concat(set)};
+    if(lots.length)Object.assign(p,shPatch(tmp,lots));
+    orders=orders.map(function(x){return x.id===o.id?Object.assign({},x,p):x}); lsOrdersSet();
+    if(db)db.doc("orders/"+o.id).update(p).catch(function(){var e=$("ostatus"); if(e)e.textContent="Kaydedilemedi, tekrar dene"});
+    logActivity("Sipariş "+nf.format(oq)+" → "+nf.format(Q)+" adette kapatıldı: "+o.code+(o.cust?" · "+o.cust:""),"complete",{oid:o.id,code:o.code});
+    try{renderOrders(); paintOrdersHome(); renderStageNeeds(); paintDash(); if(!$("app").hidden)renderHero()}catch(e){}
+    return Q;
+  }
+  function reopenQty(oid){
+    var o=orders.filter(function(x){return x.id===oid})[0]; if(!o||!(o.oq>o.qty))return;
+    var cl=(o.cl||[]).slice(); (o.clx||[]).forEach(function(i){cl[i]=0});
+    var lots=shLots(o).map(function(l){return {id:l.id,d:l.d,q:l.q}}), tmp=Object.assign({},o,{qty:o.oq});
+    var p={qty:o.oq,oq:0,clx:[],cl:cl}; if(lots.length)Object.assign(p,shPatch(tmp,lots));
+    orders=orders.map(function(x){return x.id===o.id?Object.assign({},x,p):x}); lsOrdersSet();
+    if(db)db.doc("orders/"+o.id).update(p).catch(function(){});
+    logActivity("Kapatma geri alındı: "+o.code+" · "+nf.format(o.oq)+" adet","order",{oid:o.id,code:o.code});
+    try{renderOrders(); paintOrdersHome(); renderStageNeeds(); paintDash(); if(!$("app").hidden)renderHero()}catch(e){}
+  }
+  function shAddLot(oid,q,d,closeToo){
     var o=orders.filter(function(x){return x.id===oid})[0]; if(!o)return 0;
     var lots=shLots(o).map(function(l){return {id:l.id,d:l.d,q:l.q}}), rem=o.qty-shDone(o);
     q=Math.min(Math.round(+q||0),Math.max(0,rem)); if(!(q>0))return 0;
     if(!/^\d{4}-\d{2}-\d{2}$/.test(d||""))d=todayIso;
     lots.push({id:uid(),d:d,q:q}); shApply(o,lots);
     logActivity("Sipariş gönderildi: "+o.code+(o.cust?" · "+o.cust:"")+" · "+nf.format(q)+" adet · "+fmtD(d),"ship",{oid:o.id,code:o.code});
+    if(closeToo){var o2=orders.filter(function(x){return x.id===oid})[0]; if(o2&&shDone(o2)<o2.qty)closeAtQty(oid,shDone(o2))}
     return q;
   }
   /* montajı (son aşama) biten adet: montaj yoksa gerekli aşamaların en azı */
@@ -11135,7 +11183,7 @@ html:root:root:root #ov[data-sm="odetail"] #sheet{max-width:none!important;width
     return orders.filter(function(o){return (o.code||"").toLowerCase().trim()===cd});
   }
   function statusChips(o){
-    return (isComplete(o)?'<span class="stchip ok">Tamamlandı</span>':'')+(o.shipped?'<span class="stchip ship">Gönderildi</span>':(shDone(o)>0?'<span class="stchip ship">Kısmen gönderildi '+nf.format(shDone(o))+' / '+nf.format(o.qty)+'</span>':''));
+    return (o.oq>o.qty?'<span class="stchip">'+nf.format(o.oq)+' → '+nf.format(o.qty)+' adette kapandı</span>':'')+(isComplete(o)?'<span class="stchip ok">Tamamlandı</span>':'')+(o.shipped?'<span class="stchip ship">Gönderildi</span>':(shDone(o)>0?'<span class="stchip ship">Kısmen gönderildi '+nf.format(shDone(o))+' / '+nf.format(o.qty)+'</span>':''));
   }
   // Üst kutulardaki sayıları oluşturan siparişler (aynı dönem kuralı: Toplam ya da seçili ay)
   var ostatKey=null, ostatCat=null, ostatCust="", ostatQ="";
@@ -16961,10 +17009,12 @@ html:root:root:root #ov[data-sm="odetail"] #sheet{max-width:none!important;width
   function puProdBlock(r,c){
     var th="", pr=null, parts=[];
     try{
-      if(r.code&&(!r.div||r.div===window.__DIV)){
-        th=codeThumb(r.code)||"";
-        pr=products.filter(function(x){return prKey(x.code)===prKey(r.code)})[0]||null;
-        parts=(pr&&pr.parts)||[];
+      if(r.code){
+        th=ecProdImg(r);
+        if(!r.div||r.div===window.__DIV){
+          pr=products.filter(function(x){return prKey(x.code)===prKey(r.code)})[0]||null;
+          parts=(pr&&pr.parts)||[];
+        }
       }
     }catch(e){}
     var chips=parts.slice(0,4).map(function(x){var q=pnum(x.q); return '<span>'+esc(partName(x)||"Parça")+(q>1?' ×'+q:'')+'</span>'}).join("")+(parts.length>4?'<span class="more">+'+(parts.length-4)+'</span>':'');
@@ -18729,7 +18779,25 @@ html:root:root:root #ov[data-sm="odetail"] #sheet{max-width:none!important;width
   /* ---- fotoğraflar ---- */
   function ecPhoto(e){return e&&typeof e.photo==="string"&&e.photo.indexOf("data:image")===0?e.photo:""}
   function stfAvIn(e){var p=ecPhoto(e); return p?'<img alt="" src="'+p+'">':esc(stfInit(e&&e.name))}
-  function ecProdImg(r){try{if(r&&r.code&&(!r.div||r.div===window.__DIV))return codeThumb(r.code)||""}catch(er){} return ""}
+  /* Çalışan kartı / puantaj: ürün fotoğrafı. Önce bu bölümdeki katalog/ürün/sipariş, yoksa diğer bölümlerin ürün ve siparişlerinden (bir kez çekilip saklanır) */
+  var ecXth={}, ecXthBusy={};
+  function ecXthLoad(div){
+    if(ecXth[div]||ecXthBusy[div]||div===window.__DIV)return; var d=dbDiv(div); if(!d)return; ecXthBusy[div]=1;
+    var put=function(m,sn){sn.docs.forEach(function(x){var v=x.data()||{}; if(v.code&&v.th&&!m[prKey(v.code)])m[prKey(v.code)]=v.th})};
+    Promise.all([d.collection("products").get().catch(function(){return {docs:[]}}),d.collection("orders").get().catch(function(){return {docs:[]}})]).then(function(rs){
+      var m={}; put(m,rs[0]); put(m,rs[1]); ecXth[div]=m; ecXthBusy[div]=0; try{if(ecOpen)ecRender()}catch(e){}
+    }).catch(function(){ecXth[div]={}; ecXthBusy[div]=0});
+  }
+  function ecProdImg(r){
+    if(!r||!r.code)return "";
+    try{var t=codeThumb(r.code); if(t)return t}catch(er){}
+    try{
+      var k=prKey(r.code), divs=[]; if(r.div&&r.div!==window.__DIV)divs.push(r.div);
+      (window.__DIVS||[]).forEach(function(d){if(d.id!==window.__DIV&&divs.indexOf(d.id)<0)divs.push(d.id)});
+      for(var i=0;i<divs.length;i++){var m=ecXth[divs[i]]; if(m){if(m[k])return m[k]} else ecXthLoad(divs[i])}
+    }catch(er){}
+    return "";
+  }
   function ecPth(img,name){return img?'<img class="ec-pth" data-ecimg alt="" src="'+img+'">':'<span class="ec-pth ph">'+esc(String(name||"?").trim().charAt(0).toLocaleUpperCase("tr"))+'</span>'}
   function ecShrink(file,cb){
     var url=URL.createObjectURL(file), im=new Image();
@@ -24253,7 +24321,7 @@ function plzAutoReset(){
     pend.slice(0,150).forEach(function(x){
       var o=x.o, open=farkShipOid===o.id;
       h+='<div class="frkw"><button type="button" class="frk" data-oid="'+o.id+'">'+frkTh(o)+'<span class="frkb"><b>'+esc(oTi(o))+'</b> · '+esc(o.cust||"—")+'<br><small>Sipariş '+nf.format(o.qty)+' · montajda biten <b>'+nf.format(x.fin)+'</b> · gönderilen '+nf.format(x.sd)+' · <b>gönderilebilir '+nf.format(x.p)+'</b>'+((+o.up||0)>0?' · '+money(x.p*(+o.up||0))+' ₺':'')+'</small></span><span class="go">›</span></button>'+
-        (open?'<div class="ccbox"><div class="frow"><label class="fl" for="farksq" style="flex:1">Adet<input class="fin" type="number" inputmode="numeric" min="1" max="'+(o.qty-x.sd)+'" id="farksq" value="'+x.p+'"></label><label class="fl" for="farksd" style="flex:1">Gönderim tarihi<input class="fin" type="date" id="farksd" value="'+todayIso+'"></label></div><div class="note" style="margin:6px 0 0">Tutar, seçtiğin tarihin ayına yazılır (geçen ay seçersen bu aya ciro girmez).</div><div class="frow" style="margin-top:8px"><button type="button" class="btn" id="farkshipyes" data-foid="'+o.id+'">📦 Gönderildi</button><button type="button" class="btn ghost" id="farkshipno">Vazgeç</button></div></div>':'<div class="frow" style="margin:4px 0 8px"><button type="button" class="btn ghost" data-farkship="'+o.id+'">📦 Gönder</button></div>')+'</div>';
+        (open?'<div class="ccbox"><div class="frow"><label class="fl" for="farksq" style="flex:1">Adet<input class="fin" type="number" inputmode="numeric" min="1" max="'+(o.qty-x.sd)+'" id="farksq" value="'+x.p+'"></label><label class="fl" for="farksd" style="flex:1">Gönderim tarihi<input class="fin" type="date" id="farksd" value="'+todayIso+'"></label></div><div class="note" style="margin:6px 0 0">Tutar, seçtiğin tarihin ayına yazılır (geçen ay seçersen bu aya ciro girmez).</div><label class="shclose"><input type="checkbox" id="farkclose"><span>Bu adette tamamlandı say <small>(kalan adet siparişten düşer)</small></span></label><div class="frow" style="margin-top:8px"><button type="button" class="btn" id="farkshipyes" data-foid="'+o.id+'">📦 Gönderildi</button><button type="button" class="btn ghost" id="farkshipno">Vazgeç</button></div></div>':'<div class="frow" style="margin:4px 0 8px"><button type="button" class="btn ghost" data-farkship="'+o.id+'">📦 Gönder</button></div>')+'</div>';
     });
     if(pend.length>150)h+='<div class="note">İlk 150 gösteriliyor — aramayla daralt.</div>';
     var sn=d.shipNotDone.filter(function(x){return farkMatch(x.o)}), snS=sumOrders(sn.map(function(x){return x.o}),1);
@@ -24286,7 +24354,7 @@ function plzAutoReset(){
     if(e.target.closest("#farkshipno")){farkShipOid=null; $("farkbody").innerHTML=farkBody(); return}
     var fy=e.target.closest("#farkshipyes");
     if(fy){
-      var got=shAddLot(fy.dataset.foid,cleanNum(($("farksq")&&$("farksq").value)||0,99999999,true),($("farksd")&&$("farksd").value)||todayIso);
+      var got=shAddLot(fy.dataset.foid,cleanNum(($("farksq")&&$("farksq").value)||0,99999999,true),($("farksd")&&$("farksd").value)||todayIso,!!($("farkclose")&&$("farkclose").checked));
       if(!got){var q1=$("farksq"); if(q1)q1.focus(); return}
       farkShipOid=null; $("farkbody").innerHTML=farkBody(); return;
     }
@@ -24839,15 +24907,17 @@ function plzAutoReset(){
     /* onay kutuları */
     var openOrder=ccOpen&&ccOpen.scope==="order"&&ccOpen.oid===od.id;
     var shL=shLots(od), shD=shDone(od), shR=Math.max(0,od.qty-shD), shF=finQty(od), shDef=shF>shD?Math.min(shR,shF-shD):shR, shUp=+od.up||0;
-    h+=(shipAskOid===od.id&&shR>0?'<div class="ccbox"><label class="fl" for="shipq">Kaç adet gönderildi?</label><input class="fin" type="number" inputmode="numeric" min="1" max="'+shR+'" id="shipq" value="'+shDef+'"><label class="fl" for="shipd" style="margin-top:8px">Gönderim tarihi</label><input class="fin" type="date" id="shipd" value="'+todayIso+'"><div class="note" style="margin:6px 0 0">Sipariş '+nf.format(od.qty)+' adet · daha önce gönderilen '+nf.format(shD)+' · kalan '+nf.format(shR)+(shF>0?' · montajda biten '+nf.format(shF):'')+'. Tutar, seçtiğin tarihin ayına yazılır.</div><div class="frow" style="margin-top:8px"><button type="button" class="btn" id="shipyes" data-oid="'+od.id+'">Gönderildi</button><button type="button" class="btn ghost" id="shipno">Vazgeç</button></div></div>':'')+
+    h+=(shipAskOid===od.id&&shR>0?'<div class="ccbox"><label class="fl" for="shipq">Kaç adet gönderildi?</label><input class="fin" type="number" inputmode="numeric" min="1" max="'+shR+'" id="shipq" value="'+shDef+'"><label class="fl" for="shipd" style="margin-top:8px">Gönderim tarihi</label><input class="fin" type="date" id="shipd" value="'+todayIso+'"><div class="note" style="margin:6px 0 0">Sipariş '+nf.format(od.qty)+' adet · daha önce gönderilen '+nf.format(shD)+' · kalan '+nf.format(shR)+(shF>0?' · montajda biten '+nf.format(shF):'')+'. Tutar, seçtiğin tarihin ayına yazılır.</div><label class="shclose"><input type="checkbox" id="shipclose"><span>Bu adette tamamlandı say <small>(kalan adet siparişten düşer, sipariş gönderilen adetle kapanır)</small></span></label><div class="frow" style="margin-top:8px"><button type="button" class="btn" id="shipyes" data-oid="'+od.id+'">Gönderildi</button><button type="button" class="btn ghost" id="shipno">Vazgeç</button></div></div>':'')+
       (shL.length?'<div class="odx-note">📦 Gönderim: <b>'+nf.format(shD)+' / '+nf.format(od.qty)+'</b> adet'+(od.shipped?' · tamamı gönderildi':' · kalan '+nf.format(shR))+
         shL.slice().sort(function(a,b){return (a.d||"")<(b.d||"")?-1:1}).map(function(l){return '<div class="shlot" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px"><span>'+(l.d?fmtD(l.d):'tarihsiz')+' · <b>'+nf.format(l.q)+'</b> adet'+(shUp>0?' · '+money(l.q*shUp)+' ₺':'')+'</span><button type="button" class="edit" data-shldt="'+od.id+'|'+esc(l.id)+'">tarih</button><button type="button" class="edit" data-shldel="'+od.id+'|'+esc(l.id)+'">'+(shArm===od.id+'|'+l.id?'emin misin? sil':'sil')+'</button></div>'}).join("")+
         '<div style="margin-top:6px"><button type="button" class="edit" id="odunship" data-oid="'+od.id+'">tüm gönderimleri geri al</button></div></div>':'')+
       (shipDateOid&&shipDateOid.split("|")[0]===od.id?(function(){var lid=shipDateOid.split("|")[1], lt=shL.filter(function(l){return l.id===lid})[0]; return lt?'<div class="ccbox"><label class="fl" for="shipdt">Gönderim tarihi ('+nf.format(lt.q)+' adet)</label><input class="fin" type="date" id="shipdt" value="'+(lt.d||todayIso)+'"><div class="note" style="margin:6px 0 0">Gönderilen tutar, seçtiğin tarihin ayına yazılır.</div><div class="frow" style="margin-top:8px"><button type="button" class="btn" id="shipdtyes" data-oid="'+od.id+'">Tarihi kaydet</button><button type="button" class="btn ghost" id="shipdtno">Vazgeç</button></div></div>':''})():'')+
+      (od.oq>od.qty?'<div class="odx-note">✂ Sipariş <b>'+nf.format(od.oq)+'</b> adetti, <b>'+nf.format(od.qty)+'</b> adette kapatıldı (tutar '+nf.format(od.qty)+' adet üzerinden). <button type="button" class="edit" id="odreopen" data-oid="'+od.id+'">kapatmayı geri al</button></div>':'')+
+      (closeQOid===od.id?'<div class="ccbox"><label class="fl" for="closeqv">Sipariş kaç adet olarak kapansın?</label><input class="fin" type="number" inputmode="numeric" min="1" max="'+(od.qty-1)+'" id="closeqv" value="'+Math.max(1,Math.min(od.qty-1,shD>0?shD:(shF>0&&shF<od.qty?shF:od.qty-1)))+'"><div class="note" style="margin:6px 0 0">Sipariş '+nf.format(od.qty)+' adet. Seçtiğin adette tamamlandı sayılır; tutar ve toplamlar o adet üzerinden hesaplanır, geri alabilirsin.'+(shD>0?' (Şimdiye kadar gönderilen '+nf.format(shD)+' adetin altına inemez.)':'')+'</div><div class="frow" style="margin-top:8px"><button type="button" class="btn" id="closeqyes" data-oid="'+od.id+'">Bu adette kapat</button><button type="button" class="btn ghost" id="closeqno">Vazgeç</button></div></div>':'')+
       (openOrder?'<div class="ccbox"><label class="fl">Kalan tüm bölümler hangi tarihe (haftaya/aya) eklensin?</label><input class="fin" type="date" id="ccdate" value="'+(ccDate||todayIso)+'"><div class="frow"><button type="button" class="btn" id="ccyes">Ekle</button><button type="button" class="btn ghost" id="ccno">Vazgeç</button></div></div>':'')+
       (ocomp?'<div class="odx-note">Bu sipariş tüm bölümlerde girilen üretim sayılarıyla tamamlandı.</div>':'<div class="odx-note">Tamamlandı işaretlersen, kalan adetler seçtiğin tarihte normal üretim girişi gibi eklenir ve o haftanın/ayın adet ve ciro toplamlarına yansır.</div>');
     /* alt işlem çubuğu */
-    h+='<div class="odx-bar2"><div class="frow">'+(ocomp?'':'<button class="btn" data-ccopen="order" data-oid="'+od.id+'">✓ Tamamlandı olarak işaretle</button>')+(od.shipped?'':'<button class="btn ghost" id="odship" data-oid="'+od.id+'">📦 '+(shD>0?'Gönderim ekle':'Gönderildi olarak işaretle')+'</button>')+'<button class="btn ghost" id="odedit">Siparişi düzenle</button></div></div></div>';
+    h+='<div class="odx-bar2"><div class="frow">'+(ocomp?'':'<button class="btn" data-ccopen="order" data-oid="'+od.id+'">✓ Tamamlandı olarak işaretle</button>')+(od.shipped?'':'<button class="btn ghost" id="odship" data-oid="'+od.id+'">📦 '+(shD>0?'Gönderim ekle':'Gönderildi olarak işaretle')+'</button>')+(od.qty>1&&!(od.shipped&&shD>=od.qty)?'<button class="btn ghost" id="odcloseq" data-oid="'+od.id+'">✂ Bu adette kapat</button>':'')+'<button class="btn ghost" id="odedit">Siparişi düzenle</button></div></div></div>';
     return h;
   }
   function openOrderDetail(id){
@@ -24933,6 +25003,7 @@ function plzAutoReset(){
     if(IS_RZ){var pli=plPriceFor(code,cust); if(pli&&pli.price>0){obj.pl=pli.list.name; obj.upm=Math.abs((+obj.up||0)-pli.price)>1e-9?1:0}else if(old&&old.pl){obj.pl=old.pl; obj.upm=old.upm||0}}
     if(old&&old.shipped){obj.shipped=true; if(old.shipDate)obj.shipDate=old.shipDate; if(old.shipQty>0)obj.shipQty=old.shipQty}
     if(old&&old.cj)obj.cj=old.cj;
+    if(old&&old.oq>old.qty&&qty===old.qty){obj.oq=old.oq; obj.clx=(old.clx||[]).slice()}
     if(old&&old.shl&&old.shl.length){var shp=shPatch({qty:qty},old.shl); obj.shl=old.shl; obj.shipped=shp.shipped; obj.shipQty=shp.shipQty; obj.shipDate=shp.shipDate}
     if(IS_RZ)obj.cn=st[0]?ordCn:"";
     if(IS_RZ){var nmt=($("onmt")?$("onmt").value.trim():ordNmT.trim()).slice(0,80); if(ordNm){obj.nm=1; obj.nmt=nmt}else{obj.nm=0; obj.nmt=""}}
@@ -25419,7 +25490,13 @@ function plzAutoReset(){
     var t=e.target; if(!t||t.id!=="ocustsel")return;
     var v=t.value; if(v==="all"){ordCustF=null;ordCustName=""}else{ordCustF=v;ordCustName=(t.options[t.selectedIndex].text||"").replace(/\s*\(\d+\)\s*$/,"").trim()} renderOrders();
   });
-  $("osearch").addEventListener("input",function(e){ordQ=e.target.value;renderOrders()});
+  $("osearch").addEventListener("input",function(e){ordQ=e.target.value; var s2=$("osearch2"); if(s2&&s2.value!==ordQ)s2.value=ordQ; renderOrders()});
+  $("osearch2").addEventListener("input",function(e){ordQ=e.target.value; var s1=$("osearch"); if(s1&&s1.value!==ordQ)s1.value=ordQ; renderOrders()});
+  /* Siparişler üst özeti: açıkken kaydırırken benimle gelir; "kapat" dersen sayfanın en üstünde kalır (seçim hatırlanır) */
+  var ordPin=true; try{ordPin=localStorage.getItem("ud_ordpin")!=="0"}catch(e){}
+  function paintOrdPin(){var r=$("ords"),b=$("opin"); if(r)r.classList.toggle("unpin",!ordPin); if(b){b.setAttribute("aria-pressed",ordPin?"true":"false"); b.textContent=ordPin?"📌 Sabit · kapat":"📌 Sabitle"}}
+  $("opin").addEventListener("click",function(){ordPin=!ordPin; try{localStorage.setItem("ud_ordpin",ordPin?"1":"0")}catch(e){} paintOrdPin()});
+  paintOrdPin();
   $("oref").addEventListener("click",function(){$("ostatus").textContent="Yenileniyor…";loadProgress(true).then(function(){renderOrders();$("ostatus").textContent="Güncel"})});
   $("oback").addEventListener("click",ordersHome);
   $("osAll").addEventListener("click",function(){ordScope="all";renderOrders()});
