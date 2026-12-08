@@ -2577,6 +2577,7 @@ button.doth{border:1px solid color-mix(in srgb,var(--c1) 26%,var(--line))}
 .cpx-r{margin-top:10px;border-radius:16px;padding:12px;background:var(--soft);border:1px solid var(--line);position:relative;overflow:hidden}
 .cpx-r::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#F0A53A}
 .cpx-r.by::before{background:#4C8DF5}.cpx-r.by.lack::before{background:var(--bad)}.cpx-r.ok::before{background:var(--good)}
+.cpx-rh .prth.mthm{flex:0 0 46px;width:46px;height:46px;border-radius:12px}
 .cpx-rh{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding-left:4px}
 .cpx-rt{min-width:0;flex:1}.cpx-rt b{display:block;font:800 14.5px var(--font-ui);color:var(--ink);overflow-wrap:anywhere}
 .cpx-x{font-style:normal;color:var(--accent);margin-left:6px;font-weight:800}
@@ -3121,6 +3122,7 @@ html:root #prods.rzvit #prlist{display:block!important;container:rzc/inline-size
 .stkrow{border-top:1px solid var(--line);cursor:pointer;transition:background .15s}
 .stkrow:hover{background:color-mix(in srgb,#B5651D 7%,var(--bg))}
 .stkrow.on{background:color-mix(in srgb,#B5651D 13%,var(--bg));box-shadow:inset 3px 0 0 #B5651D}
+.stkrow .nm.hasth{display:flex;align-items:center;gap:10px}.stkrow .nm .nmt{min-width:0;flex:1}.prth.mthm{object-fit:contain;background:#fff}.prth.mthm.rz{background:var(--soft)}.stkrow .prth.mthm{flex:0 0 42px;width:42px;height:42px;border-radius:12px}
 .stkrow .nm{min-width:0}.stkrow .nm b{display:block;font:700 14.5px/1.3 var(--font-ui);overflow-wrap:anywhere}
 .stkrow .nm small{display:block;font:600 11.5px var(--font-ui);color:var(--ink2);margin-top:2px}.stkrow .nm u{color:var(--bad);text-decoration:none;font-weight:800}
 .stkrow .ct,.stkrow .cs{display:none;font:600 13px var(--font-ui);color:var(--ink2)}
@@ -6613,7 +6615,7 @@ html:root:root:root[data-ui="celsan"] .ost.late b{color:#fff!important}
   <div class="impnote" id="wipenote" hidden></div>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 08.12 11:26</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 08.12 11:36</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -11736,9 +11738,26 @@ html:root:root:root[data-ui="celsan"] .ost.late b{color:#fff!important}
     return f?l.slice().sort(f):l;
   }
   function stkPill(m){var st=matState(m), nd=matNeedOf(m); if(st!=="zero"&&nd!==null&&nd>(+m.stock||0)+1e-9)return '<span class="stkpill zero">Eksik</span>'; return '<span class="stkpill '+st+'">'+(st==="zero"?"Stok yok":st==="low"?"Kritik":"Yeterli")+'</span>'}
+  /* Bileşen / malzeme görseli: bileşenin kendi görseli yoksa, reçetesinde kullanıldığı (veya adı aynı olan) ürünün görseli */
+  var _mimA=null,_mimB=null,_mimId={},_mimNm={};
+  function matImg(m){
+    if(!m)return ""; if(m.th)return m.th;
+    try{
+      if(_mimA!==products||_mimB!==stkRzP){
+        _mimA=products;_mimB=stkRzP;_mimId={};_mimNm={};
+        products.concat(stkRzP).forEach(function(p){
+          if(!p||!p.th)return;
+          var nm=fold(p.name||p.code||""); if(nm&&!_mimNm[nm])_mimNm[nm]=p.th;
+          (p.parts||[]).forEach(function(x){if(x&&x.m&&!_mimId[x.m])_mimId[x.m]=p.th});
+        });
+      }
+      return (m.name&&_mimNm[fold(m.name)])||(m.id&&_mimId[m.id])||"";
+    }catch(e){return ""}
+  }
+  function mthImg(th){return th?'<img class="prth mthm'+(IS_RZ?' rz':'')+'" alt="" loading="lazy" src="'+th+'">':''}
   function matRowHtml(m){
-    var stock=+m.stock||0, needQ=matNeedOf(m), deficit=needQ!==null?Math.max(0,needQ-stock):null, di=divInfo(m._div);
-    return '<div class="stkrow'+(matKey(m)===stkSel?' on':'')+'" data-matsel="'+matKey(m)+'" role="button" tabindex="0"><div class="nm"><b>'+esc(m.name)+(stkDiv==="all"?'<span class="stkdv" style="--d1:'+di.c1+';--d2:'+di.c2+'">'+esc(di.name)+'</span>':'')+(m.kind==="ham"?'<span class="stkdv" style="--d1:#8A6A2A;--d2:#5A4216">Hammadde</span>':'')+(m.virt?'<span class="stkdv" style="--d1:#8C97AD;--d2:#5E6880">Stokta kayıtlı değil</span>':'')+'</b><small>'+esc(m.unit||"adet")+(m.crit?' · kritik '+nf.format(+m.crit):'')+(needQ>0?' · gereken '+nf.format(Math.round(needQ*100)/100)+(deficit>0?' <u>'+nf.format(deficit)+' eksik</u>':' · yeterli'):'')+'</small></div>'+
+    var _t=matImg(m), stock=+m.stock||0, needQ=matNeedOf(m), deficit=needQ!==null?Math.max(0,needQ-stock):null, di=divInfo(m._div);
+    return '<div class="stkrow'+(matKey(m)===stkSel?' on':'')+'" data-matsel="'+matKey(m)+'" role="button" tabindex="0"><div class="nm'+(_t?' hasth':'')+'">'+mthImg(_t)+'<div class="nmt"><b>'+esc(m.name)+(stkDiv==="all"?'<span class="stkdv" style="--d1:'+di.c1+';--d2:'+di.c2+'">'+esc(di.name)+'</span>':'')+(m.kind==="ham"?'<span class="stkdv" style="--d1:#8A6A2A;--d2:#5A4216">Hammadde</span>':'')+(m.virt?'<span class="stkdv" style="--d1:#8C97AD;--d2:#5E6880">Stokta kayıtlı değil</span>':'')+'</b><small>'+esc(m.unit||"adet")+(m.crit?' · kritik '+nf.format(+m.crit):'')+(needQ>0?' · gereken '+nf.format(Math.round(needQ*100)/100)+(deficit>0?' <u>'+nf.format(deficit)+' eksik</u>':' · yeterli'):'')+'</small></div></div>'+
       '<span class="ct">'+esc(matCatLbl(m))+'</span><span class="sk">'+stkPill(m)+'<b class="'+matState(m)+'">'+nf.format(stock)+' <i>'+esc(m.unit||"adet")+'</i></b></span><span class="cs">'+(+m.p>0?pf(m.p)+' ₺':'—')+'</span></div>';
   }
   function stkFind(key){return stkMats().filter(function(x){return matKey(x)===key})[0]}
@@ -12160,7 +12179,8 @@ html:root:root:root[data-ui="celsan"] .ost.late b{color:#fff!important}
     var u=esc(r.unit||"adet"), nO=r.e.ords.length, di=divInfo(window.__DIV);
     var pill=r.def>0?'<span class="stkpill zero">'+nf.format(Math.round(r.def*100)/100)+' '+u+' eksik</span>':'<span class="stkpill ok">Yeterli</span>';
     var parts=[]; r.e.ords.forEach(function(x){x.parts.forEach(function(p){if(parts.indexOf(p)<0)parts.push(p)})});
-    return '<div class="stkrow'+(r.key===stkSel?' on':'')+'" data-matsel="'+esc(r.key)+'" role="button" tabindex="0"><div class="nm"><b>'+esc(r.name)+(r.kind==="ham"?'<span class="stkdv" style="--d1:#8A6A2A;--d2:#5A4216">Hammadde</span>':'')+(r.linked?'':'<span class="stkdv" style="--d1:#888;--d2:#555">Stokta yok</span>')+'</b><small>Gereken '+nf.format(Math.round(r.need*100)/100)+' '+u+' · '+nO+' siparişte'+(parts.length?' · '+esc(parts.slice(0,2).join(", "))+(parts.length>2?'…':''):'')+'</small></div>'+
+    var _t=matImg({id:r.id||(r.m&&r.m.id)||"",name:r.name});
+    return '<div class="stkrow'+(r.key===stkSel?' on':'')+'" data-matsel="'+esc(r.key)+'" role="button" tabindex="0"><div class="nm'+(_t?' hasth':'')+'">'+mthImg(_t)+'<div class="nmt"><b>'+esc(r.name)+(r.kind==="ham"?'<span class="stkdv" style="--d1:#8A6A2A;--d2:#5A4216">Hammadde</span>':'')+(r.linked?'':'<span class="stkdv" style="--d1:#888;--d2:#555">Stokta yok</span>')+'</b><small>Gereken '+nf.format(Math.round(r.need*100)/100)+' '+u+' · '+nO+' siparişte'+(parts.length?' · '+esc(parts.slice(0,2).join(", "))+(parts.length>2?'…':''):'')+'</small></div></div>'+
       '<span class="ct">'+(r.linked?'Stok '+nf.format(Math.round(r.stock*100)/100)+' '+u:'Stokta kayıtlı değil')+'</span><span class="sk">'+pill+'<b class="'+(r.def>0?'zero':'ok')+'">'+nf.format(Math.round(r.stock*100)/100)+' <i>'+u+'</i></b></span><span class="cs"><b>'+nf.format(Math.round(r.need*100)/100)+' '+u+'</b></span></div>';
   }
   function needOrdHtml(e,unit){
@@ -19805,7 +19825,7 @@ html:root:root:root[data-ui="celsan"] .ost.late b{color:#fff!important}
   }
   function compRowHtml(m){
     var ch=(+m.p>0&&+m.p5>0)?Math.round((m.p/m.p5-1)*100):null;
-    return '<div class="fcard"><button type="button" class="fgo" data-prcedit="'+m.id+'"><div class="ftx"><b>'+esc(m.name||"—")+'</b><small>'+esc([m.cat||"Diğer",m.sup].filter(Boolean).join(" · "))+(+m.p5>0?' · 2025: '+pf(m.p5)+' ₺':'')+(IS_RZ?esc(cpMatTag(m)):'')+'</small></div>'+
+    return '<div class="fcard"><button type="button" class="fgo" data-prcedit="'+m.id+'">'+mthImg(matImg(m))+'<div class="ftx"><b>'+esc(m.name||"—")+'</b><small>'+esc([m.cat||"Diğer",m.sup].filter(Boolean).join(" · "))+(+m.p5>0?' · 2025: '+pf(m.p5)+' ₺':'')+(IS_RZ?esc(cpMatTag(m)):'')+'</small></div>'+
       '<span class="stfpill'+(+m.p>0?' on':'')+'">'+(+m.p>0?pf(m.p)+' ₺':'fiyat yok')+(ch!==null&&ch!==0?'<em class="chg '+(ch>0?'up':'dn')+'">'+(ch>0?'▲':'▼')+Math.abs(ch)+'%</em>':'')+'</span><span class="fchev">›</span></button></div>';
   }
   function renderProds(){
@@ -24168,14 +24188,14 @@ html:root:root:root[data-ui="celsan"] .ost.late b{color:#fff!important}
     var spc=function(sp){return sp?'<small class="cpx-sp">'+esc(sp)+'</small>':''};
     var qt=function(r){return (+r.q||1)>1?'<em class="cpx-x">×'+nf.format(r.q)+'</em>':''};
     mk.forEach(function(x){
-      h+='<div class="cpx-r mk"><div class="cpx-rh"><div class="cpx-rt"><b>'+esc(x.title)+qt(x.r)+'</b>'+spc(x.spec)+'</div><div class="cpx-rb"><span class="cpx-bd mk">Üretilecek '+nf.format(x.pq)+'</span><small>Stok '+nf.format(x.sk)+'</small></div></div>'+
+      h+='<div class="cpx-r mk"><div class="cpx-rh">'+mthImg(matImg(matById(x.r.k)||{id:x.r.k,name:x.title}))+'<div class="cpx-rt"><b>'+esc(x.title)+qt(x.r)+'</b>'+spc(x.spec)+'</div><div class="cpx-rb"><span class="cpx-bd mk">Üretilecek '+nf.format(x.pq)+'</span><small>Stok '+nf.format(x.sk)+'</small></div></div>'+
         (x.steps.length?'<div class="cpx-st">'+x.steps.map(function(sp,i){return '<div class="cpx-s'+(sp.p>=100?' done':'')+'"><span class="cpx-sn">'+(sp.p>=100?'✓ ':'')+esc(sp.n)+'</span><i><b style="width:'+Math.min(100,sp.p)+'%"></b></i><small>'+nf.format(sp.d)+' / '+nf.format(sp.pq)+'</small></div>'+(i<x.steps.length-1?'<span class="cpx-ar">›</span>':'')}).join("")+'</div>':'')+'</div>';
     });
     by.forEach(function(x){
-      h+='<div class="cpx-r by'+(x.lack>0?' lack':'')+'"><div class="cpx-rh"><div class="cpx-rt"><b>🛒 '+esc(x.title)+qt(x.r)+'</b>'+spc(x.spec||"Satın alınan")+'</div><div class="cpx-rb">'+(x.lack>0?'<span class="cpx-bd lack">Eksik '+nf.format(x.lack)+'</span>':'<span class="cpx-bd ok">Stok yeter</span>')+'<small>Gereken '+nf.format(x.nd)+' · Stok '+nf.format(x.sk)+'</small></div></div></div>';
+      h+='<div class="cpx-r by'+(x.lack>0?' lack':'')+'"><div class="cpx-rh">'+mthImg(matImg(matById(x.r.k)||{id:x.r.k,name:x.title}))+'<div class="cpx-rt"><b>🛒 '+esc(x.title)+qt(x.r)+'</b>'+spc(x.spec||"Satın alınan")+'</div><div class="cpx-rb">'+(x.lack>0?'<span class="cpx-bd lack">Eksik '+nf.format(x.lack)+'</span>':'<span class="cpx-bd ok">Stok yeter</span>')+'<small>Gereken '+nf.format(x.nd)+' · Stok '+nf.format(x.sk)+'</small></div></div></div>';
     });
     st.forEach(function(x){
-      h+='<div class="cpx-r ok"><div class="cpx-rh"><div class="cpx-rt"><b>'+esc(x.title)+qt(x.r)+'</b>'+spc(x.spec)+'</div><div class="cpx-rb"><span class="cpx-bd ok">Stoktan</span><small>Stok '+nf.format(cpStockOf(x.r.k))+'</small></div></div></div>';
+      h+='<div class="cpx-r ok"><div class="cpx-rh">'+mthImg(matImg(matById(x.r.k)||{id:x.r.k,name:x.title}))+'<div class="cpx-rt"><b>'+esc(x.title)+qt(x.r)+'</b>'+spc(x.spec)+'</div><div class="cpx-rb"><span class="cpx-bd ok">Stoktan</span><small>Stok '+nf.format(cpStockOf(x.r.k))+'</small></div></div></div>';
     });
     return h+'<button type="button" class="cpx-btn" id="cpopen">🧩 '+(js.length?'Bileşen planını düzenle':'Bileşen planı yap')+'</button></div>';
   }
