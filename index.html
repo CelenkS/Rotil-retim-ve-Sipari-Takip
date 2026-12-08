@@ -493,6 +493,17 @@ tr.grand td.s-good,tr.grand td.s-bad,tr.grand td.s-warn{color:#fff}
 .kchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
 .kchip{font:700 11px var(--font-ui);padding:2px 8px;border-radius:99px;background:rgba(42,157,143,.14);color:#1d7a6f}
 .kchip.no{background:rgba(120,120,120,.14);color:var(--ink2)}
+.kchip.fas{background:rgba(94,114,200,.16);color:#3F54A8}
+.kchip.nmchip{background:rgba(217,119,6,.16);color:#B45F06}
+.odx-nm{background:rgba(217,119,6,.16)!important;color:#B45F06!important;font-weight:800}
+.odx-nmn{display:flex;flex-direction:column;gap:3px;background:rgba(217,119,6,.12);border:1px solid rgba(217,119,6,.35)}
+.odx-nmn strong{font:800 18px var(--font-head);color:var(--ink);overflow-wrap:anywhere}
+.strow.nmst{grid-template-columns:auto 1fr!important}
+.strow.nmst small{font:600 11px var(--font-ui);color:var(--ink2)}
+.nmbox{margin:6px 0 4px;padding:10px 12px;border-radius:12px;background:rgba(217,119,6,.10);border:1px solid rgba(217,119,6,.35)}
+.nmbox .nmin{width:100%;text-align:left;font:700 16px var(--font-ui);height:46px;margin-top:6px}
+.onmtx{color:#B45F06;font-weight:800}
+.ocatf.onmf{margin-top:6px}
 .stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
 .stages>.stg{min-width:0}
 .stg .sl{font:700 11px var(--font-ui);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -2544,6 +2555,11 @@ button.doth{border:1px solid color-mix(in srgb,var(--c1) 26%,var(--line))}
 
 #compcard .cn-o{display:flex;justify-content:space-between;width:100%;text-align:left;padding:7px 8px;margin-top:3px;border:0;border-radius:8px;background:rgba(128,128,128,.1);color:var(--ink);font:600 12.5px var(--font-ui);cursor:pointer}
 #compcard .cn-o span{font-weight:800}
+#compcard .cn-o{align-items:center;gap:10px}
+#compcard .cn-o i{flex:1;min-width:0}
+#compcard .cn-o .cnth{flex:0 0 40px;width:40px;height:40px;object-fit:contain;border-radius:10px;background:var(--soft)}
+#compcard .needcatrow .prth.mthm{flex:0 0 40px;width:40px;height:40px;border-radius:11px}
+#compcard .needcatrow .cnnm{min-width:0;flex:1}
 
 .plcard{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;margin:4px 0 10px}
 .plchip{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:99px;padding:5px 10px;font:700 12px var(--font-ui);cursor:pointer}
@@ -6615,7 +6631,7 @@ html:root:root:root[data-ui="celsan"] .ost.late b{color:#fff!important}
   <div class="impnote" id="wipenote" hidden></div>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 08.12 11:36</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 08.12 11:50</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -6722,6 +6738,7 @@ html:root:root:root[data-ui="celsan"] .ost.late b{color:#fff!important}
     <div class="osortrow"><label for="osort">↕ Sırala</label><select id="osort" aria-label="Sipariş sıralaması"><option value="auto">Otomatik (termin / son eklenen)</option><option value="od_desc">Sipariş tarihi · yeni → eski</option><option value="od_asc">Sipariş tarihi · eski → yeni</option><option value="dd_asc">Termin · yakın → uzak</option><option value="dd_desc">Termin · uzak → yakın</option></select></div>
     <div class="ocatf" id="ocatf" role="group" aria-label="Kategori filtresi"></div>
     <div class="ocust" id="ocustf"></div>
+    <div class="ocatf onmf" id="onmf" role="group" aria-label="İsimli / isimsiz filtresi" hidden></div>
     <button class="btn ghost" id="osetbtn" aria-expanded="false" style="width:100%;margin-top:8px">⚙ Ayarlar / araçlar ▾</button>
     <div id="oset" hidden>
     <div class="osearch" style="margin-top:8px">
@@ -6736,6 +6753,7 @@ html:root:root:root[data-ui="celsan"] .ost.late b{color:#fff!important}
     </div>
     <input type="file" id="okpupf" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
     <div class="impnote" id="kpnote" hidden></div>
+    <button class="btn ghost" id="orfixbtn" style="width:100%;margin-top:8px;display:none">🎨 Boya / kaplama iş emirlerini düzelt</button>
     <button class="btn ghost" id="ofark" style="width:100%;margin-top:8px">🔍 Tamamlanan / gönderilen farkını göster</button>
     <div class="impnote" id="farknote" hidden></div>
     <button class="btn ghost" id="ofillimg" style="width:100%;margin-top:8px">🖼 Eksik görselleri tamamla (Excel)</button>
@@ -7243,7 +7261,7 @@ html:root:root:root[data-ui="celsan"] .ost.late b{color:#fff!important}
   var opT={}, unsubOpT=null;
   function opKey(code){return String(code||"").trim().toLowerCase().replace(/\./g,"~").replace(/\//g,"|")}
   function opRaw(code,secId){var r=opT[opKey(code)]; return r&&+r[secId]>0?+r[secId]:0}
-  function opFason(code,secId){var r=opT[opKey(code)]; return !!(r&&r._f&&r._f[secId])}
+  function opFason(code,secId){var r=opT[opKey(code)]; if(r&&r._f&&r._f[secId])return true; if(IS_RZ&&secId==="kaplama"){try{var rp=cpProdOf({code:code}), rr=rp&&rtRule(rp); return !!(rr&&rr.fason)}catch(e){} } return false}
   function opOf(code,secId){return opFason(code,secId)?0:opRaw(code,secId)}   // fason (dışarıda) yapılan işlem süreye / kapasiteye sayılmaz
   function opChanged(){
     try{
@@ -8972,8 +8990,8 @@ html:root:root:root[data-ui="celsan"] .ost.late b{color:#fff!important}
         '</div>'+
         '<div class="ofs"><h3 class="ofh"><i>4</i>Üretim rotası</h3>'+
         '<div><span class="fl">'+(IS_CV?'Hangi işlemlerden geçecek? (× = 1 üründe kaç işlem)':'Hangi bölümlerden geçecek? (× = 1 üründe kaç işlem · bölüm birim fiyatı ₺, isteğe bağlı)')+'</span>'+
-        SORD.map(function(i){var sg=STAGES[i];return '<label class="strow" id="ostrow'+i+'"'+((i===4&&ordCat!==0&&!IS_RZ)?' hidden':'')+'><input type="checkbox" id="ost'+i+'"'+((of.st||[])[i]?" checked":"")+'><span class="sn">'+sg.name+'</span><input class="fin mu" id="omu'+i+'" type="number" inputmode="numeric" min="1" step="1" aria-label="'+sg.name+' çarpan" value="'+muOf(of,i)+'"><input class="fin" id="opr'+i+'" type="number" inputmode="decimal" min="0" step="any" placeholder="₺ / adet" value="'+((IS_RZ||IS_CV)?"":(i===5?"0":(((of.pr||[])[i])||"")))+'"'+((IS_RZ||IS_CV)?' disabled hidden':(i===5?' disabled title="Kaplamada ciro her zaman 0 ₺"':''))+'></label>'+((IS_RZ&&i===0)?'<div class="cnrow" id="ocnrow"><span class="fl">CNC işleme · hangi yüzler?</span><div class="sdsel">'+[["o","Ön işleme"],["a","Arka işleme"],["oa","Ön + Arka"]].map(function(x){return '<button type="button" data-ocn="'+x[0]+'" aria-pressed="'+(ordCn===x[0])+'">'+x[1]+'</button>'}).join("")+'</div></div>':'')}).join("")+'<div class="note">'+(IS_CV?'Pres baskı, CNC işleme ve Ovalama ürünün birim fiyatı kadar ciro yazar. Isıl işlem ve Kaplama dışarıda yapılır, ciro yazmaz (0 ₺). Kaplama sadece BEYAZ ürünlerde olur.':'Örn. bir Z-Rot’ta 2 aşık varsa gövde, pres ve CNC aşık için × 2, montaj için × 1 yaz. 1.000 adet sipariş için bu bölümlerde 2.000 adet hedeflenir.'+((!IS_RZ&&!IS_CV)?' Fiyat kutuları otomatik dolar: birim fiyat ÷ işlem adedi (× 1 → tam fiyat, × 2 → yarısı); istersen elle değiştir.':''))+'</div></div>'+zsOrderBlock(of)+
-        '<div id="kprow"><span class="fl">Kaplama türü</span><div class="kpbtns">'+KP_ALL.map(function(k){return '<button type="button" data-kp="'+k+'" aria-pressed="'+(ordKp===k)+'">'+k+'</button>'}).join("")+'</div></div>'+
+        SORD.map(function(i){var sg=STAGES[i];return '<label class="strow" id="ostrow'+i+'"'+((i===4&&ordCat!==0&&!IS_RZ)?' hidden':'')+'><input type="checkbox" id="ost'+i+'"'+((of.st||[])[i]?" checked":"")+'><span class="sn">'+sg.name+'</span><input class="fin mu" id="omu'+i+'" type="number" inputmode="numeric" min="1" step="1" aria-label="'+sg.name+' çarpan" value="'+muOf(of,i)+'"><input class="fin" id="opr'+i+'" type="number" inputmode="decimal" min="0" step="any" placeholder="₺ / adet" value="'+((IS_RZ||IS_CV)?"":(i===5?"0":(((of.pr||[])[i])||"")))+'"'+((IS_RZ||IS_CV)?' disabled hidden':(i===5?' disabled title="Kaplamada ciro her zaman 0 ₺"':''))+'></label>'+((IS_RZ&&i===5)?nmRowHtml():'')+((IS_RZ&&i===0)?'<div class="cnrow" id="ocnrow"><span class="fl">CNC işleme · hangi yüzler?</span><div class="sdsel">'+[["o","Ön işleme"],["a","Arka işleme"],["oa","Ön + Arka"]].map(function(x){return '<button type="button" data-ocn="'+x[0]+'" aria-pressed="'+(ordCn===x[0])+'">'+x[1]+'</button>'}).join("")+'</div></div>':'')}).join("")+'<div class="note">'+(IS_CV?'Pres baskı, CNC işleme ve Ovalama ürünün birim fiyatı kadar ciro yazar. Isıl işlem ve Kaplama dışarıda yapılır, ciro yazmaz (0 ₺). Kaplama sadece BEYAZ ürünlerde olur.':'Örn. bir Z-Rot’ta 2 aşık varsa gövde, pres ve CNC aşık için × 2, montaj için × 1 yaz. 1.000 adet sipariş için bu bölümlerde 2.000 adet hedeflenir.'+((!IS_RZ&&!IS_CV)?' Fiyat kutuları otomatik dolar: birim fiyat ÷ işlem adedi (× 1 → tam fiyat, × 2 → yarısı); istersen elle değiştir.':''))+'</div></div>'+zsOrderBlock(of)+
+        (IS_RZ?'':'<div id="kprow"><span class="fl">Kaplama türü</span><div class="kpbtns">'+KP_ALL.map(function(k){return '<button type="button" data-kp="'+k+'" aria-pressed="'+(ordKp===k)+'">'+k+'</button>'}).join("")+'</div></div>')+
         '</div>'+
         '<div class="ofs"><h3 class="ofh"><i>5</i>Görsel ve not</h3>'+
         '<div><span class="fl">Ürün görseli</span><div class="imgpick"><div class="pv" id="opv">'+(oImgTh?'<img alt="" src="'+oImgTh+'" style="width:100%;height:100%;object-fit:contain;background:#fff;border-radius:16px">':'Görsel yok')+'</div><div style="display:flex;flex-direction:column;gap:6px"><label class="btn ghost" for="oimgf">Fotoğraf seç</label><input id="oimgf" type="file" accept="image/*"><button type="button" class="btn ghost" id="oimgrm"'+(oImgTh?'':' hidden')+'>Görseli kaldır</button></div></div></div>'+
@@ -9218,7 +9236,7 @@ html:root:root:root[data-ui="celsan"] .ost.late b{color:#fff!important}
             '<div class="frow" style="margin-top:8px"><input class="fin" id="dpn'+gi+'" autocomplete="off" placeholder="Yeni alt bölüm (ör. CNC Aşık)" style="flex:1"><button type="button" class="btn" data-dpadd="'+gi+'" style="flex:0 0 auto;padding:0 18px">Ekle</button></div></div>';
         }).join("")+
         '<div><span class="fl">Yeni bölüm grubu</span><div class="frow"><input class="fin" id="dpgn" autocomplete="off" placeholder="ör. Rotil, Rozet, Yönetim" style="flex:1"><button type="button" class="btn" id="dpgadd" style="flex:0 0 auto;padding:0 18px">Ekle</button></div></div><div class="note" id="dpmsg"></div></div>';
-    }else if(sheetMode==="puform"){html+=puFormHtml()}else if(sheetMode==="prraw"){html+=prRawHtml()}else if(sheetMode==="prpn"){html+=prPnHtml()}else if(sheetMode==="prrep"){html+=repHtml()}else if(sheetMode==="prcode"){html+=cdHtml()}else if(sheetMode==="prrule"){html+=rlHtml()}else if(sheetMode==="prcir"){html+=rcHtml()}else if(sheetMode==="plimp"){html+=plImpHtml()}else if(sheetMode==="plpo"){html+=plPoHtml()}else if(/^sf_/.test(sheetMode)){html+=sfSheetHtml()}else if(sheetMode==="cplan"){html+=cpPlanHtml()}else if(sheetMode==="prcmk"){html+=cmkHtml()}else if(sheetMode.slice(0,2)==="tl"){html+=tlSheetHtml()}else if(sheetMode==="mesai"){html+=mesaiSheetHtml()}else if(sheetMode==="prod"){html+=prFormHtml()}else if(sheetMode==="prview"){html+=prViewHtml()}else if(sheetMode==="gram"){html+=gcHtml()}else if(sheetMode==="prek"){html+=prEkHtml()}else if(sheetMode==="prvrow"){html+=prVRowHtml()}else if(sheetMode==="prstart"){html+=prStartHtml()}else if(sheetMode==="primp"){html+=prImportSheetHtml()}else if(sheetMode==="prpick"){html+=prPickHtml()}else if(sheetMode==="comp"){html+=prCompHtml()}else if(sheetMode==="prdata"){html+=prDataHtml()}else if(sheetMode==="prdov"){html+=prDovHtml()}else if(sheetMode==="prbulk"){html+=prBulkHtml()}else if(sheetMode==="prdovfix"){html+=prFixHtml()}else if(sheetMode==="prdup"){html+=prDupHtml()}else if(sheetMode==="empdet"){html+=empDetSheetHtml()}else if(sheetMode==="finimp"){html+=finImpSheetHtml()}else if(sheetMode==="fempdet"){html+=finEmpSheetHtml()}else if(sheetMode==="fgdet"){html+=finGidSheetHtml()}else if(sheetMode==="macbulk"){
+    }else if(sheetMode==="orfix"){html+=orfixHtml()}else if(sheetMode==="puform"){html+=puFormHtml()}else if(sheetMode==="prraw"){html+=prRawHtml()}else if(sheetMode==="prpn"){html+=prPnHtml()}else if(sheetMode==="prrep"){html+=repHtml()}else if(sheetMode==="prcode"){html+=cdHtml()}else if(sheetMode==="prrule"){html+=rlHtml()}else if(sheetMode==="prcir"){html+=rcHtml()}else if(sheetMode==="plimp"){html+=plImpHtml()}else if(sheetMode==="plpo"){html+=plPoHtml()}else if(/^sf_/.test(sheetMode)){html+=sfSheetHtml()}else if(sheetMode==="cplan"){html+=cpPlanHtml()}else if(sheetMode==="prcmk"){html+=cmkHtml()}else if(sheetMode.slice(0,2)==="tl"){html+=tlSheetHtml()}else if(sheetMode==="mesai"){html+=mesaiSheetHtml()}else if(sheetMode==="prod"){html+=prFormHtml()}else if(sheetMode==="prview"){html+=prViewHtml()}else if(sheetMode==="gram"){html+=gcHtml()}else if(sheetMode==="prek"){html+=prEkHtml()}else if(sheetMode==="prvrow"){html+=prVRowHtml()}else if(sheetMode==="prstart"){html+=prStartHtml()}else if(sheetMode==="primp"){html+=prImportSheetHtml()}else if(sheetMode==="prpick"){html+=prPickHtml()}else if(sheetMode==="comp"){html+=prCompHtml()}else if(sheetMode==="prdata"){html+=prDataHtml()}else if(sheetMode==="prdov"){html+=prDovHtml()}else if(sheetMode==="prbulk"){html+=prBulkHtml()}else if(sheetMode==="prdovfix"){html+=prFixHtml()}else if(sheetMode==="prdup"){html+=prDupHtml()}else if(sheetMode==="empdet"){html+=empDetSheetHtml()}else if(sheetMode==="finimp"){html+=finImpSheetHtml()}else if(sheetMode==="fempdet"){html+=finEmpSheetHtml()}else if(sheetMode==="fgdet"){html+=finGidSheetHtml()}else if(sheetMode==="macbulk"){
       html+='<div class="shead"><div><h2 id="sh-title">Toplu makine ekle</h2><small>Her satıra bir makine adı — hepsi seçtiğin bölüm(ler)e birden eklenir</small></div></div>'+
         '<div class="form">'+
         '<div><span class="fl">Bölüm(ler)</span><div class="chiprow">'+SECTIONS.map(function(x){return '<button type="button" data-mcbsec="'+x.id+'" aria-pressed="'+(macBulkSecsDraft.indexOf(x.id)>-1)+'">'+esc(x.name)+'</button>'}).join("")+'</div></div>'+
@@ -11046,8 +11064,8 @@ html:root:root:root[data-ui="celsan"] .ost.late b{color:#fff!important}
         var cs=Object.keys(S.c).map(function(k){return S.c[k]}).sort(function(a,b){return (b.req-b.done)-(a.req-a.done)});
         h+='<div class="needsplit">'+cs.map(function(c){
           var cp=Math.round(c.done/c.req*100), co=cnKey===sg.sec+"|"+c.k;
-          var r='<button type="button" class="needcatrow click" data-cnk="'+esc(sg.sec+"|"+c.k)+'"><span class="nn2">'+esc(c.n)+'<span class="nchev">'+(co?'▾':'▸')+'</span></span><span class="nv2">'+nf.format(c.done)+' / '+nf.format(c.req)+' · %'+cp+'</span><div class="nbar sm" style="grid-column:1/3;height:5px;border-radius:99px;background:var(--line);overflow:hidden"><i style="display:block;height:100%;width:'+Math.min(100,cp)+'%;background:'+so.h1+'"></i></div></button>';
-          if(co)r+=c.os.slice().sort(function(a,b){return (b.pq-b.dn)-(a.pq-a.dn)}).slice(0,40).map(function(x){return '<button type="button" class="cn-o" data-oid="'+esc(x.o.id)+'"><i style="font-style:normal"><b>'+esc(oTi(x.o))+'</b>'+(x.o.cust?' · '+esc(x.o.cust):'')+'</i><span>'+nf.format(x.dn)+' / '+nf.format(x.pq)+'</span></button>'}).join("");
+          var r='<button type="button" class="needcatrow click" data-cnk="'+esc(sg.sec+"|"+c.k)+'"><span class="nn2">'+mthImg(matImg(matById(c.k)||{id:c.k,name:c.n}))+'<span class="cnnm">'+esc(c.n)+'</span><span class="nchev">'+(co?'▾':'▸')+'</span></span><span class="nv2">'+nf.format(c.done)+' / '+nf.format(c.req)+' · %'+cp+'</span><div class="nbar sm" style="grid-column:1/3;height:5px;border-radius:99px;background:var(--line);overflow:hidden"><i style="display:block;height:100%;width:'+Math.min(100,cp)+'%;background:'+so.h1+'"></i></div></button>';
+          if(co)r+=c.os.slice().sort(function(a,b){return (b.pq-b.dn)-(a.pq-a.dn)}).slice(0,40).map(function(x){var cth=""; try{var cpx=cpProdOf(x.o); cth=(cpx&&cpx.th)||x.o.th||codeThumb(x.o.code)||""}catch(e){cth=x.o.th||""} return '<button type="button" class="cn-o" data-oid="'+esc(x.o.id)+'">'+(cth?'<img class="cnth" alt="" loading="lazy" src="'+cth+'">':'')+'<i style="font-style:normal"><b>'+esc(oTi(x.o))+'</b>'+(x.o.cust?' · '+esc(x.o.cust):'')+'</i><span>'+nf.format(x.dn)+' / '+nf.format(x.pq)+'</span></button>'}).join("");
           return r;
         }).join("")+'</div>';
       }
@@ -11141,9 +11159,15 @@ html:root:root:root[data-ui="celsan"] .ost.late b{color:#fff!important}
   // Diş/delik durumu metni: aşama açıksa "Var"; kapalıysa yalnız açıkça "Yok" denmişse "Yok"; bilinmiyorsa boş.
   function dkOf(o){return (o.st||[])[6]?"Var":(o.dk==="Yok"?"Yok":"")}
   function kpOf(o){return (o.st||[])[5]?(o.kp||""):(o.kp===KP_NONE?KP_NONE:"")}
+  var ordNm=0, ordNmF=null, ordNmT="";
+  function nmRowHtml(){
+    return '<label class="strow nmst" id="onmstrow"><input type="checkbox" id="onmck"'+(ordNm?' checked':'')+'><span class="sn">✍ Lazer Yazı <small>(isimli rozet)</small></span></label>'+
+      '<div class="nmbox" id="onmtbox"'+(ordNm?'':' hidden')+'><label class="fl" for="onmt">Rozete lazerle yazılacak isim <b style="color:#E0506A">*zorunlu</b></label><input class="fin nmin" id="onmt" autocomplete="off" maxlength="80" placeholder="ör. Ahmet Yılmaz" value="'+esc(ordNmT)+'"></div>';
+  }
   function chipsHtml(o){
     var k=kpOf(o), d=dkOf(o), h="";
-    if(k)h+='<span class="kchip'+(k===KP_NONE?' no':'')+'">'+(k===KP_NONE?'Kaplamasız':esc(k)+' kaplama')+'</span>';
+    if(IS_RZ){ if(k&&k!==KP_NONE)h+=(/fason/.test(k)?'<span class="kchip fas">🏭 '+esc(k.replace(" · fason",""))+' · dışarıda fason</span>':'<span class="kchip">'+esc(k)+(k==="Kaplama"?'':' kaplama')+'</span>'); }
+    else if(k)h+='<span class="kchip'+(k===KP_NONE?' no':'')+'">'+(k===KP_NONE?'Kaplamasız':esc(k)+' kaplama')+'</span>';
     else if((o.st||[])[5])h+='<span class="kchip no">Kaplama türü yok</span>';
     if(d)h+='<span class="kchip'+(d==="Yok"?' no':'')+'">Diş/delik: '+d+'</span>';
     if(IS_RZ&&o.upm)h+='<span class="kchip no">Liste dışı fiyat</span>';
@@ -11155,7 +11179,7 @@ html:root:root:root[data-ui="celsan"] .ost.late b{color:#fff!important}
     return '<button type="button" class="ocard d'+o.cat+'" data-oid="'+o.id+'"><div class="orow">'+
       (o.th?'<img class="othumb" alt="" src="'+o.th+'">':'<div class="othumb ph">'+esc((oTi(o)||"?").replace(/^M/,"").charAt(0).toUpperCase())+'</div>')+
       '<div class="obody"><div class="otop"><span class="ocode">'+esc(oTi(o))+(o.shipped?' <small class="shipbadge">📦</small>':'')+'</span><span class="oq">'+(o.shipped&&shQty(o)!==o.qty?nf.format(shQty(o))+' / ':'')+nf.format(o.qty)+' adet</span></div>'+
-      '<div class="ocust">'+esc(o.cust||"Müşteri yok")+' · '+esc(ORDER_CATS[o.cat]||"")+'</div>'+chipsHtml(o)+'</div></div>'+
+      '<div class="ocust">'+esc(o.cust||"Müşteri yok")+' · '+esc(ORDER_CATS[o.cat]||"")+(IS_RZ&&o.nm?' · <b class="onmtx">✍ '+esc(o.nmt||"isim yok")+'</b>':'')+'</div>'+chipsHtml(o)+'</div></div>'+
       (tot?'<div class="oamt"><small>'+(o.shipped?'Gönderilen tutar':'Sipariş tutarı')+'</small><span>'+money(tot)+' ₺</span></div>':'')+
       ((o.od||o.dd)?'<div class="odates">'+(o.od?'<span>Sipariş '+fmtD(o.od)+'</span>':'')+dueChip(o,x.c||o.shipped)+'</div>':'')+
       '<div class="stages" style="grid-template-columns:repeat('+(function(n){return n<=4?n:(n<=6?3:4)})(STAGES.filter(function(sg,i){return shownStage(o,i)}).length)+',1fr)">'+
@@ -11255,8 +11279,17 @@ html:root:root:root[data-ui="celsan"] .ost.late b{color:#fff!important}
     $("otOpen").setAttribute("aria-pressed",ordTab==="open"); $("otDone").setAttribute("aria-pressed",ordTab==="done"); $("otShip").setAttribute("aria-pressed",ordTab==="shipped"); $("otAll").setAttribute("aria-pressed",ordTab==="all");
     var tabList=list.filter(function(x){
       var match=ordTab==="all"?true:ordTab==="done"?x.c:ordTab==="shipped"?!!x.o.shipped:(!x.c&&!x.o.shipped);
-      return match&&(!q||fold(x.o.code+" "+(x.o.cust||"")+" "+(ORDER_CATS[x.o.cat]||"")).indexOf(q)>-1);
+      return match&&(!q||fold(x.o.code+" "+(x.o.cust||"")+" "+(ORDER_CATS[x.o.cat]||"")+" "+(x.o.nm?"isimli "+(x.o.nmt||""):"")).indexOf(q)>-1);
     });
+    var nmf=$("onmf");
+    if(nmf){
+      if(IS_RZ){
+        var nmN=tabList.filter(function(x){return x.o.nm}).length, nsN=tabList.length-nmN;
+        nmf.hidden=!(nmN||ordNmF);
+        nmf.innerHTML='<button type="button" data-onmf="all" aria-pressed="'+(ordNmF===null)+'">Hepsi <small>'+tabList.length+'</small></button><button type="button" data-onmf="nm" aria-pressed="'+(ordNmF==="nm")+'">✍ İsimli <small>'+nmN+'</small></button><button type="button" data-onmf="ns" aria-pressed="'+(ordNmF==="ns")+'">İsimsiz <small>'+nsN+'</small></button>';
+      }else{nmf.hidden=true; nmf.innerHTML=""}
+    }
+    if(IS_RZ&&ordNmF)tabList=tabList.filter(function(x){return ordNmF==="nm"?!!x.o.nm:!x.o.nm});
     // Kategori çipleri: seçili sekme + aramaya göre her kategorideki sipariş sayısı; çipe basınca
     // sadece o kategorinin siparişleri listelenir (tekrar basınca ya da "Tümü" ile kalkar).
     // Müşteri adı sadeleştirilir: sondaki "S4", "S10" gibi ekler atılır (İNCEGÜL S6 ile İNCEGÜL S9 tek müşteri sayılır).
@@ -21149,9 +21182,10 @@ html:root:root:root[data-ui="celsan"] .ost.late b{color:#fff!important}
   }
   /* boya / kaplama kuralı */
   function rtRule(p){
-    var t=fold((p.name||"")+" "+(p.code||"")), hit=[]; if(/saten/.test(t))hit.push("saten"); if(/siyah/.test(t))hit.push("siyah"); if(/paslanmaz/.test(t))hit.push("paslanmaz");
+    var t=fold((p.name||"")+" "+(p.code||"")), hit=[]; if(/saten/.test(t))hit.push("saten"); if(/siyah/.test(t))hit.push("siyah"); if(/paslanmaz/.test(t))hit.push("paslanmaz"); if(/\bkrom/.test(t))hit.push("krom"); if(/\bsari\b/.test(t))hit.push("sari");
     if(hit.length!==1)return null;
-    return {k:hit[0],boya:hit[0]==="siyah"?1:0,kapl:hit[0]==="saten"?1:0};
+    var k=hit[0], fas=(k==="krom"||k==="sari")?1:0;
+    return {k:k,boya:k==="siyah"?1:0,kapl:(k==="saten"||fas)?1:0,fason:fas,label:k==="saten"?"Saten":(k==="krom"?"Krom · fason":(k==="sari"?"Sarı · fason":""))};
   }
   function rtDefaultOf(p){
     var r=rtRule(p); if(!r)return null; var st=[],mu=[]; for(var i=0;i<STAGES.length;i++){st.push(STAGES[i].sec==="testere"?0:1); mu.push(1)}
@@ -21159,7 +21193,7 @@ html:root:root:root[data-ui="celsan"] .ost.late b{color:#fff!important}
   }
   function rtEff(p){return p.rt&&p.rt.st?p.rt:rtDefaultOf(p)}
   function rlBuild(){
-    var g={saten:[],siyah:[],paslanmaz:[]}, none=[], same=0, upd=[];
+    var g={saten:[],siyah:[],paslanmaz:[],krom:[],sari:[]}, none=[], same=0, upd=[];
     products.forEach(function(p){var r=rtRule(p); if(!r){none.push(p); return} g[r.k].push(p);
       var base=p.rt&&p.rt.st?p.rt:rtDefaultOf(p), st=[],mu=[]; for(var i=0;i<STAGES.length;i++){st.push(base.st[i]?1:0); mu.push(+(base.mu&&base.mu[i])>0?+base.mu[i]:1)}
       st[stageIdx("kaynak")]=r.boya; st[stageIdx("kaplama")]=r.kapl;
@@ -21169,11 +21203,11 @@ html:root:root:root[data-ui="celsan"] .ost.late b{color:#fff!important}
   }
   function rlHtml(){
     var pl=rlPlan||(rlPlan=rlBuild());
-    var h='<div class="shead"><div><h2 id="sh-title">Boya / kaplama kuralı</h2><small>Saten · siyah · paslanmaz</small></div><button type="button" class="tpill" id="prrulecancel">Vazgeç</button></div><div class="form">';
+    var h='<div class="shead"><div><h2 id="sh-title">Boya / kaplama kuralı</h2><small>Saten · siyah · krom · sarı · paslanmaz</small></div><button type="button" class="tpill" id="prrulecancel">Vazgeç</button></div><div class="form">';
     if(!prLoaded)return h+'<div class="note" style="margin:0">Ürünler yükleniyor, birkaç saniye sonra tekrar aç.</div></div>';
-    h+='<div class="stfsum" style="margin-top:0"><div><b>'+pl.g.saten.length+'</b><small>Saten · kaplama var, boya yok</small></div><div><b>'+pl.g.siyah.length+'</b><small>Siyah · boya var, kaplama yok</small></div><div><b>'+pl.g.paslanmaz.length+'</b><small>Paslanmaz · ikisi de yok</small></div></div>'+
-      '<div class="note" style="margin:0;text-align:left">Ürün adında “saten”, “siyah” ya da “paslanmaz” geçenlerin rota şablonunda sadece Boya ve Kaplama ayarlanır; diğer bölümler, çarpanlar ve CNC ön/arka olduğu gibi kalır. Şablonu olmayanlara yeni şablon açılır. Şablon yazılmamış yeni ürünler de bu kurala göre otomatik gelir.</div>';
-    if(pl.none.length)h+='<div class="fsec" style="margin-top:6px">Kural dışı ('+pl.none.length+') · dokunulmaz</div>'+pl.none.slice(0,20).map(function(p){return '<div class="ent"><span>'+esc(pTi(p))+'</span><span>adda saten/siyah/paslanmaz yok ya da birden fazla</span></div>'}).join("");
+    h+='<div class="stfsum" style="margin-top:0"><div><b>'+pl.g.saten.length+'</b><small>Saten · kaplama var, boya yok</small></div><div><b>'+pl.g.siyah.length+'</b><small>Siyah · boya var, kaplama yok</small></div><div><b>'+pl.g.paslanmaz.length+'</b><small>Paslanmaz · ikisi de yok</small></div><div><b>'+(pl.g.krom.length+pl.g.sari.length)+'</b><small>Krom / sarı · dışarıda fason</small></div></div>'+
+      '<div class="note" style="margin:0;text-align:left">Ürün adında “saten” geçene Kaplama, “siyah” geçene Boya (ikisi içeride), “krom” ya da “sarı” geçene dışarıda fason kaplama iş emri açılır; “paslanmaz” geçende ikisi de yoktur. Rota şablonunda sadece Boya ve Kaplama ayarlanır; diğer bölümler, çarpanlar ve CNC ön/arka olduğu gibi kalır. Şablonu olmayanlara yeni şablon açılır. Şablon yazılmamış yeni ürünler de bu kurala göre otomatik gelir.</div>';
+    if(pl.none.length)h+='<div class="fsec" style="margin-top:6px">Kural dışı ('+pl.none.length+') · dokunulmaz</div>'+pl.none.slice(0,20).map(function(p){return '<div class="ent"><span>'+esc(pTi(p))+'</span><span>adda saten/siyah/krom/sarı/paslanmaz yok ya da birden fazla</span></div>'}).join("");
     return h+(pl.upd.length?'<div class="frow"><button type="button" class="btn" id="prrulego">'+pl.upd.length+' ürüne uygula</button></div>':'<div class="empty">Yapılacak bir şey yok'+(pl.same?', '+pl.same+' ürün zaten bu kurala göre.':'.')+'</div>')+'<div class="note" id="prrulest" style="margin:0"></div></div>';
   }
   function rlApply(btn){
@@ -21183,6 +21217,58 @@ html:root:root:root[data-ui="celsan"] .ost.late b{color:#fff!important}
       logActivity("Boya/kaplama kuralı uygulandı: "+pl.upd.length+" ürün","info"); if(st)st.textContent="Tamamlandı."; rlPlan=null; setTimeout(function(){closeSheet(); renderProds()},800);
     }).catch(function(){if(st)st.textContent="Hata oluştu, "+done+" ürün yazıldı. Tekrar dene."; btn.disabled=false; rlPlan=null});
   }
+
+  /* ---------- Rozet: açık siparişlerde boya / kaplama / fason iş emirlerini ürün rengine göre düzelt ---------- */
+  var orfixPlan=null, orfixTried=false;
+  function orfixBuild(){
+    var up=[], skip=[], same=0, ib=stageIdx("kaynak"), ik=stageIdx("kaplama");
+    orders.forEach(function(o){
+      if(o.shipped||isComplete(o))return;
+      var p=cpProdOf(o), r=p&&rtRule(p); if(!r||r.k==="paslanmaz")return;
+      var st=(o.st||[]).slice(), ch=[], wantB=r.boya?1:0, wantK=r.kapl?1:0, blk=[];
+      if((st[ib]?1:0)!==wantB){
+        if(!wantB&&(stClosed(o,ib)||doneOf(o.id,"kaynak").q>0)){blk.push("Boya'da üretim var")}
+        else{st[ib]=wantB; ch.push(wantB?"Boya açılacak":"Boya kapanacak")}
+      }
+      if((st[ik]?1:0)!==wantK){
+        if(!wantK&&(stClosed(o,ik)||doneOf(o.id,"kaplama").q>0)){blk.push("Kaplama'da üretim var")}
+        else{st[ik]=wantK; ch.push(wantK?(r.fason?"Fason kaplama açılacak":"Kaplama açılacak"):"Kaplama kapanacak")}
+      }
+      var kp=st[ik]?(r.label||"Kaplama"):KP_NONE;
+      if((o.kp||"")!==kp&&!blk.length){ch.push("Tür: "+(kp===KP_NONE?"Kaplamasız":kp))}
+      if(blk.length){skip.push({o:o,why:blk.join(", "),r:r}); return}
+      if(!ch.length){same++; return}
+      var cl=(o.cl||[]).slice(); if(!st[ib])cl[ib]=0; if(!st[ik])cl[ik]=0;
+      up.push({o:o,st:st,kp:kp,cl:cl,ch:ch,r:r});
+    });
+    return {up:up,skip:skip,same:same};
+  }
+  function orfixHtml(){
+    if(!pmFull&&!orfixTried&&!orfixPlan)return '<div class="shead"><div><h2 id="sh-title">Boya / kaplama iş emirleri</h2><small>Üretim kayıtları kontrol ediliyor…</small></div><button type="button" class="tpill" id="orfixcancel">Vazgeç</button></div><div class="empty">Yükleniyor…</div>';
+    var pl=orfixPlan||(orfixPlan=orfixBuild());
+    var h='<div class="shead"><div><h2 id="sh-title">Boya / kaplama iş emirleri</h2><small>Saten → kaplama (içeride) · Siyah → boya (içeride) · Krom / Sarı → dışarıda fason</small></div><button type="button" class="tpill" id="orfixcancel">Vazgeç</button></div><div class="form">';
+    var cnt={}; pl.up.forEach(function(x){var k=x.r.k; cnt[k]=(cnt[k]||0)+1});
+    h+='<div class="stfsum" style="margin-top:0"><div><b>'+pl.up.length+'</b><small>düzeltilecek açık sipariş</small></div><div><b>'+pl.same+'</b><small>zaten doğru</small></div><div><b>'+pl.skip.length+'</b><small>üretim var · dokunulmaz</small></div></div>';
+    h+='<div class="note" style="margin:0;text-align:left">Ürün adındaki renge göre bakılır. Tamamlanan ve gönderilen siparişlere dokunulmaz. Kapatılacak aşamada üretim girilmişse o sipariş atlanır, aşağıda ayrıca listelenir.</div>';
+    if(pl.up.length)h+='<div class="fsec" style="margin-top:6px">Değişecekler</div>'+pl.up.slice(0,60).map(function(x){return '<div class="ent"><span><b>'+esc(oTi(x.o))+'</b>'+(x.o.cust?' · '+esc(x.o.cust):'')+'</span><span>'+esc(x.ch.join(" · "))+'</span></div>'}).join("")+(pl.up.length>60?'<div class="note" style="text-align:left">… ve '+(pl.up.length-60)+' sipariş daha</div>':'');
+    if(pl.skip.length)h+='<div class="fsec" style="margin-top:6px">Elle bakılacaklar</div>'+pl.skip.slice(0,30).map(function(x){return '<div class="ent"><span><b>'+esc(oTi(x.o))+'</b>'+(x.o.cust?' · '+esc(x.o.cust):'')+'</span><span>'+esc(x.why)+'</span></div>'}).join("");
+    return h+(pl.up.length?'<div class="frow"><button type="button" class="btn" id="orfixgo">'+pl.up.length+' siparişi düzelt</button></div>':'<div class="empty">Düzeltilecek sipariş yok.</div>')+'<div class="note" id="orfixst" style="margin:0"></div></div>';
+  }
+  function orfixApply(btn){
+    var pl=orfixPlan, st=$("orfixst"); if(!pl||!db)return; btn.disabled=true;
+    var chunks=[]; for(var i=0;i<pl.up.length;i+=400)chunks.push(pl.up.slice(i,i+400)); var done=0;
+    chunks.reduce(function(pr0,ch){return pr0.then(function(){var b=db.batch(); ch.forEach(function(x){b.update(db.doc("orders/"+x.o.id),{st:x.st,kp:x.kp,cl:x.cl})}); return b.commit().then(function(){ch.forEach(function(x){x.o.st=x.st; x.o.kp=x.kp; x.o.cl=x.cl}); done+=ch.length; if(st)st.textContent=done+" / "+pl.up.length+" sipariş yazıldı"})})},Promise.resolve()).then(function(){
+      lsOrdersSet(); logActivity("Boya/kaplama iş emirleri düzeltildi: "+pl.up.length+" sipariş","info"); if(st)st.textContent="Tamamlandı."; orfixPlan=null; setTimeout(function(){closeSheet(); renderOrders()},800);
+    }).catch(function(){if(st)st.textContent="Hata oluştu, "+done+" sipariş yazıldı. Tekrar dene."; btn.disabled=false; orfixPlan=null});
+  }
+  if(IS_RZ){var ofb=$("orfixbtn"); if(ofb)ofb.style.display=""}
+  document.addEventListener("click",function(e){
+    if(!IS_RZ)return; var t=e.target.closest&&e.target.closest("#orfixbtn,#orfixgo,#orfixcancel"); if(!t)return;
+    e.stopPropagation();
+    if(t.id==="orfixbtn"){orfixPlan=null; orfixTried=false; sheetMode="orfix"; $("ov").hidden=false; renderSheet(); if(!pmFull){try{loadProgress(true).then(function(){orfixTried=true; if(sheetMode==="orfix"){orfixPlan=null; renderSheet()}})}catch(x){}} return}
+    if(t.id==="orfixcancel"){orfixPlan=null; closeSheet(); return}
+    if(t.id==="orfixgo")orfixApply(t);
+  },true);
   if(IS_RZ){["prcode","prrule"].forEach(function(i){var b=$(i); if(b)b.style.display=""}); ["prdov","prdovfix"].forEach(function(i){var b=$(i); if(b)b.style.display="none"})}
   document.addEventListener("click",function(e){
     if(!IS_RZ)return; var t=e.target.closest&&e.target.closest("#prcode,#prcodego,#prcodecancel,#prrule,#prrulego,#prrulecancel"); if(!t)return;
@@ -23860,7 +23946,7 @@ html:root:root:root[data-ui="celsan"] .ost.late b{color:#fff!important}
     /* ürün kartı */
     h+='<section class="odx-hero"><div class="odx-img">'+(im0?'<img class="oimg" id="odimg" alt="" src="'+im0+'">':'<span class="odx-ph">'+esc(String(ttl).replace(/^M/,"").charAt(0).toUpperCase())+'</span>')+'</div>'+
       '<div class="odx-hb"><div class="odx-cust">'+esc(od.cust||"Müşteri belirtilmemiş")+'</div>'+
-      '<div class="odx-chips"><span><b>'+nf.format(od.qty)+'</b> adet sipariş</span>'+(od.od?'<span>Sipariş '+fmtD(od.od)+'</span>':'')+dueChip(od,ocomp)+'</div>'+
+      '<div class="odx-chips"><span><b>'+nf.format(od.qty)+'</b> adet sipariş</span>'+(IS_RZ&&od.nm?'<span class="odx-nm">✍ İsimli</span>':'')+(od.od?'<span>Sipariş '+fmtD(od.od)+'</span>':'')+dueChip(od,ocomp)+'</div>'+
       '<div class="odx-prog"><div class="odx-pt"><b>%'+ovp+'</b><small>'+doneCnt+' / '+rows.length+' aşama tamam</small></div><div class="odx-bar"><i style="width:'+Math.min(100,ovp)+'%"></i></div></div></div></section>';
     /* tutarlar */
     h+='<section class="odx-kpis"><div><small>Sipariş tutarı</small><b>'+(otot?money(otot)+' ₺':'—')+'</b></div><div><small>Birim fiyat</small><b>'+(od.up?money(od.up)+' ₺':'—')+'</b></div>'+
@@ -23869,6 +23955,7 @@ html:root:root:root[data-ui="celsan"] .ost.late b{color:#fff!important}
     h+='<div class="odx-links">'+(pr?'<button type="button" class="odx-lk pri" data-odrec="'+esc(od.code)+'"><i>📋</i><span>Ürün reçetesine git<small>'+(parts.length?parts.length+' kalem · maliyet ve parçalar':'Reçeteyi aç / düzenle')+'</small></span><em>›</em></button>':
       '<div class="odx-lk off"><i>📋</i><span>Ürün reçetesi yok<small>Bu kod için Ürünlerim’de kart bulunamadı</small></span></div>')+
       '<button type="button" class="odx-lk" data-techcode="'+esc(od.code)+'"><i>📐</i><span>Teknik resim<small>Ölçüler ve çizim</small></span><em>›</em></button></div>';
+    if(IS_RZ&&od.nm)h+='<div class="odx-note odx-nmn"><span>✍ <b>İsimli sipariş</b> · rozetlere lazerle yazılacak isim</span><strong>'+esc(od.nmt||"İsim girilmemiş — siparişi düzenleyip yaz")+'</strong></div>';
     if(IS_RZ&&od.cn)h+='<div class="odx-note">CNC işleme: <b>'+(od.cn==="oa"?"Ön + Arka işleme":od.cn==="o"?"Sadece ön işleme":"Sadece arka işleme")+'</b></div>';
     /* aşamalar */
     h+='<section class="odx-sec"><h3>Üretim aşamaları</h3><div class="odx-stages">';
@@ -23972,7 +24059,7 @@ html:root:root:root[data-ui="celsan"] .ost.late b{color:#fff!important}
     if(IS_RZ)cpInit();
     orderFormId=id||null;
     var o=id?orders.filter(function(x){return x.id===id})[0]:null;
-    rtLastApplied=""; ofCvLast=""; ordCat=o?o.cat:(IS_CV?0:1); ordZa=o?(o.zas||""):""; ordCn=o?(o.cn||""):""; ordKp=o?(o.kp||""):""; oImgTh=o?(o.th||""):""; oImgFull=null; oImgDirty=false; oImgAuto=false; sheetMode="oform"; $("ov").hidden=false; loadSuggest(); try{watchProducts()}catch(e){} renderSheet(); opTry=0; opRender(); ofInfo(); ofSum()
+    rtLastApplied=""; ofCvLast=""; ordCat=o?o.cat:(IS_CV?0:1); ordZa=o?(o.zas||""):""; ordCn=o?(o.cn||""):""; ordKp=o?(o.kp||""):""; ordNm=o&&o.nm?1:0; ordNmT=o&&o.nmt?o.nmt:""; oImgTh=o?(o.th||""):""; oImgFull=null; oImgDirty=false; oImgAuto=false; sheetMode="oform"; $("ov").hidden=false; loadSuggest(); try{watchProducts()}catch(e){} renderSheet(); opTry=0; opRender(); ofInfo(); ofSum()
   }
   function saveOrderForm(){
     var code=$("ocode").value.trim(), qty=cleanNum($("oqty").value,99999999,true), cust=$("ocust").value.trim();
@@ -23983,6 +24070,9 @@ html:root:root:root[data-ui="celsan"] .ost.late b{color:#fff!important}
     if(ordCat!==0&&!IS_RZ)st[4]=0;
     pr[5]=0; // kaplama cirosu her zaman 0 ₺
     if(IS_CV)pr[6]=0; // Cıvata: ısıl işlem de dışarıda, ciro 0 ₺
+    if(IS_RZ){ // kaplama türü ürünün rengine göre otomatik: saten → içeride kaplama · krom/sarı → dışarıda fason · siyah → boya (kaplama yok)
+      if(!st[5])ordKp=KP_NONE; else{var kpP=cpProdOf({code:code}), kpR=kpP&&rtRule(kpP); ordKp=(kpR&&kpR.label)||(ordKp&&ordKp!==KP_NONE?ordKp:"Kaplama")}
+    }
     if(IS_RZ&&ordCat===3&&!ordKp&&!st[5])ordKp=KP_NONE;
     if(ordKp===KP_NONE)st[5]=0; else if(ordKp)st[5]=1;
     if((st[5]&&!ordKp)||(!orderFormId&&!ordKp)){var kr0=$("kprow"); if(kr0){kr0.scrollIntoView({block:"center"}); kr0.style.outline="2px solid #E0506A"; setTimeout(function(){kr0.style.outline=""},1600)} return}
@@ -23990,11 +24080,13 @@ html:root:root:root[data-ui="celsan"] .ost.late b{color:#fff!important}
     var old=orderFormId?orders.filter(function(x){return x.id===orderFormId})[0]:null;
     if(IS_RZ&&!old&&!ordCn&&st[0]&&mu[0]===1){var pr0=cpProdOf({code:code}), hasO=false, hasA=false; (pr0&&pr0.parts||[]).forEach(function(x){var fn=fold(x.n||""); if(x.k==="lab"&&/^cnc . on$/.test(fn))hasO=true; if(x.k==="lab"&&/^cnc . arka$/.test(fn))hasA=true}); if(hasO&&hasA){mu[0]=2; ordCn="oa"}}
     var id=orderFormId||uid();
+    if(IS_RZ&&ordNm&&!($("onmt")?$("onmt").value.trim():ordNmT.trim())){var nr0=$("onmt"); if(nr0){nr0.scrollIntoView({block:"center"}); nr0.focus({preventScroll:true}); nr0.style.outline="2px solid #E0506A"; setTimeout(function(){nr0.style.outline=""},1800)} return}
     var obj={code:code,cat:ordCat,cust:cust,qty:qty,st:st,pr:pr,mu:mu,od:$("ood").value||"",dd:$("odd").value||"",th:oImgTh||"",up:cleanNum($("oup").value,99999999,false),not:($("onote")?$("onote").value.trim():(old&&old.not)||""),kp:ordKp,dk:st[6]?"Var":"Yok",cl:(old&&old.cl)?old.cl.slice():[0,0,0,0,0,0,0],cr:old?(old.cr||monthKeyNow()):monthKeyNow(),ts:old?(old.ts||Date.now()):Date.now()};
     if(IS_RZ){var pli=plPriceFor(code,cust); if(pli&&pli.price>0){obj.pl=pli.list.name; obj.upm=Math.abs((+obj.up||0)-pli.price)>1e-9?1:0}else if(old&&old.pl){obj.pl=old.pl; obj.upm=old.upm||0}}
     if(old&&old.shipped){obj.shipped=true; if(old.shipDate)obj.shipDate=old.shipDate; if(old.shipQty>0)obj.shipQty=old.shipQty}
     if(old&&old.cj)obj.cj=old.cj;
     if(IS_RZ)obj.cn=st[0]?ordCn:"";
+    if(IS_RZ){var nmt=($("onmt")?$("onmt").value.trim():ordNmT.trim()).slice(0,80); if(ordNm){obj.nm=1; obj.nmt=nmt}else{obj.nm=0; obj.nmt=""}}
     // Rozet: yeni siparişte reçetedeki bileşenlerin stoğu kontrol edilir; üretilenlerde eksik adet için iş emri (bileşen planı) otomatik açılır
     var cjAuto=null; if(IS_RZ&&!old&&prLoaded&&matsLoaded){var cpl=cpBuild({id:orderFormId||"",code:code,qty:qty,cj:[]}); if(cpl&&cpl.length){cjAuto=cpl; obj.cj=cpl.map(function(r){var x={k:r.k,n:r.n,q:r.q,rt:r.rt.slice(),cs:r.cs||"",pq:+r.pq||0}; if(r.b)x.b=1; return x})}}   // Rozet bileşen planı sipariş düzenlenince kaybolmasın
     // Gönderilmiş bir siparişe sonradan kaplama / diş-delik aşaması eklenirse bu aşamalar zaten
@@ -24375,6 +24467,11 @@ html:root:root:root[data-ui="celsan"] .ost.late b{color:#fff!important}
       });
       return;
     }
+    if(e.target.id==="onmck"){
+      ordNm=e.target.checked?1:0;
+      var nb=$("onmtbox"); if(nb){nb.hidden=!ordNm; if(ordNm){var ni=$("onmt"); if(ni)try{ni.focus({preventScroll:true})}catch(x){}}}
+      return;
+    }
     if(e.target.id==="ost5"){
       if(e.target.checked){if(ordKp===KP_NONE)ordKp=""} else ordKp=KP_NONE;
       [].forEach.call($("sheet").querySelectorAll("[data-kp]"),function(b){b.setAttribute("aria-pressed",b.dataset.kp===ordKp)});
@@ -24447,6 +24544,11 @@ html:root:root:root[data-ui="celsan"] .ost.late b{color:#fff!important}
   $("sheet").addEventListener("focusin",function(e){if(e.target.dataset&&e.target.dataset.oq)e.target.select()});
   $("onew").addEventListener("click",function(){openOrderForm(null)});
   $("ocards").addEventListener("click",function(e){var b=e.target.closest("[data-oid]"); if(b)openOrderDetail(b.dataset.oid)});
+  $("sheet").addEventListener("input",function(e){ if(e.target&&e.target.id==="onmt")ordNmT=e.target.value; });
+  $("onmf").addEventListener("click",function(e){
+    var b=e.target.closest("[data-onmf]"); if(!b)return;
+    var v=b.dataset.onmf; ordNmF=(v==="all"||ordNmF===v)?null:v; renderOrders();
+  });
   $("ocatf").addEventListener("click",function(e){
     var b=e.target.closest("[data-ocf]"); if(!b)return;
     var v=b.dataset.ocf; ordCatF=(v==="all"||ordCatF===+v)?null:+v; renderOrders();
