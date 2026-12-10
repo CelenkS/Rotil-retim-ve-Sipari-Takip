@@ -6785,6 +6785,36 @@ html:root:root:root #ov[data-sm="odetail"] #sheet{max-width:none!important;width
 /* ürün kartı düzenleme (reçete) ve reçete satırı düzenleme: tam ekran, içerik ortada */
 html:root:root:root #ov[data-sm="prod"],html:root:root:root #ov[data-sm="prvrow"]{align-items:stretch!important;justify-content:stretch!important;padding:0!important}
 html:root:root:root #ov[data-sm="prod"] #sheet,html:root:root:root #ov[data-sm="prvrow"] #sheet{max-width:none!important;width:100%!important;max-height:none!important;height:100%!important;border-radius:0!important;margin:0!important;padding-left:max(16px,calc((100% - 1040px)/2));padding-right:max(16px,calc((100% - 1040px)/2))}
+
+/* Eleman ve makineler: tam ekran (özet kutusu üstte yatay şerit, liste tüm genişlikte) */
+@media (min-width:900px){
+html:root:root:root:root #staff.wrap:not([hidden]){display:block!important;max-width:none!important;width:100%}
+html:root:root:root:root #staff.wrap>*{grid-column:auto!important;grid-row:auto!important;max-width:none!important}
+html:root:root:root:root #staff.wrap>.hero.ohero{position:static!important;max-height:none!important;overflow:visible!important;display:flex!important;flex-direction:row;align-items:center;justify-content:space-between;gap:28px;padding:16px 28px!important;border-radius:22px;margin:0 0 12px}
+html:root:root:root:root #staff .ohero .obig{display:flex;flex-direction:row;align-items:baseline;gap:14px;margin:0;padding:0;flex:1}
+html:root:root:root:root #staff .ohero .obig b{font-size:34px;white-space:nowrap}
+html:root:root:root:root #staff .ohero .hirow{flex:0 0 auto;gap:18px;margin:0}
+html:root:root:root:root #staff #stflist.stf-emp{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
+}
+/* eleman kartı: büyük fotoğraf (kim olduğu hemen anlaşılsın) */
+html:root:root:root #ecard .ec-av{width:clamp(112px,32vw,176px);height:clamp(112px,32vw,176px);font-size:46px;border-radius:28px;box-shadow:0 12px 30px rgba(0,0,0,.22)}
+html:root:root:root #ecard .ec-id{gap:18px}
+html:root:root:root #stflist .ecard .fav{width:66px;height:66px;font-size:20px;border-radius:20px}
+html:root:root:root #ecard .ec-idt h1{font-size:clamp(24px,3vw,34px)}
+@media(min-width:1100px){html:root:root:root #ecard .ec-prof{grid-template-columns:minmax(440px,1fr) 2fr}}
+
+/* eleman kartı takvimleri: büyük hücreler, mesai günleri turuncu ve "Mesai 8s" yazılı */
+@media(min-width:700px){
+html:root:root:root #ecard .ec-d{height:78px;border-radius:16px}
+html:root:root:root #ecard .ec-d b{font-size:21px}
+html:root:root:root #ecard .ec-d small{font-size:13px;min-height:14px;font-weight:700}
+html:root:root:root #ecard .ec-cal{gap:7px}
+html:root:root:root #ecard .ec-cal .w{font-size:13px;font-weight:700}
+html:root:root:root #ecard .ec-leg{font-size:15px}
+html:root:root:root #ecard .ec-card h3{font-size:20px}
+}
+html:root:root:root #ecard .ec-d.otd{background:color-mix(in srgb,#E8832A 18%,var(--in));box-shadow:inset 0 0 0 2px #E8832A}
+html:root:root:root #ecard .ec-d.otd small{color:#C2610F;font-weight:800}
 </style>
 </head>
 <body>
@@ -6842,7 +6872,7 @@ html:root:root:root #ov[data-sm="prod"] #sheet,html:root:root:root #ov[data-sm="
   <div class="impnote" id="wipenote" hidden></div>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 10.12 18:00</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 10.12 19:50</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -19114,15 +19144,17 @@ html:root:root:root #ov[data-sm="prod"] #sheet,html:root:root:root #ov[data-sm="
     var tot=T.n+T.m, avg=T.days?Math.round(tot/T.days):0, cnt={}; ks.forEach(function(k){cnt[d[k].s]=(cnt[d[k].s]||0)+1});
     if(!edMsDay||ks.indexOf(edMsDay)<0){var t0=isoToday(), pk=ks.filter(function(k){return ym+"-"+k<=t0}); edMsDay=pk.length?pk[pk.length-1]:ks[ks.length-1]}
     var pn=tot?Math.round(T.n/tot*100):0, off=msDow(ym,"01"), nd=msMonDays(ym);
-    var cal='<div class="ec-cal">'+GUNK.map(function(w){return '<i class="w">'+w+'</i>'}).join("");
+    var otdN=0, cal='<div class="ec-cal">'+GUNK.map(function(w){return '<i class="w">'+w+'</i>'}).join("");
     for(var z=0;z<off;z++)cal+='<i></i>';
     for(var dn=1;dn<=nd;dn++){
       var k=pad(dn), r=d[k], st=r&&MS_BY[r.s], c=r?msCalc(r,fe0):null, sm="";
       if(st){sm=MS_SHORT[r.s]||(r.s==="hsm"?msHrs(c.m):msHrs(c.n)); sm=sm.replace(" sa","s").replace(" dk","dk")}
-      cal+='<button type="button" class="ec-d'+(k===edMsDay?' sel':'')+(st?'':' no')+'" data-ecmd="'+k+'"><b>'+dn+'</b><small>'+esc(sm)+'</small>'+(st?'<u style="background:'+st.c+'"></u>':'')+'</button>';
+      var otd=!!(c&&c.m>0), mh="";
+      if(otd){mh=msHrs(c.m).replace(" sa","s").replace(" dk","dk"); sm=(MS_SHORT[r.s]||r.s==="hsm")?("Mesai "+mh):(sm+" +"+mh); otdN++}
+      cal+='<button type="button" class="ec-d'+(k===edMsDay?' sel':'')+(st?'':' no')+(otd?' otd':'')+'" data-ecmd="'+k+'"><b>'+dn+'</b><small>'+esc(sm)+'</small>'+(otd?'<u style="background:#E8832A"></u>':(st?'<u style="background:'+st.c+'"></u>':''))+'</button>';
     }
     cal+='</div>';
-    var leg='<div class="ec-leg">'+MS_ST.filter(function(x){return cnt[x.id]}).map(function(x){return '<span><i style="background:'+x.c+'"></i>'+esc(x.n)+' <b>'+cnt[x.id]+'</b></span>'}).join("")+'</div>';
+    var leg='<div class="ec-leg">'+(otdN?'<span><i style="background:#E8832A"></i>Mesai yapılan gün <b>'+otdN+'</b></span>':'')+MS_ST.filter(function(x){return cnt[x.id]}).map(function(x){return '<span><i style="background:'+x.c+'"></i>'+esc(x.n)+' <b>'+cnt[x.id]+'</b></span>'}).join("")+'</div>';
     var r0=d[edMsDay], det='';
     if(r0&&MS_BY[r0.s]){
       var s0=MS_BY[r0.s], c0=msCalc(r0,fe0), gd=GUN[msDow(ym,edMsDay)];
@@ -19917,6 +19949,8 @@ html:root:root:root #ov[data-sm="prod"] #sheet,html:root:root:root #ov[data-sm="
   }
   function msDefTimes(o){return (!o.ma&&!o.mb)||(o.ma==="19:00"&&o.mb==="23:00")||(o.ma==="08:30"&&o.mb==="17:30")}
   document.addEventListener("click",function(e){
+    var gp=e.target.closest&&e.target.closest(".msdph .fav,.msdph .ftx");
+    if(gp){var gh=gp.closest(".msdph"), gid=gh&&(gh.dataset.msemp||gh.dataset.mscalemp); if(gid){ecOpenCard(gid,{mk:msYm}); return}}
     var t=e.target.closest&&e.target.closest("[data-msview],[data-mscal],[data-mscalnav],[data-mscalemp],[data-msoid],#mscaladd,[data-msdept],[data-msmon],[data-msbulk],[data-msemp],[data-msday],[data-msst],[data-msjrm],[data-mspo],[data-msbst],[data-msmm],[data-msh],[data-msbe],[data-msball],#msclose,#msfill,#msdcancel,#msdsave,#msdclear,#msm-def,#msm-none,#msd-pick,#msb-pick,#msd-freeadd,#msb-freeadd,#mspcancel,#msbcancel,#msbsave");
     if(!t)return;
     if(t.dataset.msmon){msSetMonth(+t.dataset.msmon); return}
@@ -20221,7 +20255,7 @@ html:root:root:root #ov[data-sm="prod"] #sheet,html:root:root:root #ov[data-sm="
   function rzKey(src,cb,maxSide){
     maxSide=maxSide||1100; var ck=src+"|"+maxSide;
     if(rzKeyCache[ck]){cb(rzKeyCache[ck]); return}
-    var hk="v5|"+rzHash(src)+"|"+maxSide;
+    var hk="v7|"+rzHash(src)+"|"+maxSide;
     rzIdbGet(hk,function(v){
       if(v){rzKeyCache[ck]=v; cb(v); return}
       var job=[src,ck,maxSide,cb,hk]; if(maxSide>=700)rzKeyQ.unshift(job); else rzKeyQ.push(job);
@@ -20239,7 +20273,7 @@ html:root:root:root #ov[data-sm="prod"] #sheet,html:root:root:root #ov[data-sm="
   /* Rozet şekil temizliği: rozetler dışbükeydir. Kesimden sonra (1) en büyük parça dışındaki lekeler silinir, (2) dışbükey zarf bulunur,
      kenardaki yenmiş çentikler ve pürüzlü kenar zarfla düzeltilir, (3) kenardaki beyaz bulaşık içeriden alınan renkle boyanır,
      (4) renkli (sarı/bakır/siyah) rozetlerde kenardaki küçük beyaz leke / çiziklerin yerine çevre rengi konur. Krom/saten gibi nötr parçalarda leke boyama yapılmaz. */
-  function rzShape(d,w,h,f){
+  function rzShape(d,w,h,f,orig,near){
     var n=w*h, i, j, k, M=new Uint8Array(n), lab=new Int32Array(n), st=new Int32Array(n), best=0, bestId=0, id=0;
     for(i=0,j=3;i<n;i++,j+=4)M[i]=d[j]>=128?1:0;
     /* en büyük parça */
@@ -20298,9 +20332,33 @@ html:root:root:root #ov[data-sm="prod"] #sheet,html:root:root:root #ov[data-sm="
     var rad=Math.sqrt(ha/Math.PI), FX=new Uint8Array(n), Hs=null, i2;
     if(convex){
       Hs=ras(Math.max(0.9,1-(0.9*f)/rad)); var Hb=ras(Math.max(0.8,1-(Math.max(3,2.2*f))/rad));
+      /* içte kalan (dış zeminle bağlantısız) boşluklardan anahtar yuvasına benzeyenler dışında hepsi nesnedir (parlama / çatlak gibi görünen beyaz izler) */
+      var restore=new Uint8Array(n), hl2=new Int32Array(n), hid=0, hq, hcx=(circ?circ[0]:cx), hcy=(circ?circ[1]:cy);
+      for(i=0;i<n;i++){ if(M[i]||out[i]||hl2[i]||Hs[i*4+3]===0)continue; hid++; var hs=0, hn=0, sx2=0, sy2=0, hmem=[]; st[hn++]=i; hl2[i]=hid;
+        while(hs<hn){var p6=st[hs++], x6=p6%w, nb6; hmem.push(p6); sx2+=x6; sy2+=(p6/w)|0;
+          if(x6>0&&!M[nb6=p6-1]&&!out[nb6]&&!hl2[nb6]){hl2[nb6]=hid; st[hn++]=nb6} if(x6<w-1&&!M[nb6=p6+1]&&!out[nb6]&&!hl2[nb6]){hl2[nb6]=hid; st[hn++]=nb6} if(p6>=w&&!M[nb6=p6-w]&&!out[nb6]&&!hl2[nb6]){hl2[nb6]=hid; st[hn++]=nb6} if(p6<n-w&&!M[nb6=p6+w]&&!out[nb6]&&!hl2[nb6]){hl2[nb6]=hid; st[hn++]=nb6}}
+        var slot=hn<=ha*0.012&&Math.hypot(sx2/hn-hcx,sy2/hn-hcy)<=rad*0.42; if(!slot){for(hq=0;hq<hmem.length;hq++)restore[hmem[hq]]=1} }
       for(i=0;i<n;i++){ var hi=Hs[i*4+3]; if(hi===0&&H0[i*4+3]<128){ d[i*4+3]=0; continue }
-        if(out[i]&&hi>0){ if(circ&&Hb[i*4+3]>=128){M[i]=1} else FX[i]=1 }   /* yenmiş çentik: yuvarlaksa özgün piksel korunur */
-        else if(M[i]&&Hb[i*4+3]<128){ FX[i]=1 }          /* kenar bandı: beyaz bulaşık */
+        var inner=Hb[i*4+3]>=128;
+        if(out[i]||restore[i]){ if(inner){ M[i]=1; d[i*4]=orig[i*4]; d[i*4+1]=orig[i*4+1]; d[i*4+2]=orig[i*4+2] } else if(hi>0){ FX[i]=1 } }
+        else if(M[i]){ if(!inner){FX[i]=1} else if(near[i]){ d[i*4]=orig[i*4]; d[i*4+1]=orig[i*4+1]; d[i*4+2]=orig[i*4+2] } }
+      }
+    }
+    /* kenar bölgesinde ince beyaz çizgi / çatlak izleri (açma işlemiyle kalınlığı küçük olanlar) çevre renkle doldurulur; geniş parlamalar korunur */
+    if(convex){
+      var Hin2=ras(0.8), W=new Uint8Array(n), rr2=Math.max(2,Math.round(1.5*f)), ww=w+1, any2=0;
+      for(i=0;i<n;i++){ if(!M[i]||FX[i]||Hin2[i*4+3]>=128)continue; j=i*4; var r7=d[j], g7=d[j+1], b7=d[j+2], mn7=r7<g7?(r7<b7?r7:b7):(g7<b7?g7:b7), mx7=r7>g7?(r7>b7?r7:b7):(g7>b7?g7:b7); if(mn7>=226&&mx7-mn7<=26){W[i]=1; any2++} }
+      if(any2){
+        var I1=new Int32Array((w+1)*(h+1)), I2=new Int32Array((w+1)*(h+1)), E=new Uint8Array(n), yy2, xx2, win=2*rr2+1;
+        for(yy2=0;yy2<h;yy2++){ var rs=0; for(xx2=0;xx2<w;xx2++){ rs+=W[yy2*w+xx2]; I1[(yy2+1)*ww+xx2+1]=I1[yy2*ww+xx2+1]+rs } }
+        for(yy2=rr2;yy2<h-rr2;yy2++)for(xx2=rr2;xx2<w-rr2;xx2++){ if(!W[yy2*w+xx2])continue; var y0=yy2-rr2, y1=yy2+rr2+1, x0=xx2-rr2, x1=xx2+rr2+1; if(I1[y1*ww+x1]-I1[y0*ww+x1]-I1[y1*ww+x0]+I1[y0*ww+x0]===win*win)E[yy2*w+xx2]=1 }
+        for(yy2=0;yy2<h;yy2++){ var rs2=0; for(xx2=0;xx2<w;xx2++){ rs2+=E[yy2*w+xx2]; I2[(yy2+1)*ww+xx2+1]=I2[yy2*ww+xx2+1]+rs2 } }
+        for(yy2=0;yy2<h;yy2++)for(xx2=0;xx2<w;xx2++){ if(!W[yy2*w+xx2])continue; var ya=Math.max(0,yy2-rr2), yb=Math.min(h,yy2+rr2+1), xa=Math.max(0,xx2-rr2), xb=Math.min(w,xx2+rr2+1);
+          if(I2[yb*ww+xb]-I2[ya*ww+xb]-I2[yb*ww+xa]+I2[ya*ww+xa]===0)FX[yy2*w+xx2]=1 }
+        /* çizginin yumuşak kenar halesi de gitsin: ince çizgi pikselleri birkaç piksel genişletilir */
+        var TH=new Uint8Array(n); for(i=0;i<n;i++){ if(FX[i]&&W[i])TH[i]=1 }
+        for(var dd=0,dn=Math.max(3,Math.round(1.6*f)); dd<dn; dd++){ var TN=TH.slice(); for(i=0;i<n;i++){ if(!TH[i])continue; var xq=i%w; if(xq>0&&M[i-1])TN[i-1]=1; if(xq<w-1&&M[i+1])TN[i+1]=1; if(i>=w&&M[i-w])TN[i-w]=1; if(i<n-w&&M[i+w])TN[i+w]=1 } TH=TN }
+        for(i=0;i<n;i++){ if(TH[i]&&Hin2[i*4+3]<128)FX[i]=1 }
       }
     }
     /* renkli nesne mi? (nötr krom/saten ise leke boyama yok) */
@@ -20347,6 +20405,7 @@ html:root:root:root #ov[data-sm="prod"] #sheet,html:root:root:root #ov[data-sm="
     try{x.filter="blur("+(0.35*f).toFixed(2)+"px)"}catch(e){}
     x.drawImage(src,0,0,w,h); try{x.filter="none"}catch(e){}
     var id=x.getImageData(0,0,w,h), d=id.data;
+    var orig0=new Uint8ClampedArray(d);
     var cand=new Uint8Array(n), mA=new Uint8Array(n), cA=new Uint8Array(n);
     for(i=0,j=0;i<n;i++,j+=4){var r=d[j], g=d[j+1], b=d[j+2], mn=r<g?(r<b?r:b):(g<b?g:b), mx=r>g?(r>b?r:b):(g>b?g:b); mA[i]=mn; cA[i]=mx-mn; cand[i]=(mn>=236&&mx-mn<=22)?1:0}
     var bg=new Uint8Array(n), st=new Int32Array(n), sp=0;
@@ -20392,7 +20451,7 @@ html:root:root:root #ov[data-sm="prod"] #sheet,html:root:root:root #ov[data-sm="
     try{sx.filter="blur("+(1.1*f).toFixed(2)+"px)"}catch(e){} sx.drawImage(c,0,0); try{sx.filter="none"}catch(e){}
     var sd=sx.getImageData(0,0,w,h).data, amt=0.55;
     for(i=0,j=0;i<n;i++,j+=4){ if(d[j+3]>=250&&!near[i]){ var v3; v3=d[j]+amt*(d[j]-sd[j]); d[j]=v3<0?0:v3>255?255:v3; v3=d[j+1]+amt*(d[j+1]-sd[j+1]); d[j+1]=v3<0?0:v3>255?255:v3; v3=d[j+2]+amt*(d[j+2]-sd[j+2]); d[j+2]=v3<0?0:v3>255?255:v3 } }
-    try{ if(IS_RZ)rzShape(d,w,h,f) }catch(e){}
+    try{ if(IS_RZ)rzShape(d,w,h,f,orig0,near) }catch(e){}
     x.putImageData(id,0,0);
     return c.toDataURL("image/png");
   }
