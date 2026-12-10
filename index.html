@@ -6842,7 +6842,7 @@ html:root:root:root #ov[data-sm="prod"] #sheet,html:root:root:root #ov[data-sm="
   <div class="impnote" id="wipenote" hidden></div>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 10.12 17:05</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 10.12 18:00</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -20221,7 +20221,7 @@ html:root:root:root #ov[data-sm="prod"] #sheet,html:root:root:root #ov[data-sm="
   function rzKey(src,cb,maxSide){
     maxSide=maxSide||1100; var ck=src+"|"+maxSide;
     if(rzKeyCache[ck]){cb(rzKeyCache[ck]); return}
-    var hk="v4|"+rzHash(src)+"|"+maxSide;
+    var hk="v5|"+rzHash(src)+"|"+maxSide;
     rzIdbGet(hk,function(v){
       if(v){rzKeyCache[ck]=v; cb(v); return}
       var job=[src,ck,maxSide,cb,hk]; if(maxSide>=700)rzKeyQ.unshift(job); else rzKeyQ.push(job);
@@ -20253,6 +20253,32 @@ html:root:root:root #ov[data-sm="prod"] #sheet,html:root:root:root #ov[data-sm="
     function sd(p){if(!M[p]&&!out[p]){out[p]=1; st[sp++]=p}}
     for(k=0;k<w;k++){sd(k); sd((h-1)*w+k)} for(k=0;k<h;k++){sd(k*w); sd(k*w+w-1)}
     while(sp){var q=st[--sp], qx=q%w; if(qx>0)sd(q-1); if(qx<w-1)sd(q+1); if(q>=w)sd(q-w); if(q<n-w)sd(q+w)}
+    /* yuvarlak rozet: kenarı beyaza yakın (krom / sarı parlama) olan taraf zeminle karışıp yenmiş olabilir → dairenin kalanına en iyi uyan daire bulunur */
+    var circ=null;
+    (function(){
+      var cp=[], i3, x3, y3; for(i3=0;i3<n;i3++){ if(!M[i3])continue; x3=i3%w; if((x3>0&&out[i3-1])||(x3<w-1&&out[i3+1])||(i3>=w&&out[i3-w])||(i3<n-w&&out[i3+w])||x3===0||x3===w-1||i3<w||i3>=n-w)cp.push([x3,(i3/w)|0]) }
+      if(cp.length<60)return;
+      var stp=Math.max(1,(cp.length/1200)|0), sp3=[]; for(var u=0;u<cp.length;u+=stp)sp3.push(cp[u]);
+      var best3=null, bi=0, it3, seedv=12345; function rnd(){seedv=(seedv*1103515245+12345)&0x7fffffff; return seedv/0x7fffffff}
+      function circ3(a1,b1,c1){var d1=2*(a1[0]*(b1[1]-c1[1])+b1[0]*(c1[1]-a1[1])+c1[0]*(a1[1]-b1[1])); if(Math.abs(d1)<1e-6)return null;
+        var a2=a1[0]*a1[0]+a1[1]*a1[1], b2=b1[0]*b1[0]+b1[1]*b1[1], c2=c1[0]*c1[0]+c1[1]*c1[1], ux=(a2*(b1[1]-c1[1])+b2*(c1[1]-a1[1])+c2*(a1[1]-b1[1]))/d1, uy=(a2*(c1[0]-b1[0])+b2*(a1[0]-c1[0])+c2*(b1[0]-a1[0]))/d1; return [ux,uy,Math.hypot(a1[0]-ux,a1[1]-uy)]}
+      var rmin=Math.min(w,h)*0.12, rmax=Math.max(w,h)*0.62;
+      for(it3=0;it3<500;it3++){ var A=sp3[(rnd()*sp3.length)|0], B=sp3[(rnd()*sp3.length)|0], C=sp3[(rnd()*sp3.length)|0], c4=circ3(A,B,C); if(!c4||c4[2]<rmin||c4[2]>rmax)continue;
+        var tol=0.018*c4[2]+1.5, inl=0; for(var q3=0;q3<sp3.length;q3++){ if(Math.abs(Math.hypot(sp3[q3][0]-c4[0],sp3[q3][1]-c4[1])-c4[2])<=tol)inl++ } if(inl>bi){bi=inl; best3=c4} }
+      if(!best3)return;
+      /* en küçük kareler ile inceltme */
+      for(var rf=0;rf<2;rf++){ var tol2=0.018*best3[2]+1.5, sx=0, sy=0, cnt3=0, ins=[]; sp3.forEach(function(q){ if(Math.abs(Math.hypot(q[0]-best3[0],q[1]-best3[1])-best3[2])<=tol2)ins.push(q) });
+        if(ins.length<20)break; ins.forEach(function(q){sx+=q[0]; sy+=q[1]}); var mx3=sx/ins.length, my3=sy/ins.length, suu=0, suv=0, svv=0, suuu=0, svvv=0, suvv=0, svuu=0;
+        ins.forEach(function(q){var uu=q[0]-mx3, vv=q[1]-my3; suu+=uu*uu; suv+=uu*vv; svv+=vv*vv; suuu+=uu*uu*uu; svvv+=vv*vv*vv; suvv+=uu*vv*vv; svuu+=vv*uu*uu});
+        var det3=suu*svv-suv*suv; if(Math.abs(det3)<1e-6)break; var uc=(0.5*(suuu+suvv)*svv-0.5*(svvv+svuu)*suv)/det3, vc=(0.5*(svvv+svuu)*suu-0.5*(suuu+suvv)*suv)/det3, rr3=Math.sqrt(uc*uc+vc*vc+(suu+svv)/ins.length);
+        best3=[mx3+uc,my3+vc,rr3] }
+      var tol3=0.018*best3[2]+1.5, inl3=0; sp3.forEach(function(q){ if(Math.abs(Math.hypot(q[0]-best3[0],q[1]-best3[1])-best3[2])<=tol3)inl3++ });
+      if(inl3/sp3.length<0.38)return;
+      /* nesne büyük ölçüde dairenin içinde ve dairenin büyük kısmını dolduruyor mu */
+      var R3=best3[2], inside=0, tot=0; for(i3=0;i3<n;i3++){ if(!M[i3])continue; tot++; x3=i3%w; y3=(i3/w)|0; if(Math.hypot(x3-best3[0],y3-best3[1])<=R3*1.03)inside++ }
+      if(inside/tot<0.97||tot<Math.PI*R3*R3*0.55)return;
+      circ=[best3[0],best3[1],best3[2]*0.992];
+    })();
     /* sınır noktaları → dışbükey zarf */
     var pts=[], area=0; for(i=0;i<n;i++){ if(!M[i])continue; area++; var x0=i%w; if(x0===0||x0===w-1||i<w||i>=n-w||!M[i-1]||!M[i+1]||!M[i-w]||!M[i+w])pts.push([x0,(i/w)|0]) }
     var holes=0; for(i=0;i<n;i++){ if(!M[i]&&!out[i])holes++ } var full=area+holes;
@@ -20263,15 +20289,17 @@ html:root:root:root #ov[data-sm="prod"] #sheet,html:root:root:root #ov[data-sm="
     for(t=pts.length-1;t>=0;t--){while(up.length>=2&&cr(up[up.length-2],up[up.length-1],pts[t])<=0)up.pop(); up.push(pts[t])}
     lo.pop(); up.pop(); var hull=lo.concat(up); if(hull.length<3)return false;
     var cx=0, cy=0; hull.forEach(function(q){cx+=q[0]; cy+=q[1]}); cx/=hull.length; cy/=hull.length;
+    if(circ){cx=circ[0]; cy=circ[1]}
     function ras(sc){var c=document.createElement("canvas"); c.width=w; c.height=h; var g=c.getContext("2d",{willReadFrequently:true}); g.fillStyle="#fff"; g.beginPath();
+      if(circ){g.arc(circ[0],circ[1],circ[2]*sc,0,6.2832); g.fill(); return g.getImageData(0,0,w,h).data}
       hull.forEach(function(q,ix){var X=cx+(q[0]+.5-cx)*sc, Y=cy+(q[1]+.5-cy)*sc; if(ix)g.lineTo(X,Y); else g.moveTo(X,Y)}); g.closePath(); g.fill(); return g.getImageData(0,0,w,h).data}
     var H0=ras(1), ha=0; for(i=0;i<n;i++){ if(H0[i*4+3]>127)ha++ }
-    var ratio=ha/Math.max(1,full), convex=ratio<=1.07;
+    var ratio=ha/Math.max(1,full), convex=circ?true:ratio<=1.07;
     var rad=Math.sqrt(ha/Math.PI), FX=new Uint8Array(n), Hs=null, i2;
     if(convex){
       Hs=ras(Math.max(0.9,1-(0.9*f)/rad)); var Hb=ras(Math.max(0.8,1-(Math.max(3,2.2*f))/rad));
       for(i=0;i<n;i++){ var hi=Hs[i*4+3]; if(hi===0&&H0[i*4+3]<128){ d[i*4+3]=0; continue }
-        if(out[i]&&hi>0){ FX[i]=1 }                       /* yenmiş çentik */
+        if(out[i]&&hi>0){ if(circ&&Hb[i*4+3]>=128){M[i]=1} else FX[i]=1 }   /* yenmiş çentik: yuvarlaksa özgün piksel korunur */
         else if(M[i]&&Hb[i*4+3]<128){ FX[i]=1 }          /* kenar bandı: beyaz bulaşık */
       }
     }
@@ -20574,12 +20602,13 @@ html:root:root:root #ov[data-sm="prod"] #sheet,html:root:root:root #ov[data-sm="
     var adv=!!prAdv[i]||(p.k==="made"&&(pnum(p.f)>0||pnum(p.ek)>0||pnum(p.wt)>0))||!!p.nt||!!p.th||(p.k==="buy"&&!!p.sup);
     h+='<div class="pcb"><label class="pcf wide"><span>Parça adı</span><input class="fin" type="text" data-pf="n" data-pi="'+i+'" placeholder="ör. Aşık, Gövde, Poşet" value="'+esc(p.n)+'" autocomplete="off"></label>';
     if(p.k==="made"){
-      h+='<div class="pcg g3">'+F("Kalite","kal",{nd:1,ph:"25K"})+F("Çap mm","d")+F("Boy mm","l")+'</div>'+
+      var isAs=zsIsAsik(p)||!!p.kr;
+      h+='<div class="pcg g3">'+(isAs?F("Küre mm","kr",{nd:1,ph:"ör. 16"}):F("Kalite","kal",{nd:1,ph:"25K"}))+F("Çap mm","d")+F("Boy mm","l")+'</div>'+
         '<div class="pcg g2">'+F("Adet / ürün","q")+F("Fiyat ₺/kg","p")+'</div>'+
         '<div class="prcalc" id="prc-'+i+'">'+prCalcTxt(p,i)+'</div>';
       if(adv)h+='<div class="pcg g3">'+F("Fire %","f")+F("Boy ekleme mm","ek",{ph:"0"})+F("Kesim kg","wt",{ph:"otomatik"})+'</div>';
       if(zsOn()&&zsIsAsik(p)){var cdb=String((p.det&&p.det.db)||"").replace(/\D/g,""); h+='<div class="pcf wide"><span>⭐ Standart aşık</span><div class="chiprow" style="margin:4px 0 0">'+ZS_IT.filter(function(z){return z.k==="a"}).map(function(z){return '<button type="button" data-prstd="'+z.b+'" data-prsti="'+i+'" aria-pressed="'+(cdb===z.b)+'">'+z.b+' mm · stok '+nf.format(zsStock(z.id))+'</button>'}).join("")+'<button type="button" data-prstd="" data-prsti="'+i+'" aria-pressed="'+(!zsItem("zs_asik"+cdb))+'">Özel</button></div></div>'}
-      if(p.kr||p.ce)h+='<div class="note" style="margin:0">'+esc([p.kr?'Küre '+p.kr:'',p.ce?'Çeşit '+p.ce:''].filter(Boolean).join(' · '))+'</div>';
+      if(p.ce||(p.kr&&!isAs))h+='<div class="note" style="margin:0">'+esc([(p.kr&&!isAs)?'Küre '+p.kr:'',p.ce?'Çeşit '+p.ce:''].filter(Boolean).join(' · '))+'</div>';
     }else if(p.k==="coat"){
       h+='<div class="pcg g3">'+F("Ağırlık kg","wt")+F("Kaplama ₺/kg","p")+F("Adet / ürün","q")+'</div>';
     }else if(p.k==="lab"){
