@@ -6995,7 +6995,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   <div class="impnote" id="wipenote" hidden></div>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 10.12 12:57</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 10.12 13:18</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -11955,7 +11955,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   function logActivity(text,type,extra){
     if(!db)return;
     var d={text:text,type:type||"info",by:whoAmI(),ts:Date.now()};
-    if(extra){["oid","code","sec"].forEach(function(k){if(extra[k])d[k]=String(extra[k])})}
+    if(extra){["oid","code","sec","tid","mid"].forEach(function(k){if(extra[k])d[k]=String(extra[k])})}
     db.collection("activity").add(d).catch(function(){});
   }
   function nfUnread(){
@@ -11988,6 +11988,26 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   }
   // Bildirimin gideceği yer: yeni kayıtlarda oid/code/sec alanları var; eski kayıtlarda
   // (bu alanlar yokken yazılanlar) ürün kodu ve bölüm adı metinden çıkarılıyor.
+  var NF_TOOL_RX=[/^(?:Yeni takım tanımlandı|Yeni elmas tanımlandı|Takım güncellendi):\s*(.+)$/i,/^Takım girişi:\s*\+?[\d.,]+\s+(.+)$/i,/^Takım sayım düzeltmesi:\s*(.+?)\s+[+-]?\d+\s*$/i,/^(?:Takım makineye takıldı|Tezgaha çıkış):\s*(.+?)\s*→/i,/^Takım çıkarıldı \([^)]*\):\s*(.+?)\s*·/i,/^Takım hareketi \([^)]*\):\s*(.+?)\s*·/i];
+  var NF_MAT_RX=/^Stok (?:girişi|çıkışı):\s*[+]?[\d.,]+\s+(.+?)(?:\s+\([^)]*\))?$/i;
+  function nfNorm(x){return String(x||"").toLocaleLowerCase("tr").replace(/\s+/g," ").trim()}
+  function nfFindTool(a){
+    if(!a||typeof tools==="undefined")return null;
+    if(a.tid){var h=tools.filter(function(t){return t.id===a.tid})[0]; if(h)return h}
+    var tx=a.text||"", nm="";
+    for(var i=0;i<NF_TOOL_RX.length;i++){var m=NF_TOOL_RX[i].exec(tx); if(m){nm=nfNorm(m[1]); break}}
+    if(!nm)return null;
+    return tools.filter(function(t){return nfNorm(t.name)===nm})[0]||null;
+  }
+  function nfFindMat(a){
+    if(!a)return null;
+    var pool=(typeof allMats!=="undefined"&&allMats.length)?allMats:(materials||[]);
+    if(a.mid){var h=pool.filter(function(m){return matKey(m)===a.mid})[0]; if(h)return h}
+    var m=NF_MAT_RX.exec(a.text||"");
+    if(!m)return null;
+    var nm=nfNorm(m[1]), hit=pool.filter(function(x){return nfNorm(x.name)===nm});
+    return hit[0]||null;
+  }
   function nfTarget(a){
     if(!a)return null;
     var oid=a.oid, code=a.code, secId=a.sec, tx=a.text||"";
@@ -12000,6 +12020,8 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
       }
     }
     if(oid)return {k:"order",oid:oid};
+    if(a.tid||NF_TOOL_RX.some(function(r){return r.test(tx)}))return {k:"tool",a:a};
+    if(a.mid||NF_MAT_RX.test(tx))return {k:"mat",a:a};
     if(code&&orders.some(function(o){return (o.code||"").toLowerCase().trim()===code.toLowerCase().trim()}))return {k:"code",code:code};
     if(secId&&SECTIONS.some(function(x){return x.id===secId}))return {k:"sec",id:secId};
     if(/^Stok (girişi|çıkışı)/.test(tx))return {k:"stock"};
@@ -12011,6 +12033,16 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   function nfGo(a){
     var tg=nfTarget(a); if(!tg)return;
     $("notifs").hidden=true;
+    if(tg.k==="tool"){
+      openTools(); var tt=0;
+      (function wt(){ var f=nfFindTool(tg.a); if(f){tlFrom=""; tlGo("tldet",f.id); return} if(++tt<14)setTimeout(wt,300); else{var st=$("tlstatus"); if(st)st.textContent="Bu takım bulunamadı (silinmiş veya adı değişmiş olabilir)."} })();
+      return;
+    }
+    if(tg.k==="mat"){
+      openStock(); stkDiv="all"; stkCat=""; stkSt=""; stkKind=""; stkView=""; stkPage=0; var mt0=0;
+      (function wm(){ var f=nfFindMat(tg.a), kk=f&&matKey(f); if(f&&stkFind(kk)){stkSelect(kk); try{var el=document.querySelector('.stkrow.on'); if(el&&el.scrollIntoView)el.scrollIntoView({block:"center"})}catch(e){} return} if(++mt0<14)setTimeout(wm,300) })();
+      return;
+    }
     if(tg.k==="stock"){openStock();return}
     if(tg.k==="purch"){openPurch();return}
     if(tg.k==="po"){openPO();return}
@@ -12877,7 +12909,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     bt.update(md.doc("materials/"+m.id),{stock:firebase.firestore.FieldValue.increment(delta)});
     bt.set(md.collection("matmoves").doc(),{mid:m.id,t:stkMode,q:v,u:m.unit||"adet",d:d,ref:($("stkr").value||"").trim(),note:($("stkn").value||"").trim(),by:whoAmI(),ts:Date.now()});
     bt.commit().then(function(){
-      logActivity((delta>0?"Stok girişi: +":"Stok çıkışı: ")+nf.format(v)+" "+m.name+(m._div!==window.__DIV?" ("+divInfo(m._div).name+")":""),"info");
+      logActivity((delta>0?"Stok girişi: +":"Stok çıkışı: ")+nf.format(v)+" "+m.name+(m._div!==window.__DIV?" ("+divInfo(m._div).name+")":""),"info",{mid:matKey(m)});
       btn.disabled=false; $("stkq").value=""; $("stkr").value=""; $("stkn").value=""; stkSetMsg((stkMode==="in"?"Giriş":"Çıkış")+" kaydedildi ✓");
     }).catch(function(){btn.disabled=false; stkSetMsg("Kaydedilemedi, tekrar dene.",true)});
   }
@@ -26845,7 +26877,7 @@ function plzAutoReset(){
       var d=tlDraft, nm=($("tlf-name").value||"").trim(); if(!nm){msg(d.kind==="e"?"Elmas adı yaz.":"Takım adı yaz."); $("tlf-name").focus(); return}
       var doc={name:nm,code:($("tlf-code").value||"").trim(),cat:($("tlf-cat").value||"").trim(),price:tlNumP($("tlf-price").value),life:Math.round(tlNumP($("tlf-life").value)),crit:Math.round(tlNumP($("tlf-crit").value)),note:($("tlf-note").value||"").trim(),th:d.th||"",kind:d.kind==="e"?"e":"t",holder:($("tlf-holder").value||"").trim(),loc:($("tlf-loc").value||"").trim(),corners:Math.max(1,parseInt($("tlf-corners").value,10)||1),trk:d.trk!==false};
       var done=function(id){tlId=id||tlId; tlBack()};
-      if(d.id){tdb(tools.filter(function(x){return x.id===d.id})[0]).doc("tools/"+d.id).set(doc,{merge:true}).then(function(){done(d.id)}).catch(function(){msg("Kaydedilemedi, tekrar dene.")}); logActivity("Takım güncellendi: "+nm,"info")}
+      if(d.id){tdb(tools.filter(function(x){return x.id===d.id})[0]).doc("tools/"+d.id).set(doc,{merge:true}).then(function(){done(d.id)}).catch(function(){msg("Kaydedilemedi, tekrar dene.")}); logActivity("Takım güncellendi: "+nm,"info",{tid:d.id})}
       else{doc.codes=[]; doc.ts=Date.now(); (function(){var mx=0; tools.forEach(function(x){var m=/^TKM-(\d+)$/.exec(x.sk||""); if(m)mx=Math.max(mx,+m[1])}); doc.sk="TKM-"+String(mx+1).padStart(3,"0")})(); (dbDiv(d.div||window.__DIV)||db).collection("tools").add(doc).then(function(r){tlFrom="det"; done(r.id)}).catch(function(){msg("Kaydedilemedi, tekrar dene.")}); logActivity((d.kind==="e"?"Yeni elmas tanımlandı: ":"Yeni takım tanımlandı: ")+nm,"info")}
       return;
     }
@@ -26858,7 +26890,7 @@ function plzAutoReset(){
     if(b.id==="tlisave"){
       var q=Math.round(tlNumP($("tli-q").value)); if(!(q>0)){msg("Adet yaz."); $("tli-q").focus(); return}
       var p=tlNumP($("tli-p").value), dt=$("tli-d").value||todayIso;
-      tlAdd({tid:t.id,t:"in",q:q,p:p,d:dt,note:($("tli-n").value||"").trim()}).then(function(){logActivity("Takım girişi: +"+nf.format(q)+" "+t.name,"info"); tlBack()}).catch(function(){msg("Kaydedilemedi, tekrar dene.")});
+      tlAdd({tid:t.id,t:"in",q:q,p:p,d:dt,note:($("tli-n").value||"").trim()}).then(function(){logActivity("Takım girişi: +"+nf.format(q)+" "+t.name,"info",{tid:t.id}); tlBack()}).catch(function(){msg("Kaydedilemedi, tekrar dene.")});
       return;
     }
     if(b.id==="tlmsave"){
@@ -26886,7 +26918,7 @@ function plzAutoReset(){
       if(tlMvK==="adj"){
         if(!($("tlv-q").value||"").trim()){msg("Sayımda bulunan adedi yaz."); return}
         var diff=qv-I2.stock; if(!diff){msg("Sayım stokla aynı, değişiklik yok."); return}
-        tlAdd({tid:t.id,t:"adj",q:diff,d:dv,note:nv||("Sayım: "+qv+" adet")}).then(function(){logActivity("Takım sayım düzeltmesi: "+t.name+" "+(diff>0?"+":"")+diff,"info"); tlBack()}).catch(function(){msg("Kaydedilemedi, tekrar dene.")});
+        tlAdd({tid:t.id,t:"adj",q:diff,d:dv,note:nv||("Sayım: "+qv+" adet")}).then(function(){logActivity("Takım sayım düzeltmesi: "+t.name+" "+(diff>0?"+":"")+diff,"info",{tid:t.id}); tlBack()}).catch(function(){msg("Kaydedilemedi, tekrar dene.")});
         return;
       }
       if(!(qv>0)){msg("Adet yaz."); return}
