@@ -854,6 +854,7 @@ tr.grand td.s-good,tr.grand td.s-bad,tr.grand td.s-warn{color:#fff}
 .fbox .fbd{order:-2;position:static;flex:0 0 auto;text-align:center;font:800 9px var(--font-ui);font-style:normal;letter-spacing:.05em;color:var(--dc);pointer-events:none;margin:0 0 1px}
 .fbox .fbd::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--dc);margin-right:4px;vertical-align:1px}
 .fbox>span{order:-1}
+.fbox .fbflt{order:4;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;white-space:normal;text-align:center;font:700 10.5px var(--font-ui);line-height:1.25;color:#9A2A20;margin-top:4px;max-width:100%;word-break:break-word}
 .fbox .fbm{order:9;position:static;flex:0 0 auto;display:flex;justify-content:center;gap:3px;pointer-events:none;margin-top:auto;padding-top:3px}
 .fbox .fbm u{width:9px;height:9px;border-radius:50%;text-decoration:none;display:block;box-shadow:0 0 0 1.5px var(--surface)}
 .fbox.busy .fbd,.fbox.busy>span{margin-top:0}
@@ -6527,10 +6528,11 @@ html.ec-lock,html.ec-lock body{overflow:hidden!important}
 /*EC-CSS-END*/
 /* ---- Elemanlar sayfası: sade üst bölüm, temiz filtreler, kompakt kart ızgarası ---- */
 html:root:root:root #staff .stfhead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:14px}
-html:root:root:root #staff .stfhead .stfsum{flex:1 1 220px;margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 20px}
-html:root:root:root #staff .stfhead .stfsum>div{flex:none;display:flex;align-items:baseline;gap:6px;padding:0;background:none;border:0;box-shadow:none;border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none}
-html:root:root:root #staff .stfhead .stfsum b{display:inline;font:800 26px/1 var(--font-num)}
-html:root:root:root #staff .stfhead .stfsum small{display:inline;margin:0;font:600 13.5px var(--font-ui)}
+html:root:root:root #staff .stfhead .stfsum{flex:1 1 320px;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+html:root:root:root #staff .stfhead .stfsum>div{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:12px 16px;min-height:74px;background:var(--surface)!important;border:1px solid var(--line)!important;box-shadow:0 1px 2px rgba(29,28,26,.05)!important;border-radius:18px;-webkit-backdrop-filter:none;backdrop-filter:none}
+html:root:root:root #staff .stfhead .stfsum b{display:block;font:800 28px/1 var(--font-num);letter-spacing:-.02em}
+html:root:root:root #staff .stfhead .stfsum small{display:block;margin:0;font:600 12.5px/1.25 var(--font-ui);color:var(--ink2);white-space:normal}
+html:root:root:root #staff .stfhead .stfsum>div[data-msdept]:active{transform:scale(.98)}
 html:root:root:root #staff .stfhead .stfbar{margin:0;gap:8px}
 html:root:root:root #staff .stfhead .stfnew{width:auto;margin:0;padding:11px 20px;font-size:14.5px;border-radius:14px}
 html:root:root:root #staff #stpum{margin-top:16px;display:flex;flex-direction:column;gap:10px}
@@ -6823,6 +6825,11 @@ html:root:root:root:root:root:root .frk{display:flex!important;align-items:cente
 #ecard .mk-c.me{opacity:1;background:var(--ac);border-color:var(--ac);color:var(--aci);font-size:11px;font-weight:800;z-index:2;animation:mkpulse 1.6s ease-in-out infinite;box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 28%,transparent)}
 #ecard .mk-c.me i{position:absolute;top:-1px;right:1px;font-style:normal;font-size:12px}
 @keyframes mkpulse{0%,100%{box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 35%,transparent)}50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--ac) 12%,transparent)}}
+#ecard .mk-xl0{margin:12px 0 0;text-align:center;font-size:13px;color:var(--tx2)}
+#ecard .mk-xl{margin:14px auto 0;max-width:560px;display:flex;flex-direction:column;gap:6px}#ecard .mk-xl>b{font-size:13px;color:var(--tx2);font-weight:700;margin-bottom:2px}
+#ecard .mk-xr{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border-radius:12px;background:var(--rbg);color:var(--rfg)}
+#ecard .mk-xn{flex:0 0 86px;font-weight:800;font-size:13px}#ecard .mk-xt{flex:1;min-width:0;font-size:13px;font-weight:600;white-space:normal}
+#ecard .mk-xt small{display:block;font-size:11.5px;font-weight:500;opacity:.8;margin-top:2px}
 #ecard .mk-tip{display:block;text-align:center;font-size:11.5px;color:var(--tx2);margin-top:8px}
 #ecard .mk-leg{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:10px;font-size:12px;color:var(--tx2)}
 #ecard .mk-leg i{display:inline-block;width:11px;height:11px;border-radius:4px;border:1.5px solid var(--ln);background:var(--cd);margin-right:5px;vertical-align:-1px}
@@ -6988,7 +6995,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   <div class="impnote" id="wipenote" hidden></div>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 10.12 12:46</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 10.12 12:57</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -19496,14 +19503,22 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     for(var i=1;i<=mx;i++)rows.push(FLOOR_GAPROWS.indexOf(i)>-1?"8px":"40px");
     var cells=FLOOR_CIVATA.map(function(x){
       var f=floorMachine(x.label), own=!!me&&x.label===me.label, bad=!!f&&macFault(f);
-      return '<div class="mk-c'+(own?' me':'')+(bad&&!own?' bad':'')+(f?'':' emp')+(x.vert?' v':'')+'" style="grid-column:'+x.col+' / span '+x.cs+';grid-row:'+x.row+' / span '+x.rs+'"><span>'+esc(x.label)+'</span>'+(own?'<i>📍</i>':'')+'</div>';
+      return '<div class="mk-c'+(own?' me':'')+(bad&&!own?' bad':'')+(f?'':' emp')+(x.vert?' v':'')+'"'+(bad?' title="'+esc((f.faultNote||"Arıza notu yok"))+'"':'')+' style="grid-column:'+x.col+' / span '+x.cs+';grid-row:'+x.row+' / span '+x.rs+'"><span>'+esc(x.label)+'</span>'+(own?'<i>📍</i>':'')+'</div>';
     }).join("");
     var grid='<div class="mk-g nocap" style="grid-template-rows:'+rows.join(" ")+'">'+cells+'</div>';
     return '<div class="ec-grid"><section class="ec-card wide"><h3>Makinenin yeri</h3><p class="ec-sub nocap">'+(me?esc(m.name||"Makine")+' · krokide “'+esc(me.label)+'” kutusu'+(macFault(m)?' · arızalı':''):'Bu makinenin krokide kutusu yok')+'</p>'+
       (me?'<button type="button" class="mk-fl" data-mcfloor aria-label="Büyük krokide göster">'+grid+'<span class="mk-tip">Büyük krokide görmek için dokun</span></button>':grid)+
+      mcKrokiFaults()+
       '<div class="mk-leg"><span><i class="me"></i>Bu makine</span><span><i class="bad"></i>Arızalı</span><span><i></i>Diğer makineler</span></div>'+
       (me?'<button type="button" class="ec-btn" data-mcfloor>Krokide göster</button>':'')+
       (finOwner()?'<button type="button" class="ec-btn ghost" data-mcfab>Sanal fabrikada göster</button>':'')+'</section></div>';
+  }
+  function mcKrokiFaults(){
+    var rows=[]; FLOOR_CIVATA.forEach(function(x){var f=floorMachine(x.label); if(f&&macFault(f))rows.push({l:x.label,f:f})});
+    if(!rows.length)return '<div class="mk-xl0">Şu an arızalı makine yok.</div>';
+    return '<div class="mk-xl"><b>Arızalı makineler ('+rows.length+')</b>'+rows.map(function(r){
+      return '<div class="mk-xr"><span class="mk-xn nocap">'+esc(r.l)+'</span><span class="mk-xt nocap">'+esc((r.f.faultNote||"").trim()||"Arıza notu girilmemiş")+'<small>'+(r.f.faultTs?esc(mcDur(Date.now()-r.f.faultTs))+' önce başladı':'')+'</small></span></div>';
+    }).join("")+'</div>';
   }
   function mcFloorFocus(){
     setTimeout(function(){var e=document.querySelector(".fbox.fbhi"); if(e&&e.scrollIntoView)try{e.scrollIntoView({block:"center",behavior:"smooth"})}catch(x){e.scrollIntoView()}},200);
@@ -19798,6 +19813,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     if(macFault(fm0))h=h.replace('class="fbox','class="fbox fault');
     var dps=macDeptsOf(fm0), dp=dps[0], dots=macCapsOf(fm0).map(function(c){return '<u style="background:'+c.c+'"></u>'}).join("");
     var extra='<i class="fbd" style="--dc:'+(MAC_DEPT_COL[dp]||"#888")+'">'+esc(dps.join("+").toLocaleUpperCase("tr"))+'</i>'+(dots?'<em class="fbm">'+dots+'</em>':'');
+    if(macFault(fm0)){var ft=(fm0.faultNote||"").trim(); extra+='<small class="fbflt nocap">⚠ '+esc(ft||"Arıza notu girilmemiş")+(fm0.faultTs?' · '+esc(mcDur(Date.now()-fm0.faultTs)):'')+'</small>'}
     var i=h.lastIndexOf('</button>'); return i>-1?h.slice(0,i)+extra+h.slice(i):h;
   }
   function floorLegendHtml(){
