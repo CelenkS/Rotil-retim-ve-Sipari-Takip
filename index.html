@@ -6526,6 +6526,14 @@ html.ec-lock,html.ec-lock body{overflow:hidden!important}
 #ecard .ec-ep2{margin-left:0}
 }
 /*EC-CSS-END*/
+.kchip.psok{background:rgba(47,166,110,.14);color:#1E7F52;border-color:rgba(47,166,110,.35)}
+.kchip.psuse{background:rgba(59,120,224,.13);color:#2457B8;border-color:rgba(59,120,224,.35)}
+.psbox{margin:8px 0;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,#2FA66E 8%,var(--surface));border:1px solid rgba(47,166,110,.35);text-align:left}
+.psbox .psh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap;font:600 13px var(--font-ui)}
+.psbox .psh b:first-child{font:800 14px var(--font-ui)}
+.psbox .psrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.psbox .psrow.ok{font:600 13px var(--font-ui);color:#1E7F52}
+.psbox .psnote{display:block;margin-top:8px;color:var(--ink2);font:500 12px/1.4 var(--font-ui)}
 /* ---- Kroki kutusu (Makine Planı): kart düzeni ---- */
 html:root:root:root .floorgrid .fbox{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:left;gap:7px;padding:10px 11px 9px;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(29,28,26,.06);opacity:1;font:600 12px var(--font-ui);transition:transform .12s,box-shadow .12s}
 html:root:root:root .floorgrid .fbox::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--fxc,#B9B6AF)}
@@ -7082,7 +7090,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     </section>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 10.12 13:26</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 10.12 13:40</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -9874,7 +9882,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     }else{
       var q=fold(search.trim());
       var head='<div class="shead"><div><h2 id="sh-title">Ürün ekle</h2><small>'+title+' · adedi yaz ya da +/− ile ayarla, Ekle’ye bas</small></div><button class="btn" id="sdone">Bitti</button></div>'+
-        '<div class="otabs" role="group"><button type="button" data-tab="order" aria-pressed="'+(addTab==="order")+'">Siparişlerden</button><button type="button" data-tab="plan" aria-pressed="'+(addTab==="plan")+'">Haftalık plandan</button>'+zsTabBtn()+'<button type="button" data-tab="cat" aria-pressed="'+(addTab==="cat")+'">Ürün listesi</button></div>';
+        '<div class="otabs" role="group"><button type="button" data-tab="order" aria-pressed="'+(addTab==="order")+'">Siparişlerden</button><button type="button" data-tab="plan" aria-pressed="'+(addTab==="plan")+'">Haftalık plandan</button>'+zsTabBtn()+psTabBtn()+'<button type="button" data-tab="cat" aria-pressed="'+(addTab==="cat")+'">Ürün listesi</button></div>';
       var srch='<input class="search" id="ssearch" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Kod ara…" value="'+esc(search)+'" aria-label="Kod ara">';
       var emRow=(empsInSec(sec.id).length||machinesInSec(sec.id).length?
         '<div class="custrow" style="margin-top:6px"><label class="fl" style="font:700 12px var(--font-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)">Kim yaptı?</label><div class="r">'+
@@ -9917,6 +9925,8 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
         }).join(""):'<div class="empty">'+(Object.keys(pmap3).length?"Aramayla eşleşen planlı ürün yok.":"Bu hafta için bu bölümde plan girilmemiş.<br>“Plan” ile haftalık planını oluştur.")+'</div>')+'</div>';
       }else if(addTab==="zs"&&zsTabOk()){
         html+=head+emRow+zsAddHtml();
+      }else if(addTab==="ps"){
+        html+=head+emRow+srch+psAddHtml(q);
       }else{
       var list=catalog.filter(function(x){return !q||fold(x.code).indexOf(q)>-1}).sort(function(a,b){return a.k-b.k||a.code.localeCompare(b.code,"tr")});
       html+=head+
@@ -10264,7 +10274,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     if(t.id==="ofcancel"){if(orderFormId){openOrderDetail(orderFormId)}else closeSheet();return}
     if(t.id==="ofsave"){saveOrderForm();return}
     if(t.id==="ofdel"){
-      var did=orderFormId; orders=orders.filter(function(x){return x.id!==did}); lsOrdersSet();
+      var did=orderFormId; try{var dso=orders.filter(function(x){return x.id===did})[0]; if(dso&&+dso.su>0)psInc(psId(dso.code),+dso.su,dso.code)}catch(e){} orders=orders.filter(function(x){return x.id!==did}); lsOrdersSet();
       if(db){db.doc("orders/"+did).delete().catch(function(){}); db.doc("oimg/"+did).delete().catch(function(){})}
       closeSheet(); renderOrders(); return;
     }
@@ -11132,18 +11142,19 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     // Aşama "adette tamamla" ile ya da (gönderilmiş/tamamlanmış siparişlerde) toptan "yapılmış"
     // olarak kapatıldıysa, kapanış adedi (cl) üretim girişi gibi sayılır; böylece toplam adetlerde
     // (ör. toplam kaplama adedi) görünür. Gerçek üretim girişi daha büyükse o geçerlidir.
-    var si0=stageIdx(secId), cq0=0;
+    var si0=stageIdx(secId), cq0=0, suq=0;
     if(si0>-1){
       for(var oi=0;oi<orders.length;oi++){
-        if(orders[oi].id===oid){cq0=+((orders[oi].cl||[])[si0])||0; break}
+        if(orders[oi].id===oid){cq0=+((orders[oi].cl||[])[si0])||0; if(+orders[oi].su>0&&(orders[oi].st||[])[si0])suq=orders[oi].su*muOf(orders[oi],si0); break}
       }
     }
     if(opSplit(secId,oid)){
       // Gövde işleme: tamamlanan = ön ve kanal işlemenin AZI (eski kayıtlar ikisine de sayılır)
-      var so=sd.o||0, sk=sd.k||0, lg=Math.max(0,q-so-sk), qo=Math.max(lg+so,cq0), qk=Math.max(lg+sk,cq0);
+      var so=sd.o||0, sk=sd.k||0, lg=Math.max(0,q-so-sk), qo=Math.max(lg+so,cq0)+suq, qk=Math.max(lg+sk,cq0)+suq;
       return {q:Math.min(qo,qk),r:r,e:e,s:sd,qo:qo,qk:qk};
     }
     if(cq0>q)q=cq0;
+    q+=suq;
     return {q:q,r:r,e:e,s:sd};
   }
   // Rozet: bileşen (üst kapak, pul…) iş emrinin bir aşamada yapılan adedi (satırlarda cj = siparişId|bileşenAnahtarı)
@@ -11824,6 +11835,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     else if((o.st||[])[5])h+='<span class="kchip no">Kaplama türü yok</span>';
     if(d)h+='<span class="kchip'+(d==="Yok"?' no':'')+'">Diş/delik: '+d+'</span>';
     if(IS_RZ&&o.upm)h+='<span class="kchip no">Liste dışı fiyat</span>';
+    h+=psChip(o);
     try{var pcp=prodByCode(o.code); if(pcp){var sc=zsStdChip(pcp,false); if(sc)h+=sc; if(pcp.note)h+='<span class="kchip pnc" title="'+esc(pcp.note)+'">📝 '+esc(pcp.note.length>46?pcp.note.slice(0,46)+'…':pcp.note)+'</span>'}}catch(e){}
     if(IS_RZ&&o.cn)h+='<span class="kchip">CNC: '+(o.cn==="oa"?"ön + arka":o.cn==="o"?"ön":"arka")+'</span>';
     return h?'<div class="kchips">'+h+'</div>':'';
@@ -12211,6 +12223,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
       materials.sort(function(a,b){return (a.name||"").localeCompare(b.name||"","tr")});
       matsLoaded=true; matSrv=!(snap.metadata&&snap.metadata.fromCache); try{dovRepair()}catch(e){} try{zrRepair()}catch(e){} try{katFill()}catch(e){} try{zsEnsure()}catch(e){} try{if(!$("stock").hidden)needAuto()}catch(e){}
       if(IS_RZ&&!$("ords").hidden)renderCompNeeds();
+      try{if(!$("ov").hidden&&((sheetMode==="list"&&addTab==="ps")||sheetMode==="odetail")&&!/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||"")){var sc0=$("sheet").scrollTop;renderSheet();$("sheet").scrollTop=sc0}}catch(e){}
     },function(){});
     watchAllMats();
   }
@@ -12610,6 +12623,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   }
   function zsInc(id,d){if(!db||!d||!zsOn())return; var it=zsItem(id), m=matById(id), o={stock:firebase.firestore.FieldValue.increment(d)}; if(it&&!(m&&m.name)){o.name=it.n; o.unit="adet"; o.kind="yari"; o.cat="Z-Rot"; o.zs=it.k+(it.b||"")} db.doc("materials/"+id).set(o,{merge:true}).catch(function(){})}
   function zsAfterLine(l,delta,secId){
+    if(l&&l.zs&&/^ps_/.test(l.zs)&&db&&delta){psInc(l.zs,delta,l.c); return}
     if(!zsOn()||!db||!delta||!l)return; secId=secId||sec.id;
     if(l.zs){if(zsItem(l.zs))zsInc(l.zs,delta); return}
     if(l.o&&secId==="montaj"){
@@ -12621,7 +12635,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   function zsTabOk(){return zsOn()&&["cncg","pres","cnca","disacma"].indexOf(sec.id)>-1}
   function zsTabBtn(){return zsTabOk()?'<button type="button" data-tab="zs" aria-pressed="'+(addTab==="zs")+'">📦 Z-Rot stok</button>':''}
   function zsAddHtml(){
-    return '<div class="note" style="margin:10px 0 8px;text-align:left">Siparişi olmasa da ürettiğin Z-Rot gövde ve aşıkları buradan stoğa ekle. <b>'+esc(sec.name)+'</b> bölümünde bugünün listesine de yazılır.</div><div class="items">'+
+    return '<div class="note nocap" style="margin:10px 0 8px;text-align:left">Siparişi olmasa da ürettiğin Z-Rot gövde ve aşıkları buradan stoğa ekle. <b>'+esc(sec.name)+'</b> bölümünde bugünün listesine de yazılır.</div><div class="items">'+
       ZS_IT.map(function(x){
         var aq=zsQ[x.id]||1, t=0; lines(selected).forEach(function(l){if(l.zs===x.id&&(l.e||"")===curEmp&&(l.m||"")===curMac)t+=l.q});
         return '<div class="oc2 d0" style="--sc:'+sec.h1+'"><div class="orow"><div class="othumb ph">'+x.ic+'</div><div class="obody"><div class="code" style="font:700 16px var(--font-head)">'+esc(x.n)+'</div><div class="osub" style="font:600 12px var(--font-ui);color:var(--ink2)">Stokta '+nf.format(zsStock(x.id))+' adet'+(t?' · bugün +'+nf.format(t):'')+'</div></div></div>'+
@@ -12644,6 +12658,84 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     var i2=$("sheet").querySelector('[data-zsq="'+b.dataset.zsid+'"]'); if(i2){i2.value=Math.max(1,(+i2.value||1)+(+b.dataset.zsqd)); zsQ[b.dataset.zsid]=+i2.value}
   });
   $("sheet").addEventListener("input",function(e){var z=e.target&&e.target.dataset&&e.target.dataset.zsq; if(z&&sheetMode==="list")zsQ[z]=Math.max(1,+e.target.value||1)});
+  /* ---------- Ürün stoğu: herhangi bir ürün koduyla stoğa üretim + siparişte "stoktan kullan" ----------
+     Stok kalemi = materials/ps_<kod> (adet). Stoğa üretim, üretim listesine fiyatsız (p:0) bir satır olarak yazılır (zs:"ps_<kod>")
+     ve stok + artar; satır silinir / adedi değişirse stok da aynı oranda düzelir (zsAfterLine). Siparişte "stoktan kullan" yapılan
+     adet o.su alanında tutulur, stoktan düşer ve her aktif aşamada yapılmış sayılır (doneOf). */
+  var psQ={};
+  function psKey(code){return String(code||"").toLowerCase().replace(/[^a-z0-9ğüşıöç]+/g,"-").replace(/^-+|-+$/g,"")||"urun"}
+  function psId(code){return "ps_"+psKey(code)}
+  function psStockOf(code){var m=matById(psId(code)); return m?(+m.stock||0):0}
+  function psInc(id,d,code){
+    if(!db||!d)return; var m=matById(id), o={stock:firebase.firestore.FieldValue.increment(d)};
+    if(!(m&&m.name)){o.name=code||id; o.unit="adet"; o.kind="yari"; o.cat="Mamul stok"; o.ps=1; o.note="Ürün stoğu (stoğa üretilen)"; o.ts=Date.now()}
+    db.doc("materials/"+id).set(o,{merge:true}).catch(function(){});
+  }
+  function psTabBtn(){return '<button type="button" data-tab="ps" aria-pressed="'+(addTab==="ps")+'">📦 Stoğa üret</button>'}
+  function psAddHtml(q){
+    try{watchMaterials()}catch(e){}
+    var list=catalog.filter(function(x){return !q||fold(x.code).indexOf(q)>-1}).sort(function(a,b){return a.k-b.k||a.code.localeCompare(b.code,"tr")});
+    return '<div class="note nocap" style="margin:10px 0 8px;text-align:left">Siparişi olmasa da ürettiğin <b>herhangi bir ürünü</b> (gövde, aşık, rotil, rot başı, rozet…) buradan <b>stoğa</b> ekle. <b>'+esc(sec.name)+'</b> bölümünde bugünün listesine de yazılır; sipariş gelince ürün sayfasında “stokta var · stoktan kullan” çıkar.</div>'+
+      '<div class="items">'+(list.length?list.slice(0,120).map(function(x){
+        var id=psId(x.code), aq=psQ[id]||1, st=psStockOf(x.code), t=0; lines(selected).forEach(function(l){if(l.zs===id&&(l.e||"")===curEmp&&(l.m||"")===curMac)t+=l.q});
+        return '<div class="oc2 d'+x.k+'" style="--sc:'+sec.h1+'"><div class="orow">'+(x.img?'<img class="othumb" alt="" src="'+x.img+'">':'<div class="othumb ph">'+esc((x.code||"?").charAt(0).toUpperCase())+'</div>')+
+          '<div class="obody"><div class="code" style="font:700 16px var(--font-head)">'+esc(cvTi(x.code))+'</div><div class="osub" style="font:600 12px var(--font-ui);color:var(--ink2)">Stokta '+nf.format(st)+' adet'+(t?' · bugün +'+nf.format(t):'')+'</div></div></div>'+
+          '<div class="oadd"><div class="step"><button type="button" data-psqd="-1" data-psid="'+esc(x.id)+'" aria-label="Azalt">−</button><input type="number" inputmode="numeric" min="1" data-psq="'+esc(x.id)+'" value="'+aq+'" aria-label="Stoğa eklenecek adet"><button type="button" data-psqd="1" data-psid="'+esc(x.id)+'" aria-label="Artır">+</button></div><button type="button" class="addbtn" data-psadd="'+esc(x.id)+'">Stoğa ekle</button></div></div>';
+      }).join("")+(list.length>120?'<div class="note" style="text-align:center">İlk 120 ürün gösteriliyor — aramayla daralt.</div>':''):'<div class="empty">'+(catalog.length?"Aramayla eşleşen ürün yok.":"Henüz ürün tanımlı değil.")+'</div>')+'</div>';
+  }
+  function psAdd(cid,n){
+    var it=catalog.filter(function(x){return x.id===cid})[0]; if(!it)return; n=Math.max(1,Math.floor(n)||1);
+    var id=psId(it.code), before=COLS.length, arr=lines(selected).slice(), hit=-1;
+    arr.forEach(function(l,i){if(hit<0&&l.zs===id&&(l.e||"")===curEmp&&(l.m||"")===curMac)hit=i});
+    if(hit>-1){var l0=Object.assign({},arr[hit]); l0.q+=n; l0.t=Date.now(); arr[hit]=l0}
+    else arr.push({c:it.code,k:it.k,q:n,p:0,u:"",zs:id,e:curEmp||"",m:curMac||"",t:Date.now()});
+    logActivity(sec.name+": "+it.code+" için "+nf.format(n)+" adet stoğa girildi","prod",{sec:sec.id});
+    lns[selected]=arr; touch(); renderLines(); if(COLS.length!==before)renderAll();
+    psInc(id,n,it.code); psQ[id]=1; var sc=$("sheet").scrollTop; renderSheet(); $("sheet").scrollTop=sc;
+  }
+  $("sheet").addEventListener("click",function(e){
+    if(sheetMode!=="list")return; var b=e.target.closest&&e.target.closest("[data-psadd],[data-psqd]"); if(!b)return;
+    if(b.dataset.psadd){var inp=$("sheet").querySelector('[data-psq="'+b.dataset.psadd+'"]'); psAdd(b.dataset.psadd,+(inp&&inp.value)||1); return}
+    var i2=$("sheet").querySelector('[data-psq="'+b.dataset.psid+'"]'); if(i2){i2.value=Math.max(1,(+i2.value||1)+(+b.dataset.psqd)); var c2=catalog.filter(function(x){return x.id===b.dataset.psid})[0]; if(c2)psQ[psId(c2.code)]=+i2.value}
+  });
+  $("sheet").addEventListener("input",function(e){var z=e.target&&e.target.dataset&&e.target.dataset.psq; if(z&&sheetMode==="list"){var c3=catalog.filter(function(x){return x.id===z})[0]; if(c3)psQ[psId(c3.code)]=Math.max(1,+e.target.value||1)}});
+  // Sipariş: stokta var / stoktan kullan
+  function psOrderAvail(o){var st=psStockOf(o.code), su=+o.su||0; return {st:st,su:su,left:Math.max(0,o.qty-su)}}
+  function psChip(o){
+    if(!o||o.shipped)return ""; var a=psOrderAvail(o);
+    if(a.su>0)return '<span class="kchip psuse">📦 Stoktan '+nf.format(a.su)+' kullanıldı</span>';
+    return a.st>0&&!isComplete(o)?'<span class="kchip psok">📦 Stokta '+nf.format(a.st)+' var</span>':'';
+  }
+  function psDetailHtml(od){
+    if(!od)return ""; var a=psOrderAvail(od); if(!(a.st>0||a.su>0))return "";
+    var max=Math.max(0,Math.min(a.st,a.left)), v=psQ["u:"+od.id]||max;
+    var h='<div class="psbox nocap"><div class="psh"><b>📦 Stok</b><span>'+esc(od.code)+' · stokta <b>'+nf.format(a.st)+'</b> adet</span></div>';
+    if(a.su>0)h+='<div class="psrow ok">✓ Bu siparişte stoktan kullanılan: <b>'+nf.format(a.su)+'</b> adet (üretimden sayılır) <button type="button" class="btn ghost sm" data-psundo="'+od.id+'">Geri al</button></div>';
+    if(max>0&&!isComplete(od))h+='<div class="psrow"><div class="step"><button type="button" data-psud="-1" data-oid="'+od.id+'" aria-label="Azalt">−</button><input type="number" inputmode="numeric" min="1" max="'+max+'" data-psuq="'+od.id+'" value="'+Math.min(v,max)+'" aria-label="Stoktan kullanılacak adet"><button type="button" data-psud="1" data-oid="'+od.id+'" aria-label="Artır">+</button></div><button type="button" class="btn sm" data-psuse="'+od.id+'">Stoktan kullan</button><button type="button" class="btn ghost sm" data-psuall="'+od.id+'">Hepsini ('+nf.format(max)+')</button></div><small class="psnote">Kullanılan adet stoktan düşer ve siparişin tüm aşamalarında yapılmış sayılır; kalan adet normal üretilir.</small>';
+    else if(a.st>0&&a.left<=0)h+='<small class="psnote">Sipariş tamamen stoktan karşılandı.</small>';
+    return h+'</div>';
+  }
+  function psSetUse(oid,newSu){
+    var o=orders.filter(function(x){return x.id===oid})[0]; if(!o)return;
+    var old=+o.su||0; newSu=Math.max(0,Math.min(o.qty,Math.floor(newSu)||0)); var d=newSu-old; if(!d)return;
+    if(d>0&&d>psStockOf(o.code)){return}
+    var o2=Object.assign({},o,{su:newSu}); if(!newSu)delete o2.su;
+    orders=orders.map(function(x){return x.id===oid?o2:x}); lsOrdersSet();
+    if(db)db.doc("orders/"+oid).update({su:newSu}).catch(function(){});
+    psInc(psId(o.code),-d,o.code);
+    logActivity((d>0?"Stoktan kullanıldı: "+nf.format(d)+" adet · ":"Stok iadesi: "+nf.format(-d)+" adet · ")+o.code+(o.cust?" ("+o.cust+")":""),"info",{oid:oid});
+    try{renderOrders()}catch(e){} if(sheetMode==="odetail")renderSheet();
+  }
+  $("sheet").addEventListener("click",function(e){
+    if(sheetMode!=="odetail")return; var b=e.target.closest&&e.target.closest("[data-psuse],[data-psuall],[data-psundo],[data-psud]"); if(!b)return;
+    var oid=b.dataset.psuse||b.dataset.psuall||b.dataset.psundo||b.dataset.oid, o=orders.filter(function(x){return x.id===oid})[0]; if(!o)return;
+    if(b.dataset.psud){var i=$("sheet").querySelector('[data-psuq="'+oid+'"]'); if(i){var mx=Math.max(1,Math.min(psStockOf(o.code),o.qty-(+o.su||0))); i.value=Math.max(1,Math.min(mx,(+i.value||1)+(+b.dataset.psud))); psQ["u:"+oid]=+i.value} return}
+    if(b.dataset.psundo){psSetUse(oid,0); return}
+    var mx2=Math.max(0,Math.min(psStockOf(o.code),o.qty-(+o.su||0)));
+    if(b.dataset.psuall){psSetUse(oid,(+o.su||0)+mx2); return}
+    var iv=$("sheet").querySelector('[data-psuq="'+oid+'"]'), n=Math.max(1,Math.min(mx2,Math.floor(+(iv&&iv.value)||1)));
+    psQ["u:"+oid]=0; psSetUse(oid,(+o.su||0)+n);
+  });
   /* sipariş formu: Z-Rot stoğu (aşık diş boyu + stoktan kullan) */
   function zsOrderBlock(of){
     if(!zsOn())return "";
@@ -25926,7 +26018,7 @@ function plzAutoReset(){
       }).join("")+'</div></section>';
     }
     h+='<section class="odx-card"><div class="odx-ch"><h3>Not</h3></div><textarea class="fin" id="odnote" rows="3" placeholder="Bu sipariş için not ekle…">'+esc(od.not||"")+'</textarea><button type="button" class="btn ghost sm" id="odnotesave" data-oid="'+od.id+'">Notu kaydet</button></section></div>';
-    var ex=cpDetailHtml(od)+zsDetailHtml(od); if(ex)h+='<div class="odx-ex">'+ex+'</div>';
+    var ex=cpDetailHtml(od)+zsDetailHtml(od)+psDetailHtml(od); if(ex)h+='<div class="odx-ex">'+ex+'</div>';
     /* onay kutuları */
     var openOrder=ccOpen&&ccOpen.scope==="order"&&ccOpen.oid===od.id;
     var shL=shLots(od), shD=shDone(od), shR=Math.max(0,od.qty-shD), shF=finQty(od), shDef=shF>shD?Math.min(shR,shF-shD):shR, shUp=+od.up||0;
