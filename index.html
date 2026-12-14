@@ -6526,6 +6526,83 @@ html.ec-lock,html.ec-lock body{overflow:hidden!important}
 #ecard .ec-ep2{margin-left:0}
 }
 /*EC-CSS-END*/
+/* ---- Kroki kutusu (Makine Planı): kart düzeni ---- */
+html:root:root:root .floorgrid .fbox{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:left;gap:7px;padding:10px 11px 9px;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(29,28,26,.06);opacity:1;font:600 12px var(--font-ui);transition:transform .12s,box-shadow .12s}
+html:root:root:root .floorgrid .fbox::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--fxc,#B9B6AF)}
+html:root:root:root .floorgrid .fbox:active{transform:scale(.985)}
+html:root:root:root .floorgrid .fbox.fx-ok{--fxc:#2FA66E;background:color-mix(in srgb,#2FA66E 5%,var(--surface))}
+html:root:root:root .floorgrid .fbox.fx-warn{--fxc:#E0A12A;background:color-mix(in srgb,#E0A12A 7%,var(--surface))}
+html:root:root:root .floorgrid .fbox.fx-bad,html:root:root:root .floorgrid .fbox.fault{--fxc:#E35050;border-color:rgba(227,80,80,.55);background:color-mix(in srgb,#E35050 8%,var(--surface));box-shadow:0 0 0 1px rgba(227,80,80,.25) inset,0 1px 2px rgba(29,28,26,.06)}
+html:root:root:root .floorgrid .fbox.fx-idle{--fxc:#C9C6BF}
+html:root:root:root .floorgrid .fbox.fx-none{--fxc:transparent;border-style:dashed;background:transparent;box-shadow:none;color:var(--ink2)}
+html:root:root:root .floorgrid .fbox .fbx-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
+html:root:root:root .floorgrid .fbox .fbx-n{font:800 15px/1.1 var(--font-head,var(--font-ui));letter-spacing:-.01em}
+html:root:root:root .floorgrid .fbox .fbx-st{display:inline-flex;align-items:center;gap:5px;font-style:normal;font:700 11px var(--font-ui);color:var(--fxc);white-space:nowrap}
+html:root:root:root .floorgrid .fbox .fbx-st u{width:8px;height:8px;border-radius:50%;background:var(--fxc);text-decoration:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--fxc) 22%,transparent)}
+html:root:root:root .floorgrid .fbox.fx-ok .fbx-st u{animation:fxp 2.2s ease-in-out infinite}
+@keyframes fxp{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--fxc) 8%,transparent)}}
+html:root:root:root .floorgrid .fbox .fbx-st em{font-style:normal}
+html:root:root:root .floorgrid .fbox .fbx-body{display:flex;align-items:center;gap:9px;min-width:0}
+html:root:root:root .floorgrid .fbox .fbx-img{flex:none;width:46px;height:46px;border-radius:12px;object-fit:contain;background:#fff;border:1px solid rgba(0,0,0,.08)}
+html:root:root:root .floorgrid .fbox .fbx-img.ph{display:grid;place-items:center;font:800 18px var(--font-ui);color:var(--ink2);background:var(--soft)}
+html:root:root:root .floorgrid .fbox .fbx-t{display:flex;flex-direction:column;gap:3px;min-width:0}
+html:root:root:root .floorgrid .fbox .fbx-code{font:800 13px/1.2 var(--font-ui);overflow-wrap:anywhere}
+html:root:root:root .floorgrid .fbox .fbx-code sup{font-size:10px;color:var(--ink2)}
+html:root:root:root .floorgrid .fbox .fbx-sec{align-self:flex-start;font:700 10.5px var(--font-ui);padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--accent,#3B78E0) 16%,transparent);color:var(--ink);white-space:normal;max-width:100%}
+html:root:root:root .floorgrid .fbox .fbx-nums{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+html:root:root:root .floorgrid .fbox .fbx-nums>span{display:flex;flex-direction:column;gap:1px;padding:5px 7px;border-radius:10px;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+html:root:root:root .floorgrid .fbox .fbx-nums small{font:700 9.5px var(--font-ui);letter-spacing:.04em;text-transform:uppercase;color:var(--ink2);opacity:1}
+html:root:root:root .floorgrid .fbox .fbx-nums b{font:800 14px var(--font-num,var(--font-ui));letter-spacing:-.01em}
+html:root:root:root .floorgrid .fbox .fbx-nums .rem b{color:#C97A12}
+html:root:root:root .floorgrid .fbox .fbx-nums .fin b{color:#2FA66E}
+html:root:root:root .floorgrid .fbox .fbx-bar{position:relative;display:block;height:16px;border-radius:999px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}
+html:root:root:root .floorgrid .fbox .fbx-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,#2FA66E,#45C487)}
+html:root:root:root .floorgrid .fbox .fbx-bar em{position:relative;z-index:1;display:block;text-align:center;font:800 10px/16px var(--font-ui);font-style:normal;color:var(--ink)}
+html:root:root:root .floorgrid .fbox .fbx-note{font:600 11px var(--font-ui);color:var(--ink2)}
+html:root:root:root .floorgrid .fbox .fbx-note.warn{color:#B2780F;font-weight:700}
+html:root:root:root .floorgrid .fbox .fbx-idle{font:600 11.5px var(--font-ui);color:var(--ink2);opacity:.8}
+html:root:root:root .floorgrid .fbox .fbx-flt{display:flex;flex-direction:column;gap:2px;padding:7px 9px;border-radius:10px;background:rgba(227,80,80,.12);color:#9A2A20;font:700 12px/1.3 var(--font-ui);white-space:normal;overflow-wrap:anywhere}
+html:root:root:root .floorgrid .fbox .fbx-flt b{font:800 10px var(--font-ui);letter-spacing:.06em;text-transform:uppercase}
+html:root:root:root .floorgrid .fbox .fbx-flt small{font:600 10.5px var(--font-ui);opacity:.85;white-space:normal}
+html:root:root:root .floorgrid .fbox .fbx-f{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto;padding-top:6px;border-top:1px solid var(--line)}
+html:root:root:root .floorgrid .fbox .fbx-f .fbd{order:0;position:static;margin:0;font:800 9px var(--font-ui);letter-spacing:.06em;color:var(--dc)}
+html:root:root:root .floorgrid .fbox .fbx-f .fbm{order:0;position:static;margin:0;padding:0;display:flex;gap:3px}
+html:root:root:root .floorgrid .fbox .fbx-f .fbm u{width:10px;height:10px;border-radius:50%;display:block;text-decoration:none}
+/* dikey kutular (H.Testere vb.): sadece ad + durum noktası */
+html:root:root:root .floorgrid .fbox.vert{align-items:center;justify-content:flex-start;gap:10px;padding-top:14px}
+html:root:root:root .floorgrid .fbox.vert .fbx-h{flex-direction:column;gap:10px}
+html:root:root:root .floorgrid .fbox.vert .fbx-n{writing-mode:vertical-rl;text-orientation:mixed}
+html:root:root:root .floorgrid .fbox.vert .fbx-st em{display:none}
+html:root:root:root .floorgrid .fbox.vert .fbx-body,html:root:root:root .floorgrid .fbox.vert .fbx-nums,html:root:root:root .floorgrid .fbox.vert .fbx-bar,html:root:root:root .floorgrid .fbox.vert .fbx-idle,html:root:root:root .floorgrid .fbox.vert .fbx-note,html:root:root:root .floorgrid .fbox.vert .fbx-flt{display:none}
+html:root:root:root .floorgrid .fbox.vert .fbx-f{flex-direction:column;border:0;margin-top:auto}
+/* küçük (ana ekran) kroki: yalnızca ad + durum */
+html:root:root:root .floorwrap:not(.flbig) .fbox{padding:6px 5px;gap:3px;border-radius:10px;align-items:center;justify-content:center;text-align:center}
+html:root:root:root .floorwrap:not(.flbig) .fbox::before{height:3px}
+html:root:root:root .floorwrap:not(.flbig) .fbox .fbx-h{flex-direction:column;gap:2px}
+html:root:root:root .floorwrap:not(.flbig) .fbox .fbx-n{font-size:11px}
+html:root:root:root .floorwrap:not(.flbig) .fbox .fbx-st em,html:root:root:root .floorwrap:not(.flbig) .fbox .fbx-body,html:root:root:root .floorwrap:not(.flbig) .fbox .fbx-nums,html:root:root:root .floorwrap:not(.flbig) .fbox .fbx-bar,html:root:root:root .floorwrap:not(.flbig) .fbox .fbx-idle,html:root:root:root .floorwrap:not(.flbig) .fbox .fbx-note,html:root:root:root .floorwrap:not(.flbig) .fbox .fbx-flt,html:root:root:root .floorwrap:not(.flbig) .fbox .fbx-f{display:none}
+/* ---- Ana ekran ayarlar: gruplu, düzenli liste ---- */
+html:root:root:root #home #homesetbtn{display:flex;align-items:center;justify-content:center;width:100%;margin-top:22px;height:48px;border-radius:16px;font:700 14px var(--font-ui);color:var(--ink2)}
+html:root:root:root #homeset.setpg{margin:14px 0 0;display:flex;flex-direction:column;gap:18px}
+html:root:root:root #homeset[hidden]{display:none}
+html:root:root:root .setgrp h4{margin:0 0 8px 6px;font:800 11.5px var(--font-ui);letter-spacing:.09em;text-transform:uppercase;color:var(--ink2);opacity:.85}
+html:root:root:root .setlist{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 1px 2px rgba(29,28,26,.05)}
+html:root:root:root .setlist .setrow{display:flex;align-items:center;gap:14px;width:100%;min-height:62px;margin:0;padding:12px 16px;border:0;border-radius:0;background:transparent;box-shadow:none;text-align:left;color:var(--ink);font:600 14.5px var(--font-ui);cursor:pointer;-webkit-backdrop-filter:none;backdrop-filter:none}
+html:root:root:root .setlist .setrow+.setrow{border-top:1px solid var(--line)}
+html:root:root:root .setlist button.setrow:active{background:var(--soft)}
+html:root:root:root .setlist .seti{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--soft);font-size:18px}
+html:root:root:root .setlist .sett{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+html:root:root:root .setlist .sett b,html:root:root:root .setlist .sett label b{font:700 14.5px var(--font-ui);color:var(--ink);text-transform:none}
+html:root:root:root .setlist .sett small{font:500 12.5px/1.35 var(--font-ui);color:var(--ink2);margin:0;white-space:normal}
+html:root:root:root .setlist .setgo{flex:none;font-style:normal;font-size:22px;color:var(--ink2);opacity:.6}
+html:root:root:root .setlist .setsel select{flex:none;width:auto;min-width:132px;max-width:46%;height:42px;padding:0 34px 0 14px;font:600 14px var(--font-ui);margin:0}
+html:root:root:root .setgrp.danger h4{color:var(--bad)}
+html:root:root:root .setgrp.danger .setlist{border-color:rgba(211,64,52,.28)}
+html:root:root:root .setgrp.danger .setlist .seti{background:rgba(211,64,52,.1)}
+html:root:root:root .setgrp.danger .setlist .sett b{color:var(--bad)}
+html:root:root:root #lookbtn.setrow{font:700 14.5px var(--font-ui);justify-content:flex-start}
+html:root:root:root #homeset .impnote{margin:10px 2px 0}
+@media(max-width:480px){html:root:root:root .setlist .setsel{flex-wrap:wrap}html:root:root:root .setlist .setsel select{max-width:none;width:100%;order:3}}
 /* ---- Elemanlar sayfası: sade üst bölüm, temiz filtreler, kompakt kart ızgarası ---- */
 html:root:root:root #staff .stfhead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:14px}
 html:root:root:root #staff .stfhead .stfsum{flex:1 1 320px;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -6834,8 +6911,8 @@ html:root:root:root:root:root:root .frk{display:flex!important;align-items:cente
 #ecard .mk-leg{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:10px;font-size:12px;color:var(--tx2)}
 #ecard .mk-leg i{display:inline-block;width:11px;height:11px;border-radius:4px;border:1.5px solid var(--ln);background:var(--cd);margin-right:5px;vertical-align:-1px}
 #ecard .mk-leg i.me{background:var(--ac);border-color:var(--ac)}#ecard .mk-leg i.bad{background:var(--rbg);border-color:var(--bad)}
-html:root:root:root .floorgrid .fbox.fbhi{border:2px solid var(--accent,#0F8B8D);background:color-mix(in srgb,var(--accent,#0F8B8D) 18%,var(--surface,#fff));outline:4px solid color-mix(in srgb,var(--accent,#0F8B8D) 55%,transparent);outline-offset:2px;z-index:3;opacity:1;animation:fbhipulse 1.2s ease-in-out infinite}
-html:root:root:root .floorgrid .fbox.fbhi::after{content:"📍";position:absolute;top:2px;right:4px;font-size:16px;line-height:1}
+html:root:root:root .floorgrid .fbox.fbhi{border:2px solid var(--accent,#0F8B8D);outline:4px solid color-mix(in srgb,var(--accent,#0F8B8D) 55%,transparent);outline-offset:2px;z-index:3;opacity:1;animation:fbhipulse 1.2s ease-in-out infinite}
+html:root:root:root .floorgrid .fbox.fbhi::after{content:"📍";position:absolute;bottom:22px;right:8px;font-size:16px;line-height:1}
 @keyframes fbhipulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 #ecard .mc-who{align-self:flex-start;margin-top:2px;padding:3px 10px;border-radius:99px;background:var(--in);font-size:12px;font-weight:700}
 #ecard .mc-ch{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
@@ -6978,24 +7055,34 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   <div class="homewho" id="homewho" hidden></div>
   <div id="dash" hidden></div>
   <div class="hcards" id="hcards"></div>
-  <button class="btn ghost" id="homesetbtn" aria-expanded="false" style="width:100%;margin-top:22px">⚙ Ayarlar ▾</button>
-  <div id="homeset" hidden>
-  <button class="btn ghost" id="nmedset" style="width:100%;margin-top:12px">👤 Adım</button>
-  <div class="startdiv"><label for="startdivsel">🏁 Uygulama açılınca hangi bölüm açılsın?</label><select class="fin" id="startdivsel"><option value="rotil">Rotil</option><option value="civata">Cıvata</option><option value="rozet">Rozet</option><option value="last">En son kapattığım bölüm</option></select><small id="startdivnote">Bu seçim sadece senin hesabın için geçerli.</small></div>
-  <button class="btn ghost" id="lookbtn" style="width:100%;margin-top:8px">🎨 Görünüm: Cam (değiştir)</button>
-  <div class="osearch" style="margin-top:12px">
-    <button class="btn ghost" id="bkExport" style="flex:1">☁ Tam yedek al (.json)</button>
-    <button class="btn ghost" id="bkImport" style="flex:1">⟲ Yedekten geri yükle</button>
-  </div>
-  <button class="btn ghost" id="dsbtn" style="width:100%;margin-top:10px">📊 Veri boyutunu göster</button>
-  <div class="impnote" id="dsout" hidden></div>
-  <input type="file" id="bkImportf" accept=".json,application/json" hidden>
-  <div class="impnote" id="bknote" hidden></div>
-  <button class="btn ghost" id="bkWipeProd" style="width:100%;margin-top:10px;color:var(--bad)">🗑 Tüm bölümlerdeki üretim kayıtlarını sil (adet/ciro sıfırlansın)</button>
-  <div class="impnote" id="wipenote" hidden></div>
+  <button class="btn ghost" id="homesetbtn" aria-expanded="false">⚙ Ayarlar ▾</button>
+  <div id="homeset" class="setpg" hidden>
+    <section class="setgrp"><h4 class="nocap">Hesap ve görünüm</h4>
+      <div class="setlist">
+        <button type="button" class="setrow" id="nmedset"><span class="seti">👤</span><span class="sett"><b class="nocap">Adım</b><small class="nocap">Bildirimlerde ve kayıtlarda görünen isim</small></span><i class="setgo">›</i></button>
+        <div class="setrow setsel"><span class="seti">🏁</span><span class="sett"><label for="startdivsel"><b class="nocap">Açılış bölümü</b></label><small id="startdivnote">Bu seçim sadece senin hesabın için geçerli.</small></span><select class="fin" id="startdivsel"><option value="rotil">Rotil</option><option value="civata">Cıvata</option><option value="rozet">Rozet</option><option value="last">En son kapattığım bölüm</option></select></div>
+        <button type="button" class="setrow" id="lookbtn">🎨 Görünüm</button>
+      </div>
+    </section>
+    <section class="setgrp"><h4 class="nocap">Veri ve yedek</h4>
+      <div class="setlist">
+        <button type="button" class="setrow" id="bkExport"><span class="seti">☁</span><span class="sett"><b class="nocap">Tam yedek al</b><small class="nocap">Tüm siparişler, ürünler ve üretim kayıtları (.json)</small></span><i class="setgo">›</i></button>
+        <button type="button" class="setrow" id="bkImport"><span class="seti">⟲</span><span class="sett"><b class="nocap">Yedekten geri yükle</b><small class="nocap">Daha önce aldığın .json yedeğini yükle</small></span><i class="setgo">›</i></button>
+        <button type="button" class="setrow" id="dsbtn"><span class="seti">📊</span><span class="sett"><b class="nocap">Veri boyutunu göster</b><small class="nocap">Bölüm bölüm kayıt boyutu ve doluluk oranı</small></span><i class="setgo">›</i></button>
+      </div>
+      <div class="impnote" id="dsout" hidden></div>
+      <input type="file" id="bkImportf" accept=".json,application/json" hidden>
+      <div class="impnote" id="bknote" hidden></div>
+    </section>
+    <section class="setgrp danger"><h4 class="nocap">Tehlikeli işlemler</h4>
+      <div class="setlist">
+        <button type="button" class="setrow" id="bkWipeProd"><span class="seti">🗑</span><span class="sett"><b class="nocap">Tüm üretim kayıtlarını sil</b><small class="nocap">Tüm bölümlerde adet ve ciro sıfırlanır · geri alınamaz, önce yedek al</small></span><i class="setgo">›</i></button>
+      </div>
+      <div class="impnote" id="wipenote" hidden></div>
+    </section>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 10.12 13:18</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 10.12 13:26</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -11933,7 +12020,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     if(document.activeElement&&document.activeElement.id==="hwinp")return;
     box.hidden=(homeView!=="main");
     var n=myNameStored();
-    var nb=$("nmedset"); if(nb)nb.textContent=n?"👤 Adım: "+n+" · değiştir":"👤 Adını yaz";
+    var nb=$("nmedset"); if(nb)nb.innerHTML='<span class="seti">👤</span><span class="sett"><b class="nocap">'+(n?"Adım":"Adını yaz")+'</b><small class="nocap">'+(n?esc(n)+" · değiştirmek için dokun":"Bildirimlerde ve kayıtlarda görünen isim")+'</small></span><i class="setgo">›</i>';
     if(n&&!nameEditing){
       box.hidden=true; box.innerHTML="";
     }else{
@@ -17917,13 +18004,14 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     else if(m==="std"){r.removeAttribute("data-theme"); r.removeAttribute("data-gmode")}
     else{r.setAttribute("data-theme","glass"); if(m==="glass"||m==="emerald"||m==="mdark")r.removeAttribute("data-gmode"); else r.setAttribute("data-gmode","light"); if(m==="glassfrost")r.setAttribute("data-gstyle","frost"); if(m==="emerald"||m==="mdark")r.setAttribute("data-gstyle","emerald"); if(m==="mdark"||m==="mlight")r.setAttribute("data-ui","modern")}
     try{localStorage.setItem("ud_look",m)}catch(e){}
-    var b=$("lookbtn"); if(b)b.textContent=lookLabel();
+    var b=$("lookbtn"); if(b)b.innerHTML=lookHtml();
     try{renderSideNav()}catch(e){}
     try{lookPickPaint()}catch(e){}
     try{if(!csOn()){csMoveBell(false); document.documentElement.removeAttribute("data-cs-page"); document.documentElement.classList.remove("cs-lock"); var _l2=$("cslaunch"); if(_l2)_l2.hidden=true}csHtmlLast=""; buildHome(); paintSideActive()}catch(e){}
     try{var tc=document.querySelector('meta[name="theme-color"]'); if(tc)tc.setAttribute("content",m==="sakin"?"#E7E5E1":m==="cdark"?"#060912":m==="clight"?"#E6ECF8":m==="cwarm"?"#F7EBE2":(m==="emerald"||m==="mdark")?"#0A0F0D":m==="glass"?"#07070F":m==="mlight"?"#F4F6F4":"#0F8B8D")}catch(e){}
   }
   function lookLabel(){return "🎨 Görünüm: "+LOOKN[lookNow()]+" · tüm modları gör"}
+  function lookHtml(){return '<span class="seti">🎨</span><span class="sett"><b class="nocap">Görünüm</b><small class="nocap">'+esc(LOOKN[lookNow()])+' · tüm modları görmek için dokun</small></span><i class="setgo">›</i>'}
   var LOOKV={
     sakin:{bg:"#E7E5E1",sb:"#F4F3F0",sbi:"#DAD6D0",sba:"#1D1C1A",hr:"#F4F3F0",c:"#F4F3F0",cb:"1px solid #DAD6D0"},
     std:{bg:"#EEF3F2",sb:"#FFFFFF",sbi:"#9AA7A5",sba:"#0F8B8D",hr:"linear-gradient(135deg,#17A2A4,#0F6E70)",c:"#FFFFFF",cb:"1px solid #DCE5E3"},
@@ -17961,7 +18049,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   window.lookPickOpen=lookPickOpen;
   (function(){
     var b=$("lookbtn"); if(!b)return;
-    b.textContent=lookLabel();
+    b.innerHTML=lookHtml();
     b.addEventListener("click",lookPickOpen);
   })();
   $("homesetbtn").addEventListener("click",function(){
@@ -19841,23 +19929,46 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   function floorBoxHtml(s,scope){
     var h=floorBoxHtml0(s,scope), fm0=floorMachine(s.label);
     if(floorHi&&s.label===floorHi)h=h.replace('class="fbox','class="fbox fbhi');
-    if(!fm0)return h;
-    if(macFault(fm0))h=h.replace('class="fbox','class="fbox fault');
-    var dps=macDeptsOf(fm0), dp=dps[0], dots=macCapsOf(fm0).map(function(c){return '<u style="background:'+c.c+'"></u>'}).join("");
-    var extra='<i class="fbd" style="--dc:'+(MAC_DEPT_COL[dp]||"#888")+'">'+esc(dps.join("+").toLocaleUpperCase("tr"))+'</i>'+(dots?'<em class="fbm">'+dots+'</em>':'');
-    if(macFault(fm0)){var ft=(fm0.faultNote||"").trim(); extra+='<small class="fbflt nocap">⚠ '+esc(ft||"Arıza notu girilmemiş")+(fm0.faultTs?' · '+esc(mcDur(Date.now()-fm0.faultTs)):'')+'</small>'}
-    var i=h.lastIndexOf('</button>'); return i>-1?h.slice(0,i)+extra+h.slice(i):h;
+    if(fm0&&macFault(fm0))h=h.replace('class="fbox','class="fbox fault');
+    return h;
   }
   function floorLegendHtml(){
     return '<div class="fllegend"><div><b>Bölüm</b>'+MAC_DEPTS.map(function(d){return '<span style="--dc:'+MAC_DEPT_COL[d]+'"><i></i>'+d+'</span>'}).join("")+'</div>'+
       '<div><b>Yapabildiği ürün</b>'+MAC_CAPS.map(function(c){return '<span style="--dc:'+c.c+'"><i></i>'+esc(c.n)+'</span>'}).join("")+'</div></div>';
   }
-  function fbSecTag(ids){
+  function fbSecNames(ids){
     var seen={}, names=[]; ids.forEach(function(id){
       if(!id||seen[id])return; seen[id]=1;
       var st=STAGES.filter(function(x){return x.sec===id})[0]; names.push(st?st.short:secNameOf(id));
     });
-    return names.length?'<small class="fbsec">'+esc(names.join(" + "))+'</small>':'';
+    return names.join(" + ");
+  }
+  /* Kroki kutusu: üstte makine adı + durum rozeti, ortada ürün görseli/kodu/bölüm, altta plan-yapılan-kalan + ilerleme çubuğu,
+     en altta bölüm etiketi ve makinenin yapabildiği ürün noktaları. Arıza varsa nedeni kutunun içinde yazar. */
+  function fbxBox(s,cls,style,d){
+    var m=d.m, fault=!!(m&&macFault(m)), has=!!d.code;
+    var stt=fault?"bad":(!m?"none":(d.warn?"warn":(has?"ok":"idle")));
+    var stTxt={bad:"Arızalı",none:"Makine yok",warn:"Plan yok",ok:"Çalışıyor",idle:"Boş"}[stt];
+    var pct=d.plan>0?Math.min(100,Math.round(d.done/d.plan*100)):0;
+    var h='<button type="button" class="'+cls+' fx-'+stt+'" style="'+style+'" data-floor="'+esc(s.label)+'">'+
+      '<span class="fbx-h"><b class="fbx-n nocap">'+esc(s.label)+'</b><i class="fbx-st">'+(stt==="none"?'＋':'<u></u>')+'<em class="nocap">'+stTxt+'</em></i></span>';
+    if(has){
+      h+='<span class="fbx-body">'+(d.img?'<img class="fbx-img" alt="" src="'+d.img+'">':'<span class="fbx-img ph">'+esc(String(d.code).charAt(0))+'</span>')+
+        '<span class="fbx-t"><b class="fbx-code nocap">'+esc(d.code)+(d.extraN?' <sup>+'+d.extraN+'</sup>':'')+'</b>'+(d.sec?'<small class="fbx-sec nocap">'+esc(d.sec)+'</small>':'')+'</span></span>';
+      if(d.plan>0||d.done>0){
+        h+='<span class="fbx-nums">'+(d.plan>0?'<span><small class="nocap">Plan</small><b>'+nf.format(d.plan)+'</b></span>':'')+'<span><small class="nocap">Yapılan</small><b>'+nf.format(d.done)+'</b></span>'+(d.rem!=null&&d.plan>0?'<span class="'+(d.rem>0?'rem':'fin')+'"><small class="nocap">Kalan</small><b>'+(d.rem>0?nf.format(d.rem):'✓')+'</b></span>':(d.nOrd>1?'<span><small class="nocap">Sipariş</small><b>'+d.nOrd+'</b></span>':''))+'</span>';
+        if(d.plan>0)h+='<span class="fbx-bar nocap" role="img" aria-label="%'+pct+'"><i style="width:'+pct+'%"></i><em>%'+pct+'</em></span>';
+        else if(d.prod)h+='<span class="fbx-note nocap">Üretim girişinden</span>';
+      }
+      if(d.warn)h+='<span class="fbx-note warn nocap">'+esc(d.warn)+'</span>';
+    }else if(m&&!fault){h+='<span class="fbx-idle nocap">İş atanmamış</span>'}
+    else if(!m){h+='<span class="fbx-idle nocap">Makine eklemek için dokun</span>'}
+    if(fault){var ft=(m.faultNote||"").trim(); h+='<span class="fbx-flt nocap"><b class="nocap">⚠ Arıza</b>'+esc(ft||"Arıza notu girilmemiş")+(m.faultTs?'<small>'+esc(mcDur(Date.now()-m.faultTs))+' önce başladı</small>':'')+'</span>'}
+    if(m){
+      var dps=macDeptsOf(m), dp=dps[0], dots=macCapsOf(m).map(function(c){return '<u style="background:'+c.c+'" title="'+esc(c.n)+'"></u>'}).join("");
+      h+='<span class="fbx-f"><i class="fbd" style="--dc:'+(MAC_DEPT_COL[dp]||"#888")+'">'+esc(dps.join("+").toLocaleUpperCase("tr"))+'</i>'+(dots?'<em class="fbm">'+dots+'</em>':'')+'</span>';
+    }
+    return h+'</button>';
   }
   // Bölüm fark etmeden: o makinede (plan olmasa bile) üretim girişlerinden hangi ürün yapılmış
   function macProdOn(mid,isos){
@@ -19876,9 +19987,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   function macProdBox(m,s,pl,cls,style,lbl){
     var f=pl[0], img="", tot=0; try{img=codeThumb(f.code)||""}catch(e){} pl.forEach(function(x){tot+=x.q});
     var st=STAGES.filter(function(x){return x.sec===f.sec})[0], stn=st?st.short:secNameOf(f.sec);
-    return '<button type="button" class="'+cls+' busy" style="'+style+'" data-floor="'+esc(s.label)+'"><span>'+esc(s.label)+'</span>'+(img?'<img class="fbimg" alt="" src="'+img+'">':'')+
-      '<small class="fbcode">'+esc(f.code)+(pl.length>1?' +'+(pl.length-1):'')+'</small>'+(stn?'<small class="fbsec">'+esc(stn)+'</small>':'')+
-      '<b class="fbstat">'+lbl+' '+nf.format(tot)+'</b><small class="fbdone">Üretimden</small></button>';
+    return fbxBox(s,cls+" busy",style,{m:m,code:f.code,extraN:pl.length>1?pl.length-1:0,img:img,sec:stn,plan:0,done:tot,prod:1});
   }
   function floorBoxHtml0(s,scope){
     var m=floorMachine(s.label);
@@ -19890,16 +19999,13 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
       if(!wbusy){
         var wmon=floorWeekMonday(), wis=[0,1,2,3,4,5,6].map(function(i){return isoAdd(wmon,i)}), wpl=m?macProdOn(m.id,wis):[];
         if(wpl.length)return macProdBox(m,s,wpl,wcls,style,"Yapılan");
-        return '<button type="button" class="'+wcls+'" style="'+style+'" data-floor="'+esc(s.label)+'"><span>'+esc(s.label)+'</span>'+(m?'':'<small>+ ekle</small>')+'</button>';
+        return fbxBox(s,wcls,style,{m:m});
       }
       if(!wst){
-        var wjimg=jobThumb(m.job);
-        return '<button type="button" class="'+wcls+'" style="'+style+'" data-floor="'+esc(s.label)+'"><span>'+esc(s.label)+'</span>'+(wjimg?'<img class="fbimg" alt="" src="'+wjimg+'">':'')+(m.job.code?'<small class="fbcode">'+esc(cvTi(m.job.code))+'</small>':'')+fbSecTag([m.job.sec])+'<b class="fbstat" style="opacity:.65">Bu hafta plan yok</b></button>';
+        return fbxBox(s,wcls,style,{m:m,code:m.job.code?cvTi(m.job.code):"",img:jobThumb(m.job),sec:fbSecNames([m.job.sec]),warn:"Bu hafta plan yok"});
       }
       var wf=wst.items[0], wimg=jobThumb({oid:wf.ord.id});
-      var wcode=wst.items.length>1?(wf.ord.code+" +"+(wst.items.length-1)):wf.ord.code;
-      var wstats='<b class="fbstat">Plan '+nf.format(wst.totalPlan)+'</b><small class="fbdone">Yapılan '+nf.format(wst.totalDone)+'</small><small class="fbrem">'+(wst.items.length>1?(wst.items.length+' sipariş'):('Kalan '+nf.format(wf.kalan)))+'</small>';
-      return '<button type="button" class="'+wcls+'" style="'+style+'" data-floor="'+esc(s.label)+'"><span>'+esc(s.label)+'</span>'+(wimg?'<img class="fbimg" alt="" src="'+wimg+'">':'')+'<small class="fbcode">'+esc(wcode)+'</small>'+fbSecTag(wst.items.map(function(it){return it.secId}))+wstats+'</button>';
+      return fbxBox(s,wcls,style,{m:m,code:wf.ord.code,extraN:wst.items.length>1?wst.items.length-1:0,img:wimg,sec:fbSecNames(wst.items.map(function(it){return it.secId})),plan:wst.totalPlan,done:wst.totalDone,rem:wst.items.length>1?null:wf.kalan,nOrd:wst.items.length});
     }
     var st=m?jobDayStats(m,floorDayIso()):null;
     var busy=!!(m&&(m.job||st));
@@ -19907,7 +20013,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     if(!busy){
       var dpl=m?macProdOn(m.id,[floorDayIso()]):[];
       if(dpl.length)return macProdBox(m,s,dpl,cls,style,"Yapılan");
-      return '<button type="button" class="'+cls+'" style="'+style+'" data-floor="'+esc(s.label)+'"><span>'+esc(s.label)+'</span>'+(m?'':'<small>+ ekle</small>')+'</button>';
+      return fbxBox(s,cls,style,{m:m});
     }
     var code=st?st.ord.code:(m.job.code||""), img=jobThumb(st?{oid:st.ord.id}:m.job);
     // Aynı gün bu makineye birden fazla plan satırı girilmişse (farklı ürün / bölüm) ilkini göster, diğerlerini "+N" ile belirt.
@@ -19922,8 +20028,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
         });
       });
     }
-    var statsHtml=st?('<b class="fbstat">Plan '+nf.format(st.planQ)+'</b><small class="fbdone">Yapılan '+nf.format(st.dayDone)+'</small><small class="fbrem">Kalan '+nf.format(st.kalan)+'</small>'):"";
-    return '<button type="button" class="'+cls+'" style="'+style+'" data-floor="'+esc(s.label)+'"><span>'+esc(s.label)+'</span>'+(img?'<img class="fbimg" alt="" src="'+img+'">':'')+'<small class="fbcode">'+esc(code)+(dayExtra.length?' +'+dayExtra.length:'')+'</small>'+fbSecTag([st?st.secId:(m.job&&m.job.sec)].concat(dayExtra.map(function(x){return x.secId})))+statsHtml+'</button>';
+    return fbxBox(s,cls,style,{m:m,code:code,extraN:dayExtra.length,img:img,sec:fbSecNames([st?st.secId:(m.job&&m.job.sec)].concat(dayExtra.map(function(x){return x.secId}))),plan:st?st.planQ:0,done:st?st.dayDone:0,rem:st?st.kalan:null});
   }
   function renderFloor(){
     var html=FLOOR_CIVATA.map(floorBoxHtml).join("");
@@ -28938,7 +29043,7 @@ function plzAutoReset(){
     var left=Math.max(0,st.tq-st.dq), c=st.cnt;
     var tiles='<div class="dsh-k"><div class="dsh-t"><small>Hedef</small><b>'+nf.format(st.tq)+'</b><span>adet · '+st.n+' ürün</span></div>'+
       '<div class="dsh-t ok"><small>Gönderilen</small><b>'+nf.format(st.dq)+'</b><span>adet · %'+st.pc+'</span></div>'+
-      '<div class="dsh-t lf"><small>Kalan</small><b>'+nf.format(left)+'</b><span>adet</span></div></div>';
+      '<div class="dsh-t lf"><small class="nocap">Kalan</small><b>'+nf.format(left)+'</b><span>adet</span></div></div>';
     var cpc=st.ta>0?Math.min(100,Math.round(st.da/st.ta*100)):0;
     var money1=st.ta>0?'<div class="dsh-m"><div class="dsh-mh"><span>Ciro</span><b>'+money(st.da)+' <em>/ '+money(st.ta)+' ₺</em></b></div><div class="dsh-b"><i style="width:'+cpc+'%"></i></div></div>':'';
     var chips='<div class="dsh-c">'+(c.ok?'<span class="ok">✓ '+c.ok+' gönderildi</span>':'')+(c.rdy?'<span class="rdy">'+c.rdy+' hazır</span>':'')+(c.wip?'<span class="wip">'+c.wip+' üretimde</span>':'')+(c.wt?'<span>'+c.wt+' bekliyor</span>':'')+'</div>';
