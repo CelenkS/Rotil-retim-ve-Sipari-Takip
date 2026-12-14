@@ -18640,12 +18640,40 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     for(var i=0;i<ks.length;i++){var m=(finDocs[ks[i]].maas||{})[eid]; if(m&&(m.n||m.s))return {n:+m.n||0,s:+m.s||0,from:ks[i]}}
     return {n:0,s:0,from:""};
   }
+  /* Mesai: o ayın mesai kayıtlarından (Eleman › Mesai) toplam net mesai süresi × saat ücreti. Saat ücreti ay bazında girilir; girilmemişse son girilen ay geçerli sayılır. */
+  var finMsRaw={}, finMsUnsub=null, finMsYm="";
+  function finMesaiWatch(mk){
+    if(!db||(finMsUnsub&&finMsYm===mk))return;
+    if(finMsUnsub){try{finMsUnsub()}catch(e){} finMsUnsub=null}
+    finMsYm=mk;
+    finMsUnsub=db.collection("mesai").where("ym","==",mk).onSnapshot(function(snap){
+      var arr=[]; snap.docs.forEach(function(d){var x=d.data(); if(x&&x.ym===mk)arr.push(x)}); finMsRaw[mk]=arr;
+      if(!$("fin").hidden){var ae=document.activeElement; if(ae&&ae.tagName==="INPUT"&&$("fincontent").contains(ae)){paintFinTotals(); if(finTab==="gider"&&$("fcompbox"))$("fcompbox").innerHTML=finCompHtml()}else renderFin()}
+    },function(){finMsUnsub=null});
+  }
+  function finMesaiRate(mk){
+    var ks=Object.keys(finDocs).filter(function(k){return k<=mk}).sort().reverse();
+    for(var i=0;i<ks.length;i++){var v=+((finDocs[ks[i]].gider||{}).mesaiSaat)||0; if(v>0)return v}
+    return 0;
+  }
+  function finMesai(mk){
+    var raw=finMsRaw[mk], min=0, who=0, ids={}; employees.forEach(function(e){ids[e.id]=e});
+    (raw||[]).forEach(function(x){
+      if(employees.length&&!ids[x.emp])return;
+      var fe=msForeign(ids[x.emp]), g=0, dd=0;
+      Object.keys(x.days||{}).forEach(function(k){var r=x.days[k]; if(r&&r.s){var c=msCalc(r,fe); g+=c.m; dd+=c.dd}});
+      var t=Math.max(0,g-dd); min+=t; if(t>0)who++;
+    });
+    var rate=finMesaiRate(mk), own=+((finDocs[mk]||{}).gider||{}).mesaiSaat||0;
+    return {min:min,who:who,rate:rate,own:own,loaded:!!raw,amt:Math.round(min/60*rate)};
+  }
   function finTotals(mk){
     var n=0,s=0; employees.forEach(function(e){var m=finMaasOf(e.id,mk); n+=m.n; s+=m.s});
     var g=(finDocs[mk]||{}).gider||{}, man=0; FIN_ITEMS.forEach(function(it){man+=+g[it[0]]||0});
     var mn=+g.maasEl||0, ms=+g.sigEl||0; // elle girilen ek maaş / sigorta (eleman kaydı gerekmez)
     n+=mn; s+=ms;
-    return {n:n,s:s,man:man,mn:mn,ms:ms,total:n+s+man};
+    var me=finMesai(mk).amt;
+    return {n:n,s:s,man:man,mn:mn,ms:ms,me:me,total:n+s+man+me};
   }
   function watchFin(){
     if(unsubFin||!db)return;
@@ -18658,7 +18686,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   function paintFinTotals(){
     var t=finTotals(finMonth);
     $("fintotal").textContent=money(t.total)+" ₺";
-    $("finsub").textContent="Maaş "+money(t.n)+" ₺ · Sigorta "+money(t.s)+" ₺ · Diğer "+money(t.man)+" ₺";
+    $("finsub").textContent="Maaş "+money(t.n)+" ₺ · Sigorta "+money(t.s)+" ₺"+(t.me?" · Mesai "+money(t.me)+" ₺":"")+" · Diğer "+money(t.man)+" ₺";
   }
   // Para kutuları: yazarken binlik nokta (60.000), ondalık için virgül (1.234,50)
   function finMoneyStr(n){n=+n||0; return n>0?money(n):""}
@@ -18678,8 +18706,8 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   });
   function finInp(attrs,val){return '<input type="text" inputmode="decimal" data-money="1" autocomplete="off" '+attrs+' value="'+finMoneyStr(val)+'" placeholder="0">'}
   // ---- İşçilik ve maliyet: yeni görünüm (kartlar + içine girme) ----
-  var FIN_ICON={maas:"👥",sigorta:"🛡️",kira:"🏠",elektrik:"⚡",yemek:"🍽️",mazot:"⛽",kart:"💳",genel:"🧾"};
-  var FIN_COL={maas:"#2F9E6E",sigorta:"#5EA6E6",kira:"#E8A24B",elektrik:"#E3B93C",yemek:"#E36B6B",mazot:"#9B7BE8",kart:"#3FBFB5",genel:"#8892A6"};
+  var FIN_ICON={mesai:"⏱️",maas:"👥",sigorta:"🛡️",kira:"🏠",elektrik:"⚡",yemek:"🍽️",mazot:"⛽",kart:"💳",genel:"🧾"};
+  var FIN_COL={mesai:"#D9822B",maas:"#2F9E6E",sigorta:"#5EA6E6",kira:"#E8A24B",elektrik:"#E3B93C",yemek:"#E36B6B",mazot:"#9B7BE8",kart:"#3FBFB5",genel:"#8892A6"};
   var FIN_GCOL=["#E8A24B","#5EA6E6","#9B7BE8","#46C88C"], FIN_GICON=["⚙️","🏷️","👔","🗂️"], FIN_GNONE="#8892A6";
   var finNav={g:null,sub:null}, finEmpId="", finGid="", empPreset={dept:"",sub:""};
   function finGi(e){return EMP_DEPTS.indexOf(e.dept)}
@@ -18714,7 +18742,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   }
   function finCompHtml(){
     var t=finTotals(finMonth), g=(finDocs[finMonth]||{}).gider||{};
-    var segs=[["maas","Maaşlar",t.n],["sigorta","Sigorta",t.s]].concat(FIN_ITEMS.map(function(it){return [it[0],it[1],+g[it[0]]||0]})).filter(function(s){return s[2]>0});
+    var segs=[["maas","Maaşlar",t.n],["sigorta","Sigorta",t.s],["mesai","Mesai",t.me||0]].concat(FIN_ITEMS.map(function(it){return [it[0],it[1],+g[it[0]]||0]})).filter(function(s){return s[2]>0});
     if(!t.total)return '<div class="fcbar"><i style="width:100%;background:var(--line)"></i></div><div class="fcleg"><span>Bu ay için henüz tutar girilmedi</span></div>';
     return '<div class="fcbar">'+segs.map(function(s){return '<i style="width:'+(s[2]/t.total*100)+'%;background:'+FIN_COL[s[0]]+'"></i>'}).join("")+'</div>'+
       '<div class="fcleg">'+segs.map(function(s){return '<span><b style="background:'+FIN_COL[s[0]]+'"></b>'+esc(s[1])+' <em>'+(s[2]/t.total<.005?'%1’den az':'%'+Math.round(s[2]/t.total*100))+'</em></span>'}).join("")+'</div>';
@@ -18734,12 +18762,16 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     $("finmonlbl").textContent=finMonLabel(finMonth);
     $("finwarn").hidden=FIN_RULES_OK;
     $("finTabG").setAttribute("aria-pressed",finTab==="gider"); $("finTabM").setAttribute("aria-pressed",finTab==="maas");
+    try{finMesaiWatch(finMonth)}catch(e){}
     var t=finTotals(finMonth), g=(finDocs[finMonth]||{}).gider||{}, pg=(finDocs[finShift(finMonth,-1)]||{}).gider||{}, h="";
     if(finTab==="gider"){
       h+='<div class="fcompbox" id="fcompbox">'+finCompHtml()+'</div>';
       h+='<div class="fsec">Otomatik (Maaşlar sekmesinden)</div>';
       h+='<div class="fcard"><button type="button" class="fgo" data-ftab="maas"><span class="fic" style="--c:'+FIN_COL.maas+'">'+FIN_ICON.maas+'</span><span class="ftx"><b>Maaşlar (net)</b><small>'+employees.length+' kişi'+(t.mn?' · elle +'+money(t.mn)+' ₺':' · detay için dokun')+'</small></span><span class="fam">'+money(t.n)+' ₺</span><span class="fchev">›</span></button></div>';
       h+='<div class="fcard"><button type="button" class="fgo" data-ftab="maas"><span class="fic" style="--c:'+FIN_COL.sigorta+'">'+FIN_ICON.sigorta+'</span><span class="ftx"><b>Sigortalar</b><small>kişi bazında Maaşlar’da'+(t.ms?' · elle +'+money(t.ms)+' ₺':'')+'</small></span><span class="fam">'+money(t.s)+' ₺</span><span class="fchev">›</span></button></div>';
+      var fm=finMesai(finMonth);
+      h+='<div class="fcard"><div class="fgo" style="cursor:default"><span class="fic" style="--c:'+FIN_COL.mesai+'">'+FIN_ICON.mesai+'</span><span class="ftx"><b>Mesai</b><small>'+(fm.loaded?(fm.min?fmtHM(fm.min)+' saat · '+fm.who+' kişi'+(fm.rate?' · '+money(fm.rate)+' ₺/saat':' · saat ücretini aşağıya yaz'):'bu ay mesai girilmemiş'):'yükleniyor…')+'</small></span><span class="fam">'+money(fm.amt)+' ₺</span></div></div>';
+      h+='<div class="fcard"><div class="fgo" style="cursor:default"><span class="fic" style="--c:'+FIN_COL.mesai+'">✍️</span><span class="ftx"><b>Mesai saat ücreti</b><small>₺ / saat · '+(fm.own?'bu ay için girildi':fm.rate?'geçen aydan devam ediyor':'girilmedi')+' · Eleman › Mesai sekmesindeki saatlerle çarpılır</small></span></div>'+finInp('data-fg="mesaiSaat" aria-label="Mesai saat ücreti"',fm.own||fm.rate||0)+'</div>';
       h+='<div class="fsec">Maaş / sigortayı elle de ekleyebilirsin</div>';
       h+='<div class="fcard"><div class="fgo" style="cursor:default"><span class="fic" style="--c:'+FIN_COL.maas+'">✍️</span><span class="ftx"><b>Elle ek maaş</b><small>eleman kaydı olmadan, toplama eklenir</small></span></div>'+finInp('data-fg="maasEl" aria-label="Elle ek maaş"',+g.maasEl||0)+'</div>';
       h+='<div class="fcard"><div class="fgo" style="cursor:default"><span class="fic" style="--c:'+FIN_COL.sigorta+'">✍️</span><span class="ftx"><b>Elle ek sigorta</b><small>eleman kaydı olmadan, toplama eklenir</small></span></div>'+finInp('data-fg="sigEl" aria-label="Elle ek sigorta"',+g.sigEl||0)+'</div>';
@@ -24836,7 +24868,7 @@ function plzAutoReset(){
     }
     if(finTab==="gider"&&$("fcompbox"))$("fcompbox").innerHTML=finCompHtml();
     paintFinTotals();
-    if(el.dataset.fg==="maasEl"||el.dataset.fg==="sigEl")setTimeout(function(){var ae=document.activeElement; if(!(ae&&ae.tagName==="INPUT"&&$("fincontent").contains(ae)))renderFin()},350);
+    if(el.dataset.fg==="maasEl"||el.dataset.fg==="sigEl"||el.dataset.fg==="mesaiSaat")setTimeout(function(){var ae=document.activeElement; if(!(ae&&ae.tagName==="INPUT"&&$("fincontent").contains(ae)))renderFin()},350);
   });
 
   $("stfTabEmp").addEventListener("click",function(){stfTab="emp";renderStaff()});
