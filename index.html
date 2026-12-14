@@ -18978,12 +18978,12 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     return [{id:uid(),n:"Maaşlar (net)",v:t.n,ex:0},{id:uid(),n:"Sigortalar",v:t.s,ex:0}].concat(FIN_ITEMS.map(function(it){return {id:uid(),n:it[1],v:calcN(g[it[0]]),ex:0}}));
   }
   // Hazır şablonlar: uygulamadaki standart üretim aşamaları (Gövde, Pres aşık, CNC aşık, Kaynak, Kaplama, Montaj); sayı = üründe kaç tane gerekiyor
-  var CALC_STAGES=["Gövde işleme","Pres aşık baskı","CNC aşık işleme","Diş ve delik açma","Z-Rot kaynak","Kaplama","Montaj"];
+  var CALC_STAGES=["Dövme işçiliği","Gövde işleme","Pres aşık baskı","CNC aşık işleme","Diş ve delik açma","Z-Rot kaynak","Kaplama","Montaj"];
   var CALC_STD=[["Gövde işleme",1],["Pres aşık baskı",1],["CNC aşık işleme",1],["Kaplama",1],["Montaj",1]];
-  var CALC_TPL={"Rotil":CALC_STD,"Rot başı":CALC_STD,"Rot mili":CALC_STD,"Z-Rot":[["Gövde işleme",2],["Pres aşık baskı",2],["CNC aşık işleme",2],["Z-Rot kaynak",1],["Kaplama",1],["Montaj",1]]};
-  var CALC_SUF={"Gövde işleme":"gövde işleme","Pres aşık baskı":"pres aşık baskı","CNC aşık işleme":"CNC aşık işleme","Diş ve delik açma":"diş ve delik açma","Z-Rot kaynak":"kaynak","Kaplama":"kaplama","Montaj":"montaj"};
+  var CALC_TPL={"Rotil":CALC_STD,"Dövmeli Rotil":[["Dövme işçiliği",1]].concat(CALC_STD),"Rot başı":CALC_STD,"Rot mili":CALC_STD,"Z-Rot":[["Gövde işleme",2],["Pres aşık baskı",2],["CNC aşık işleme",2],["Z-Rot kaynak",1],["Kaplama",1],["Montaj",1]]};
+  var CALC_SUF={"Dövme işçiliği":"dövme işçiliği","Gövde işleme":"gövde işleme","Pres aşık baskı":"pres aşık baskı","CNC aşık işleme":"CNC aşık işleme","Diş ve delik açma":"diş ve delik açma","Z-Rot kaynak":"kaynak","Kaplama":"kaplama","Montaj":"montaj"};
   function calcOpName(tpl,st){return (tpl?tpl+" ":"")+(CALC_SUF[st]||st)}
-  var CALC_TPL_ICON={"Rotil":"⚙️","Rot başı":"🔩","Rot mili":"📏","Z-Rot":"🔗"};
+  var CALC_TPL_ICON={"Rotil":"⚙️","Dövmeli Rotil":"🔨","Rot başı":"🔩","Rot mili":"📏","Z-Rot":"🔗"};
   function calcNew(kind,tpl){
     var mk=finMonth||finNowKey(), nw=new Date();
     var c={t:kind,title:(tpl?tpl+" senaryosu":"Yeni hesaplama")+" · "+calcDateLbl(nw.getTime()),ts:nw.getTime(),upd:nw.getTime(),month:mk,days:22,qty:0,lines:[],ops:[],pulled:"",tpl:tpl||""};
