@@ -6602,9 +6602,9 @@ html:root:root:root .floorgrid .fbox.fx-warn{--fxc:#E0A12A;background:color-mix(
 html:root:root:root .floorgrid .fbox.fx-bad,html:root:root:root .floorgrid .fbox.fault{--fxc:#E35050;border-color:rgba(227,80,80,.55);background:color-mix(in srgb,#E35050 8%,var(--surface));box-shadow:0 0 0 1px rgba(227,80,80,.25) inset,0 1px 2px rgba(29,28,26,.06)}
 html:root:root:root .floorgrid .fbox.fx-idle{--fxc:#C9C6BF}
 html:root:root:root .floorgrid .fbox.fx-none{--fxc:transparent;border-style:dashed;background:transparent;box-shadow:none;color:var(--ink2)}
-html:root:root:root .floorgrid .fbox .fbx-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
-html:root:root:root .floorgrid .fbox .fbx-n{font:800 15px/1.1 var(--font-head,var(--font-ui));letter-spacing:-.01em}
-html:root:root:root .floorgrid .fbox .fbx-st{display:inline-flex;align-items:center;gap:5px;font-style:normal;font:700 11px var(--font-ui);color:var(--fxc);white-space:nowrap}
+html:root:root:root .floorgrid .fbox .fbx-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px;margin-top:2px;min-width:0}
+html:root:root:root .floorgrid .fbox .fbx-n{font:800 15px/1.1 var(--font-head,var(--font-ui));letter-spacing:-.01em;min-width:0;max-width:100%;overflow-wrap:anywhere}
+html:root:root:root .floorgrid .fbox .fbx-st{display:inline-flex;align-items:center;gap:5px;flex:none;font-style:normal;font:700 11px var(--font-ui);color:var(--fxc);white-space:nowrap}
 html:root:root:root .floorgrid .fbox .fbx-st u{width:8px;height:8px;border-radius:50%;background:var(--fxc);text-decoration:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--fxc) 22%,transparent)}
 html:root:root:root .floorgrid .fbox.fx-ok .fbx-st u{animation:fxp 2.2s ease-in-out infinite}
 @keyframes fxp{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--fxc) 8%,transparent)}}
@@ -6894,6 +6894,8 @@ html:root:root:root #plans>.hero.ohero{display:none!important}
 .shipcard .shtop{margin-top:14px}
 .shipcard .shtop .btn{padding:14px 10px;font-size:14.5px}
 .shipcard .shk{margin:14px 0 10px}
+.shcf{margin:2px 0 6px}
+.sh-grp{display:flex;align-items:center;gap:8px;margin:8px 0 -2px;padding:0 2px;font:700 12px var(--font-ui);color:var(--ink2)}.sh-grp b{font:800 15px var(--font-head,var(--font-ui));color:var(--ink)}.sh-grp small{margin-left:auto;font:700 11px var(--font-ui)}.sh-grp .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
 .shrows{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:10px}
 .shrows .sh-row{margin-top:0}
 @media (min-width:1000px){.shrows{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -26136,7 +26138,8 @@ function plzAutoReset(){
   // plOpenSec'te tutuluyor, ekran değiştirince sıfırlanıyor.
   var plOpenSec={};
   /* ---------- Gönderim planı: bölümlerden bağımsız, hafta/ay için "gönderilmesi gereken ürünler" ---------- */
-  var shipPlan={}, shipUn=null, shipForm=null, shipQ="";
+  var shipPlan={}, shipUn=null, shipForm=null, shipQ="", shipCatF=null;
+  function shipCatOf(e){var o=e.oid?(orders.filter(function(x){return x.id===e.oid})[0]||null):null; return o&&o.cat>-1&&o.cat<ORDER_CATS.length?o.cat:-1}
   try{shipPlan=JSON.parse(localStorage.getItem("ud_shipplan")||"{}")||{}}catch(e){shipPlan={}}
   function shipSaveLS(){try{localStorage.setItem("ud_shipplan",JSON.stringify(shipPlan))}catch(e){}}
   function shipCur(){var sc=planScope; return {scope:sc,k:sc==="month"?key():(planWeekKey||curWeekKey())}}
@@ -26208,6 +26211,7 @@ function plzAutoReset(){
     }).join(""):'<div class="empty" style="padding:12px">'+(q?'Eşleşen açık sipariş yok.':'Eklenecek açık sipariş yok.')+'</div>')+(n>200?'<div class="sh-sub" style="text-align:center">+'+(n-200)+' sipariş daha var, aramayla daralt.</div>':'');
   }
   function shipVis(arr){
+    if(shipCatF!==null)arr=arr.filter(function(e){return shipCatOf(e)===shipCatF});
     var q=fold((planVQ||"").trim()); if(!q)return arr; var ws=q.split(/\s+/);
     return arr.filter(function(e){var o=shipOrder(e); var hay=fold([e.code,e.cust,o?oTi(o):"",o?o.code:"",o?o.cust:"",o?o.ref:"",o?(ORDER_CATS[o.cat]||""):""].join(" ")); return ws.every(function(w){return hay.indexOf(w)>-1})});
   }
@@ -26225,7 +26229,17 @@ function plzAutoReset(){
       '<div class="sh-sum" style="margin:2px 0 0">'+shipChipsHtml(st)+(st.np?'<span class="sh-chip">'+st.np+' üründe fiyat yok</span>':'')+'</div>';
   }
   function shipRowsHtml(all,vis,vq){
-    return '<div class="shrows">'+(vis.length?vis.map(shipRowHtml).join(""):'<div class="empty" style="margin-top:8px;grid-column:1/-1">'+(all.length?'“'+esc(vq)+'” ile eşleşen ürün bu listede yok. Yukarıdan “Siparişten ekle” ile arayabilirsin.':'Henüz ürün eklenmemiş. Yukarıdan siparişten seç ya da elle yaz.')+'</div>')+'</div>';
+    var body="";
+    if(vis.length&&shipCatF===null){
+      var gr={}; vis.forEach(function(e){var c=shipCatOf(e); (gr[c]||(gr[c]=[])).push(e)});
+      var ks=Object.keys(gr).map(Number).sort(function(a,b){return (a<0?99:a)-(b<0?99:b)});
+      if(ks.length>1)body=ks.map(function(c){
+        var g=gr[c], q=0; g.forEach(function(e){q+=+e.qty||0});
+        return '<div class="sh-grp" style="grid-column:1/-1">'+(c>-1?(catThumb(c,24)||'<span class="dot" style="background:var(--p'+c+')"></span>'):'<span class="dot" style="background:var(--ink2)"></span>')+'<b>'+esc(c>-1?ORDER_CATS[c]:"Elle girilenler")+'</b><small>'+g.length+' ürün · '+nf.format(q)+' adet</small></div>'+g.map(shipRowHtml).join("");
+      }).join("");
+    }
+    if(!body)body=vis.map(shipRowHtml).join("");
+    return '<div class="shrows">'+(vis.length?body:'<div class="empty" style="margin-top:8px;grid-column:1/-1">'+(all.length?'“'+esc(vq)+'” ile eşleşen ürün bu listede yok. Yukarıdan “Siparişten ekle” ile arayabilirsin.':'Henüz ürün eklenmemiş. Yukarıdan siparişten seç ya da elle yaz.')+'</div>')+'</div>';
   }
   var shWorkOpen="";
   /* Planlanan (gönderilecek) ürünlerin işçiliği: bölüm bölüm ne kadarı yapıldı; bölüme basınca ürün bazında */
@@ -26261,10 +26275,17 @@ function plzAutoReset(){
   }
   function shipCardHtml(scope,k){
     if(scope!=="week"&&scope!=="month")return "";
-    var all=shipArr(scope,k), arr=shipVis(all), st=shipStats(arr), vq=(planVQ||"").trim();
+    var all=shipArr(scope,k), vq=(planVQ||"").trim();
+    var cc=ORDER_CATS.map(function(){return 0}), oth=0; all.forEach(function(e){var c=shipCatOf(e); if(c>-1)cc[c]++; else oth++});
+    if(shipCatF!==null&&!(shipCatF===-1?oth:cc[shipCatF]))shipCatF=null;
+    var arr=shipVis(all), st=shipStats(arr), allC=shipCatF===null?all:all.filter(function(e){return shipCatOf(e)===shipCatF});
+    var nCat=cc.filter(function(n){return n>0}).length+(oth?1:0);
+    var catRow=(all.length&&nCat>1)?'<div class="ocatf shcf" role="group" aria-label="Kategori"><button type="button" data-shcat="all" aria-pressed="'+(shipCatF===null)+'">Tümü <small>'+all.length+'</small></button>'+
+      ORDER_CATS.map(function(c,i){return cc[i]?'<button type="button" data-shcat="'+i+'" aria-pressed="'+(shipCatF===i)+'">'+(catThumb(i,24)||'<span class="dot" style="background:var(--p'+i+')"></span>')+esc(c)+' <small>'+cc[i]+'</small></button>':''}).join("")+
+      (oth?'<button type="button" data-shcat="-1" aria-pressed="'+(shipCatF===-1)+'">Elle girilen <small>'+oth+'</small></button>':'')+'</div>':'';
     return '<section class="card pvcard shipcard"><div class="sh-h"><div class="sh-ic">📦</div><div class="sh-tt"><b>'+(scope==="month"?'Bu ay gönderilecek ürünler':'Bu hafta gönderilecek ürünler')+'</b><div class="sh-sub">'+(scope==="month"?esc(planLabel("month")):wkNavLbl(k))+(vq?' · “'+esc(vq)+'” araması: '+arr.length+' / '+all.length+' ürün':'')+'</div></div>'+(all.length?'<div class="sh-ring" style="--p:'+st.pc+'"><span>%'+st.pc+'</span></div>':'')+'</div>'+
       '<div class="sh-acts shtop"><button type="button" class="btn" data-shadd="order">+ Siparişten ekle</button><button type="button" class="btn ghost" data-shadd="free">+ Elle ekle</button></div>'+
-      (arr.length?shipKpiHtml(st):'')+(all.length?shipWorkHtml(all):'')+shipRowsHtml(all,arr,vq)+'</section>';
+      catRow+(arr.length?shipKpiHtml(st):'')+(allC.length?shipWorkHtml(allC):'')+shipRowsHtml(all,arr,vq)+'</section>';
   }
   function shipFsClose(){shipForm=null; shipQ=""; var o=$("shfs"); if(o)o.remove(); document.documentElement.classList.remove("shfs-on")}
   function shipFsSync(){
@@ -26298,12 +26319,13 @@ function plzAutoReset(){
   }
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&$("shfs")){shipForm=null; shipQ=""; renderPlansScreen()}});
   function shipClick(e){
-    var t=e.target.closest("[data-shadd],[data-shpick],[data-shall],[data-shfree],[data-shrm],[data-shdone],[data-shsend],[data-shwork]");
+    var t=e.target.closest("[data-shcat],[data-shadd],[data-shpick],[data-shall],[data-shfree],[data-shrm],[data-shdone],[data-shsend],[data-shwork]");
     if(!t){
       var so=e.target.closest("[data-shopen]");
       if(so&&!e.target.closest("button,input,label,select,textarea,a")){openOrderDetail(so.dataset.shopen); return true}
       return false;
     }
+    if(t.dataset.shcat!==undefined){shipCatF=t.dataset.shcat==="all"?null:+t.dataset.shcat; shWorkOpen=""; renderPlansScreen(); return true}
     if(t.dataset.shwork!==undefined){shWorkOpen=(shWorkOpen===t.dataset.shwork)?"":t.dataset.shwork; renderPlansScreen(); return true}
     var c=shipCur(), arr=shipArr(c.scope,c.k).map(function(x){return Object.assign({},x)});
     if(t.hasAttribute("data-shadd")){var sv=t.dataset.shadd; shipForm=sv?sv:null; shipQ=(sv==="order"?(planVQ||"").trim():""); renderPlansScreen(); return true}
