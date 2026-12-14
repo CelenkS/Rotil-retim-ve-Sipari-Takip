@@ -8026,7 +8026,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     var mc=1; boxes.forEach(function(x){mc=Math.max(mc,x.col+x.cs-1)});
     return ' style="--fcols:'+mc+';grid-template-rows:'+r.join(" ")+'"';
   }
-  var FLOOR_ALIAS={"CN 1":"CNC 17","CN 2":"CNC 18"};
+  var FLOOR_ALIAS={"CN 1":"CNC 17","CN 2":"CNC 18","D.PRES 1":"EKSANTRİK PRES 1","D.PRES 2":"EKSANTRİK PRES 2","D.PRES 3":"H.EKSANTRİK PRES 3"};   // D.PRES 1-3: aynı presler, sadece ismi değişti
   var floorMacId=null, floorLabel=null, floorSecsForNew=[], floorFrom="list", floorHi="";
   var jobDraftSec=null, jobCat=[], jobCatBusy=false, jobSearch="", jobCatalogCache={}, opAssignDraft=[];
   var jobTab="order", jobProgBusy=false;
@@ -11735,11 +11735,27 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     if(!db)return;
     db.doc("oimg/"+id).get().then(function(sn){if(sn.exists&&sn.data().d){imgCache[id]=sn.data().d;cb(imgCache[id])}}).catch(function(){});
   }
+  /* Yanlış bölümde (gövde işleme aşamasında) açılmış Z-Rot AŞIK stok işlerini bir kez temizler: bunlar gerçek sipariş değil, yanlışlıkla oluşmuş kayıtlar */
+  var _zsStrayDone={};
+  function zsStrayClean(){
+    if(!db||!zsOn())return; var si=stageIdx("cncg"); if(si<0)return;
+    var bad=orders.filter(function(o){
+      if(!o||!o.stk||_zsStrayDone[o.id])return false;
+      var asik=(o.zs&&zsItem(o.zs)&&zsItem(o.zs).k==="a")||/^z-rot a[sş][ıi]k/i.test(String(o.code||""));
+      return asik&&(o.st||[])[si]===1;
+    });
+    if(!bad.length)return;
+    bad.forEach(function(o){_zsStrayDone[o.id]=1; db.doc("orders/"+o.id).delete().catch(function(){}); db.doc("oimg/"+o.id).delete().catch(function(){})});
+    var ids={}; bad.forEach(function(o){ids[o.id]=1});
+    orders=orders.filter(function(o){return !ids[o.id]});
+    try{logActivity("Yanlış bölümde açılmış "+bad.length+" aşık stok işi silindi","info")}catch(e){}
+  }
   function watchOrders(){
     if(unsubOrd||!db)return;
     try{watchProducts()}catch(e){}
     unsubOrd=db.collection("orders").onSnapshot(function(snap){
       orders=snap.docs.map(function(d){return normOrder(Object.assign({id:d.id},d.data()))});
+      try{zsStrayClean()}catch(e){}
       lsOrdersSet(); paintOrdersHome(); if(!$("home").hidden)homeLoad();
       if(!$("ords").hidden&&$("ov").hidden)renderOrders();
       if(!$("app").hidden)loadProgress(true).then(function(){renderHero()});
@@ -12683,7 +12699,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   function zsStock(id){var m=matById(id); return m?(+m.stock||0):0}
   /* Aşık iki aşamalı: Preshane Aşık (basılmış, CNC bekliyor = bas) → CNC Aşık (işlenmiş = stock). Gövde: CNC Transfer Gövde (stock). */
   function zsBas(id){var m=matById(id); return m?Math.max(0,+m.bas||0):0}
-  function zsStage(id,secId){var it=zsItem(id); if(!it)return ""; if(it.k==="g")return "CNC Transfer Gövde"; return secId==="pres"?"Preshane Aşık":secId==="cnca"?"CNC Aşık":"Aşık"}
+  function zsStage(id,secId){var it=zsItem(id); if(!it)return ""; if(it.k==="g")return "CNC Transfer Gövde"; return secId==="pres"?"Preshane Aşık":secId==="disacma"?"Diş ve delik açma · aşık":"CNC Aşık"}
   function zsStageLbl(id,secId){var it=zsItem(id); if(!it)return ""; return it.k==="g"?"CNC Transfer Gövde":zsStage(id,secId)+" "+it.b+" mm"}
   function zsStkTxt(id){var it=zsItem(id); if(!it)return ""; if(it.k==="g")return 'İşlenmiş stok <b>'+nf.format(zsStock(id))+'</b> adet'; return '🔧 İşlenmiş <b>'+nf.format(zsStock(id))+'</b> · 🏭 Basılmış (CNC bekleyen) <b>'+nf.format(zsBas(id))+'</b> adet'}
   function zsEnsure(){
@@ -20336,6 +20352,8 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     if(oldLabel){
       var byOld=machinesList.filter(function(m){return m.floorSlot===oldLabel})[0];
       if(byOld)return byOld;
+      var byOldNm=machinesList.filter(function(m){return !m.floorSlot&&(m.name||"").toLowerCase()===oldLabel.toLowerCase()})[0];   // eski adıyla kayıtlı pres (floorSlot yok)
+      if(byOldNm)return byOldNm;
     }
     return machinesList.filter(function(m){return !m.floorSlot&&(m.name||"").toLowerCase()===label.toLowerCase()})[0]||null;
   }
@@ -26389,7 +26407,7 @@ function plzAutoReset(){
     h+='<section class="odx-kpis"><div><small>Sipariş tutarı</small><b>'+(otot?money(otot)+' ₺':'—')+'</b></div><div><small>Birim fiyat</small><b>'+(od.up?money(od.up)+' ₺':'—')+'</b></div>'+
       (od.shipped&&shQty(od)!==od.qty?'<div><small>Gönderilen ('+nf.format(shQty(od))+' adet)</small><b>'+(shTotal(od)?money(shTotal(od))+' ₺':'—')+'</b></div>':'')+'</section>';
     /* kısayollar */
-    h+='<div class="odx-links">'+(pr?'<button type="button" class="odx-lk pri" data-odrec="'+esc(od.code)+'"><i>📋</i><span>Ürün reçetesine git<small>'+(parts.length?parts.length+' kalem · maliyet ve parçalar':'Reçeteyi aç / düzenle')+'</small></span><em>›</em></button>':
+    h+='<div class="odx-links">'+(od.stk?'<div class="odx-lk off"><i>📦</i><span>Stoğa üretim'+(od.zs?' · '+esc(zsStageLbl(od.zs,(STAGES[SORD.filter(function(i){return (od.st||[])[i]})[0]]||{}).sec)):'')+'<small class="nocap">'+(od.zs?zsStkTxt(od.zs):'Stokta <b>'+nf.format(psStockOf(od.code))+'</b> adet')+'</small></span></div>':pr?'<button type="button" class="odx-lk pri" data-odrec="'+esc(od.code)+'"><i>📋</i><span>Ürün reçetesine git<small>'+(parts.length?parts.length+' kalem · maliyet ve parçalar':'Reçeteyi aç / düzenle')+'</small></span><em>›</em></button>':
       '<div class="odx-lk off"><i>📋</i><span>Ürün reçetesi yok<small>Bu kod için Ürünlerim’de kart bulunamadı</small></span></div>')+
       '<button type="button" class="odx-lk" data-techcode="'+esc(od.code)+'"><i>📐</i><span>Teknik resim<small>Ölçüler ve çizim</small></span><em>›</em></button></div>';
     if(pr&&(pr.note||zsStdAsik(pr)))h+='<div class="odx-note odx-pnote">'+(zsStdAsik(pr)?'<div class="odx-pstd">'+zsStdChip(pr,true)+'</div>':'')+(pr.note?'<span>📝 <b>Ürün notu</b></span><strong class="nocap">'+esc(pr.note)+'</strong>':'')+'</div>';
@@ -26401,12 +26419,13 @@ function plzAutoReset(){
       var i=r.i, sg=r.sg, nd=r.nd, dn=r.dn, pc=r.pc, clz=r.clz, fin=r.fin, mu=muOf(od,i), so=SECTIONS.filter(function(x){return x.id===sg.sec})[0];
       var ordc={}; var ents=dn.e.map(function(en){var c=ordc[en.d]||0; ordc[en.d]=c+1; return Object.assign({ord:c},en)}).sort(function(a,b){return a.d<b.d?1:(a.d>b.d?-1:b.ord-a.ord)});
       var open=ccOpen&&ccOpen.scope==="stage"&&ccOpen.oid===od.id&&ccOpen.i===i;
-      h+='<div class="odx-sc'+(fin?' done':'')+'" style="--sc:'+so.h1+'"><div class="odx-sh"><span class="odx-sd"></span><b>'+sg.name+(mu>1?' <small>×'+mu+'</small>':'')+(i===5&&od.kp?' <small>· '+esc(od.kp)+'</small>':'')+'</b><span class="odx-sn">'+(fin?'✓ ':'')+nf.format(dn.q)+' <i>/ '+nf.format(nd)+'</i></span></div>'+
+      h+='<div class="odx-sc'+(fin?' done':'')+'" style="--sc:'+so.h1+'"><div class="odx-sh"><span class="odx-sd"></span><b>'+(od.stk&&od.zs?esc(zsStageLbl(od.zs,sg.sec)):sg.name)+(mu>1?' <small>×'+mu+'</small>':'')+(i===5&&od.kp?' <small>· '+esc(od.kp)+'</small>':'')+'</b><span class="odx-sn">'+(fin?'✓ ':'')+nf.format(dn.q)+' <i>/ '+nf.format(nd)+'</i></span></div>'+
         '<div class="odx-sb"><i style="width:'+Math.min(100,pc)+'%"></i></div>'+
-        '<div class="odx-sm"><span class="pc">%'+pc+(clz&&dn.q<nd?' · ✓ '+nf.format(dn.q)+' adette tamamlandı':'')+'</span>'+(dn.q?'<span>ciro '+money(dn.r)+' ₺</span><span>ort. '+money(dn.r/dn.q)+' ₺</span>':'')+(!fin?'<span class="rest">kalan '+nf.format(nd-dn.q)+'</span>':'')+'</div>'+
+        '<div class="odx-sm"><span class="pc">%'+pc+(clz&&dn.q<nd?' · ✓ '+nf.format(dn.q)+' adette tamamlandı':'')+'</span>'+(dn.q?'<span>ciro '+money(dn.r)+' ₺</span><span>ort. '+money(dn.r/dn.q)+' ₺</span>':'')+(!fin&&!od.stk?'<span class="rest">kalan '+nf.format(nd-dn.q)+'</span>':'')+'</div>'+
         (opSplit(sg.sec,od)?'<div class="odx-sx">Ön işleme <b>'+nf.format(Math.min(dn.qo,nd))+'</b> / '+nf.format(nd)+' · Kanal işleme <b>'+nf.format(Math.min(dn.qk,nd))+'</b> / '+nf.format(nd)+'</div>':'')+
         ((IS_RZ&&sg.sec==="cncg"&&dn.s&&(dn.s.o||dn.s.a))?'<div class="odx-sx">Ön işleme '+nf.format(dn.s.o||0)+' · Arka işleme '+nf.format(dn.s.a||0)+'</div>':'')+
-        (!fin?('<div class="odx-sa"><button type="button" class="btn ghost sm" data-ccopen="stage" data-ci="'+i+'" data-oid="'+od.id+'">✓ Kalan '+nf.format(nd-dn.q)+' adedi tamamlandı say</button>'+
+        (od.stk?'<div class="odx-sx nocap">📦 Üretim girildikçe '+(od.zs&&zsItem(od.zs)&&zsItem(od.zs).k==="a"?(sg.sec==="pres"?'basılmış stoğa yazılır':'basılmıştan düşer, işlenmiş stoğa yazılır'):'stoğa yazılır')+'</div>':'')+
+        (!fin&&!od.stk?('<div class="odx-sa"><button type="button" class="btn ghost sm" data-ccopen="stage" data-ci="'+i+'" data-oid="'+od.id+'">✓ Kalan '+nf.format(nd-dn.q)+' adedi tamamlandı say</button>'+
           (dn.q>0?'<button type="button" class="btn ghost sm" data-clstage="'+i+'" data-oid="'+od.id+'">✓ Bu adette tamamla ('+nf.format(dn.q)+')</button>':'')+'</div>'+
           (open?'<div class="ccbox"><label class="fl">Hangi tarihe (haftaya/aya) eklensin?</label><input class="fin" type="date" id="ccdate" value="'+(ccDate||todayIso)+'"><div class="frow"><button type="button" class="btn" id="ccyes">Ekle</button><button type="button" class="btn ghost" id="ccno">Vazgeç</button></div></div>':'')):'')+
         (clz?'<div class="odx-sa"><button type="button" class="btn ghost sm" data-clundo="'+i+'" data-oid="'+od.id+'">↺ Tamamlamayı geri al</button></div>':'')+
