@@ -6988,7 +6988,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   <div class="impnote" id="wipenote" hidden></div>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 10.12 12:37</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 10.12 12:46</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -7286,7 +7286,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
 </div>
 <div class="wrap" id="fab" hidden style="--hero1:#1E5FA8;--hero2:#0B1F3F">
   <section class="hero ohero">
-    <div class="hirow"><div class="oeyebrow">Canlı</div><span style="display:flex;gap:8px"><button class="tbtn" id="fbMenu">☰ Menü</button><button class="tbtn" id="fbback">‹ Ana sayfa</button></span></div>
+    <div class="hirow"><div class="oeyebrow">Canlı</div><span style="display:flex;gap:8px"><button class="tbtn nocap" id="fbMach" hidden>‹ Makine kartı</button><button class="tbtn" id="fbMenu">☰ Menü</button><button class="tbtn" id="fbback">‹ Ana sayfa</button></span></div>
     <div class="obig"><span class="obl">Sanal fabrika</span><b id="fbcount">0</b><span class="obs" id="fbobs">Makineye dokun, durumu ve işlemleri aç</span></div>
   </section>
   <div class="fbstage" id="fbstage">
@@ -19606,8 +19606,11 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
         loadProgress(true).then(function(){if(!$("ov").hidden&&sheetMode==="floorall"){renderSheet(); mcFloorFocus()}}); return;
       }
       if(d.mcfab!==undefined&&m){
-        var mid=m.id; mcClose();
-        try{openFab(); if(fabS&&fabS.mach&&fabS.mach[mid])fabSelect(mid); else ecToast("Bu makine sanal fabrikada bulunamadı")}catch(x){ecToast("Sanal fabrika açılamadı")}
+        var mid=m.id, mnm=m.name||"Makine"; mcClose();
+        try{
+          openFab(); fabMcBack=mid; var fb=$("fbMach"); if(fb){fb.textContent="‹ "+mnm; fb.hidden=false}
+          if(fabS&&fabS.mach&&fabS.mach[mid])fabSelect(mid); else ecToast("Bu makine sanal fabrikada bulunamadı");
+        }catch(x){ecToast("Sanal fabrika açılamadı")}
         return;
       }
       if(d.mcedit!==undefined&&m){floorMacId=null; macEditId=m.id; mcSecsDraft=(m.secs||[]).slice(); mcDeptsDraft=macDeptsOf(m).slice(); sheetMode="macform"; $("ov").hidden=false; renderSheet(); return}
@@ -26985,7 +26988,7 @@ function plzAutoReset(){
   $("cmback").addEventListener("click",function(){navGo("home")});
   /* ===== SANAL FABRİKA (sadece sahip) — 3D sahne, gerçek makine verisi ===== */
   var FAB_BLD={hall:"Rotil ve Cıvata Üretim · Pres-CNC",yard:"Avlu · Sevkiyat"};
-  var fabS=null, fabRun=false, fabSel=null, fabTab="durum", fabDept="Tümü", fabSig="";
+  var fabMcBack="", fabS=null, fabRun=false, fabSel=null, fabTab="durum", fabDept="Tümü", fabSig="";
   var FAB_ST={ok:"Çalışıyor",bad:"Arızalı"}, FAB_STC={ok:0x2fd08a,bad:0xff5468};
   function fabLoad(){
     if(window.THREE)return true;
@@ -27738,6 +27741,12 @@ function plzAutoReset(){
   $("fbretx").addEventListener("click",function(){fabHold=false; $("fbret").hidden=true});
   $("fbHome").addEventListener("click",function(){if(!fabS)return; fabClose(); Object.assign(fabS.goal,fabS.HOME)});
   $("fbback").addEventListener("click",function(){navGo("home")});
+  $("fbMach").addEventListener("click",function(){
+    var id=fabMcBack; fabMcBack=""; this.hidden=true; if(!id)return;
+    try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
+    navGo("staff");
+    setTimeout(function(){try{mcOpenCard(id); mcTab="kroki"; mcRender()}catch(e){}},60);
+  });
   (function(){var box=$("fbdepts"); ["Tümü","Rotil","Cıvata","Rozet"].forEach(function(n){var b=document.createElement("button"); b.type="button"; b.className="fbch"; b.textContent=n; b.setAttribute("aria-pressed",n==="Tümü"); b.onclick=function(){fabDept=n; [].forEach.call(box.children,function(c){c.setAttribute("aria-pressed",c.textContent===n)}); fabSync()}; box.appendChild(b)})})();
   function fabResize(){if(!fabS)return; var st=$("fbstage"), w=st.clientWidth, h=st.clientHeight; if(!w||!h)return; fabS.renderer.setSize(w,h,false); fabS.cam.aspect=w/h; fabS.cam.updateProjectionMatrix()}
   window.addEventListener("resize",fabResize);
@@ -27783,7 +27792,7 @@ function plzAutoReset(){
     if(!fabRun){fabRun=true; fabS.clock.getDelta(); fabLoop()}
     paintSideActive();
   }
-  try{new MutationObserver(function(){if($("fab").hidden){fabClose()}}).observe($("fab"),{attributes:true,attributeFilter:["hidden"]})}catch(e){}
+  try{new MutationObserver(function(){if($("fab").hidden){fabClose(); fabMcBack=""; var b=$("fbMach"); if(b)b.hidden=true}}).observe($("fab"),{attributes:true,attributeFilter:["hidden"]})}catch(e){}
   try{new MutationObserver(function(){if($("cams").hidden){$("cmbody").innerHTML=""; $("cmov").hidden=true; $("cmovv").innerHTML=""; camAll=false; camIdx=-1}}).observe($("cams"),{attributes:true,attributeFilter:["hidden"]})}catch(e){}
   $("cmbody").addEventListener("input",function(e){
     var t=e.target; if(!camDraft||!t.dataset||!t.dataset.cf)return;
