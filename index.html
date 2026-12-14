@@ -847,7 +847,7 @@ tr.grand td.s-good,tr.grand td.s-bad,tr.grand td.s-warn{color:#fff}
 .flzoom button:disabled{opacity:.4;cursor:default}
 .flzoom span{font:700 12px var(--font-ui);color:var(--ink2);min-width:46px;text-align:center}
 .floorwrap .flabel{position:absolute;left:14px;bottom:10px;font:800 11px var(--font-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
-.floorgrid{display:grid;grid-template-columns:repeat(7,minmax(74px,1fr));--rh:132px;--gh:20px;grid-auto-rows:var(--rh);gap:6px;min-width:760px}
+.floorgrid{display:grid;grid-template-columns:repeat(var(--fcols,7),minmax(74px,1fr));--rh:132px;--gh:20px;grid-auto-rows:var(--rh);gap:6px;min-width:760px}
 .fbox{border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:800 10.5px var(--font-ui);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4px;cursor:pointer;gap:2px;line-height:1.2}
 .fbox{position:relative}
 .fbox{overflow:hidden}
@@ -876,19 +876,19 @@ tr.grand td.s-good,tr.grand td.s-bad,tr.grand td.s-warn{color:#fff}
 .fbrem{font:700 9px var(--font-ui);opacity:.9;background:color-mix(in srgb,var(--ink) 14%,transparent);border-radius:6px;padding:1px 6px}
 /* Yerleşim / Makine Planı ekranlarındaki kroki (renderFloor'daki küçük ana ekran widget'ı hariç):
    ürün görseli çok daha büyük gösterilsin, üstüne "－ 🔍 ＋" ile 2 kademe daha da yakınlaştırılabilsin. */
-.floorwrap.flbig .floorgrid{grid-template-columns:repeat(7,minmax(92px,1fr));--rh:186px;--gh:26px}
+.floorwrap.flbig .floorgrid{grid-template-columns:repeat(var(--fcols,7),minmax(92px,1fr));--rh:150px;--gh:20px}
 .floorwrap.flbig .fbox{padding:6px;gap:3px}
 .floorwrap.flbig .fbimg{width:36px;height:36px;border-radius:7px}
 .floorwrap.flbig .fbox small{font-size:11px}
 .floorwrap.flbig .fbstat{font-size:11.5px}
 .floorwrap.flbig .fbrem{font-size:10.5px}
-.floorwrap.flbig.fz2 .floorgrid{grid-template-columns:repeat(7,minmax(124px,1fr));--rh:238px;--gh:34px}
+.floorwrap.flbig.fz2 .floorgrid{grid-template-columns:repeat(var(--fcols,7),minmax(124px,1fr));--rh:190px;--gh:26px}
 .floorwrap.flbig.fz2 .fbox{padding:8px;font-size:12.5px}
 .floorwrap.flbig.fz2 .fbimg{width:50px;height:50px;border-radius:9px}
 .floorwrap.flbig.fz2 .fbox small{font-size:12.5px}
 .floorwrap.flbig.fz2 .fbstat{font-size:13px}
 .floorwrap.flbig.fz2 .fbrem{font-size:11.5px}
-.floorwrap.flbig.fz3 .floorgrid{grid-template-columns:repeat(7,minmax(158px,1fr));--rh:298px;--gh:42px}
+.floorwrap.flbig.fz3 .floorgrid{grid-template-columns:repeat(var(--fcols,7),minmax(158px,1fr));--rh:240px;--gh:32px}
 .floorwrap.flbig.fz3 .fbox{padding:10px;font-size:14.5px}
 .floorwrap.flbig.fz3 .fbimg{width:66px;height:66px;border-radius:11px}
 .floorwrap.flbig.fz3 .fbox small{font-size:14px}
@@ -1797,9 +1797,9 @@ button.msrow2.tot{border-top:2px solid var(--line)}
 .msnav{flex-wrap:wrap}
 .msjob.lk{cursor:pointer;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
 .mscal{margin-top:10px}
-.mscw{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:4px}
+.mscw{display:grid;grid-template-columns:repeat(var(--fcols,7),1fr);gap:4px;margin-bottom:4px}
 .mscw span{text-align:center;font:800 10.5px var(--font-ui);color:var(--ink2);text-transform:uppercase}
-.mscg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.mscg{display:grid;grid-template-columns:repeat(var(--fcols,7),1fr);gap:4px}
 .mscd{display:flex;flex-direction:column;align-items:center;gap:1px;min-height:74px;padding:5px 2px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);cursor:pointer;min-width:0;overflow:hidden}
 .mscd.we{background:var(--soft)}
 .mscd.td{border:2px solid var(--accent)}
@@ -3496,7 +3496,7 @@ html:root #prods.rzvit #prlist{display:block!important;container:rzc/inline-size
 :is(#fv,#gg,#ck) .fvcalh>div{text-align:center}:is(#fv,#gg,#ck) .fvcalh h3{margin:0}
 :is(#fv,#gg,#ck) .fvcalh small{font:700 11.5px var(--font-ui);color:var(--ink2)}
 :is(#fv,#gg,#ck) .fvnav{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:800 18px var(--font-ui)}
-:is(#fv,#gg,#ck) .fvdow,:is(#fv,#gg,#ck) .fvgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+:is(#fv,#gg,#ck) .fvdow,:is(#fv,#gg,#ck) .fvgrid{display:grid;grid-template-columns:repeat(var(--fcols,7),minmax(0,1fr));gap:4px}
 :is(#fv,#gg,#ck) .fvdow span{text-align:center;font:800 10.5px var(--font-ui);color:var(--ink2);padding:4px 0}
 :is(#fv,#gg,#ck) .fvday{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:1px;min-height:62px;padding:5px 3px 5px 5px;border-radius:12px;border:1px solid transparent;background:var(--soft);color:var(--ink);overflow:hidden}
 :is(#fv,#gg,#ck) .fvday.e{background:none;pointer-events:none}
@@ -3688,10 +3688,10 @@ html:root:root:root:root #fv .fvcs>span{padding:10px 13px;border-radius:14px;bac
 html:root:root:root:root #fv .fvcs small{display:block;font:800 10px var(--font-ui);letter-spacing:.07em;text-transform:uppercase;color:var(--ink2)}
 html:root:root:root:root #fv .fvcs b{display:block;margin-top:2px;font:800 16px var(--font-head);font-variant-numeric:tabular-nums}
 html:root:root:root:root #fv .fvcs .in b{color:var(--good)}html:root:root:root:root #fv .fvcs .out b{color:var(--bad)}
-html:root:root:root:root #fv .fvcal .fvdow,html:root:root:root:root #fv .fvcalcard>.fvdow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:6px}
+html:root:root:root:root #fv .fvcal .fvdow,html:root:root:root:root #fv .fvcalcard>.fvdow{display:grid;grid-template-columns:repeat(var(--fcols,7),minmax(0,1fr));gap:6px;margin-bottom:6px}
 html:root:root:root:root #fv .fvdow span{font:800 11px var(--font-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);text-align:left;padding:2px 8px}
 html:root:root:root:root #fv .fvdow .we{color:var(--bad);opacity:.75}
-html:root:root:root:root #fv .fvcg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+html:root:root:root:root #fv .fvcg{display:grid;grid-template-columns:repeat(var(--fcols,7),minmax(0,1fr));gap:6px}
 html:root:root:root:root #fv .fvcd{display:flex;flex-direction:column;align-items:stretch;gap:4px;min-height:58px;padding:6px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-align:left;cursor:pointer;position:relative;font:inherit;transition:transform .12s,box-shadow .12s}
 html:root:root:root:root #fv .fvcd:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.10)}
 html:root:root:root:root #fv .fvcd.om{opacity:.4}
@@ -4274,7 +4274,7 @@ html:root[data-theme="glass"][data-ui="modern"][data-ui="modern"][data-ui="moder
 .puavg{flex:none;min-width:50px;text-align:right;font:800 13px var(--font-num);color:var(--ink2)}
 .pubar2{display:flex;height:6px;margin:0 12px 10px;border-radius:99px;overflow:hidden;background:var(--soft)}
 .pubar2 b{display:block;height:100%}
-.pucal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;padding:4px 12px 14px}
+.pucal{display:grid;grid-template-columns:repeat(var(--fcols,7),1fr);gap:5px;padding:4px 12px 14px}
 .pud{border:1px solid var(--line);border-radius:9px;background:var(--bg);padding:5px 2px;cursor:pointer;color:var(--ink);text-transform:none;display:flex;flex-direction:column;align-items:center;gap:1px;font-family:var(--font-ui)}
 .pud b{font:800 13px var(--font-num)}
 .pud small{font:700 10px var(--font-num);color:var(--ink2);min-height:12px}
@@ -4465,7 +4465,7 @@ html.ud-lock,html.ud-lock body{overflow:hidden;overscroll-behavior:none}
 .edpu .pudate .grow{flex:1}
 .edpt{font:600 12.5px var(--font-ui);color:var(--ink2);margin:2px 2px 8px}
 .edpt b{color:var(--ink);font-family:var(--font-num)}
-.edcal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:6px 0 10px}
+.edcal{display:grid;grid-template-columns:repeat(var(--fcols,7),1fr);gap:5px;margin:6px 0 10px}
 .edcal .edw{font:800 10.5px var(--font-ui);color:var(--ink2);text-align:center;font-style:normal;padding:2px 0}
 .edcal .pud.sel{box-shadow:0 0 0 2px var(--ink);position:relative}
 .edcal .pud.td b{text-decoration:underline}
@@ -4520,7 +4520,7 @@ html.ud-lock,html.ud-lock body{overflow:hidden;overscroll-behavior:none}
 .emsplit b{display:block;height:100%;border-right:2px solid rgba(255,255,255,.7)}
 .emsplit b:last-child{border:0}
 .emwarn{margin-top:10px;display:inline-block;background:rgba(255,255,255,.2);border-radius:99px;padding:4px 12px;font:800 12px var(--font-ui);position:relative;z-index:1}
-.emcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:12px 0 8px}
+.emcal{display:grid;grid-template-columns:repeat(var(--fcols,7),minmax(0,1fr));gap:5px;margin:12px 0 8px}
 .emcal .edw{font:800 10.5px var(--font-ui);color:var(--ink2);text-align:center;font-style:normal;padding:2px 0}
 .emd{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:50px;padding:5px 2px;border-radius:12px;border:1px solid color-mix(in srgb,var(--c,#888) 45%,transparent);background:color-mix(in srgb,var(--c,#888) 20%,var(--surface));color:var(--ink);cursor:pointer;text-transform:none;font-family:var(--font-ui)}
 .emd.no{background:var(--bg);border-color:var(--line);border-style:dashed;opacity:.7}
@@ -6002,7 +6002,7 @@ html:root:root:root[data-ui="celsan"] #cz .czq{padding:16px 18px}
 #mts .mtform h3{margin:0 0 6px;font:800 16px var(--font-head);color:var(--ink)}
 #mts .mtform .fl{display:block;margin:12px 0 4px}
 #mts .mtform textarea.fin{height:auto;min-height:110px;padding:12px;line-height:1.5;resize:vertical}
-#mts .mcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:10px}
+#mts .mcal{display:grid;grid-template-columns:repeat(var(--fcols,7),minmax(0,1fr));gap:5px;margin-top:10px}
 #mts .mcw{text-align:center;font:800 11px var(--font-ui);letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);padding:4px 0}
 #mts .mce{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:54px;padding:6px 6px 5px;border-radius:14px;border:1px solid var(--cs-bd,var(--line));background:var(--cs-glassf,var(--surface));color:var(--ink);font:inherit;text-align:left;cursor:pointer;overflow:hidden;transition:transform .2s,border-color .2s}
 #mts .mce.off{background:none;border:0;cursor:default}
@@ -6379,7 +6379,7 @@ html.ec-lock,html.ec-lock body{overflow:hidden!important}
 #ecard .ec-big span{font-size:13px;color:var(--tx2)}
 #ecard .ec-warn{display:flex;align-items:center;gap:7px;margin-top:10px;padding:9px 12px;border-radius:14px;background:var(--rbg);color:var(--rfg);font-size:13px;font-weight:600}
 /* takvim */
-#ecard .ec-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:8px 0 12px}
+#ecard .ec-cal{display:grid;grid-template-columns:repeat(var(--fcols,7),1fr);gap:5px;margin:8px 0 12px}
 #ecard .ec-cal .w{font-style:normal;text-align:center;font-size:11px;color:var(--tx3);padding-bottom:2px}
 #ecard .ec-d{position:relative;height:56px;border-radius:14px;background:var(--in);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;transition:background .2s cubic-bezier(.22,1,.36,1),color .2s}
 #ecard .ec-d b{font-size:15px;font-weight:700;line-height:1.1}
@@ -6911,7 +6911,7 @@ html:root:root:root:root:root:root .frk{display:flex!important;align-items:cente
 #ecard .mc-sum b{display:block;font-size:19px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}#ecard .mc-sum .pup{height:28px;font-size:14px}
 @media(max-width:560px){#ecard .mc-pm{grid-template-columns:repeat(3,1fr)}#ecard .mc-sum{grid-template-columns:repeat(2,1fr)}}
 #ecard .mk-fl{display:block;width:100%;max-width:560px;margin:10px auto 0;padding:10px;border-radius:var(--rad2);background:var(--in);position:relative;text-align:left}
-#ecard .mk-g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;width:100%;max-width:560px;margin:10px auto 0}
+#ecard .mk-g{display:grid;grid-template-columns:repeat(var(--fcols,7),1fr);gap:4px;width:100%;max-width:560px;margin:10px auto 0}
 #ecard .mk-fl .mk-g{margin:0}
 #ecard .mk-c{position:relative;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1.5px solid var(--ln);background:var(--cd);color:var(--tx2);font-size:9.5px;font-weight:700;text-align:center;line-height:1.1;overflow:hidden;padding:2px}
 #ecard .mk-c.emp{opacity:.55;border-style:dashed}#ecard .mk-c.bad{background:var(--rbg);border-color:var(--bad);color:var(--rfg);opacity:1}
@@ -7099,7 +7099,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     </section>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 10.12 14:47</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 10.12 14:53</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -7945,35 +7945,39 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   // göre) — her kutu bir makine adına karşılık geliyor, machinesList içinde o adla makine
   // yoksa boş/tanımsız kutu olarak gösterilip tıklayınca oluşturulabiliyor.
   var FLOOR_CIVATA=(function(){
-    var out=[];
-    // Her 2 CNC'den sonra 1 küçük boşluk (CNC 1-2 | CNC 3-4 | CNC 5-6 ...): kullanıcı CNC'leri ikişer ikişer
-    // karşılıklı kullanıyor, hangisinin kiminle karşılıklı olduğu görünsün diye. Boşluk satırları 3 ve 6.
-    function fr(i){return i+Math.floor((i-1)/2)}
-    for(var i=1;i<=6;i++)out.push({label:"CNC "+i,col:1,row:fr(i),cs:1,rs:1,secs:["cncg","cnca"]});
-    for(var i=1;i<=6;i++)out.push({label:"CNC "+(6+i),col:2,row:fr(i),cs:1,rs:1,secs:["cncg","cnca"]});
-    for(var i=1;i<=4;i++)out.push({label:"CNC "+(12+i),col:3,row:fr(i),cs:1,rs:1,secs:["cncg","cnca"]});
-    out.push({label:"H.TESTERE 1",col:4,row:1,cs:1,rs:5,secs:["cncg","cnca"],vert:true});
-    out.push({label:"H.TESTERE 2",col:5,row:1,cs:1,rs:5,secs:["cncg","cnca"],vert:true});
-    out.push({label:"H.TESTERE 3",col:6,row:1,cs:1,rs:5,secs:["cncg","cnca"],vert:true});
-    out.push({label:"OVALAMA",col:7,row:1,cs:1,rs:1,secs:["pres","cnca"]});
-    out.push({label:"D.PRES 1",col:7,row:2,cs:1,rs:1,secs:["pres"]});
-    out.push({label:"D.PRES 2",col:7,row:4,cs:1,rs:1,secs:["pres"]});
-    out.push({label:"D.PRES 3",col:7,row:5,cs:1,rs:1,secs:["pres"]});
-    out.push({label:"CNC 17",col:4,row:7,cs:1,rs:2,secs:["cncg","cnca"],vert:true});
-    out.push({label:"CNC 18",col:5,row:7,cs:1,rs:2,secs:["cncg","cnca"],vert:true});
-    out.push({label:"TRANSFER 3",col:3,row:9,cs:1,rs:1,secs:["cncg","cnca"]});
-    out.push({label:"TRANSFER 2",col:4,row:9,cs:1,rs:1,secs:["cncg","cnca"]});
-    out.push({label:"TRANSFER 1",col:5,row:9,cs:1,rs:1,secs:["cncg","cnca"]});
+    /* RTL-CVT-RZT CNC BÖLÜMÜ — kullanıcının gönderdiği yeni yerleşim planı (14 Aralık). 12 sütun × 9 satır.
+       Preshane (pres) makineleri de aynı krokide görünür; secs:["pres"] olduğu için onlara sadece Pres Baskı işi atanır. */
+    var out=[], CG=["cncg","cnca"];
+    function add(label,col,row,cs,rs,secs,vert){out.push({label:label,col:col,row:row,cs:cs,rs:rs,secs:secs||CG,vert:!!vert})}
+    for(var i=1;i<=6;i++)add("CNC "+i,1,i,1,1);
+    for(var i=7;i<=11;i++)add("CNC "+i,2,i-6,1,1);
+    for(var i=12;i<=15;i++)add("CNC "+i,3,i-11,1,1);
+    add("POLİGON 1",4,2,1,1);
+    add("H.TESTERE 1",5,1,1,5,null,true); add("H.TESTERE 2",6,1,1,5,null,true); add("H.TESTERE 3",7,1,1,5,null,true);
+    add("Ş.TESTERE 1",8,3,1,3,null,true); add("Ş.TESTERE 2",9,3,1,3,null,true);
+    add("EKSANTRİK PRES 1",10,1,1,1,["pres"]);
+    add("EKSANTRİK PRES 2",11,2,1,2,["pres"]);
+    add("H.EKSANTRİK PRES 3",11,4,1,2,["pres"]);
+    add("ŞAHMERDAN PRES",11,6,1,1,["pres"]);
+    add("FRİKSİYON PRES",10,7,2,2,["pres"]);
+    add("CNC 16",2,7,1,1,null,true); add("CNC 17",3,7,1,1,null,true); add("CNC 18",4,7,1,1,null,true); add("CNC 19",5,7,1,1,null,true);
+    add("MATKAP 1",1,9,1,1); add("MATKAP 2",2,9,1,1); add("MATKAP 3",3,9,1,1);
+    add("DALMA EREZYON",4,9,1,1); add("POLİGON 2",5,9,1,1); add("FREZE CNC",6,8,2,2);
+    // eski krokideki makineler (preshane aşık ve transfer) kaybolmasın: alt bantta aynı krokinin parçası
+    add("OVALAMA",1,11,1,1,["pres","cnca"]);
+    add("D.PRES 1",2,11,1,1,["pres"]); add("D.PRES 2",3,11,1,1,["pres"]); add("D.PRES 3",4,11,1,1,["pres"]);
+    add("TRANSFER 3",6,11,1,1); add("TRANSFER 2",7,11,1,1); add("TRANSFER 1",8,11,1,1);
     return out;
   })();
   // Kroki kutu etiketleri sonradan değişebiliyor (ör. "CN 1"→"CNC 17"); eski etiketle
   // floorSlot yazılmış makineler yeni etiketle kutuyu bulmaya devam etsin diye eski→yeni
   // eşlemesi burada tutuluyor.
-  var FLOOR_GAPROWS=[3,6];
+  var FLOOR_GAPROWS=[10];
   function floorGridStyle(boxes){
     var mx=1; boxes.forEach(function(x){mx=Math.max(mx,x.row+x.rs-1)});
     var r=[]; for(var i=1;i<=mx;i++)r.push(FLOOR_GAPROWS.indexOf(i)>-1?"var(--gh)":"var(--rh)");
-    return ' style="grid-template-rows:'+r.join(" ")+'"';
+    var mc=1; boxes.forEach(function(x){mc=Math.max(mc,x.col+x.cs-1)});
+    return ' style="--fcols:'+mc+';grid-template-rows:'+r.join(" ")+'"';
   }
   var FLOOR_ALIAS={"CN 1":"CNC 17","CN 2":"CNC 18"};
   var floorMacId=null, floorLabel=null, floorSecsForNew=[], floorFrom="list", floorHi="";
@@ -9864,11 +9868,9 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
       // listesine göre değil, kutuların ortak "secs" imzasına göre gruplanıyor —
       // aksi halde aynı kroki iki kez basılırdı.
       var faSeen={}, faGroups=[];
-      FLOOR_CIVATA.forEach(function(s){
-        var gk=s.secs.slice().sort().join(",");
-        if(!faSeen[gk]){faSeen[gk]={secs:s.secs,boxes:[]}; faGroups.push(faSeen[gk]);}
-        faSeen[gk].boxes.push(s);
-      });
+      // Preshane (pres) kutuları da CNC bölümüyle aynı krokide: tek blok. İş atarken makinenin kendi bölümüne
+      // (secs) göre sadece Pres Baskı işleri çıkar.
+      faSeen.all={secs:["cncg","cnca","pres"],boxes:FLOOR_CIVATA.slice()}; faGroups.push(faSeen.all);
       var flIso3=floorDayIso(), flToday3=flIso3===todayIso, flWk3=floorWeekMonday();
       html+='<div class="shead"><div><h2 id="sh-title">Makine Planı</h2><small>Tüm bölümler · hangi makine ne zaman ne üretecek</small></div><button class="btn" id="sdone">Kapat</button></div>'+
         '<div class="form">'+
@@ -9883,7 +9885,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
         '<div class="note" style="margin-top:8px">'+(floorScope==="week"?'Planı yapmak için bir makineye dokun; kutucuklarda o haftaya ait planlanan/yapılan adet görünür.':'Planı yapmak için bir makineye dokun; kutucuklarda planlanan/yapılan adet ve siparişten kalan görünür.')+'</div>'+
         flZoomHtml()+floorLegendHtml()+
         faGroups.map(function(g){
-          var gname=g.secs.map(secNameOf).join(" + ");
+          var gname="RTL-CVT-RZT CNC Bölümü";
           return '<div class="fl" style="margin-top:18px">'+esc(gname.toUpperCase())+'</div>'+
             '<div class="'+flWrapCls()+'" style="margin-top:6px"><div class="floorgrid"'+floorGridStyle(g.boxes)+'>'+g.boxes.map(function(s){return floorBoxHtml(s,floorScope)}).join("")+'</div><div class="flabel">'+esc(gname)+'</div></div>';
         }).join("")+
@@ -19755,11 +19757,12 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   function mcKrokiHtml(m){
     var me=mcSlotOf(m), mx=1, rows=[]; FLOOR_CIVATA.forEach(function(x){mx=Math.max(mx,x.row+x.rs-1)});
     for(var i=1;i<=mx;i++)rows.push(FLOOR_GAPROWS.indexOf(i)>-1?"8px":"40px");
+    var mcn=1; FLOOR_CIVATA.forEach(function(x){mcn=Math.max(mcn,x.col+x.cs-1)});
     var cells=FLOOR_CIVATA.map(function(x){
       var f=floorMachine(x.label), own=!!me&&x.label===me.label, bad=!!f&&macFault(f);
       return '<div class="mk-c'+(own?' me':'')+(bad&&!own?' bad':'')+(f?'':' emp')+(x.vert?' v':'')+'"'+(bad?' title="'+esc((f.faultNote||"Arıza notu yok"))+'"':'')+' style="grid-column:'+x.col+' / span '+x.cs+';grid-row:'+x.row+' / span '+x.rs+'"><span>'+esc(x.label)+'</span>'+(own?'<i>📍</i>':'')+'</div>';
     }).join("");
-    var grid='<div class="mk-g nocap" style="grid-template-rows:'+rows.join(" ")+'">'+cells+'</div>';
+    var grid='<div class="mk-g nocap" style="--fcols:'+mcn+';grid-template-rows:'+rows.join(" ")+'">'+cells+'</div>';
     return '<div class="ec-grid"><section class="ec-card wide"><h3>Makinenin yeri</h3><p class="ec-sub nocap">'+(me?esc(m.name||"Makine")+' · krokide “'+esc(me.label)+'” kutusu'+(macFault(m)?' · arızalı':''):'Bu makinenin krokide kutusu yok')+'</p>'+
       (me?'<button type="button" class="mk-fl" data-mcfloor aria-label="Büyük krokide göster">'+grid+'<span class="mk-tip">Büyük krokide görmek için dokun</span></button>':grid)+
       mcKrokiFaults()+
@@ -20166,7 +20169,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   }
   function renderFloor(){
     var html=FLOOR_CIVATA.map(floorBoxHtml).join("");
-    $("stflist").innerHTML=floorLegendHtml()+'<div class="floorwrap"><div class="floorgrid"'+floorGridStyle(FLOOR_CIVATA)+'>'+html+'</div><div class="flabel">Rotil-Civata Bölümü</div></div>';
+    $("stflist").innerHTML=floorLegendHtml()+'<div class="floorwrap"><div class="floorgrid"'+floorGridStyle(FLOOR_CIVATA)+'>'+html+'</div><div class="flabel">RTL-CVT-RZT CNC Bölümü</div></div>';
   }
   function loadJobCat(secId){
     if(jobCatalogCache[secId]){jobCat=jobCatalogCache[secId]; renderSheet(); return}
@@ -27292,8 +27295,8 @@ function plzAutoReset(){
   // krokideki kutusu olan makineler kroki sırasına göre salona, diğerleri sırayla ek alanlara dizilir
   function fabLayout(list){
     var out={}, free=[], used={};
-    var hx=-19.8, hz=-17.7, KZ0=12.0, KZP=4.37, KX0=-18.5, KXP=2.8;   // kroki, varsayılan kameradan (doğudan batıya bakış) ekranda aynen görünür: sütun 1..7 soldan sağa = güneyden kuzeye, satır 1..9 yukarıdan aşağı = batıdan doğuya
-    var KORD=[0,0,1,1.5,2,3,3.5,4,5,5.5]; function kord(r){var a=Math.floor(r), f=r-a; return KORD[a]+(f?(KORD[a+1]-KORD[a])*f:0)}   // kroki satırları → eşit aralıklı sıra (boş satırlar yarım aralık)
+    var hx=-19.8, hz=-17.7, KZ0=12.0, KZP=2.55, KX0=-18.2, KXP=2.7;   // kroki, varsayılan kameradan (doğudan batıya bakış) ekranda aynen görünür: sütun 1..7 soldan sağa = güneyden kuzeye, satır 1..9 yukarıdan aşağı = batıdan doğuya
+    function kord(r){return (r-1)*.62}   // yeni CNC krokisi: satırlar eşit aralıklı (satır 10 boşluk satırı)   // kroki satırları → eşit aralıklı sıra (boş satırlar yarım aralık)
     var grid={}; FLOOR_CIVATA.forEach(function(b){grid[b.label.toUpperCase()]=b});
     var over=[];
     // ek makine alanları (salon dışı): transfer → Rotil Transfer, pres → Preshane, diğerleri → Sac Deposu
@@ -27304,7 +27307,7 @@ function plzAutoReset(){
     // Rozet Polisaj: preslerin arkasında, doğu duvar ile pres duvarı arasındaki bölüm (kuzeyden güneye dizilir)
     var pol=[], pi=0; for(var pk=0;pk<8;pk++)pol.push({x:-18+pk*2.3,z:-16.3,rot:0});
     // Presler: kuzey duvarına dayalı OVALAMA, onun altında doğu duvar boyunca D.PRES 1..n sıralı ve aralıklı; hepsinin önü salona bakar
-    var pr=list.filter(function(m){return fabType(m)==="pres"}).sort(function(a,b){
+    var pr=list.filter(function(m){return fabType(m)==="pres"&&!(grid[fabSlotLabel(m)]&&/EKSANTR|ŞAHMERDAN|SAHMERDAN|FR[İI]KS/.test(fabSlotLabel(m)))}).sort(function(a,b){
       var A=/OVALAMA/i.test(a.name||"")?-1:(+(String(a.name||"").match(/(\d+)/)||[0,99])[1]), B=/OVALAMA/i.test(b.name||"")?-1:(+(String(b.name||"").match(/(\d+)/)||[0,99])[1]); return (A-B)||String(a.name||"").localeCompare(String(b.name||""),"tr")}), ppos={}, pzL=-14.2;
     var ov0=pr.filter(function(m){return /OVALAMA/i.test(m.name||"")})[0], pcol=pr.filter(function(m){return m!==ov0});
     if(ov0)ppos[ov0.id]={x:KX0,z:pzL,rot:0};
@@ -27315,7 +27318,7 @@ function plzAutoReset(){
       var b=grid[fabSlotLabel(m)];
       if(b&&!used[b.label]){used[b.label]=1;
         var ty=fabType(m), gx=KX0+kord(b.row+(b.rs-1)/2)*KXP, gz=KZ0-(b.col-1)*KZP, gr=0;   // krokideki yerinin aynısı
-        if(ty==="transfer"){gx=-1.2; gz=.4+(5-b.col)*3.7; gr=-Math.PI/2}   // transfer: doğu duvara dayalı, kapının güneyinde (T1 kapıya en yakın, T3 en güney); önü batıya
+        if(ty==="transfer"){var tn=+(String(b.label).match(/(\d+)/)||[0,1])[1]; gx=-1.2; gz=.4+(tn-1)*3.7; gr=-Math.PI/2}   // transfer: doğu duvara dayalı, kapının güneyinde (T1 kapıya en yakın, T3 en güney); önü batıya
         out[m.id]={x:gx,z:gz,rot:gr,sc:.66}; return}
       if(fabType(m)==="polisaj"&&pi<pol.length){var pq=pol[pi++]; out[m.id]={x:pq.x,z:pq.z,rot:pq.rot,sc:.66}; return}
       var t2=fabType(m), pool=t2==="transfer"?ovT:t2==="pres"?ovP:ovS, p=pool[Math.min(oc[t2]||0,pool.length-1)]; oc[t2]=(oc[t2]||0)+1; out[m.id]={x:p.x,z:p.z,rot:0,sc:.66};
