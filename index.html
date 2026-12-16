@@ -12693,17 +12693,19 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   // eklenen kalan adetler başka bölümlere de yazabildiği için oraya dahil değildir.
 
   /* ---------- Z-Rot stok parçaları: gövde (tek ürün) + aşık (23 / 27 / 30 mm diş boyu) ---------- */
-  var ZS_IT=[{id:"zs_govde",n:"Z-Rot Gövde",k:"g",ic:"🔩"},{id:"zs_asik23",n:"Z-Rot Aşık 23 mm",k:"a",b:"23",ic:"🔸"},{id:"zs_asik27",n:"Z-Rot Aşık 27 mm",k:"a",b:"27",ic:"🔸"},{id:"zs_asik30",n:"Z-Rot Aşık 30 mm",k:"a",b:"30",ic:"🔸"}], zsBusy=false, zsQ={}, ordZa="";
+  var ZS_IT=[{id:"zs_govde",n:"Z-Rot Gövde",k:"g",ic:"🔩"},{id:"zs_asik23",n:"Z-Rot Aşık 23 mm",k:"a",b:"23",ic:"🔸"},{id:"zs_asik27",n:"Z-Rot Aşık 27 mm",k:"a",b:"27",ic:"🔸"},{id:"zs_asik30",n:"Z-Rot Aşık 30 mm",k:"a",b:"30",ic:"🔸"},{id:"zs_hazir",n:"Z-Rot Hazır Aşık",k:"h",ic:"🔶"}], zsBusy=false, zsQ={}, ordZa="";
   // Z-Rot gövde: tüm Z-Rot ürünlerinde (kategori 0) üründe 2 adet kullanılır. İstisna ürünler gelince kodları buraya yazılır (küçük harf): {"kod":1}
   var ZS_NOGOV={}, ZS_GOV_Q=2;
   function zsOn(){return !IS_RZ&&!IS_CV&&window.__DIV==="rotil"}
+  /* hangi bölümde stoğa eklenebilir: gövde → gövde işleme · aşık → pres/CNC/diş-delik · hazır aşık (pres baskısı yok) → CNC/diş-delik */
+  function zsSecOk(x,secId){return x.k==="g"?["cncg","disacma"].indexOf(secId)>-1:x.k==="h"?["cnca","disacma"].indexOf(secId)>-1:["cnca","pres","disacma"].indexOf(secId)>-1}
   function zsItem(id){return ZS_IT.filter(function(x){return x.id===id})[0]||null}
   function zsStock(id){var m=matById(id); return m?(+m.stock||0):0}
   /* Aşık iki aşamalı: Preshane Aşık (basılmış, CNC bekliyor = bas) → CNC Aşık (işlenmiş = stock). Gövde: CNC Transfer Gövde (stock). */
   function zsBas(id){var m=matById(id); return m?Math.max(0,+m.bas||0):0}
-  function zsStage(id,secId){var it=zsItem(id); if(!it)return ""; if(it.k==="g")return "CNC Transfer Gövde"; return secId==="pres"?"Preshane Aşık":secId==="disacma"?"Diş ve delik açma · aşık":"CNC Aşık"}
-  function zsStageLbl(id,secId){var it=zsItem(id); if(!it)return ""; return it.k==="g"?"CNC Transfer Gövde":zsStage(id,secId)+" "+it.b+" mm"}
-  function zsStkTxt(id){var it=zsItem(id); if(!it)return ""; if(it.k==="g")return 'İşlenmiş stok <b>'+nf.format(zsStock(id))+'</b> adet'; return '🔧 İşlenmiş <b>'+nf.format(zsStock(id))+'</b> · 🏭 Basılmış (CNC bekleyen) <b>'+nf.format(zsBas(id))+'</b> adet'}
+  function zsStage(id,secId){var it=zsItem(id); if(!it)return ""; if(it.k==="g")return "CNC Transfer Gövde"; if(it.k==="h")return secId==="disacma"?"Diş ve delik açma · hazır aşık":"CNC Hazır Aşık"; return secId==="pres"?"Preshane Aşık":secId==="disacma"?"Diş ve delik açma · aşık":"CNC Aşık"}
+  function zsStageLbl(id,secId){var it=zsItem(id); if(!it)return ""; return it.k==="g"?"CNC Transfer Gövde":it.k==="h"?zsStage(id,secId):zsStage(id,secId)+" "+it.b+" mm"}
+  function zsStkTxt(id){var it=zsItem(id); if(!it)return ""; if(it.k==="g"||it.k==="h")return (it.k==="h"?'Hazır aşık stoğu':'İşlenmiş stok')+' <b>'+nf.format(zsStock(id))+'</b> adet'; return '🔧 İşlenmiş <b>'+nf.format(zsStock(id))+'</b> · 🏭 Basılmış (CNC bekleyen) <b>'+nf.format(zsBas(id))+'</b> adet'}
   function zsEnsure(){
     if(!zsOn()||!db||!matsLoaded||!matSrv||zsBusy)return;
     var miss=ZS_IT.filter(function(x){return !materials.some(function(m){return m.id===x.id&&m.name})}); if(!miss.length)return; zsBusy=true;
@@ -12734,7 +12736,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   function zsTabBtn(){return zsTabOk()?'<button type="button" data-tab="zs" aria-pressed="'+(addTab==="zs")+'">📦 Z-Rot stok</button>':''}
   function zsAddHtml(){
     return '<div class="note nocap" style="margin:10px 0 8px;text-align:left">Siparişi olmasa da ürettiğin Z-Rot gövde ve aşıkları buradan stoğa ekle. <b>'+esc(sec.name)+'</b> bölümünde bugünün listesine de yazılır.</div><div class="items">'+
-      ZS_IT.filter(function(x){return x.k==="g"?["cncg","disacma"].indexOf(sec.id)>-1:["cnca","pres","disacma"].indexOf(sec.id)>-1}).map(function(x){
+      ZS_IT.filter(function(x){return zsSecOk(x,sec.id)}).map(function(x){
         var aq=zsQ[x.id]||1, t=0; lines(selected).forEach(function(l){if(l.zs===x.id&&(l.e||"")===curEmp&&(l.m||"")===curMac)t+=l.q});
         return '<div class="oc2 d0" style="--sc:'+sec.h1+'"><div class="orow"><div class="othumb ph">'+x.ic+'</div><div class="obody"><div class="code" style="font:700 16px var(--font-head)">'+esc(x.n)+'</div><div class="osub" style="font:700 12px var(--font-ui);color:var(--ink)">⚙ '+esc(zsStage(x.id,sec.id))+(t?' · bugün +'+nf.format(t):'')+'</div><div class="osub nocap" style="font:600 12px var(--font-ui);color:var(--ink2)">'+zsStkTxt(x.id)+'</div><div class="osub" style="margin-top:2px">'+zsSpecLine(x.id)+'</div></div></div>'+
           '<div class="oadd"><div class="step"><button type="button" data-zsqd="-1" data-zsid="'+x.id+'" aria-label="Azalt">−</button><input type="number" inputmode="numeric" min="1" data-zsq="'+x.id+'" value="'+aq+'" aria-label="Eklenecek adet"><button type="button" data-zsqd="1" data-zsid="'+x.id+'" aria-label="Artır">+</button></div><button type="button" class="addbtn" data-zsadd="'+x.id+'">Stoğa ekle</button></div><div style="padding:0 12px 10px">'+zsSpecToggle(x.id)+'</div></div>';
@@ -12778,7 +12780,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   function stkItems(secId,q){
     var out=[];
     if(zsOn())ZS_IT.forEach(function(x){
-      var okSec=x.k==="g"?["cncg","disacma"].indexOf(secId)>-1:["cnca","pres","disacma"].indexOf(secId)>-1;   // gövde: gövde işleme · aşık: aşık işleme / pres
+      var okSec=zsSecOk(x,secId);   // gövde: gövde işleme · aşık: aşık işleme / pres · hazır aşık: pres yok
       if(okSec)out.push({kind:"zs",id:x.id,code:x.n,lbl:zsStageLbl(x.id,secId),ic:x.ic,stk:zsStock(x.id)});
     });
     (jobCatalogCache[secId]||[]).forEach(function(x){out.push({kind:"ps",id:x.id,code:x.code,img:x.img,stk:psStockOf(x.code)})});
@@ -12993,21 +12995,22 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   /* ---------- Z-Rot standart parça ölçüleri (stok kaleminin içeriği) ----------
      Standart aşık (23/27/30): küre çapı, şaft çapı, kullanılan malzeme çapı, tam boy, diş boyu. Standart gövde: çap, kalınlık, malzeme çapı, tam boy.
      Ölçüler materials/zs_* belgesinde "spec" olarak durur; ürün reçetesinde standart seçilince parçaya otomatik yazılır. */
-  var ZS_SPEC={a:[["kr","Küre çapı"],["sf","Şaft çapı"],["md","Kullanılan malzeme çapı"],["tb","Tam boy"]],g:[["gc","Gövde çapı"],["gk","Kalınlık"],["md","Kullanılan malzeme çapı"],["tb","Tam boy"]]}, zsSpecLoc={}, zsSpecOpen="";
+  var ZS_SPEC={a:[["kr","Küre çapı"],["sf","Şaft çapı"],["md","Kullanılan malzeme çapı"],["tb","Tam boy"]],h:[["kr","Küre çapı"],["sf","Şaft çapı"],["md","Kullanılan malzeme çapı"],["tb","Tam boy"]],g:[["gc","Gövde çapı"],["gk","Kalınlık"],["md","Kullanılan malzeme çapı"],["tb","Tam boy"]]}, zsSpecLoc={}, zsSpecOpen="";
   function zsIsGovde(x){return !!x&&x.k==="made"&&zsOn()&&/govde/.test(fold((typeof partName==="function"?partName(x):"")||x.n||""))}
   function zsSpecOf(id){var m=matById(id); return Object.assign({},(m&&m.spec)||{},zsSpecLoc[id]||{})}
   function zsSpecTxt(id){
     var it=zsItem(id); if(!it)return ""; var s=zsSpecOf(id), a=[];
-    if(it.k==="a"){if(s.kr)a.push("Küre Ø"+s.kr); if(s.sf)a.push("Şaft Ø"+s.sf); if(s.md)a.push("Malzeme Ø"+s.md); if(s.tb)a.push("Tam boy "+s.tb+" mm"); if(a.length)a.push("Diş boyu "+it.b+" mm")}
+    if(it.k==="a"||it.k==="h"){if(s.kr)a.push("Küre Ø"+s.kr); if(s.sf)a.push("Şaft Ø"+s.sf); if(s.md)a.push("Malzeme Ø"+s.md); if(s.tb)a.push("Tam boy "+s.tb+" mm"); if(a.length)a.push("Diş boyu "+it.b+" mm")}
     else{if(s.gc)a.push("Çap Ø"+s.gc); if(s.gk)a.push("Kalınlık "+s.gk+" mm"); if(s.md)a.push("Malzeme Ø"+s.md); if(s.tb)a.push("Tam boy "+s.tb+" mm")}
     return a.join(" · ");
   }
-  function zsSpecLine(id){var t=zsSpecTxt(id); return '<span class="zsln nocap" data-zsln="'+id+'">'+(t?esc(t):'ölçü girilmedi')+'</span>'}
+  function zsNoSpec(id){var it=zsItem(id); return !!it&&it.k==="h"}   /* hazır aşıkta ölçü tutulmaz */
+  function zsSpecLine(id){if(zsNoSpec(id))return ""; var t=zsSpecTxt(id); return '<span class="zsln nocap" data-zsln="'+id+'">'+(t?esc(t):'ölçü girilmedi')+'</span>'}
   function zsSpecBox(id,ttl){
-    var it=zsItem(id); if(!it)return ""; var s=zsSpecOf(id);
+    var it=zsItem(id); if(!it||zsNoSpec(id))return ""; var s=zsSpecOf(id);
     return '<div class="zspec nocap"><div class="zsph"><b>📐 '+esc(ttl||it.n)+' · ölçüler</b><small>Standart parça — tüm ürünlerde ortak; reçetede seçilince parçaya yazılır</small></div><div class="zspg">'+
       ZS_SPEC[it.k].map(function(f){return '<label><span>'+f[1]+' <i>mm</i></span><input class="fin" type="text" inputmode="decimal" data-zsspec="'+f[0]+'" data-zsspecid="'+id+'" value="'+esc(s[f[0]]||"")+'" autocomplete="off"></label>'}).join("")+
-      (it.k==="a"?'<label><span>Diş boyu <i>mm</i></span><input class="fin" type="text" value="'+it.b+'" disabled></label>':'')+'</div></div>';
+      ((it.k==="a"||it.k==="h")?'<label><span>Diş boyu <i>mm</i></span><input class="fin" type="text" value="'+it.b+'" disabled></label>':'')+'</div></div>';
   }
   function zsBasBox(id){
     var it=zsItem(id); if(!it||it.k!=="a")return "";
@@ -13017,7 +13020,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     var el=e.target; if(!el||!el.dataset||!el.dataset.zsbas||!db)return; var id=el.dataset.zsbas, v=Math.max(0,Math.floor(+String(el.value).replace(",","."))||0);
     el.value=v||""; var m=matById(id); if(m)m.bas=v; db.doc("materials/"+id).set({bas:v},{merge:true}).catch(function(){});
   });
-  function zsSpecToggle(id){return '<button type="button" class="tpill nocap" data-zsspopen="'+id+'">'+(zsSpecOpen===id?'▴ Ölçüleri kapat':'📐 Ölçüleri gir / düzenle')+'</button>'+(zsSpecOpen===id?zsSpecBox(id):'')}
+  function zsSpecToggle(id){if(zsNoSpec(id))return ""; return '<button type="button" class="tpill nocap" data-zsspopen="'+id+'">'+(zsSpecOpen===id?'▴ Ölçüleri kapat':'📐 Ölçüleri gir / düzenle')+'</button>'+(zsSpecOpen===id?zsSpecBox(id):'')}
   function zsApplySpec(p,id,num){
     var it=zsItem(id); if(!it)return; var s=zsSpecOf(id); p.det=p.det||{}; function v(x){return num?pnum(x):x}
     if(it.k==="a"){if(s.kr)p.kr=s.kr; if(s.sf)p.det.sa=s.sf; p.det.db=it.b}
