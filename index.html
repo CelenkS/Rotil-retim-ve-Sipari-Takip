@@ -6590,6 +6590,7 @@ html.ec-lock,html.ec-lock body{overflow:hidden!important}
 .zsph{display:flex;flex-direction:column;gap:1px;margin-bottom:8px}.zsph b{font:800 13px var(--font-ui)}.zsph small{font:600 11px var(--font-ui);color:var(--ink2)}
 .zspg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.zspg label{display:flex;flex-direction:column;gap:3px;font:700 11.5px var(--font-ui);color:var(--ink2)}.zspg label i{font-style:normal;font-weight:600;opacity:.75}
 .zspg .fin{padding:9px 10px;font-size:15px}
+.zskbox{margin:8px 0 2px;padding:10px 12px;border-radius:12px;border:1.5px dashed color-mix(in srgb,#2FA66E 55%,transparent);background:color-mix(in srgb,#2FA66E 7%,var(--surface));display:flex;flex-direction:column;gap:8px}.zskh{font:700 13px var(--font-ui)}.zskr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:600 12.5px var(--font-ui);color:var(--ink2)}.zskr .zskq{width:92px;padding:8px 10px;font-size:15px}.zskdb{margin:0}.zsk.odx-sa{align-items:center;gap:10px}.zskok{font:700 12.5px var(--font-ui);color:#1F8A55}
 .zsspecs{display:flex;flex-direction:column;gap:4px;margin-top:8px}
 .zsrow{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:6px 10px;border-radius:10px;background:color-mix(in srgb,var(--ink) 4%,transparent);font:600 12px var(--font-ui)}.zsrow b{font:800 12.5px var(--font-ui);min-width:48px}.zsrow.on{background:color-mix(in srgb,#E8A24B 22%,transparent);outline:1.5px solid color-mix(in srgb,#E8A24B 70%,transparent)}
 .zsprow{padding:2px 4px 8px}
@@ -7839,7 +7840,8 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   function trMode(code,catIdx){
     var r=opT[opKey(code)]; if(r&&(r._g==="t"||r._g==="c"))return r._g==="t";
     var cn=(catIdx!==undefined&&catIdx>-1)?(ORDER_CATS[catIdx]||""):trCatOf(code);
-    return /^z-?rot/i.test(cn);
+    if(/^z-?rot/i.test(cn))return !zsGovOzel(code);   // Z-Rot: standart gövde → Transfer · özel gövde (reçeteden) → CNC (ön + kanal)
+    return false;
   }
   function isTr(code,catIdx){return IS_RT&&!!code&&trMode(code,catIdx)}
   function opSplit(secId,r){
@@ -10335,7 +10337,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     if(t.id==="ofcancel"){if(orderFormId){openOrderDetail(orderFormId)}else closeSheet();return}
     if(t.id==="ofsave"){saveOrderForm();return}
     if(t.id==="ofdel"){
-      var did=orderFormId; try{var dso=orders.filter(function(x){return x.id===did})[0]; if(dso&&+dso.su>0)psInc(psId(dso.code),+dso.su,dso.code)}catch(e){} orders=orders.filter(function(x){return x.id!==did}); lsOrdersSet();
+      var did=orderFormId; try{var dso=orders.filter(function(x){return x.id===did})[0]; if(dso&&+dso.su>0)psInc(psId(dso.code),+dso.su,dso.code); if(dso&&+dso.zsGq>0)zsInc("zs_govde",+dso.zsGq); if(dso&&+dso.zsAq>0&&dso.zsAd)zsInc("zs_asik"+dso.zsAd,+dso.zsAq)}catch(e){} orders=orders.filter(function(x){return x.id!==did}); lsOrdersSet();
       if(db){db.doc("orders/"+did).delete().catch(function(){}); db.doc("oimg/"+did).delete().catch(function(){})}
       closeSheet(); renderOrders(); return;
     }
@@ -11206,7 +11208,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     var si0=stageIdx(secId), cq0=0, suq=0;
     if(si0>-1){
       for(var oi=0;oi<orders.length;oi++){
-        if(orders[oi].id===oid){cq0=+((orders[oi].cl||[])[si0])||0; if(+orders[oi].su>0&&(orders[oi].st||[])[si0])suq=orders[oi].su*muOf(orders[oi],si0); break}
+        if(orders[oi].id===oid){cq0=+((orders[oi].cl||[])[si0])||0; if(+orders[oi].su>0&&(orders[oi].st||[])[si0])suq=orders[oi].su*muOf(orders[oi],si0); if(secId==="cncg")suq+=+orders[oi].zsGq||0; else if(secId==="pres"||secId==="cnca")suq+=+orders[oi].zsAq||0; break}
       }
     }
     if(opSplit(secId,oid)){
@@ -12493,10 +12495,10 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     if(m._div==="civata")ps.forEach(function(p){if(p.cv&&cvBarKeyM(m.name)&&cvBarKeyM(m.name)===cvBarKeyP(p))add(p,"Cıvata gövdesi",cvKg(p)*1000,"")});
     if(!m.virt)ps.forEach(function(p){if(by[p.id])return; (p.parts||[]).forEach(function(x){if(x&&x.m===m.id)add(p,x.n||"Parça",pnum(x.wt)*(pnum(x.q)||1)*1000,"")})});
     if(m.id==="zs_govde"&&m._div==="rotil"){
-      ps.forEach(function(p){if(+p.cat!==0||ZS_NOGOV[prKey(p.code)]||by[p.id])return; add(p,"Gövde ×"+ZS_GOV_Q,0,"")});
+      ps.forEach(function(p){if(+p.cat!==0||zsNoGov(p.code)||by[p.id])return; add(p,"Gövde ×"+ZS_GOV_Q,0,"")});
       if(window.__DIV==="rotil"){
         var oq={}; orders.forEach(function(o){
-          if(+o.cat!==0||o.shipped||o.hold||!(+o.qty>0)||ZS_NOGOV[prKey(o.code)])return;
+          if(+o.cat!==0||o.shipped||o.hold||!(+o.qty>0)||zsNoGov(o.code))return;
           var r=0; try{r=needRemU(o)}catch(e){r=+o.qty} if(!(r>0))return;
           var k=prKey(o.code), z=oq[k]||(oq[k]={q:0,n:0,th:"",cust:o.cust||"",code:o.code}); z.q+=r; z.n++; if(!z.th&&o.th)z.th=o.th;
         });
@@ -12906,6 +12908,58 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     else if(a.st>0&&a.left<=0)h+='<small class="psnote">Sipariş tamamen stoktan karşılandı.</small>';
     return h+'</div>';
   }
+  /* ---------- Sipariş detayı: Gövde / CNC aşık aşamasında "stoktan kullan" (karar sonradan da verilebilir) ----------
+     Alınan adet o aşamada (aşıkta Pres + CNC) yapılmış sayılır (doneOf), Z-Rot stoğundan hemen düşer; geri verilebilir.
+     Alanlar: zsGq = stoktan alınan gövde, zsAq = stoktan alınan aşık, zsAd = aşığın diş boyu. */
+  var zskSel={}, zskQ={};
+  function zskBlock(od,i,sg,nd,dq){
+    if(!zsOn()||od.stk||od.cat!==0)return "";
+    if(sg.sec==="pres")return (+od.zsAq>0)?'<div class="odx-sx nocap">📦 Aşık stoktan karşılandı: <b>'+nf.format(od.zsAq)+'</b> adet'+(od.zsAd?' · '+esc(od.zsAd)+' mm':'')+'</div>':'';
+    var kind=sg.sec==="cncg"?"g":sg.sec==="cnca"?"a":""; if(!kind)return "";
+    if((kind==="g"&&od.zsg)||(kind==="a"&&od.zsa))return "";
+    var taken=kind==="g"?(+od.zsGq||0):(+od.zsAq||0), rem=Math.max(0,nd-dq), h="";
+    if(taken>0)h+='<div class="odx-sa zsk nocap"><span class="zskok">📦 Stoktan karşılandı: <b>'+nf.format(taken)+'</b> adet'+(kind==="a"&&od.zsAd?' · '+esc(od.zsAd)+' mm aşık (Pres + CNC)':'')+'</span><button type="button" class="btn ghost sm" data-zskundo="'+kind+'" data-oid="'+od.id+'">↺ Stoğa geri ver</button></div>';
+    if(!(rem>0))return h;
+    var db0=kind==="a"?(taken>0&&od.zsAd?od.zsAd:(od.zas||zskSel[od.id]||"")):"", id=kind==="g"?"zs_govde":(db0?"zs_asik"+db0:"");
+    var inner='<div class="zskh nocap">📦 <b>Stoktan kullan</b> · '+(kind==="g"?'Z-Rot gövde stoğu':'Z-Rot aşık stoğu (işlenmiş)')+'</div>';
+    if(kind==="a"&&!(taken>0&&od.zsAd)&&!od.zas)inner+='<div class="chiprow zskdb">'+["23","27","30"].map(function(b){return '<button type="button" data-zskdb="'+b+'" data-oid="'+od.id+'" aria-pressed="'+(db0===b)+'">'+b+' mm · stok '+nf.format(zsStock("zs_asik"+b))+'</button>'}).join("")+'</div>';
+    if(!id)inner+='<small class="psnote">Aşığın diş boyunu seç, stoktaki adet görünsün.</small>';
+    else{
+      var st=zsStock(id), mx=Math.max(0,Math.min(st,rem)), v=Math.min(mx,zskQ[od.id+kind]||mx);
+      inner+='<div class="zskr nocap">Stok: <b>'+nf.format(st)+'</b> adet · kalan ihtiyaç: <b>'+nf.format(rem)+'</b></div>';
+      inner+=mx>0?'<div class="zskr"><input type="number" inputmode="numeric" min="1" max="'+mx+'" class="fin zskq" data-zskq="'+kind+'" data-oid="'+od.id+'" value="'+v+'" aria-label="Stoktan kullanılacak adet"><button type="button" class="btn sm" data-zsktake="'+kind+'" data-oid="'+od.id+'">Stoktan kullan</button><button type="button" class="btn ghost sm" data-zsktake="'+kind+'" data-all="1" data-oid="'+od.id+'">Hepsi ('+nf.format(mx)+')</button></div>':'<small class="psnote">Stokta yok.</small>';
+    }
+    return h+'<div class="zskbox">'+inner+'</div>';
+  }
+  function zskApply(o,f){
+    var o2=Object.assign({},o,f); orders=orders.map(function(x){return x.id===o.id?o2:x}); lsOrdersSet();
+    if(db)db.doc("orders/"+o.id).update(f).catch(function(){});
+    try{renderOrders()}catch(e){} try{paintOrdersHome()}catch(e){} try{renderStageNeeds()}catch(e){} if(sheetMode==="odetail")renderSheet();
+  }
+  function zskTake(o,kind,n,db0){
+    var id=kind==="g"?"zs_govde":"zs_asik"+db0, secId=kind==="g"?"cncg":"cnca", si=stageIdx(secId); if(si<0||!zsItem(id))return;
+    var nd=o.qty*muOf(o,si), rem=Math.max(0,nd-doneOf(o.id,secId).q); n=Math.min(Math.floor(n)||0,rem,zsStock(id)); if(!(n>0))return;
+    var f=kind==="g"?{zsGq:(+o.zsGq||0)+n}:{zsAq:(+o.zsAq||0)+n,zsAd:db0};
+    zsInc(id,-n); zskQ[o.id+kind]=0;
+    logActivity((kind==="g"?"CNC Transfer Gövde":"CNC Aşık "+db0+" mm")+" stoktan kullanıldı: "+nf.format(n)+" adet · "+o.code+(o.cust?" ("+o.cust+")":""),"info",{oid:o.id,code:o.code});
+    zskApply(o,f);
+  }
+  function zskUndo(o,kind){
+    var n=kind==="g"?(+o.zsGq||0):(+o.zsAq||0); if(!(n>0))return;
+    var id=kind==="g"?"zs_govde":"zs_asik"+(o.zsAd||""); if(zsItem(id))zsInc(id,n);
+    logActivity("Stoğa geri verildi: "+nf.format(n)+" adet "+(kind==="g"?"gövde":"aşık "+(o.zsAd||"")+" mm")+" · "+o.code,"info",{oid:o.id,code:o.code});
+    zskApply(o,kind==="g"?{zsGq:0}:{zsAq:0,zsAd:""});
+  }
+  $("sheet").addEventListener("input",function(e){var q=e.target&&e.target.dataset&&e.target.dataset.zskq; if(q&&sheetMode==="odetail")zskQ[e.target.dataset.oid+q]=Math.max(1,+e.target.value||1)});
+  $("sheet").addEventListener("click",function(e){
+    if(sheetMode!=="odetail")return; var b=e.target.closest&&e.target.closest("[data-zsktake],[data-zskundo],[data-zskdb]"); if(!b)return;
+    var oid=b.dataset.oid, o=orders.filter(function(x){return x.id===oid})[0]; if(!o)return;
+    if(b.dataset.zskdb){zskSel[oid]=(zskSel[oid]===b.dataset.zskdb)?"":b.dataset.zskdb; var sc=$("sheet").scrollTop; renderSheet(); $("sheet").scrollTop=sc; return}
+    if(b.dataset.zskundo){zskUndo(o,b.dataset.zskundo); return}
+    var kind=b.dataset.zsktake, db0=kind==="a"?((+o.zsAq>0&&o.zsAd)?o.zsAd:(o.zas||zskSel[oid]||"")):""; if(kind==="a"&&!db0)return;
+    var inp=$("sheet").querySelector('[data-zskq="'+kind+'"][data-oid="'+oid+'"]'), n=b.dataset.all?1e9:(+(inp&&inp.value)||0);
+    zskTake(o,kind,n,db0);
+  });
   function psSetUse(oid,newSu){
     var o=orders.filter(function(x){return x.id===oid})[0]; if(!o)return;
     var old=+o.su||0; newSu=Math.max(0,Math.min(o.qty,Math.floor(newSu)||0)); var d=newSu-old; if(!d)return;
@@ -12942,7 +12996,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     var q=parseFloat(String($("oqty")&&$("oqty").value||"").replace(",","."))||0, mg=Math.max(1,parseFloat($("omu0")&&$("omu0").value)||1), ma=Math.max(1,parseFloat($("omu2")&&$("omu2").value)||1);
     var g=$("zsg")&&$("zsg").checked, a=$("zsa")&&$("zsa").checked, h=[];
     function line(lbl,id,need){var st=zsStock(id); return lbl+': stok <b>'+nf.format(st)+'</b>'+(need>0?' · gereken <b>'+nf.format(need)+'</b>'+(st<need?' · <u>'+nf.format(need-st)+' eksik</u>':' · yeter'):'')}
-    h.push(line("Gövde","zs_govde",g?q*mg:0));
+    h.push(line("Gövde","zs_govde",g?q*mg:0)+(zsGovOzel(($("ocode")&&$("ocode").value)||"")?' · <u>bu ürünün gövdesi özel → CNC\'de işlenir, standart stoktan kullanma</u>':''));
     h.push(ordZa?line("Aşık "+ordZa+" mm","zs_asik"+ordZa,a?q*ma:0):'Aşık diş boyunu seç (23 / 27 / 30)');
     var el=$("zsinfo"); if(el)el.innerHTML=h.join("<br>");
   }
@@ -12997,6 +13051,11 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
      Ölçüler materials/zs_* belgesinde "spec" olarak durur; ürün reçetesinde standart seçilince parçaya otomatik yazılır. */
   var ZS_SPEC={a:[["kr","Küre çapı"],["sf","Şaft çapı"],["md","Kullanılan malzeme çapı"],["tb","Tam boy"]],h:[["kr","Küre çapı"],["sf","Şaft çapı"],["md","Kullanılan malzeme çapı"],["tb","Tam boy"]],g:[["gc","Gövde çapı"],["gk","Kalınlık"],["md","Kullanılan malzeme çapı"],["tb","Tam boy"]]}, zsSpecLoc={}, zsSpecOpen="";
   function zsIsGovde(x){return !!x&&x.k==="made"&&zsOn()&&/govde/.test(fold((typeof partName==="function"?partName(x):"")||x.n||""))}
+  /* Z-Rot gövde: varsayılan STANDART (CNC Transfer'de işlenir). Reçetede "Özel gövde" seçilirse det.std="o" → CNC'de (ön + kanal ayrı) işlenir, standart gövde stoğundan düşmez. */
+  function zsGovOzelPart(x){return !!x&&!!x.det&&x.det.std==="o"}
+  function zsGovKind(p){var k=""; ((p&&p.parts)||[]).forEach(function(x){if(!zsIsGovde(x))return; if(zsGovOzelPart(x))k="o"; else if(!k)k="g"}); return k}
+  function zsGovOzel(code){if(!zsOn()||!code)return false; var p=null; try{p=prodByCode(code)}catch(e){} return zsGovKind(p)==="o"}
+  function zsNoGov(code){return !!ZS_NOGOV[prKey(code)]||zsGovOzel(code)}
   function zsSpecOf(id){var m=matById(id); return Object.assign({},(m&&m.spec)||{},zsSpecLoc[id]||{})}
   function zsSpecTxt(id){
     var it=zsItem(id); if(!it)return ""; var s=zsSpecOf(id), a=[];
@@ -13071,10 +13130,11 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     if(hit){hit.stock=zsStock(hit.it.id); return hit}
     return any?{custom:true,odd:odd,nodb:nodb&&!odd}:null;
   }
+  function zsGovChip(p){var k=zsGovKind(p); return k==="o"?'<span class="stdas no">Özel gövde · CNC</span>':k==="g"?'<span class="stdas">⭐ Standart gövde · Transfer</span>':""}
   function zsStdChip(p,full){
-    var a=zsStdAsik(p); if(!a)return "";
-    if(a.custom)return a.nodb?'<span class="stdas warn">⚠ Aşık diş boyu girilmemiş</span>':'<span class="stdas no">Özel aşık'+(a.odd?' · '+esc(a.odd)+' mm':'')+'</span>';
-    return '<span class="stdas">⭐ Standart aşık · '+esc(a.db)+' mm'+(full?' · stok <b>'+nf.format(a.stock)+'</b>':'')+'</span>';
+    var gc=zsGovChip(p), a=zsStdAsik(p); if(!a)return gc;
+    if(a.custom)return (a.nodb?'<span class="stdas warn">⚠ Aşık diş boyu girilmemiş</span>':'<span class="stdas no">Özel aşık'+(a.odd?' · '+esc(a.odd)+' mm':'')+'</span>')+gc;
+    return '<span class="stdas">⭐ Standart aşık · '+esc(a.db)+' mm'+(full?' · stok <b>'+nf.format(a.stock)+'</b>':'')+'</span>'+gc;
   }
   var _pcByCode=null,_pcByCodeSrc=null;
   function prodByCode(code){
@@ -13094,7 +13154,8 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     if(!p)return ""; var isA=zsIsAsik(p), isG=zsIsGovde(p), d=p.det||{};
     var t=(isA||isG)?zaTxt(p):zsDetTxt(p.det), h=t?'<small class="rvdet">🔩 '+esc(t)+'</small>':'', it=zsOn()&&d.db&&isA?zsItem("zs_asik"+String(d.db).replace(/\D/g,"")):null;
     if(it)h+='<small class="rvstk"><span class="stdas">⭐ STANDART AŞIK</span> 📦 '+esc(it.n)+' stok: <b>'+nf.format(zsStock(it.id))+'</b> adet</small>';
-    if(isG&&d.std)h+='<small class="rvstk"><span class="stdas">⭐ STANDART GÖVDE</span> 📦 Z-Rot Gövde stok: <b>'+nf.format(zsStock("zs_govde"))+'</b> adet</small>';
+    if(isG&&!zsGovOzelPart(p))h+='<small class="rvstk"><span class="stdas">⭐ STANDART GÖVDE</span> 🔁 Transfer · 📦 Z-Rot Gövde stok: <b>'+nf.format(zsStock("zs_govde"))+'</b> adet</small>';
+    else if(isG)h+='<small class="rvstk"><span class="stdas no">Özel gövde</span> ⚙ CNC · ön + kanal ayrı işlenir</small>';
     return h;
   }
   function zsDetForm(x){
@@ -13110,12 +13171,12 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     }
     return h+'<div class="prgrid" style="grid-template-columns:repeat(2,1fr);margin-top:8px">'+ZD_F.map(function(f){return '<label>'+f[1]+'<input class="fin" type="text" data-prvdet="'+f[0]+'" value="'+esc(d[f[0]]||"")+'" placeholder="'+f[2]+'" autocomplete="off"></label>'}).join("")+'</div>';
   }
-  var ZG_F=[["gc","Gövde çapı (mm)","ör. 30"],["gk","Kalınlık (mm)","ör. 12"],["nt","Detay notu",""]];
+  var ZG_F=[["gc","Gövde çapı (mm)","ör. 30"],["gk","Kalınlık (mm)","ör. 12"],["md","Kullanılan malzeme çapı (mm)","ör. 35"],["tb","Tam boy (mm)","ör. 60"],["nt","Detay notu",""]];
   function zsGovForm(x){
-    var d=x.det||{}, on=d.std==="g";
+    var d=x.det||{}, on=!zsGovOzelPart(x);
     return '<div class="edsec" style="margin-top:0">Gövde detayı</div>'+
       '<button type="button" class="fcard fgo msopick" data-prvstg="1"><div class="ftx"><b>⭐ Standart gövde · Z-Rot</b><small>Stok: '+nf.format(zsStock("zs_govde"))+' adet · '+zsSpecLine("zs_govde")+'</small></div><span class="stfpill'+(on?' on':'')+'">'+(on?'Seçili ✓':'Seç')+'</span></button>'+
-      '<button type="button" class="fcard fgo msopick" data-prvstg=""><div class="ftx"><b>Özel gövde (standart değil)</b><small>Çap ve kalınlık aşağıya yazılır</small></div><span class="stfpill'+(!on?' on':'')+'">'+(!on?'Seçili ✓':'Seç')+'</span></button>'+
+      '<button type="button" class="fcard fgo msopick" data-prvstg=""><div class="ftx"><b>Özel gövde (standart değil)</b><small>CNC işlenir (ön + kanal ayrı) · çap ve kalınlık aşağıya yazılır</small></div><span class="stfpill'+(!on?' on':'')+'">'+(!on?'Seçili ✓':'Seç')+'</span></button>'+
       (on?zsSpecBox("zs_govde","Standart gövde"):'')+
       '<div class="prgrid" style="grid-template-columns:repeat(2,1fr);margin-top:8px">'+ZG_F.map(function(f){return '<label>'+f[1]+'<input class="fin" type="text" data-prvdet="'+f[0]+'" value="'+esc(d[f[0]]||"")+'" placeholder="'+f[2]+'" autocomplete="off"></label>'}).join("")+'</div>';
   }
@@ -21803,8 +21864,8 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
       if(adv)h+='<div class="pcg g3">'+F("Fire %","f")+F("Boy ekleme mm","ek",{ph:"0"})+F("Kesim kg","wt",{ph:"otomatik"})+'</div>';
       if(zsOn()&&zsIsAsik(p)){var cdb=String((p.det&&p.det.db)||"").replace(/\D/g,""), stdOn=!!zsItem("zs_asik"+cdb); h+='<div class="pcf wide"><span>⭐ Standart aşık</span><div class="chiprow" style="margin:4px 0 0">'+ZS_IT.filter(function(z){return z.k==="a"}).map(function(z){return '<button type="button" data-prstd="'+z.b+'" data-prsti="'+i+'" aria-pressed="'+(cdb===z.b)+'">'+z.b+' mm · stok '+nf.format(zsStock(z.id))+'</button>'}).join("")+'<button type="button" data-prstd="" data-prsti="'+i+'" aria-pressed="'+(!stdOn)+'">Özel</button></div>'+
         '<div class="zsspecs">'+ZS_IT.filter(function(z){return z.k==="a"}).map(function(z){return '<div class="zsrow'+(cdb===z.b?' on':'')+'"><b>'+z.b+' mm</b>'+zsSpecLine(z.id)+'</div>'}).join("")+'</div>'+(stdOn?zsSpecBox("zs_asik"+cdb,"Standart aşık "+cdb+" mm"):'')+'</div>'}
-      if(zsOn()&&isGv){var gsOn=!!(p.det&&p.det.std==="g"); h+='<div class="pcf wide"><span>⭐ Standart gövde</span><div class="chiprow" style="margin:4px 0 0"><button type="button" data-prstg="1" data-prsti="'+i+'" aria-pressed="'+gsOn+'">Z-Rot gövde · stok '+nf.format(zsStock("zs_govde"))+'</button><button type="button" data-prstg="" data-prsti="'+i+'" aria-pressed="'+(!gsOn)+'">Özel</button></div>'+
-        '<div class="zsspecs"><div class="zsrow'+(gsOn?' on':'')+'"><b>Z-Rot gövde</b>'+zsSpecLine("zs_govde")+'</div></div>'+(gsOn?zsSpecBox("zs_govde","Standart gövde"):'')+'</div>'}
+      if(zsOn()&&isGv){var gsOn=!zsGovOzelPart(p); h+='<div class="pcf wide"><span>⭐ Standart gövde</span><div class="chiprow" style="margin:4px 0 0"><button type="button" data-prstg="1" data-prsti="'+i+'" aria-pressed="'+gsOn+'">Z-Rot gövde · stok '+nf.format(zsStock("zs_govde"))+'</button><button type="button" data-prstg="" data-prsti="'+i+'" aria-pressed="'+(!gsOn)+'">Özel · CNC</button></div>'+
+        '<div class="zsspecs"><div class="zsrow'+(gsOn?' on':'')+'"><b>Z-Rot gövde · Transfer</b>'+zsSpecLine("zs_govde")+'</div></div>'+(gsOn?zsSpecBox("zs_govde","Standart gövde"):'')+'</div>'}
       if(p.ce||(p.kr&&!isAs))h+='<div class="note" style="margin:0">'+esc([(p.kr&&!isAs)?'Küre '+p.kr:'',p.ce?'Çeşit '+p.ce:''].filter(Boolean).join(' · '))+'</div>';
     }else if(p.k==="coat"){
       h+='<div class="pcg g3">'+F("Ağırlık kg","wt")+F("Kaplama ₺/kg","p")+F("Adet / ürün","q")+'</div>';
@@ -22054,7 +22115,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
       else if(t.dataset.prvgm==="excel"&&pnum(x3.wa)>0){x3.wt=pnum(x3.wa); delete x3.wa; delete x3.ek}
       renderSheet(); $("sheet").scrollTop=sc; return}
     if(t.dataset.prvdb!==undefined){var xb=prVEnsure(p)[prVRI]; if(xb){xb.det=xb.det||{}; xb.det.db=(String(xb.det.db)===t.dataset.prvdb)?"":t.dataset.prvdb; if(xb.det.db&&zsItem("zs_asik"+xb.det.db))zsApplySpec(xb,"zs_asik"+xb.det.db,true)} renderSheet(); $("sheet").scrollTop=sc; return}
-    if(t.dataset.prvstg!==undefined){var xg=prVEnsure(p)[prVRI]; if(xg){xg.det=xg.det||{}; if(t.dataset.prvstg)zsApplySpec(xg,"zs_govde",true); else xg.det.std=""} renderSheet(); $("sheet").scrollTop=sc; return}
+    if(t.dataset.prvstg!==undefined){var xg=prVEnsure(p)[prVRI]; if(xg){xg.det=xg.det||{}; if(t.dataset.prvstg)zsApplySpec(xg,"zs_govde",true); else xg.det.std="o"} renderSheet(); $("sheet").scrollTop=sc; return}
     if(t.dataset.prvcat!==undefined){prVCat=t.dataset.prvcat; renderSheet(); $("sheet").scrollTop=sc; return}
     if(t.dataset.prvpick){var m=matById(t.dataset.prvpick), arr=prVEnsure(p), x=arr[prVRI]; if(m&&x){x.m=m.id; x.p=0; x.n=m.name; if(x.u===undefined)x.u="adet"} sheetMode="prview"; renderSheet(); $("sheet").scrollTop=0; return}
     if(t.dataset.prvmanual){var nm=(prVMN||"").trim(), pr=pnum(prVMP), arr2=prVEnsure(p), x2=arr2[prVRI]; if(!x2)return; if(!pr){var nt=$("prvmp"); if(nt)nt.focus(); return} x2.m=""; x2.p=pr; if(nm)x2.n=nm; sheetMode="prview"; renderSheet(); $("sheet").scrollTop=0; return}
@@ -24575,7 +24636,7 @@ function plzAutoReset(){
     if(t.id==="prcancel"){closeSheet(); return}
     if(t.dataset.prek!==undefined){var ep=prDraft.parts[+t.dataset.prek]; if(ep){var ev=prEkFor(ep); if(ev)ep.ek=String(ev)} var sce=$("sheet").scrollTop; renderSheet(); $("sheet").scrollTop=sce; return}
     if(t.dataset.prstd!==undefined){var sp0=prDraft.parts[+t.dataset.prsti]; if(sp0){sp0.det=sp0.det||{}; sp0.det.db=(String(sp0.det.db||"")===t.dataset.prstd)?"":t.dataset.prstd; if(sp0.det.db&&zsItem("zs_asik"+sp0.det.db))zsApplySpec(sp0,"zs_asik"+sp0.det.db); var sc8=$("sheet").scrollTop; renderSheet(); $("sheet").scrollTop=sc8} return}
-    if(t.dataset.prstg!==undefined){var sg0=prDraft.parts[+t.dataset.prsti]; if(sg0){sg0.det=sg0.det||{}; if(t.dataset.prstg)zsApplySpec(sg0,"zs_govde"); else sg0.det.std=""; var sc9=$("sheet").scrollTop; renderSheet(); $("sheet").scrollTop=sc9} return}
+    if(t.dataset.prstg!==undefined){var sg0=prDraft.parts[+t.dataset.prsti]; if(sg0){sg0.det=sg0.det||{}; if(t.dataset.prstg)zsApplySpec(sg0,"zs_govde"); else sg0.det.std="o"; var sc9=$("sheet").scrollTop; renderSheet(); $("sheet").scrollTop=sc9} return}
     if(t.dataset.prlg){var lp=prDraft.parts[+t.dataset.prlgi]; if(lp){lp.lg=t.dataset.prlg; var sc9=$("sheet").scrollTop; renderSheet(); $("sheet").scrollTop=sc9} return}
     if(t.dataset.prfcat){prDraft.cat=+t.dataset.prfcat; [].forEach.call($("sheet").querySelectorAll("[data-prfcat]"),function(b){b.setAttribute("aria-pressed",b.dataset.prfcat===t.dataset.prfcat)}); return}
     if(t.dataset.prpo!==undefined){var oi=+t.dataset.prpo; prOpenI=(prOpenI===oi)?-1:oi; var sco=$("sheet").scrollTop; renderSheet(); $("sheet").scrollTop=sco; if(prOpenI>=0){var oe=$("sheet").querySelector('.pc[data-pi="'+oi+'"]'); if(oe&&oe.scrollIntoView)oe.scrollIntoView({block:"nearest"})} return}
@@ -26482,6 +26543,7 @@ function plzAutoReset(){
         (opSplit(sg.sec,od)?'<div class="odx-sx">Ön işleme <b>'+nf.format(Math.min(dn.qo,nd))+'</b> / '+nf.format(nd)+' · Kanal işleme <b>'+nf.format(Math.min(dn.qk,nd))+'</b> / '+nf.format(nd)+'</div>':'')+
         ((IS_RZ&&sg.sec==="cncg"&&dn.s&&(dn.s.o||dn.s.a))?'<div class="odx-sx">Ön işleme '+nf.format(dn.s.o||0)+' · Arka işleme '+nf.format(dn.s.a||0)+'</div>':'')+
         (od.stk?'<div class="odx-sx nocap">📦 Üretim girildikçe '+(od.zs&&zsItem(od.zs)&&zsItem(od.zs).k==="a"?(sg.sec==="pres"?'basılmış stoğa yazılır':'basılmıştan düşer, işlenmiş stoğa yazılır'):'stoğa yazılır')+'</div>':'')+
+        zskBlock(od,i,sg,nd,dn.q)+
         (!fin&&!od.stk?('<div class="odx-sa"><button type="button" class="btn ghost sm" data-ccopen="stage" data-ci="'+i+'" data-oid="'+od.id+'">✓ Kalan '+nf.format(nd-dn.q)+' adedi tamamlandı say</button>'+
           (dn.q>0?'<button type="button" class="btn ghost sm" data-clstage="'+i+'" data-oid="'+od.id+'">✓ Bu adette tamamla ('+nf.format(dn.q)+')</button>':'')+'</div>'+
           (open?'<div class="ccbox"><label class="fl">Hangi tarihe (haftaya/aya) eklensin?</label><input class="fin" type="date" id="ccdate" value="'+(ccDate||todayIso)+'"><div class="frow"><button type="button" class="btn" id="ccyes">Ekle</button><button type="button" class="btn ghost" id="ccno">Vazgeç</button></div></div>':'')):'')+
@@ -26611,7 +26673,7 @@ function plzAutoReset(){
     if(IS_RZ){var pli=plPriceFor(code,cust); if(pli&&pli.price>0){obj.pl=pli.list.name; obj.upm=Math.abs((+obj.up||0)-pli.price)>1e-9?1:0}else if(old&&old.pl){obj.pl=old.pl; obj.upm=old.upm||0}}
     if(old&&old.shipped){obj.shipped=true; if(old.shipDate)obj.shipDate=old.shipDate; if(old.shipQty>0)obj.shipQty=old.shipQty}
     if(old&&old.cj)obj.cj=old.cj;
-    if(old){if(old.hold){obj.hold=old.hold; obj.holdTs=old.holdTs||0; if(old.holdNote)obj.holdNote=old.holdNote} if(+old.su>0)obj.su=Math.min(+old.su,qty)}
+    if(old){if(old.hold){obj.hold=old.hold; obj.holdTs=old.holdTs||0; if(old.holdNote)obj.holdNote=old.holdNote} if(+old.su>0)obj.su=Math.min(+old.su,qty); if(+old.zsGq>0)obj.zsGq=old.zsGq; if(+old.zsAq>0){obj.zsAq=old.zsAq; obj.zsAd=old.zsAd||""}}
     if(old&&old.oq>old.qty&&qty===old.qty){obj.oq=old.oq; obj.clx=(old.clx||[]).slice()}
     if(old&&old.shl&&old.shl.length){var shp=shPatch({qty:qty},old.shl); obj.shl=old.shl; obj.shipped=shp.shipped; obj.shipQty=shp.shipQty; obj.shipDate=shp.shipDate}
     if(IS_RZ)obj.cn=st[0]?ordCn:"";
