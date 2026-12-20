@@ -30586,6 +30586,45 @@ function plzAutoReset(){
   setBrk(brkTab);
   orders=lsOrdersGet().map(normOrder);
   buildHome(); refreshHome(); dbP.then(function(){refreshHome();watchOrders();watchNotifsHome();watchUsers();watchMaterials();watchPurch();watchPO();puWatch();watchNotes();watchEmployees();watchMachinesList();tlWatch()});
+  /* UDY: yeni ekranlar (yeni/*.js) için SALT-OKUNUR veri köprüsü + mevcut eylemler. Veri yazmaz/hesap değiştirmez. Belge: yeni/README-udy.md */
+  (function(){
+    var T=function(f){try{return f()}catch(e){}}, q=0, src=[];
+    function fire(s){if(src.indexOf(s)<0)src.push(s); if(q)return; q=1; setTimeout(function(){q=0; var d={src:src}; src=[]; try{document.dispatchEvent(new CustomEvent("udy:render",{detail:d}))}catch(e){}},0)}
+    function wrap(f,s){return function(){var r=f.apply(this,arguments); fire(s); return r}}
+    paintDash=wrap(paintDash,"dash"); navGo=wrap(navGo,"nav"); enterSection=wrap(enterSection,"sec"); goHome=wrap(goHome,"home"); setHomeView=wrap(setHomeView,"home");
+    var U={
+      get user(){return T(function(){var m=firebase.auth().currentUser.email.toLowerCase(); return {email:m,name:myNameStored()||"",finOwner:finOwner()}})||null},
+      get div(){return {id:window.__DIV,info:window.__DIVO,all:window.__DIVS}},
+      get sec(){return sec}, get homeView(){return homeView},
+      get page(){if(!$("app").hidden)return "sec:"+sec.id; var v=NAV_WRAPS.filter(function(i){var e=$(i); return e&&!e.hidden}); return v[0]||""},
+      get today(){return todayIso}, get now(){return now},
+      get sections(){return SECTIONS}, get stages(){return STAGES}, get dashSecs(){return DASH_SECS},
+      get orders(){return orders}, get products(){return products}, get catalog(){return catalog}, get customers(){return customers},
+      get materials(){return materials}, get allMaterials(){return allMats},
+      get plans(){return plans}, get pmPlans(){return pmPlans},
+      get progress(){return pm}, get monthTotals(){return pmTot}, get dayTotals(){return pmDay}, get targets(){return pmTg},
+      get loadState(){return {full:pmFull,homeOk:homeProgOk,fail:Object.keys(pmFail),busy:dashBusy||homeBusy}},
+      get secDays(){return days}, get secRev(){return rev}, get secLines(){return lns}, get secTargets(){return targets},
+      get machines(){return machinesList}, get employees(){return employees}, get notes(){return notesAll},
+      get mesai(){return {tot:dashMs.tot,who:dashMs.who,ym:dashMs.ym}},
+      get dash(){return {tg:dashTg,day:dashDay,mon:dashMon,data:csD}},
+      fn:{doneOf:doneOf,need:need,muOf:muOf,stageIdx:stageIdx,isComplete:isComplete,completionDateOf:completionDateOf,orderTotal:orderTotal,effQty:effQty,
+        daysTo:daysTo,shLots:shLots,oTi:oTi,esc:esc,money:money,fmt:function(v){return nf.format(v)},dashMoney:dashMoney,fmtHM:fmtHM,
+        isoAdd:isoAdd,isoWeekMonday:isoWeekMonday,isoWeekRange:isoWeekRange,isoDayLabel:isoDayLabel,isoWeekLabel:isoWeekLabel,wdCount:wdCount,monthKeyNow:monthKeyNow,AY:AY,
+        dayRow:dashDayRow,weekRow:dashWeekRow,pickDay:dashPickDay,planSum:dashPlan,secMetric:dashMetric,secById:secById,macFault:macFault,greet:csGreet,icon:function(k){return HC_ICONS[k]||""}},
+      act:{
+        navGo:function(k){navGo(k)},
+        go:function(k,ns){ns=ns||""; if(ns==="mesai")stfTab="mesai"; else if(ns==="day"||ns==="week"||ns==="month")pvWant=ns; else if(ns==="open"||ns==="late"||ns==="done"||ns==="ship")ordStatWant=ns; navGo(k); if(ns==="mesai"){try{watchMesai()}catch(e){}}},
+        openOrder:function(id){openOrderDetail(id)}, newOrder:function(){openOrderForm()}, enterSection:function(id){navGo("sec:"+id)},
+        openMachine:function(id){mcOpenCard(id)}, openEmployee:function(id,o){ecOpenCard(id,o)},
+        newProduct:function(){navGo("prods"); var b=$("prnew"); if(b)b.click()}, openProduct:function(id){openProdForm(id)},
+        loadDash:function(mks){dashLoad(false,mks||[])}, loadHome:function(){homeLoad()}, lookPick:function(){lookPickOpen()}
+      },
+      on:function(evt,cb){var h=function(e){cb(e.detail||{})}; document.addEventListener("udy:"+evt,h); return function(){document.removeEventListener("udy:"+evt,h)}}
+    };
+    try{Object.defineProperty(window,"UDY",{value:Object.freeze(U),configurable:true})}catch(e){window.UDY=U}
+    fire("init");
+  })();
 })();
 </script>
 
@@ -30784,7 +30823,7 @@ html:root:root:root[data-ui="celsan"][data-gmode="light"][data-csc="sakin"] :is(
 html:root:root:root[data-ui="celsan"][data-gmode="light"][data-csc="sakin"] #app .wsum{background:#ECEAE6!important;border:0!important}
 </style>
 <script>/* Yeni demo temalar (data-yeni): üretim rotası görünümü — sadece tema açıkken yüklenir, tema sonradan açılırsa da yüklenir */
-(function(){var R=document.documentElement,d=0;function c(){if(d||!/^[abc]$/.test(R.getAttribute("data-yeni")||""))return;d=1;var s=document.createElement("script");s.src="uretim-rota.js";s.async=true;document.body.appendChild(s)}c();try{new MutationObserver(c).observe(R,{attributes:true,attributeFilter:["data-yeni"]})}catch(e){}})();
+(function(){var R=document.documentElement,d=0,b=0;function c(){var y=R.getAttribute("data-yeni")||"";if(!b&&y==="b"){b=1;var t=document.createElement("script");t.src="yeni/ana.js";t.async=true;document.body.appendChild(t)}if(d||!/^[abc]$/.test(y))return;d=1;var s=document.createElement("script");s.src="uretim-rota.js";s.async=true;document.body.appendChild(s)}c();try{new MutationObserver(c).observe(R,{attributes:true,attributeFilter:["data-yeni"]})}catch(e){}})();
 </script>
 </body>
 </html>
