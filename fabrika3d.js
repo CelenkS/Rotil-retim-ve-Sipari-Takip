@@ -26,8 +26,11 @@ const VARSAYILAN = {
     pikselOraniTel: 1.5,       // dokunmatik cihaz en fazla piksel oranı
     pikselOraniMin: 1,         // fps düşerse inilecek en alt değer
     hedefFps: 30,              // bunun altında piksel oranı kademeli düşer
-    zeminPxMetre: { masa: 56, tel: 36 }   // hol zemin dokusu çözünürlüğü (piksel/metre)
+    zeminPxMetre: { masa: 40, tel: 26 }   // hol zemin dokusu çözünürlüğü (piksel/metre)
   },
+  // Yerleşim ölçeği: makinelerin sırası/yerleri aynen kalır, aralar ve binalar bu katsayıyla genişletilir
+  // (gerçek fabrika dar; okunurluk için daha ferah çizilir). 1 = krokideki gerçek sıkışıklık.
+  yerlesim: { olcek: 1.6 },
   sahne: {
     gokUst: '#8fa6bf', gokAlt: '#d9dde2', sis: '#c9d0d8', sisYakin: 140, sisUzak: 420,
     pozlama: 1.0, gokIsik: 1.35, gunes: 2.1, ortam: 0.75
@@ -409,10 +412,13 @@ function build(api) {
   const renderer = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: false, powerPreference: 'high-performance' });
   const Q = AYAR.kalite, prMax = Math.min(window.devicePixelRatio || 1, COARSE ? Q.pikselOraniTel : Q.pikselOraniMasa);
   renderer.setPixelRatio(prMax);
+  // sahne alanı sonradan büyür/küçülürse (üst başlık katlanması, tam ekran, tema) tuvali yeniden boyutlandır
+  try { new ResizeObserver(() => { const st = cv.parentElement, w = st.clientWidth, h = st.clientHeight; if (w && h) { renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); } }).observe(cv.parentElement); } catch (e) { }
   renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = AYAR.sahne.pozlama;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(40, 1, .3, 700);
   scene.background = texSky();
-  scene.fog = new T.Fog(AYAR.sahne.sis, AYAR.sahne.sisYakin, AYAR.sahne.sisUzak);
+  const K = Math.max(1, +AYAR.yerlesim.olcek || 1), k = v => v * K;
+  scene.fog = new T.Fog(AYAR.sahne.sis, AYAR.sahne.sisYakin * K, AYAR.sahne.sisUzak * K);
   scene.add(new T.HemisphereLight(0xdfe8f5, 0x4d4a45, AYAR.sahne.gokIsik));
   const sun = new T.DirectionalLight(0xfff1dc, AYAR.sahne.gunes); sun.position.set(-30, 50, 24); scene.add(sun);
   // ortam yansıması: tavan aydınlatmalı basit bir "hol" sahnesinden PMREM (bir kez, açılışta)
@@ -441,7 +447,7 @@ function build(api) {
 
   /* ===== DIŞ KABUK — CAD ön şablonu (index.html'deki eski fabBuild ile aynı ölçüler) ===== */
   const CS = .0105;
-  const cx = X => 1.2 + (X + 2704) * CS, cz = Y => -17.7 - (Y - 750) * CS;
+  const cx = X => K * (1.2 + (X + 2704) * CS), cz = Y => K * (-17.7 - (Y - 750) * CS);   // yatayda K ile ölçeklenir, yükseklikler değişmez
   const G = { x0: cx(-6704), x1: cx(3611), z0: cz(3028), z1: cz(-7000) };
   const PW = G.x1 - G.x0, PD = G.z1 - G.z0, PCX = (G.x0 + G.x1) / 2, PCZ = (G.z0 + G.z1) / 2;
   box(PW, 1.6, PD, M(AYAR.zemin.kaide, { roughness: .95 }), PCX, -.82, PCZ);
@@ -451,9 +457,9 @@ function build(api) {
     const m = new T.Mesh(g, mat); m.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); scene.add(m); return m;
   }
   plane(G.x0, G.z0, G.x1, G.z1, new T.MeshStandardMaterial({ map: grassTex, roughness: .95 }), .02, 6);
-  plane(1.4, -11.2, 41, 36, new T.MeshStandardMaterial({ map: asphaltTex, roughness: .85 }), .05, 4);
+  plane(k(1.4), k(-11.2), k(41), k(36), new T.MeshStandardMaterial({ map: asphaltTex, roughness: .85 }), .05, 4);
   // otopark çizgileri
-  (function () { const P = parts(); for (let i = 0; i < 6; i++) put(P, 'paint', Bx(.08, .01, 2.6), '#e9e9e2', -23.2, .06, -14 + i * 4, 0, 0, 0, true); const m = new T.Mesh(merge(P.paint), MAT.paint); scene.add(m); })();
+  (function () { const P = parts(); for (let i = 0; i < 6; i++) put(P, 'paint', Bx(.08, .01, 2.6), '#e9e9e2', k(-23.2), .06, k(-14 + i * 4), 0, 0, 0, true); const m = new T.Mesh(merge(P.paint), MAT.paint); scene.add(m); })();
 
   const roofs = [], walls = [], bld = [];
   const FAB_CAD = [
@@ -562,11 +568,11 @@ function build(api) {
     const P = parts(), h = 270 * CS, pg = new T.Group(); scene.add(pg);
     const seg = (W, D, X, Z) => { put(P, 'paint', boxW(W, .9, D), AYAR.duvar.kaide, X, .45, Z, 0, 0, 0, true); put(P, 'paint', boxW(W, h - .9, D), AYAR.duvar.panel, X, .9 + (h - .9) / 2, Z, 0, 0, 0, true); };
     seg(Math.abs(cx(750) - cx(250)), .2, (cx(250) + cx(750)) / 2, cz(150)); seg(Math.abs(cx(750) - cx(250)), .2, (cx(250) + cx(750)) / 2, cz(-250));
-    seg(17.2, .2, (-19.8 - 2.6) / 2, -14.95); seg(1.2, .2, .6, -14.95);
+    seg(k(17.2), .2, k((-19.8 - 2.6) / 2), k(-14.95)); seg(k(1.2), .2, k(.6), k(-14.95));
     pg.add(new T.Mesh(merge(P.paint), wallMat)); walls.push(pg);
     const lab = (t, X, Y) => bld.push({ t, x: cx(X), y: 442 * CS + 1.2, z: cz(Y) });
     lab('Rozet Preshane', 0, 450); lab('Rotil-Rozet Boyahane', 500, -50); lab('Rotil Transfer', 500, -502);
-    bld.push({ t: 'Rozet Polisaj', x: -10, y: 442 * CS + 1.2, z: -16.3 });
+    bld.push({ t: 'Rozet Polisaj', x: k(-10), y: 442 * CS + 1.2, z: k(-16.3) });
   })();
   bld.push({ t: api.BLD.yard, x: cx(-1500), y: 1.2, z: cz(-800) });
 
@@ -604,13 +610,13 @@ function build(api) {
   function drawFloor(S) {
     fg.drawImage(base, 0, 0);
     // ana forklift koridoru (kapıdan holün boyunca) + yaya yolu
-    const ax0 = -4.0, ax1 = -2.0, gz0 = HALL.gate[0], gz1 = HALL.gate[1];
+    const ax0 = k(-4.0), ax1 = k(-2.0), gz0 = HALL.gate[0], gz1 = HALL.gate[1];
     fg.fillStyle = 'rgba(0,0,0,.05)'; { const [a, b] = W2P(ax0, HZ0 + 3.4), [c, d] = W2P(ax1, HZ1 - .4); fg.fillRect(a, b, c - a, d - b); }
     fg.fillStyle = AYAR.zemin.koridor;
     for (const xx of [ax0, ax1]) { const [a, b] = W2P(xx - .05, HZ0 + 3.4), [, d] = W2P(xx, HZ1 - .4); fg.fillRect(a, b, .1 * ppm, d - b); }
     // lastik izleri
     fg.strokeStyle = 'rgba(20,20,20,.10)'; fg.lineWidth = .14 * ppm;
-    for (const xx of [-3.35, -2.65]) { const [a, b] = W2P(xx, HZ0 + 3.6), [, d] = W2P(xx, HZ1 - .6); fg.beginPath(); fg.moveTo(a, b); fg.bezierCurveTo(a + 4, (b + d) / 2, a - 4, (b + d) / 2, a, d); fg.stroke(); }
+    for (const xx of [k(-3.35), k(-2.65)]) { const [a, b] = W2P(xx, HZ0 + 3.6), [, d] = W2P(xx, HZ1 - .6); fg.beginPath(); fg.moveTo(a, b); fg.bezierCurveTo(a + 4, (b + d) / 2, a - 4, (b + d) / 2, a, d); fg.stroke(); }
     // kapıdan koridora yaya yolu (yeşil, beyaz kenar) + zebra
     { const [a, b] = W2P(ax1, gz1 - 1.1), [c, d] = W2P(HX1, gz1 - .1); fg.fillStyle = AYAR.zemin.yaya; fg.fillRect(a, b, c - a, d - b); fg.fillStyle = AYAR.zemin.yayaKenar; fg.fillRect(a, b, c - a, .06 * ppm); fg.fillRect(a, d - .06 * ppm, c - a, .06 * ppm); }
     { const [a, b] = W2P(ax0, gz1 - 1.1), [, d] = W2P(ax0, gz1 - .1); fg.fillStyle = AYAR.zemin.yayaKenar; for (let i = 0; i < 4; i++) fg.fillRect(a + i * .5 * ppm, b, .25 * ppm, d - b); }
@@ -637,7 +643,7 @@ function build(api) {
 
   /* ---- ortak dekor: paletler, tel sepetler, iş istasyonu (instancing) ---- */
   const props = { pal: [], box: [], bars: [], bench: [] };
-  function prop(k, x, z, ry) { props[k].push([x, z, ry || 0]); }
+  function prop(t, x, z, ry) { props[t].push([k(x), k(z), ry || 0]); }
   for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { prop('pal', -1.25 + j * 1.3, -12.4 + i * 1.35, 0); if ((i + j) % 2 === 0) prop('box', -1.25 + j * 1.3, -12.4 + i * 1.35, 0); }
   for (let i = 0; i < 3; i++) { prop('pal', -1.0, 9.4 + i * 1.3, Math.PI / 2); prop('bars', -1.0, 9.4 + i * 1.3, 0); }
   prop('bench', -2.8, -13.0, 0);
@@ -658,7 +664,7 @@ function build(api) {
   /* ---- ağaçlar (instancing) ---- */
   (function () {
     const pos = [];
-    function grove(x0, z0, x1, z1, n) { for (let i = 0; i < n; i++) pos.push([x0 + rnd() * (x1 - x0), z0 + rnd() * (z1 - z0), .8 + rnd() * .7]); }
+    function grove(x0, z0, x1, z1, n) { for (let i = 0; i < n; i++) pos.push([k(x0 + rnd() * (x1 - x0)), k(z0 + rnd() * (z1 - z0)), .8 + rnd() * .7]); }
     grove(-38, -38, -28, 60, 14); grove(-26, -40, 60, -25, 14); grove(44, -38, 65, 60, 14); grove(-35, 42, 60, 62, 10); grove(-16, 19, 18, 40, 6); grove(-26, 16, -22, 40, 3);
     const tg = Cy(.12, .18, 1.6, 6); tg.translate(0, .8, 0);
     const lg = new T.IcosahedronGeometry(1.25, 1); lg.translate(0, 2.4, 0);
@@ -669,7 +675,7 @@ function build(api) {
   })();
 
   /* ---- araçlar ---- */
-  const truck = new T.Group(); truck.position.set(9, 0, -5); truck.rotation.y = Math.PI / 2; scene.add(truck);
+  const truck = new T.Group(); truck.position.set(k(9), 0, k(-5)); truck.rotation.y = Math.PI / 2; scene.add(truck);
   (function () {
     const P = parts();
     put(P, 'paint', boxW(5.6, 2.3, 2.2, 1), '#eef0f3', -.8, 1.75, 0); put(P, 'paint', Bx(8.2, .3, 1.9), '#3b3f46', 0, .62, 0);
@@ -679,7 +685,7 @@ function build(api) {
     truck.add(new T.Mesh(merge(P.paint), MAT.paint));
   })();
   function car(x, z, c, rot) {
-    const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = rot || 0; scene.add(g);
+    const g = new T.Group(); g.position.set(k(x), 0, k(z)); g.rotation.y = rot || 0; scene.add(g);
     const P = parts();
     put(P, 'paint', Bx(1.75, .55, 4.1), c, 0, .55, 0); put(P, 'paint', Bx(1.6, .5, 2.1), c, 0, 1.05, -.2);
     put(P, 'paint', Bx(1.62, .4, 2.0), '#26313d', 0, 1.07, -.2);
@@ -702,7 +708,7 @@ function build(api) {
     put(P, 'lights', Cy(.05, .05, .06, 8), '#ff9a00', 0, 2.17, -.4);
     fk.add(new T.Mesh(merge(P.paint), MAT.paint)); fk.add(new T.Mesh(merge(P.lights), MAT.lights));
   })();
-  const fkPath = [[14, -8], [22, -8], [22, 0], [14, 0]];
+  const fkPath = [[14, -8], [22, -8], [22, 0], [14, 0]].map(p => p.map(k));
 
   /* ---- insanlar (operatör / yaya) ---- */
   const WG = {};
@@ -725,7 +731,7 @@ function build(api) {
   }
   function workerMesh(vest) { return new T.Mesh(workerGeo(vest), MAT.paint); }
   const people = [];
-  function person(path, spd) { const g = new T.Group(); g.add(workerMesh(AYAR.makine.yelekYaya)); scene.add(g); people.push({ g, path, i: 0, t: 0, spd, ph: Math.random() * 6 }); }
+  function person(path, spd) { const g = new T.Group(); g.add(workerMesh(AYAR.makine.yelekYaya)); scene.add(g); people.push({ g, path: path.map(p => p.map(k)), i: 0, t: 0, spd, ph: Math.random() * 6 }); }
   person([[4, 2], [14, 2]], 1.2); person([[17, -9], [17, 5]], 1); person([[25, 6], [30, 12], [22, 11]], 1);
 
   /* ---- gölge lekeleri (tek InstancedMesh) ---- */
@@ -733,10 +739,14 @@ function build(api) {
   const blob = new T.InstancedMesh(blobG, new T.MeshBasicMaterial({ color: 0x000000, alphaMap: texBlob(), transparent: true, opacity: .55, depthWrite: false }), 160);
   blob.count = 0; blob.renderOrder = 1; blob.frustumCulled = false; scene.add(blob);
 
+  // varsayılan kamera: holün tamamını kadraja alır (ekran oranına göre uzaklık)
+  const hcx = (HX0 + HX1) / 2, hcz = (HZ0 + HZ1) / 2, asp = (cv.clientWidth || 1) / (cv.clientHeight || 1);
+  const HOME = { az: 1.5708, el: .62, dist: Math.min(130 * K, (HZ1 - HZ0) * (asp < 1 ? 2.3 / Math.max(asp, .45) * .5 : 1.75)), tx: hcx - 1, ty: 0, tz: hcz };
+  const ROOF = { tx: hcx, tz: hcz, dist: Math.min(HOME.dist, (HZ1 - HZ0) * (asp < 1 ? 1.9 : 1.15)), el: .95 };
   const clock = { last: performance.now(), elapsedTime: 0, getDelta() { const n = performance.now(), d = (n - this.last) / 1000; this.last = n; this.elapsedTime += d; return d; } };
   const S = {
     T, scene, cam, renderer, roofs, walls, bld, truck, fk, fkPath, people, M, box, mach: {}, pick: [],
-    st: { az: 1.5708, el: .58, dist: 150, tx: -9, ty: 0, tz: -2 }, goal: { az: 1.5708, el: .58, dist: 84, tx: -9, ty: 0, tz: -2 }, HOME: { az: 1.5708, el: .58, dist: 84, tx: -9, ty: 0, tz: -2 },
+    st: Object.assign({}, HOME, { dist: HOME.dist * 1.6 }), goal: Object.assign({}, HOME), HOME, ROOF, K,
     drag: COARSE ? 'pan' : 'rot', ops: [], interior: 0, igoal: 0, vo: 0, clock, lbl: {}, bl: [], touched: false, opPick: []
   };
   bld.forEach(b => { const e = document.createElement('div'); e.className = 'lb bld'; e.textContent = b.t; lbEl.appendChild(e); S.bl.push({ e, b }); });

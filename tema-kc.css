@@ -1,0 +1,308 @@
+/* ==========================================================================
+   Tema kc — "Pafta" (teknik resim paftası) · yalnızca html[data-yeni="c"]
+   Kağıt #f6f5f1 + ince kareli zemin, lacivert mürekkep #1b2a4a,
+   kırmızı işaret #cf3a22, sarı vurgu #fff6c9, keskin köşe, antet başlıklar.
+   Sadece görünüm: iş mantığına dokunmaz. Diğer temalar etkilenmez.
+   ========================================================================== */
+@font-face{font-family:"KcPlex";font-weight:100 700;font-display:swap;src:url(fonts/plex-sans-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:"KcPlex";font-weight:100 700;font-display:swap;src:url(fonts/plex-sans-latin-ext.woff2) format("woff2");unicode-range:U+0100-02AF,U+1E00-1EFF,U+20A0-20C4}
+@font-face{font-family:"KcSofia";font-weight:400 800;font-display:swap;src:url(fonts/sofia-cond-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:"KcSofia";font-weight:400 800;font-display:swap;src:url(fonts/sofia-cond-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113}
+
+/* ---------- 1. Jetonlar ---------- */
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"]{
+ --kc-paper:#f6f5f1;--kc-g1:#e9e7e0;--kc-g2:#dedbd2;--kc-ink:#1b2a4a;--kc-ink2:#44526e;--kc-mut:#7d8597;
+ --kc-red:#cf3a22;--kc-hl:#fff6c9;--kc-w:#fff;
+ --kc-f:"KcPlex","IBM Plex Sans",system-ui,-apple-system,sans-serif;--kc-n:"KcSofia","Sofia Sans Condensed","KcPlex",sans-serif;
+ --kc-hatch:repeating-linear-gradient(135deg,#1b2a4a 0 1.2px,transparent 1.2px 5px);
+ --kc-hatchr:repeating-linear-gradient(135deg,#cf3a22 0 1.2px,transparent 1.2px 5px);
+ --kc-ghost:repeating-linear-gradient(135deg,rgba(27,42,74,.09) 0 1px,transparent 1px 9px);
+ --cs-rgb:27,42,74;--cs-glow:27,42,74;--cs-rgb2:27,42,74;--cs-rgb3:27,42,74;
+ --cs-body:#f6f5f1;--cs-body2:#fff;--cs-lo1:#f6f5f1;--cs-lo2:#f6f5f1;--cs-lo3:#f6f5f1;
+ --surface:#fff;--surface2:#f6f5f1;--ink:#1b2a4a;--ink2:#44526e;--line:#dedbd2;--bg:#f6f5f1;
+ --accent:#1b2a4a;--accent-ink:#fff;--soft:rgba(27,42,74,.05);--sel:#fff6c9;--week:rgba(27,42,74,.035);--weekend:rgba(27,42,74,.03);
+ --money:#1b2a4a;--good:#1b2a4a;--bad:#cf3a22;--warn:#b26a12;
+ --cs-a:#1b2a4a;--cs-b:#1b2a4a;--cs-c:#1b2a4a;--cs-grad:#1b2a4a;--cs-grad2:#1b2a4a;
+ --cs-hero:#fff;--cs-hero-ink:#1b2a4a;--hero1:#1b2a4a;--hero2:#1b2a4a;
+ --cs-glass:#fff;--cs-glassf:#fff;--cs-bd:#1b2a4a;--cs-bdt:#1b2a4a;--cs-sh:none;--cs-sheet:#fff;--cs-blur:none;
+ --font-ui:var(--kc-f);--font-head:var(--kc-f);--font-num:var(--kc-n);
+ color-scheme:light;
+}
+
+/* ---------- 2. Zemin, yazı, genel sıfırlama ---------- */
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] body{background-color:#f6f5f1!important;
+ background-image:linear-gradient(#e9e7e0 1px,transparent 1px),linear-gradient(90deg,#e9e7e0 1px,transparent 1px)!important;
+ background-size:16px 16px!important;background-position:-1px -1px!important;color:#1b2a4a}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #csbg{background:transparent!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #csbg i,html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #frostbar{display:none!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] body,html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] body :where(:not(svg):not(svg *):not(i.fa):not(.material-icons)){font-family:var(--kc-f)!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] body :where(:not(input):not(textarea):not(select):not(svg):not(svg *)){text-transform:none!important;letter-spacing:0!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] body{-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] body :where(:not(svg):not(svg *):not([class^="yr-"]):not([class*=" yr-"])){border-radius:0!important;box-shadow:none!important;text-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] body :where(:not(svg):not(svg *):not(img):not([class^="yr-"]):not([class*=" yr-"])){background-image:none!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] body :is(button,.btn,a,[role=button],input,select,textarea,[tabindex]):focus-visible{outline:2px solid #cf3a22!important;outline-offset:2px!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] ::selection{background:#fff6c9;color:#1b2a4a}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(b,strong){font-weight:600!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(h1,h2,h3,h4,.hn,.ttl,.title){font-weight:600!important;color:#1b2a4a}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(small,.hs,.hint,.muted,.sub,.note,.desc){font-weight:400!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(input,textarea)::placeholder{color:#7d8597!important;font-weight:400}
+
+/* ---------- 3. Üst çubuk (#cstop) — antet şeridi ---------- */
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #cstop{left:0!important;right:0!important;top:0!important;height:60px!important;padding:0 14px!important;gap:10px!important;
+ background:#f6f5f1!important;border:0!important;border-bottom:1.5px solid #1b2a4a!important;box-shadow:none!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #cstop .cst-mark{background:transparent!important;width:30px!important;height:30px!important;border:1.5px solid #1b2a4a!important;border-radius:50%!important;position:relative;display:grid;place-items:center;flex:none}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #cstop .cst-mark img{opacity:0}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #cstop .cst-mark::after,html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #sidenav .csmark::after{content:"";position:absolute;left:50%;top:-5px;bottom:-5px;border-left:1px dashed #1b2a4a}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #cstop .cst-mark::before,html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #sidenav .csmark::before{content:"";position:absolute;top:50%;left:-5px;right:-5px;border-top:1px dashed #1b2a4a}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #cstop .cst-t small{font:400 11.5px var(--kc-f)!important;color:#7d8597!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #cstop .cst-t b{font:600 17px/1.15 var(--kc-f)!important;color:#1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #cstop .cst-search{background:#fff!important;border:1px solid #44526e!important;color:#7d8597!important;font:400 14px var(--kc-f)!important;height:40px!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #cstop .cst-search kbd{background:transparent!important;border:0!important;color:#7d8597!important;font:400 12px var(--kc-f)!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #cstop :is(.cst-ib,.bellbtn,.cst-div){background:#fff!important;border:1px solid #44526e!important;color:#1b2a4a!important;height:38px;min-width:38px}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #cstop .cst-div{font:500 13.5px var(--kc-f)!important;padding:0 10px!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #cstop .cst-div i,html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #cstop #cstdot{background:#1b2a4a!important;width:8px!important;height:8px!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #cstop .bellbtn .nfbadge{background:#cf3a22!important;color:#fff!important;border:0!important;font:600 10px/1 var(--kc-f)!important;padding:3px 4px!important;min-width:0!important;height:auto!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #cstop .cst-av{background:#1b2a4a!important;color:#fff!important;border:0!important;width:38px!important;height:38px!important;font:600 15px var(--kc-f)!important}
+
+/* ---------- 4. Yan ray (#sidenav) ---------- */
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #sidenav{background:#fff!important;border:0!important;border-right:1.5px solid #1b2a4a!important;box-shadow:none!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #sidenav .csmark{background:transparent!important;border:1.5px solid #1b2a4a!important;border-radius:50%!important;position:relative;width:32px!important;height:32px!important;margin:4px 0 12px!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #sidenav .csmark img{opacity:0}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #sidenav .snitem{color:#44526e!important;background:transparent!important;border:1px solid transparent!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #sidenav .snitem:hover{background:#f6f5f1!important;border-color:#dedbd2!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #sidenav .snitem[aria-current="page"],html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #sidenav .snitem.on{background:#1b2a4a!important;color:#fff!important;border-color:#1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #sidenav .snitem::before,html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #sidenav .snitem::after{display:none!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #sidenav .csdiv{background:#dedbd2!important;height:1px!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #sidenav .csl{background:#1b2a4a!important;color:#fff!important;border:0!important;font:500 12.5px var(--kc-f)!important}
+
+/* ---------- 5. Alt menü (#csdock) — telefon ---------- */
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #csdock{left:0!important;right:0!important;bottom:0!important;height:calc(62px + env(safe-area-inset-bottom,0px))!important;padding:0 4px env(safe-area-inset-bottom,0px)!important;
+ background:#fff!important;border:0!important;border-top:1.5px solid #1b2a4a!important;box-shadow:none!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #csdock .csind{background:#1b2a4a!important;border-radius:0!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #csdock .csdb{color:#44526e!important;font:500 10.5px var(--kc-f)!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #csdock .csdb[aria-current="page"]{color:#fff!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #csdock .csfab .csdi{background:#cf3a22!important;color:#fff!important;box-shadow:none!important;border:0!important}
+
+/* ---------- 6. Yerleşim: gövde boşlukları ---------- */
+@media (min-width:1024px){
+ html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] body{padding-left:104px!important;padding-right:32px!important;padding-top:88px!important}
+ html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #sidenav{left:0!important;top:0!important;bottom:0!important;width:72px!important;padding:14px 10px!important}
+ html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #cstop{left:72px!important;padding:0 24px!important}
+}
+@media (max-width:1023px){
+ html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] body{padding-top:calc(env(safe-area-inset-top,0px) + 72px)!important;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important;padding-inline:12px!important}
+ html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #cstop{top:0!important;height:calc(56px + env(safe-area-inset-top,0px))!important;padding-top:env(safe-area-inset-top,0px)!important}
+}
+
+/* ---------- 7. Paneller, kartlar ---------- */
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(.card,.fcard,.needcard,.ostatcard,.osumcard,.tot-box,.needbox,.rowsx,.oprog,.gcrows,.sumrow,.snl,.nfpop,.stfsum>div,.fstats div,#app section.card,.hcard,.czc,.ocard,.wsum,.dcard,.stkk){background:#fff!important;border:1px solid #1b2a4a!important;box-shadow:none!important;color:#1b2a4a}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(.ent,.line,.pc,.orow,.nitem,.item,.plrow){background:#fff!important;border-color:#dedbd2!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(.hero,.ohero,.emhero){background:#fff!important;color:#1b2a4a!important;border:1.5px solid #1b2a4a!important;box-shadow:none!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(.hero,.ohero,.emhero)::before,html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(.hero,.ohero,.emhero)::after{display:none!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(.hero,.ohero,.emhero) :is(h1,h2,h3,b,strong,span,div,small,label,p){color:inherit}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(.hero,.ohero,.emhero) :is(.oeyebrow,.hi,.plabel,small){color:#7d8597!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(.hero,.ohero,.emhero) :is(.tot-box,.needbox,.oprog,.ostatcard,.osumcard,.stfsum>div,.fstats div,.snl,.card,.gcrows,.sumrow,.pbar,.otabs,.pvk,.tbtn,.bk,.rowsx){background:#fff!important;border:1px solid #dedbd2!important;color:#1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(.hero,.ohero,.emhero) :is(.ent,.line,.pc,.ocard,.orow,.nitem,.item){background:#fff!important;border:1px solid #dedbd2!important;color:#1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(.hero,.ohero,.emhero) button[aria-pressed="true"]{background:#1b2a4a!important;color:#fff!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(.hero,.ohero,.emhero) input{background:#fff!important;color:#1b2a4a!important;border:1px solid #44526e!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #app .empty,html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .empty{background:transparent!important;background-image:var(--kc-ghost)!important;border:1px dashed #7d8597!important;color:#44526e!important}
+
+/* ---------- 8. Düğmeler, segmentler, girişler ---------- */
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .btn{border-radius:0!important;font:600 14px var(--kc-f)!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .btn:not(.ghost):not(.danger):not(.hback){background:#cf3a22!important;color:#fff!important;border:1px solid #cf3a22!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .btn.ghost{background:#fff!important;color:#1b2a4a!important;border:1px solid #1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .btn.danger{background:#fff!important;color:#cf3a22!important;border:1px solid #cf3a22!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .hback{background:#fff!important;color:#1b2a4a!important;border:1px solid #1b2a4a!important;font-weight:500!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] button[aria-pressed="true"]:not(.snitem):not(.csdb){background:#1b2a4a!important;color:#fff!important;border-color:#1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] button[aria-pressed="true"] *{color:inherit!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(input,select,textarea),html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(.search,.fin,input[type=text],input[type=number],input[type=search],input[type=date],input[type=tel],input[type=email],input[type=password],select,textarea){background:#fff!important;border:1px solid #44526e!important;color:#1b2a4a!important;border-radius:0!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(input,select,textarea):focus{border-color:#1b2a4a!important;background:#fffdf0!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .osearch{background:#fff!important;border:1px solid #44526e!important}
+
+/* ---------- 9. Sayfa kabuğu (sheet / modal) ---------- */
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .ov{background:rgba(27,42,74,.32)!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .sheet{background:#fff!important;border:1.5px solid #1b2a4a!important;color:#1b2a4a}
+
+/* ---------- 10. Sözde öğeler: lekeler, parıltılar kapalı ---------- */
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] body :where(:not(svg):not(svg *))::before,html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] body :where(:not(svg):not(svg *))::after{background-image:none!important;box-shadow:none!important;filter:none!important;border-radius:0!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(.dt,.czc,.hcard,.dbox,.card)::before,html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(.dt,.czc,.hcard,.dbox,.card)::after{display:none!important}
+
+/* ---------- 11. Kahraman (hero) panelleri: antet ---------- */
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(.hero,.ohero,.emhero) :not(button[aria-pressed="true"]):not(button[aria-pressed="true"] *):not(.btn):not(.btn *):not(svg):not(svg *):not(.kcw):not(.kcw *){color:#1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(.hero,.ohero,.emhero) :is(.obl,.obs,.oeyebrow,.hi,.plabel,small,.sub,.gtxt,.needsub){color:#7d8597!important;font-weight:400!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(.hero,.ohero,.emhero) :is(.obig b,.ost b,.tot-box b,.needbox b,#omtitle,h1){font-family:var(--kc-n)!important;font-weight:600!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(.hero,.ohero,.emhero) .ost.late{background:#fff!important;border-color:#cf3a22!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(.hero,.ohero,.emhero) .ost.late *{color:#cf3a22!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(.hero,.ohero,.emhero) .tbtn{background:#fff!important;border:1px solid #1b2a4a!important;color:#1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(.hero,.ohero,.emhero) .pbar{background:#fff!important;border:1px solid #1b2a4a!important;padding:0!important;gap:0!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(.hero,.ohero,.emhero) .pbar button{background:#fff!important;color:#1b2a4a!important;border:0!important;border-right:1px solid #1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(.hero,.ohero,.emhero) .pbar button:last-child{border-right:0!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(.hero,.ohero,.emhero) .pbar button[aria-pressed="true"],html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(.hero,.ohero,.emhero) .pbar button.on{background:#1b2a4a!important;color:#fff!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(.hero,.ohero,.emhero) :is(.obig,.ostats,.oprog){border:0!important;border-top:1px solid #dedbd2!important;background:transparent!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(.hero,.ohero,.emhero) .ost{background:#fff!important;border:1px solid #dedbd2!important}
+
+/* ---------- 12. İlerleme çubukları: taralı dolgu ---------- */
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(.opbar,.nbar,.sb,.needbar,.bkb,.stkbar,.pvbar,.plbar,.gbar,.fcbar,.slbar,.pobar,.stfbar){background:#fff!important;border:1px solid #1b2a4a!important;overflow:hidden}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(.opbar,.nbar,.sb,.needbar,.bkb,.stkbar,.pvbar,.plbar,.gbar,.fcbar,.slbar,.pobar,.stfbar)>i{background-color:transparent!important;background-image:var(--kc-hatch)!important;border-right:1px solid #1b2a4a;opacity:1!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .opbar,html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .needbar{height:12px!important}
+
+/* ---------- 13. Ana sayfa ---------- */
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #home h1,html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #homeh1{font:600 34px/1.1 var(--kc-f)!important;color:#1b2a4a!important;letter-spacing:-.01em!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #homep{font:400 14.5px var(--kc-f)!important;color:#44526e!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #home .eyebrow{color:#7d8597!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #home .dvseg{background:#fff!important;border:1px solid #1b2a4a!important;padding:0!important;gap:0!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #home .dvseg button{background:#fff!important;color:#1b2a4a!important;border:0!important;border-right:1px solid #1b2a4a!important;height:40px!important;font:500 14px var(--kc-f)!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #home .dvseg button:last-child{border-right:0!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #home .dvseg button[aria-pressed="true"]{background:#1b2a4a!important;color:#fff!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #home .dvseg button[aria-pressed="true"] *{color:#fff!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #home .dvnote{color:#7d8597!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #cz .czc{background:#fff!important;border:1.5px solid #1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #cz .czqi{background:#f6f5f1!important;color:#1b2a4a!important;border:1px solid #1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #cz .czqt{color:#1b2a4a!important;font-weight:500!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #cz .czqt:hover .czqi{background:#fff6c9!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .homewho{background:#fff!important;border:1px solid #1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .dchip{background:#fff!important;border:1px solid #1b2a4a!important;color:#44526e!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .dtiles{gap:0!important;border:1.5px solid #1b2a4a;background:#fff}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .dtiles .dt{background:#fff!important;border:0!important;border-right:1px solid #1b2a4a!important;color:#1b2a4a!important;text-align:left}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .dtiles .dt:last-child{border-right:0!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .dtiles .dt :is(small,em){color:#7d8597!important;font-style:normal!important;font-weight:400!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .dtiles .dt b{color:#1b2a4a!important;font-family:var(--kc-n)!important;font-weight:600!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .dtiles .dt.bad small,html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .dtiles .dt.bad b{color:#cf3a22!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .dtiles .dt:hover{background:#fff6c9!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .dbox{background:#fff!important;border:1.5px solid #1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .dboxh{border-bottom:1px solid #dedbd2!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .dic{background:#fff!important;color:#1b2a4a!important;border:1px solid #1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .dic *{color:#1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .dtot.dtotc{background:#1b2a4a!important;color:#fff!important;border:0!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .dtot.dtotc *{color:#fff!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .dtot.dtotc b{font-family:var(--kc-n)!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .dmore{color:#1b2a4a!important;text-decoration:underline;text-underline-offset:3px;background:transparent!important;border:0!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .dnempty{background:transparent!important;background-image:var(--kc-ghost)!important;border:1px dashed #7d8597!important;color:#44526e!important}
+
+/* ---------- 14. Ürünlerim vitrini (.rzv) ---------- */
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .rzv{background:#fff!important;color:#1b2a4a!important;border:1.5px solid #1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .rzv :not(svg):not(svg *):not(.rzs.on):not(.rzs.on *):not(.rzb.pri):not(.rzb.pri *){color:#1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .rzv .rzo{display:none!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .rzv .rzv-wm{color:transparent!important;-webkit-text-stroke:1px #dedbd2}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .rzv .rzv-title{font-family:var(--kc-n)!important;font-style:normal!important;-webkit-text-fill-color:#1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .rzv :is(.rzv-eye,.rzv-sub,small,.rzp-h span){color:#7d8597!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .rzv .rzv-panel{background:#f6f5f1!important;border:1px solid #1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .rzv .rzv-nav{background:#fff!important;border:1px solid #1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .rzv .rzb{background:#fff!important;border:1px solid #1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .rzv .rzb.pri{background:#cf3a22!important;border-color:#cf3a22!important;color:#fff!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .rzv .rzv-strip{border-top:1px solid #1b2a4a!important;background:#f6f5f1!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .rzv .rzs{background:#fff!important;border:1px solid #dedbd2!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .rzv .rzs.on{background:#1b2a4a!important;border-color:#1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .rzv .rzs.on *{color:#fff!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .rzv .ph,html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .ph{background:#f6f5f1!important;border:1px solid #dedbd2!important;color:#1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .rzv-cost b{font-family:var(--kc-n)!important}
+
+/* ---------- 15. Stok ---------- */
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .stkdv{background:#fff!important;border:1px solid #1b2a4a!important;color:#1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .stkdv[aria-pressed="true"],html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .stkdv.on{background:#1b2a4a!important;color:#fff!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .stkrow.on{background:#fff6c9!important;border-color:#1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .stkrow.on *{color:#1b2a4a!important}
+
+/* ---------- 16. Segmentli seçiciler (Gün/Hafta/Ay, sekmeler) ---------- */
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(.pbar,.tabs,.otabs,.ptabs,.ddnav.dtgtabs){background:#fff!important;border:1px solid #1b2a4a!important;padding:0!important;gap:0!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(.pbar,.tabs,.otabs,.ptabs,.ddnav.dtgtabs)>button{background:#fff!important;color:#1b2a4a!important;border:0!important;border-right:1px solid #1b2a4a!important;font-weight:500!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(.pbar,.tabs,.otabs,.ptabs,.ddnav.dtgtabs)>button:last-child{border-right:0!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(.pbar,.tabs,.otabs,.ptabs,.ddnav.dtgtabs)>button:is([aria-pressed="true"],.on,[aria-selected="true"]){background:#1b2a4a!important;color:#fff!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(.pbar,.tabs,.otabs,.ptabs,.ddnav.dtgtabs)>button:is([aria-pressed="true"],.on,[aria-selected="true"]) *{color:#fff!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .tbtn{background:#fff!important;border:1px solid #1b2a4a!important;color:#1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .tbtn.hl{background:#fff6c9!important}
+
+/* ---------- 17. Bölüm üretim ekranı ---------- */
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .hero .mnav button{background:#fff!important;border:1px solid #1b2a4a!important;color:#1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .hero #mtitle,html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .hero h1{font-family:var(--kc-n)!important;font-weight:600!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .hero .totals{gap:0!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .hero .tot-box{border:1px solid #1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .hero .tot-box+.tot-box{border-left:0!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .hero .tot-box>span{color:#7d8597!important;font-weight:400!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .hero .avgline{color:#44526e!important;font-weight:400!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .hero .avgline b{font-family:var(--kc-n)!important;font-size:17px!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .hero .needbox{border:1px solid #1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .bar{background:#fff!important;border:1px solid #1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .bar>i{background-color:#fff!important;background-image:var(--kc-hatch)!important;border-right:1px solid #1b2a4a!important;color:#1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .bar>i :is(b,em){background:#fff;padding:0 4px;color:#1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .bar>i:nth-child(2n){background-image:repeating-linear-gradient(45deg,#1b2a4a 0 1.2px,transparent 1.2px 6px)!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .mix>i{background:#1b2a4a!important;opacity:1!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .mix>i:nth-child(2n){background:#7d8597!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .bk{background:#fff!important;border:1px solid #dedbd2!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .bk .pc{font-family:var(--kc-n)!important;border:0!important;background:transparent!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .dot{background:#1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .tablewrap,html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #tw{background:#fff!important;border:1.5px solid #1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] table th{background:#fff!important;color:#44526e!important;font-weight:500!important;border-bottom:1.5px solid #1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] table td{border-color:#dedbd2!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] tr.day.weekend td{background:#fff!important;background-image:var(--kc-ghost)!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] tr.day.sel td,html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] tr.day.today td{background:#fff6c9!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] tr.day td.a,html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] tr.day td.c,html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] tr.week td.a,html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] tr.week td.c{font-family:var(--kc-n)!important;font-weight:600!important;font-size:18px!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] tr.week td{background:#f6f5f1!important;border-top:1px solid #1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] tr.week small,html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .dl em{background:#fff!important;border:1px solid #44526e!important;color:#44526e!important;font-style:normal!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .dl em{background:#1b2a4a!important;color:#fff!important;border-color:#1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .pill{background:#fff!important;border:1px solid #1b2a4a!important;color:#1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .pill b{font-family:var(--kc-n)!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .pill.m{background:#1b2a4a!important;color:#fff!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .pill.m *{color:#fff!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] details,html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .bulkbox,html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] summary{background:#fff!important}
+
+/* ---------- 18. Siparişler ---------- */
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .ocard{border:1px solid #1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(.due,.npc,.mux){background:#fff!important;border:1px solid #44526e!important;color:#44526e!important;font-weight:500!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .due.bad{border-color:#cf3a22!important;color:#cf3a22!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .due.warn{border-color:#b26a12!important;color:#b26a12!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .stg{background:#fff!important;border:1px solid #dedbd2!important;color:#1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .stg *{color:#1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .stg.part{border-color:#1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .stg.off{background:#fff!important;background-image:var(--kc-ghost)!important;opacity:1!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .stg.off *{color:#7d8597!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .othumb{background:#f6f5f1!important;border:1px solid #dedbd2!important;color:#1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .obig b,html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .ocard .amt b,html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .needcard b{font-family:var(--kc-n)!important}
+
+/* ---------- 19. Antet tipi bölüm başlıkları ---------- */
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(.dboxh,.cap,.shh,.sheet-h,.sh-h){border-bottom:1px solid #dedbd2!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(.hsech) b{font-size:18px!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .hsech .hdot{background:#cf3a22!important}
+
+/* ---------- 20. Telefon ayarları ---------- */
+@media (max-width:1023px){
+ html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #cstop{gap:6px!important;padding-left:12px!important;padding-right:10px!important}
+ html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #cstop .cst-t{flex:1 1 auto!important;min-width:0!important;overflow:hidden}
+ html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #cstop .cst-t :is(b,small){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+ html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #cstop :is(.cst-ib,.bellbtn,.cst-div,.cst-av){height:36px!important;min-width:36px!important;width:auto;flex:none!important}
+ html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #cstop :is(.cst-ib,.bellbtn,.cst-av){width:36px!important;padding:0!important}
+ html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #cstop .cst-div{padding:0 7px!important;gap:5px!important}
+ html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #cstop .cst-mark{width:26px!important;height:26px!important}
+ html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #home h1,html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #homeh1{font-size:28px!important}
+}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #csdock .csfab .csdi{width:44px!important;height:34px!important;margin-top:0!important;border-radius:0!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #csdock .csfab span:last-child{color:#44526e!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #csdock .csfab svg{width:20px!important;height:20px!important}
+
+/* ---------- 21. Stok, eleman, durum etiketleri ---------- */
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .stkpill{background:#fff!important;border:1px solid currentColor!important;font-weight:500!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .stkpill.ok{color:#1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(.stkpill.zero,.stkpill.neg,.stkpill.crit){color:#cf3a22!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .stkrow b,html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .stkk b,html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] #stkcur{font-family:var(--kc-n)!important;font-weight:600!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .stkrow b.zero,html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .stkrow b.neg{color:#cf3a22!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .stkrow{border-color:#dedbd2!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .stkhd{background:#fff!important;border-bottom:1.5px solid #1b2a4a!important;color:#44526e!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(.ic,.stkk .ic,.fic){background:#f6f5f1!important;border:1px solid #dedbd2!important;filter:grayscale(1)}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .fav{background:#1b2a4a!important;color:#fff!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .fstats div b,html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .stfsum>div b{font-family:var(--kc-n)!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(.tag,.chip,.fchip,.ochip,.prchip,.stkchip)[aria-pressed="true"],html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] :is(.tag,.chip,.fchip,.ochip,.prchip,.stkchip).on{background:#1b2a4a!important;color:#fff!important;border-color:#1b2a4a!important}
+
+/* ---------- 22. Ürün Ekle seçici, makine, kalan renkli parçalar ---------- */
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] button.addbtn{background:#cf3a22!important;color:#fff!important;border:1px solid #cf3a22!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] button.startbtn{background:#fff!important;color:#1b2a4a!important;border:1px dashed #1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] button.startbtn *{color:#1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] button.plus{background:#fff!important;color:#1b2a4a!important;border:1px solid #1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .pgb,html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .mb{background:#fff!important;border:1px solid #1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .pgb>i,html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .mb>u{background-color:transparent!important;background-image:var(--kc-hatch)!important;border-right:1px solid #1b2a4a}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .mb>u+u{background-image:var(--kc-hatchr)!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .oq2>span{color:#1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .rzv .rzv-sub{background:#fff!important;border:1px solid #1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .oc2{border-left-color:#1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .sheet{font-family:var(--kc-f)}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .sheet :is(h2,h3){color:#1b2a4a!important}
+html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .sheet .stabs,html:root:root:root:root:root:root:root:root:root:root[data-yeni="c"] .sheet .ptabs{border:1px solid #1b2a4a!important}
