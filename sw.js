@@ -14,7 +14,7 @@
 // yayın yapıldığında bazen eski ekran görünmeye devam ediyordu. no-store bu
 // tarayıcı önbelleğini atlayıp her seferinde gerçekten sunucudan (GitHub
 // Pages'ten) taze bir kopya ister.
-var CACHE = "montaj-defteri-shell-v9";
+var CACHE = "montaj-defteri-shell-v10";
 var SHELL = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./tema-ka.css", "./tema-kb.css", "./tema-kc.css", "./uretim-rota.js", "./yeni/ana.js", "./fonts/plex-sans-latin.woff2", "./fonts/plex-sans-latin-ext.woff2", "./fabrika3d.js", "./vendor/three/three.module.js", "./vendor/three/three.core.js", "./vendor/three/GLTFLoader.js", "./vendor/three/BufferGeometryUtils.js", "./vendor/three/SkeletonUtils.js"];
 
 self.addEventListener("install", function(e){
