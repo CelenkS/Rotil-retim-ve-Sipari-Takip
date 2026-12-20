@@ -20351,7 +20351,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
         var mid=m.id, mnm=m.name||"Makine"; mcClose();
         try{
           openFab(); fabMcBack=mid; var fb=$("fbMach"); if(fb){fb.textContent="‹ "+mnm; fb.hidden=false}
-          if(fabS&&fabS.mach&&fabS.mach[mid])fabSelect(mid); else ecToast("Bu makine sanal fabrikada bulunamadı");
+          if(fabS&&fabS.mach&&fabS.mach[mid])fabSelect(mid); else if(fabMod!==1)ecToast("Bu makine sanal fabrikada bulunamadı");
         }catch(x){ecToast("Sanal fabrika açılamadı")}
         return;
       }
@@ -27798,7 +27798,16 @@ function plzAutoReset(){
   var FAB_BLD={hall:"Rotil ve Cıvata Üretim · Pres-CNC",yard:"Avlu · Sevkiyat"};
   var fabMcBack="", fabS=null, fabRun=false, fabSel=null, fabTab="durum", fabDept="Tümü", fabSig="";
   var FAB_ST={ok:"Çalışıyor",bad:"Arızalı"}, FAB_STC={ok:0x2fd08a,bad:0xff5468};
+  // 3D motoru: önce gerçekçi sahne (fabrika3d.js, three r187, WebGL2); yüklenemez/WebGL2 yoksa eski gömülü sahne (r150)
+  var fabMod=0;   // 0 başlamadı · 1 yükleniyor · 2 gerçekçi · 3 eski · 4 yok
   function fabLoad(){
+    if(fabMod===2||fabMod===3)return true; if(fabMod===4)return false; if(fabMod===1)return "wait";
+    if(!window.__FAB_LEGACY){try{fabMod=1;
+      (new Function("u","return import(u)"))("./fabrika3d.js").then(function(){fabMod=(window.Fab3D&&Fab3D.ok())?2:(fabLegacyLoad()?3:4)},function(){fabMod=fabLegacyLoad()?3:4}).then(function(){if(!$("fab").hidden&&!fabS){openFab(); if(fabMcBack&&fabS&&fabS.mach[fabMcBack])fabSelect(fabMcBack)}});
+      return "wait"}catch(e){}}
+    fabMod=fabLegacyLoad()?3:4; return fabMod===3;
+  }
+  function fabLegacyLoad(){
     if(window.THREE)return true;
     var el=$("fabThree"); if(!el)return false;
     try{var s=document.createElement("script"); s.textContent=el.textContent; document.head.appendChild(s)}catch(e){return false}
@@ -27840,6 +27849,7 @@ function plzAutoReset(){
     return out;
   }
   function fabBuild(){
+    if(fabMod===2){var S3=Fab3D.build({cv:$("fbcv"),lb:$("fblb"),BLD:FAB_BLD,machines:function(){return machinesList},assigned:fabAssigned}); fabInput(S3); return S3}
     var T=THREE, S=.1, CX=373, CZ=285;
     function wx(px){return (px-CX)*S}function wz(py){return (py-CZ)*S}
     var cv=$("fbcv"), stage=$("fbstage");
@@ -27954,6 +27964,7 @@ function plzAutoReset(){
     return S_;
   }
   function fabMakeMachine(m){
+    if(fabS.F3)return fabS.F3.machine(m,fabType(m));
     var S_=fabS, T=S_.T, M=S_.M, box=S_.box, type=fabType(m);
     var g=new T.Group(); S_.scene.add(g); var mats=[];
     function mm(c){var x=M(c,{transparent:true}); mats.push(x); return x}
@@ -27975,7 +27986,7 @@ function plzAutoReset(){
     var ids={}; list.forEach(function(m){ids[m.id]=1});
     Object.keys(S_.mach).forEach(function(id){if(!ids[id]){var o=S_.mach[id]; S_.scene.remove(o.g); S_.pick.splice(S_.pick.indexOf(o.hit),1); o.el.remove(); delete S_.mach[id]; if(fabSel===id)fabSel=null}});
     list.forEach(function(m){if(!S_.mach[m.id])S_.mach[m.id]=fabMakeMachine(m)});
-    if(sig!==fabSig){fabSig=sig; var lay=fabLayout(list); list.forEach(function(m){var p=lay[m.id],o=S_.mach[m.id]; o.g.position.set(p.x,.08,p.z); o.g.rotation.y=p.rot; o.g.scale.set(p.sc*(fabType(m)==="testere"?5:1),p.sc,p.sc)}); S_.lay=lay; fabOps(list,lay); S_.osig=null}
+    if(sig!==fabSig){fabSig=sig; var lay=fabLayout(list); list.forEach(function(m){var p=lay[m.id],o=S_.mach[m.id]; o.g.position.set(p.x,.08,p.z); o.g.rotation.y=p.rot; if(!o.fixed)o.g.scale.set(p.sc*(fabType(m)==="testere"?5:1),p.sc,p.sc)}); S_.lay=lay; fabOps(list,lay); S_.osig=null}
     var osg=list.map(function(m){return m.id+":"+fabOpsOf(m).map(function(e){return e.id+(e.name||"")}).join("+")}).join(","); if(S_.lay&&osg!==S_.osig){S_.osig=osg; fabOps(list,S_.lay)}
     var bad=0;
     list.forEach(function(m){var o=S_.mach[m.id], f=macFault(m); if(f)bad++; o.bad=!!f;
@@ -27993,9 +28004,10 @@ function plzAutoReset(){
     var S_=fabS, T=S_.T; S_.ops.forEach(function(o){S_.scene.remove(o.g); if(o.el&&o.el.parentNode)o.el.parentNode.removeChild(o.el)}); S_.ops=[]; S_.opPick=[];
     function add(x,z,ry,ms){var as=ms.some(fabAssigned), c=as?0x2fd08a:0xff5468, nm=[]; ms.forEach(function(m){fabOpsOf(m).forEach(function(e){if(nm.indexOf(e.name||"")<0)nm.push(e.name||"")})});
       var el=document.createElement("div"); el.className="lb on"+(nm.length?"":" no"); el.textContent=nm.length?(nm.length>2?nm.slice(0,2).join(" · ")+" +"+(nm.length-2):nm.join(" · ")):"Operatör atanmadı"; $("fblb").appendChild(el);
+      if(S_.F3)var g=S_.F3.worker(as); else{
       var g=new T.Group(), b=new T.Mesh(new T.CapsuleGeometry(.26,.75,3,8),S_.M(c)); b.position.y=.9; g.add(b);
-      var h=new T.Mesh(new T.SphereGeometry(.24,8,6),S_.M(0xe8c9a0)); h.position.y=1.7; g.add(h);
-      var hm=new T.Mesh(new T.SphereGeometry(.26,8,5,0,Math.PI*2,0,Math.PI/2),S_.M(0xf2c21b)); hm.position.y=1.76; g.add(hm);
+      var h=new T.Mesh(new T.SphereGeometry(.24,8,6),S_.M(0xe8c9a0)); h.position.y=1.7; g.add(h);}
+      if(!S_.F3){var hm=new T.Mesh(new T.SphereGeometry(.26,8,5,0,Math.PI*2,0,Math.PI/2),S_.M(0xf2c21b)); hm.position.y=1.76; g.add(hm)}
       var oh=new T.Mesh(new T.BoxGeometry(1.5,2.5,1.5),new T.MeshBasicMaterial({visible:false})); oh.position.y=1.2; oh.userData.opms=ms.map(function(m){return m.id}); g.add(oh); S_.opPick.push(oh);
       g.position.set(x,.08,z); g.rotation.y=ry; S_.scene.add(g); S_.ops.push({g:g,el:el,ph:Math.random()*6,y:.08})}
     var cn=list.filter(function(m){return /CNC/i.test(m.name||"")}).sort(function(p,q){var A=lay[p.id],B=lay[q.id]; return (A.x-B.x)||(A.z-B.z)}), used={};
@@ -28583,6 +28595,7 @@ function plzAutoReset(){
     (function(){var tot=0,seg=[],i; for(i=0;i<4;i++){var a=S_.fkPath[i],b=S_.fkPath[(i+1)%4],l=Math.hypot(b[0]-a[0],b[1]-a[1]); seg.push(l); tot+=l}
       var d=(t*3)%tot; for(i=0;i<4;i++){if(d<seg[i])break; d-=seg[i]} var a2=S_.fkPath[i],b2=S_.fkPath[(i+1)%4],f=d/seg[i];
       S_.fk.position.set(sm(a2[0],b2[0],f),0,sm(a2[1],b2[1],f)); S_.fk.rotation.y=Math.atan2(b2[0]-a2[0],b2[1]-a2[1])})();
+    if(S_.tick)S_.tick(t,dt);
     S_.renderer.render(S_.scene,cam);
     var v=new T.Vector3();
     Object.keys(S_.mach).forEach(function(id){var o=S_.mach[id]; v.set(o.g.position.x,o.top*.85+.9,o.g.position.z).project(cam); var e=o.el;
@@ -28593,7 +28606,8 @@ function plzAutoReset(){
   function openFab(){
     fabHold=false; $("fbret").hidden=true; $("fbmenu").hidden=true;
     closeSheet(); NAV_WRAPS.forEach(function(i){var e=$(i); if(e)e.hidden=true}); $("fab").hidden=false; window.scrollTo(0,0);
-    if(!fabLoad()){$("fbobs").textContent="3D motoru yüklenemedi, sayfayı yenile"; paintSideActive(); return}
+    var fl=fabLoad(); if(fl==="wait"){$("fbobs").textContent="3D fabrika yükleniyor…"; paintSideActive(); return}
+    if(!fl){$("fbobs").textContent="3D motoru yüklenemedi, sayfayı yenile"; paintSideActive(); return}
     watchMachinesList(); watchEmployees();
     if(!fabS)fabS=fabBuild();
     fabModeLbl(); fabResize(); fabSync();
