@@ -17,6 +17,7 @@
   var CSS=[
   'html:not([data-yeni="b"]) #ysa-head{display:none!important}',
   P+'{--y-card:#fbfaf8;--y-ink:#1d1c1a;--y-ink2:#3a3835;--y-mut:#7d786f;--y-line:#e2ded8;--y-soft:#f3f1ed;--y-sel:#ece9e3;--y-blue:#2f5fd8;--y-org:#e8892b;--y-org2:#b8661a;--y-red:#d6452c;--y-green:#2e7a47;--poa:#2f5fd8;--poa2:#2752c2;--surface:#fbfaf8;--line:#e2ded8;--ink:#1d1c1a;--ink2:#7d786f;--bg:#f3f1ed;--bad:#d6452c;display:block!important;max-width:1600px!important;color:var(--y-ink)}',
+  P+'[hidden]{display:none!important}',
   P+'>.hero,'+P+'>.ohero{display:none!important}',
   P+' *{box-sizing:border-box}',
   P+' button:focus-visible,'+P+' a:focus-visible,'+P+' [role=button]:focus-visible,'+P+' [role=checkbox]:focus-visible{outline:2px solid var(--y-blue)!important;outline-offset:2px}',

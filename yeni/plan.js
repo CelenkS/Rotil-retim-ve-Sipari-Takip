@@ -494,6 +494,11 @@
       '<div class="yp-stk" role="img" aria-label="'+c.ok+' gönderildi, '+c.rdy+' hazır, '+c.wip+' üretimde'+(c.wt?', '+c.wt+' bekliyor':'')+'"><i style="width:'+w(c.ok)+';background:#2e7a47"></i><i style="width:'+w(c.rdy)+';background:#2f5fd8"></i><i style="width:'+w(c.wip)+';background:#e8892b"></i><i style="width:'+w(c.wt)+';background:#d3cec5"></i></div>'+
       '<div class="yp-leg"><span><i style="background:#2e7a47"></i><b>'+c.ok+'</b> gönderildi</span><span><i style="background:#2f5fd8"></i><b>'+c.rdy+'</b> hazır</span><span><i style="background:#e8892b"></i><b>'+c.wip+'</b> üretimde</span>'+(c.wt?'<span><i style="background:#d3cec5"></i><b>'+c.wt+'</b> bekliyor</span>':'')+'</div></div></section>';
   }
+  /* kısa ₺: 2,32M · 169B · 850 */
+  function shortTL(v){v=+v||0; var a=Math.abs(v);
+    if(a>=1e6)return (Math.round(v/1e4)/100).toLocaleString("tr-TR",{maximumFractionDigits:2})+"M";
+    if(a>=1e4)return Math.round(v/1e3).toLocaleString("tr-TR")+"B";
+    return fmt(Math.round(v))}
   function workHtml(sh){
     var ws=sh.work; if(st.secMode)ws=ws.filter(function(w){return st.secMode.ids.indexOf(w.id)>-1}); if(!ws.length)return "";
     var open=ws.filter(function(w){return w.list})[0];
@@ -586,11 +591,6 @@
       html=secsHtml(S)||'<div class="yp-card yp-empty">'+esc(S.empty||"Bu gün için plan girilmemiş.")+'</div>';
     }
     $("ypl-stf").innerHTML=stH; $("ypl-stf").hidden=!stH;
-  /* kısa ₺: 2,32M · 169B · 850 */
-  function shortTL(v){v=+v||0; var a=Math.abs(v);
-    if(a>=1e6)return (Math.round(v/1e4)/100).toLocaleString("tr-TR",{maximumFractionDigits:2})+"M";
-    if(a>=1e4)return Math.round(v/1e3).toLocaleString("tr-TR")+"B";
-    return fmt(Math.round(v))}
     box.innerHTML=hint+html;
   }
 
@@ -621,6 +621,17 @@
     var lv=$("ypl-live"); if(lv){var n=D.querySelectorAll("#ypl .yp-it").length; lv.textContent=q?n+" ürün bulundu":""}
   }
   var qT=0;
+  /* Siparişi aç; satır bir bölümün listesinden geldiyse o bölümün aşama kartını vurgula ve göster */
+  function openOrd(id,sec){
+    try{UDY.act.openOrder(id)}catch(er){return}
+    if(!sec)return;
+    var n=0; (function hl(){
+      var el=null; try{el=D.querySelector('#sheet .odx-sc[data-sec="'+cssq(sec)+'"]')}catch(e){}
+      if(!el){if(++n<12)setTimeout(hl,80); return}
+      el.classList.add("yp-odhl"); try{el.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){el.scrollIntoView()}
+      setTimeout(function(){el.classList.remove("yp-odhl")},4200);
+    })();
+  }
   function onClick(e){
     var t=e.target;
     var c=t.closest("[data-ysel],[data-ysc],[data-ynav],[data-yadd],[data-ystf],[data-ymore],[data-ymac],[data-yklasik],#ypl-today,#ypl-x");
@@ -700,17 +711,6 @@
   }
   function boot(){
     if(!$("plans")||!$("pvlist")){setTimeout(boot,300); return}
-  /* Siparişi aç; satır bir bölümün listesinden geldiyse o bölümün aşama kartını vurgula ve göster */
-  function openOrd(id,sec){
-    try{UDY.act.openOrder(id)}catch(er){return}
-    if(!sec)return;
-    var n=0; (function hl(){
-      var el=null; try{el=D.querySelector('#sheet .odx-sc[data-sec="'+cssq(sec)+'"]')}catch(e){}
-      if(!el){if(++n<12)setTimeout(hl,80); return}
-      el.classList.add("yp-odhl"); try{el.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){el.scrollIntoView()}
-      setTimeout(function(){el.classList.remove("yp-odhl")},4200);
-    })();
-  }
     tick();
     try{new MutationObserver(tick).observe(R,{attributes:true,attributeFilter:["data-yeni"]})}catch(e){}
   }
