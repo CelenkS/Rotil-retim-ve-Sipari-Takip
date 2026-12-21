@@ -10320,7 +10320,16 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
         '</div>';
       }
     }
-    sh.innerHTML=html;
+    /* Arama kutusu yazarken yeniden yaratılmasın: telefonda klavye harf/sayı arasında kendi kendine geçiyordu */
+    var kae=document.activeElement, kid=kae&&kae.tagName==="INPUT"&&/^(ssearch|plsearch|jsearch)$/.test(kae.id)&&kae.parentNode===sh?kae.id:null, ktp=null, knu=null;
+    if(kid){ktp=document.createElement("div"); ktp.innerHTML=html; knu=ktp.querySelector("#"+kid); if(!knu||knu.parentNode!==ktp)kid=null}
+    if(kid){
+      [].slice.call(sh.childNodes).forEach(function(n){if(n!==kae)sh.removeChild(n)});
+      var kb=document.createDocumentFragment(), ka=document.createDocumentFragment(), kpast=false;
+      [].slice.call(ktp.childNodes).forEach(function(n){if(n===knu){kpast=true; return} (kpast?ka:kb).appendChild(n)});
+      sh.insertBefore(kb,kae); sh.appendChild(ka);
+      if(knu.getAttribute("style")!==kae.getAttribute("style")){var kst=knu.getAttribute("style"); if(kst)kae.setAttribute("style",kst); else kae.removeAttribute("style")}
+    } else sh.innerHTML=html;
     if(sheetMode==="form"){var f=$("fcode"); if(f&&!editId)f.focus()}
     if(sheetMode==="cform"){var g=$("cname"); if(g&&!editCust)g.focus()}
     if(sheetMode==="matform"){var mn=$("mtname"); if(mn&&!matEditId)mn.focus()}
