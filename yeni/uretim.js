@@ -16,7 +16,8 @@
   var HP='html:root:root:root:root:root:root:root:root[data-yeni="b"]';
   var P=HP+' #yu', A=HP+' #app.yu-on';
   var LSK="yu_uretim_klasik";
-  var st={classic:false,panel:null,pidx:null,q:"",n:"",pick:null,op:null,open:{},arm:null,sug:false,lastRoot:null};
+  var st={classic:false,panel:null,pidx:null,q:"",n:"",pick:null,op:null,open:{},arm:null,sug:false,lastRoot:null,calK:"c",calOpen:false};
+  try{st.calK=localStorage.getItem("ud_yu_calk")==="a"?"a":"c"}catch(e){}
   try{st.classic=localStorage.getItem(LSK)==="1"}catch(e){}
   var root=null, dyn=null, rq=0, busy=0;
   var RM=false; try{RM=window.matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
@@ -28,6 +29,8 @@
   function num(s){s=String(s==null?"":s).replace(/[^\d,.\-]/g,"").replace(/\./g,"").replace(",","."); var v=parseFloat(s); return isNaN(v)?0:v}
   function nf(n){try{return U().fn.fmt(Math.round(+n||0))}catch(e){return String(Math.round(+n||0))}}
   function money(n){try{return U().fn.money(+n||0)}catch(e){return nf(n)}}
+  function kisa(n){n=+n||0; var a=Math.abs(n), f=function(x,d){return x.toLocaleString("tr-TR",{maximumFractionDigits:d})};
+    if(a<1000)return f(Math.round(n),0); if(a<1e6)return f(n/1e3,a<1e4?1:0)+"B"; return f(n/1e6,a<1e7?2:1)+"M"}
   function txt(el){return el?el.textContent.trim():""}
   function firstTxt(el){return (el&&el.firstChild)?String(el.firstChild.textContent||"").trim():""}
   function fold(s){return String(s||"").replace(/İ/g,"i").replace(/I/g,"ı").toLocaleLowerCase("tr").replace(/\s+/g," ").trim()}
@@ -51,8 +54,8 @@
     var u=U(), app=$("app"), rows=$("rows"), today=u.today;
     var selTr=rows&&rows.querySelector("tr.day.sel"), sel=selTr?selTr.getAttribute("data-iso"):today;
     var wk=app.classList.contains("wkmode"), mode=!wk?"gun":($("pAy")&&$("pAy").getAttribute("aria-pressed")==="true")?"ay":"hafta";
-    var days=[].map.call(rows?rows.querySelectorAll("tr.day"):[],function(tr){return {iso:tr.getAttribute("data-iso"),a:num(firstTxt(tr.querySelector("td.a")))}});
-    var weeks=[].map.call(rows?rows.querySelectorAll("tr.week"):[],function(tr){return {wk:tr.getAttribute("data-wk"),lbl:firstTxt(tr.querySelector("td")),a:num(firstTxt(tr.querySelector("td.a"))),c:firstTxt(tr.querySelector("td.c"))}});
+    var days=[].map.call(rows?rows.querySelectorAll("tr.day"):[],function(tr){return {iso:tr.getAttribute("data-iso"),a:num(firstTxt(tr.querySelector("td.a"))),c:num(firstTxt(tr.querySelector("td.c")))}});
+    var weeks=[].map.call(rows?rows.querySelectorAll("tr.week"):[],function(tr){return {wk:tr.getAttribute("data-wk"),lbl:firstTxt(tr.querySelector("td")),a:num(firstTxt(tr.querySelector("td.a"))),c:firstTxt(tr.querySelector("td.c")),cv:num(firstTxt(tr.querySelector("td.c")))}});
     var g=rows&&rows.querySelector("tr.grand"), grand={a:g?num(firstTxt(g.querySelector("td.a"))):0,c:g?firstTxt(g.querySelector("td.c")):""};
     var y=+sel.slice(0,4), m=+sel.slice(5,7)-1, n=dim(y,m), d=+sel.slice(8), w=wdOf(sel), f=Math.max(1,d-w), l=Math.min(n,d-w+6), wkDays=[];
     for(var i=f;i<=l;i++)wkDays.push(y+"-"+pad(m+1)+"-"+pad(i));
@@ -226,7 +229,7 @@
     var note=(gs.length?gs.length+' çeşit ürün'+(avg?', adet başı ort. '+money(avg)+' ₺':'')+'. ':'Henüz adet girilmedi. ')+
       (tgt?tname+' hedef '+nf(tgt)+', <b>%'+Math.round(S.et/tgt*100)+'</b>. <button type="button" class="lnk" data-px="#tedit">Hedefler</button>':tname+' hedef yok, <button type="button" class="lnk" data-px="#tedit">belirle</button>.');
     var h='<div class="lb">'+esc(lbl)+', bu bölüm</div>'+
-      '<div class="two'+((nf(S.et)+nf(er)).length>11?' lg':'')+'"><div><div class="v">'+nf(S.et)+'<small>adet</small></div></div><div><div class="v" title="'+esc((S.er||"0")+" ₺")+'">'+nf(er)+'<small>₺</small></div></div></div>'+
+      '<div class="two'+((nf(S.et)+nf(er)).length>9?' lg':'')+'"><div><div class="v">'+nf(S.et)+'<small>adet</small></div></div><div><div class="v" title="'+esc((S.er||"0")+" ₺")+'">'+nf(er)+'<small>₺</small></div></div></div>'+
       '<div class="note">'+note+'</div>';
     if(S.need){
       var pc=Math.max(0,Math.min(100,S.need.pc));
@@ -237,21 +240,37 @@
     if(S.plans.length)h+='<hr class="dk"><div class="pls">'+S.plans.map(function(p){
       return '<button type="button" class="pl" data-px="#'+p.id+'"><span class="r1"><span>'+esc(p.lbl)+(p.when?' <small>'+esc(p.when)+'</small>':'')+'</span><b>%'+nf(p.pc)+'</b></span><span class="pb sm"><i style="width:'+Math.min(100,p.pc)+'%"></i></span><span class="nt">'+esc(p.sub)+'</span></button>';
     }).join("")+'</div>';
-    // takvim
-    var mx=0; S.days.forEach(function(d){if(d.a>mx)mx=d.a});
-    var off=S.days.length?wdOf(S.days[0].iso):0, cells="";
+    // takvim: günlük ciro/adet, sağda hafta toplamı, altta ay toplamı (sayılar #rows tablosundan, uygulamanın kendi hesabı)
+    var km=st.calK==="a"?"a":"c", mx=0;
+    S.days.forEach(function(d){var v=km==="c"?d.c:d.a; if(v>mx)mx=v});
+    var off=S.days.length?wdOf(S.days[0].iso):0, cells="", wi=0, selWk=null;
+    S.weeks.forEach(function(w){if(w.wk<=S.sel)selWk=w.wk});
+    function wkCell(){
+      var w=S.weeks[wi++]||{wk:"",a:0,cv:0}, fut=w.wk>S.today, on=w.wk===selWk&&S.mode!=="ay";
+      var tl=(w.lbl||"")+" haftası: "+nf(w.a)+" adet, "+money(w.cv)+" ₺";
+      var mainV=km==="c"?(w.cv?kisa(w.cv):"–"):(w.a?nf(w.a):"–"), subV=km==="c"?(w.a?nf(w.a):""):(w.cv?kisa(w.cv)+" ₺":"");
+      cells+=w.wk&&!fut?'<button type="button" class="wt'+(on?' on':'')+((w.a||w.cv)?'':' z')+'" data-ywk="'+esc(w.wk)+'" title="'+esc(tl)+'" aria-label="'+esc(tl)+'"><b>'+esc(mainV)+'</b>'+(subV?'<small>'+esc(subV)+'</small>':'')+'</button>'
+        :'<span class="wt f" aria-hidden="true"></span>';
+    }
     for(var i=0;i<off;i++)cells+='<span class="c o" aria-hidden="true"></span>';
-    S.days.forEach(function(d){
-      var fut=d.iso>S.today, t=mx?d.a/mx:0, inP=S.isos.indexOf(d.iso)>-1&&S.mode!=="ay";
-      var sty=(!fut&&d.a)?' style="background:rgba(244,242,238,'+(0.14+t*0.6).toFixed(2)+');color:'+(t>.55?'#1d1c1a':'#efece6')+'"':'';
-      cells+='<button type="button" class="c'+(fut?' f':(!d.a?' e':''))+(d.iso===S.sel&&S.mode==="gun"?' s':'')+(inP&&S.mode==="hafta"?' w':'')+(d.iso===S.today?' td':'')+'" data-yday="'+d.iso+'"'+sty+' aria-label="'+esc(dayLbl(d.iso)+": "+nf(d.a)+" adet")+'"'+(fut?' tabindex="-1"':'')+'>'+(+d.iso.slice(8))+'</button>';
+    S.days.forEach(function(d,ix){
+      var fut=d.iso>S.today, v=km==="c"?d.c:d.a, t=mx?v/mx:0, inP=S.isos.indexOf(d.iso)>-1&&S.mode!=="ay", has=!fut&&(d.a||d.c);
+      var sty=(has&&v)?' style="background:rgba(244,242,238,'+(0.12+t*0.62).toFixed(2)+');color:'+(t>.5?'#1d1c1a':'#efece6')+'"':'';
+      var lbl=dayLbl(d.iso)+": "+nf(d.a)+" adet, "+money(d.c)+" ₺";
+      var val=has?(km==="c"?(d.c?kisa(d.c):"–"):nf(d.a)):"";
+      cells+='<button type="button" class="c'+(fut?' f':(!has?' e':''))+(d.iso===S.sel&&S.mode==="gun"?' s':'')+(inP&&S.mode==="hafta"?' w':'')+(d.iso===S.today?' td':'')+'" data-yday="'+d.iso+'"'+sty+' title="'+esc(lbl)+'" aria-label="'+esc(lbl)+'"'+(fut?' tabindex="-1"':'')+'><span class="dn">'+(+d.iso.slice(8))+'</span>'+(val?'<span class="cv">'+esc(val)+'</span>':'')+'</button>';
+      var w=wdOf(d.iso);
+      if(w===6||ix===S.days.length-1){for(var j=w+1;j<7;j++)cells+='<span class="c o" aria-hidden="true"></span>'; wkCell()}
     });
-    h+='<hr class="calh"><div class="lb calh">'+esc(M)+', günlük adet</div>'+
-      '<div class="cal">'+GK.map(function(x){return '<span class="h">'+x+'</span>'}).join("")+cells+'</div>'+
-      '<div class="legend"><span>Boş gün soluk</span><span>Koyu = çok üretim</span></div>'+
-      '<hr class="wkblock"><div class="wkblock">'+
-        (S.wsA?'<div class="wk"><span>Bu hafta</span><span><b>'+esc(S.wsA)+'</b> adet, <b>'+esc(S.wsR)+'</b> ₺</span></div>':'')+
-        '<div class="wk"><span>'+esc(M)+'</span><span><b>'+nf(S.grand.a)+'</b> adet, <b>'+esc(S.grand.c.replace(/\s*₺\s*$/,"")||"0")+'</b> ₺</span></div></div>';
+    var gc=num(S.grand.c), wd=S.days.filter(function(d){return d.iso<=S.today&&(d.a||d.c)}).length;
+    h+='<hr class="calh"><div class="calw'+(st.calOpen?' open':'')+'">'+
+      '<div class="calt"><button type="button" class="ctg" data-ycalo="1" aria-expanded="'+(!!st.calOpen)+'"><span class="lb">'+esc(M)+' takvimi</span><span class="ch" aria-hidden="true">'+(st.calOpen?'Gizle':'Göster')+'</span></button>'+
+        '<div class="ksg" role="group" aria-label="Takvimde ne gösterilsin"><button type="button" data-ycalk="c" aria-pressed="'+(km==="c")+'">Ciro</button><button type="button" data-ycalk="a" aria-pressed="'+(km==="a")+'">Adet</button></div></div>'+
+      '<div class="cal">'+GK.map(function(x){return '<span class="h">'+x+'</span>'}).join("")+'<span class="h hw">Hafta</span>'+cells+'</div>'+
+      '<div class="legend"><span>'+(km==="c"?'Ciro ₺, B = bin, M = milyon':'Günlük adet')+'</span><span>'+(km==="c"?'Hafta altı: adet':'Hafta altı: ciro')+'</span></div>'+
+      '<div class="mtot"><div class="r1"><span>'+esc(M)+' toplamı</span><b title="'+esc(money(gc)+" ₺")+'">'+esc(money(gc))+'<small>₺</small></b></div>'+
+        '<div class="r2"><span><b>'+nf(S.grand.a)+'</b> adet</span>'+(wd?'<span>'+wd+' gün üretim</span><span>ort. <b>'+esc(kisa(gc/wd))+'</b> ₺/gün</span>':'')+'</div></div>'+
+    '</div>';
     return h;
   }
 
@@ -464,6 +483,8 @@
     if(d.ynav){nav(+d.ynav); return}
     if(d.ytoday){clk("#gotoday"); return}
     if(d.ycls){st.classic=d.ycls==="1"; try{localStorage.setItem(LSK,st.classic?"1":"0")}catch(x){} if(st.panel)closePanel(true); render(); window.scrollTo(0,0); return}
+    if(d.ycalk){st.calK=d.ycalk==="a"?"a":"c"; try{localStorage.setItem("ud_yu_calk",st.calK)}catch(x){} render(); return}
+    if(d.ycalo){st.calOpen=!st.calOpen; render(); return}
     if(d.yday){if(d.yday>U().today)return; clickRow(d.yday); return}
     if(d.ywk){clk('#rows tr.week[data-wk="'+d.ywk+'"]'); return}
     if(d.yo){try{U().act.openOrder(d.yo)}catch(x){} return}
@@ -565,7 +586,7 @@
   /* ızgara */
   P+' .yu-grid{display:grid;grid-template-columns:330px minmax(0,1fr);gap:22px;align-items:start}',
   /* sol özet */
-  P+' .yu-sum{background:var(--y-ink);color:#f4f2ee;border-radius:24px;padding:22px;position:sticky;top:84px}',
+  P+' .yu-sum{background:var(--y-ink);color:#f4f2ee;border-radius:24px;padding:22px;position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto;scrollbar-width:thin;scrollbar-color:#4b4843 transparent}',
   P+' .yu-sum .lb{color:#a9a49b;font-size:13px}',
   P+' .yu-sum .two{display:grid;grid-template-columns:auto 1fr;margin:8px 0 6px}',
   P+' .yu-sum .two > div{min-width:0}'+P+' .yu-sum .two > div + div{padding-left:18px;margin-left:18px;border-left:1px solid #3a3733}',
@@ -586,19 +607,36 @@
   P+' .yu-sum .pl .r1{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;color:#e9e6e0}',
   P+' .yu-sum .pl small{color:#8d887f;font-size:12px}',
   P+' .yu-sum .pl .nt{display:block;color:#a9a49b;font-size:12px}',
-  P+' .yu-sum .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}',
-  P+' .yu-sum .cal .h{font-size:11px;color:#8d887f;text-align:center;padding-bottom:2px}',
-  P+' .yu-sum .cal .c{aspect-ratio:1;border-radius:9px;display:grid;place-items:center;font-size:12px;color:#cfcac2;background:#2a2825;min-height:0;padding:0}',
+  P+' .yu-sum .calt{display:flex;align-items:center;justify-content:space-between;gap:10px}',
+  P+' .yu-sum .ctg{display:flex;align-items:center;gap:8px;cursor:default;min-height:32px}'+P+' .yu-sum .ctg .ch{display:none}',
+  P+' .yu-sum .ksg{display:inline-flex;background:#2a2825;border-radius:10px;padding:3px;gap:2px}',
+  P+' .yu-sum .ksg button{padding:0 10px;min-height:28px;border-radius:8px;font-size:12.5px;color:#a9a49b}',
+  P+' .yu-sum .ksg button[aria-pressed="true"]{background:#f4f2ee;color:#1d1c1a}',
+  P+' .yu-sum .ksg button:focus-visible,'+P+' .yu-sum .cal button:focus-visible,'+P+' .yu-sum .ctg:focus-visible{outline:2px solid #f4f2ee;outline-offset:2px}',
+  P+' .yu-sum .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) minmax(54px,1.75fr);gap:3px;margin-top:10px}',
+  P+' .yu-sum .cal .h{font-size:11px;color:#8d887f;text-align:center;padding-bottom:2px}'+P+' .yu-sum .cal .h.hw{text-align:right;padding-right:4px;color:#a9a49b}',
+  P+' .yu-sum .cal .c{height:40px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11px;color:#cfcac2;background:#2a2825;min-height:0;padding:0 1px;overflow:hidden;font-variant-numeric:tabular-nums}',
+  P+' .yu-sum .cal .c .dn{line-height:1;font-size:11px;opacity:.85}',
+  P+' .yu-sum .cal .c .cv{line-height:1.1;font-size:10.5px;font-weight:600;white-space:nowrap;letter-spacing:-.02em}',
   P+' .yu-sum .cal .c.o{background:none}',
   P+' .yu-sum .cal .c.e{background:transparent;color:#6b665f}',
   P+' .yu-sum .cal .c.f{color:#4b4843;background:transparent;border:1px dashed #3a3733;cursor:default}',
   P+' .yu-sum .cal .c.s{outline:2px solid #f4f2ee;outline-offset:1px}',
   P+' .yu-sum .cal .c.w{box-shadow:inset 0 0 0 2px rgba(244,242,238,.75)}',
-  P+' .yu-sum .cal .c.td:not(.s){text-decoration:underline;text-underline-offset:3px}',
+  P+' .yu-sum .cal .c.td:not(.s) .dn{text-decoration:underline;text-underline-offset:2px}',
   P+' .yu-sum .cal button.c:not(.f):hover{outline:1px solid #8d887f;outline-offset:1px}',
-  P+' .yu-sum .legend{display:flex;justify-content:space-between;color:#8d887f;font-size:12px;margin-top:8px}',
-  P+' .yu-sum .wk{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13.5px;color:#cfcac2;padding:3px 0}',
-  P+' .yu-sum .wk b{color:#f4f2ee}',
+  P+' .yu-sum .cal .wt{height:40px;border-radius:8px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;padding:0 6px 0 4px;margin-left:3px;background:#24221f;border-left:2px solid #4b4843;font-variant-numeric:tabular-nums;min-width:0;overflow:hidden}',
+  P+' .yu-sum .cal .wt b{font-size:12.5px;font-weight:600;color:#f4f2ee;line-height:1.1;white-space:nowrap}',
+  P+' .yu-sum .cal .wt small{font-size:10px;color:#a9a49b;line-height:1.2;white-space:nowrap}',
+  P+' .yu-sum .cal .wt.z b{color:#6b665f}',
+  P+' .yu-sum .cal .wt.f{background:none;border-left:2px dashed #3a3733}',
+  P+' .yu-sum .cal .wt.on{border-left-color:#f4f2ee;background:#302d29}',
+  P+' .yu-sum .cal button.wt:hover{background:#34312d}',
+  P+' .yu-sum .legend{display:flex;justify-content:space-between;gap:8px;color:#8d887f;font-size:11.5px;margin-top:8px}',
+  P+' .yu-sum .mtot{margin-top:14px;padding:12px 14px;border-radius:14px;background:#2a2825}',
+  P+' .yu-sum .mtot .r1{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13.5px;color:#cfcac2}',
+  P+' .yu-sum .mtot .r1 b{font-size:22px;font-weight:500;color:#f4f2ee;white-space:nowrap;font-variant-numeric:tabular-nums}'+P+' .yu-sum .mtot .r1 b small{font-size:14px;color:#a9a49b;margin-left:3px}',
+  P+' .yu-sum .mtot .r2{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:4px;font-size:12.5px;color:#a9a49b}'+P+' .yu-sum .mtot .r2 b{color:#f4f2ee;font-weight:600}',
   /* giriş çubuğu */
   P+' .yu-entry{position:relative;background:var(--y-card);border:1px solid var(--y-line);border-radius:20px;padding:8px;display:flex;gap:8px;align-items:center;margin-bottom:18px;box-shadow:'+SH+'}',
   P+' .yu-entry .q{flex:1;display:flex;align-items:center;gap:10px;padding:0 4px 0 12px;color:var(--y-mut);min-width:0}',
@@ -726,7 +764,7 @@
     P+' .yu-tools{flex-wrap:nowrap;overflow-x:auto;margin:0 0 10px -6px;scrollbar-width:none}'+P+' .yu-tools::-webkit-scrollbar{display:none}'+P+' .yu-tools .tl{white-space:nowrap;padding:0 8px}'+
     P+' .yu-grid{grid-template-columns:minmax(0,1fr);gap:14px}'+
     P+' .yu-sum{position:static;padding:16px 18px;border-radius:20px}'+P+' .yu-sum .v{font-size:27px}'+
-    P+' .yu-sum .cal,'+P+' .yu-sum .legend,'+P+' .yu-sum .calh,'+P+' .yu-sum .wkblock{display:none}'+P+' .yu-sum hr{margin:12px 0}'+
+    P+' .yu-sum .ctg{cursor:pointer;min-height:44px;flex:1}'+P+' .yu-sum .ctg .ch{display:inline;font-size:12.5px;color:#a9a49b;text-decoration:underline;text-underline-offset:3px}'+P+' .yu-sum .calw:not(.open) .ksg,'+P+' .yu-sum .calw:not(.open) .cal,'+P+' .yu-sum .calw:not(.open) .legend{display:none}'+P+' .yu-sum .calw:not(.open) .mtot{margin-top:6px}'+P+' .yu-sum .cal .c{height:42px}'+P+' .yu-sum .cal .wt{height:42px;padding:0 6px}'+P+' .yu-sum hr{margin:12px 0}'+
     P+' .yu-entry{display:none}'+
     P+' .yu-lh{margin:4px 2px 10px}'+P+' .yu-lh .r{display:none}'+
     P+' .yu-card{padding:14px;border-radius:20px}'+
