@@ -30,6 +30,25 @@
   function partUnit(p){var u=pnum(p.p); if(!u&&p.m&&p.k!=="made"){var m=mat(p.m); u=m?(+m.p||0):0} return u}
   function partCost(p){var q=pnum(p.q)||1; return p.k==="made"?pBrut(p)/1000*partUnit(p)*q:p.k==="coat"?pnum(p.wt)*partUnit(p)*q:partUnit(p)*q}
   function prodCost(parts){return (parts||[]).reduce(function(a,p){return a+(p?partCost(p):0)},0)}
+  /* uygulamadaki prBreak ile aynı ayrım: malzeme (çelik + satın alınan + kaplama + dövme) · işçilik · masraf */
+  function labGroup(p){if(p.lg)return p.lg; var n=fold(p.n||""); if(/iscilik|dis acma/.test(n))return "isc"; if(/dovme/.test(n))return "bil"; return "mas"}
+  function isDovAny(p){if(p.k==="buy"&&p.m){var m=mat(p.m); if(m&&m.cat==="Dövme")return true} return (p.k==="lab"&&labGroup(p)==="bil")||(p.k==="buy"&&!p.m&&/dovme/.test(fold(p.n||"")))}
+  function brk(parts){
+    var r={mat:0,isc:0,mas:0,miss:0,nb:0,lk:0};
+    (parts||[]).forEach(function(p){if(!p)return; var c=partCost(p); if(!(c>0))r.miss++;
+      if(p.k==="lab"){var g=labGroup(p); if(g==="isc")r.isc+=c; else if(g==="mas")r.mas+=c; else r.mat+=c}
+      else{r.mat+=c; if(p.k==="buy"&&!isDovAny(p)){r.nb++; if(p.m)r.lk++}}});
+    r.tot=r.mat+r.isc+r.mas; return r;
+  }
+  function n2(n){return (+n||0).toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2})}
+  /* malzeme / işçilik / masraf çubuğu + değerler */
+  function split(b,cls){
+    var T=b.tot>0?b.tot:1, w=function(v){return (v/T*100).toFixed(2)+"%"};
+    return '<div class="ynu-split '+(cls||"")+'" role="img" aria-label="Malzeme '+n2(b.mat)+' ₺, işçilik '+n2(b.isc)+' ₺'+(b.mas>0?', masraf '+n2(b.mas)+' ₺':'')+'"><i class="s-m" style="width:'+w(b.mat)+'"></i><i class="s-i" style="width:'+w(b.isc)+'"></i>'+(b.mas>0?'<i class="s-x" style="width:'+w(b.mas)+'"></i>':'')+'</div>';
+  }
+  function splitLg(b){
+    return '<div class="ynu-splg"><span><i class="s-m"></i>Malzeme <b>'+n2(b.mat)+'</b></span><span><i class="s-i"></i>İşçilik <b>'+n2(b.isc)+'</b></span>'+(b.mas>0?'<span><i class="s-x"></i>Masraf <b>'+n2(b.mas)+'</b></span>':'')+'</div>';
+  }
 
   /* ---- Satış fiyatı: açık bölüm kataloğundaki birim fiyat, yoksa son siparişin birim fiyatı ---- */
   var prSrc=null, prOrd=null, prMap={};
@@ -63,8 +82,9 @@
     if(/civata|cvt/.test(f))return "cv"; if(/somun/.test(f))return "sm"; if(/\bpul/.test(f))return "pl"; if(/kopilya/.test(f))return "kp"; if(/segman/.test(f))return "sg";
     if(/lastik|toz/.test(f))return "tz"; if(/yuva/.test(f))return "yv"; if(/burc/.test(f))return "by"; if(/ambalaj|kutu|poset|koli/.test(f))return "am"; return "";
   }
-  function tile(img,keyTxt,ini){
+  function tile(img,keyTxt,ini,nch){
     if(img)return '<span class="ynu-ph ynu-im"><img alt="" loading="lazy" src="'+esc(img)+'"></span>';
+    if(nch)return '<span class="ynu-ph ynu-tx ynu-tc" aria-hidden="true">'+esc(String(ini||"?").replace(/[^0-9A-Za-zÇĞİÖŞÜçğıöşü.]/g,"").slice(0,nch).toUpperCase()||"?")+'</span>';
     var k=icKey(keyTxt);
     if(k)return '<span class="ynu-ph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'+IC[k]+'</svg></span>';
     return '<span class="ynu-ph ynu-tx" aria-hidden="true">'+esc(String(ini||"?").replace(/[^0-9A-Za-zÇĞİÖŞÜçğıöşü]/g,"").slice(0,2).toUpperCase()||"?")+'</span>';
@@ -153,7 +173,7 @@
   /* liste */
   P+' .ynu-lst{padding:0;overflow:hidden}',
   P+' .ynu-hdr,'+P+' .ynu-it{display:grid;gap:14px;align-items:center;padding:10px 20px}',
-  P+' .ynu-lst.ynu-lpr .ynu-hdr,'+P+' .ynu-lst.ynu-lpr .ynu-it{grid-template-columns:52px minmax(0,1.6fr) 120px minmax(150px,210px) 110px 64px 44px}',
+  P+' .ynu-lst.ynu-lpr .ynu-hdr,'+P+' .ynu-lst.ynu-lpr .ynu-it{grid-template-columns:52px minmax(0,1.6fr) 190px minmax(140px,200px) 110px 64px 44px}',
   P+' .ynu-lst.ynu-lcp .ynu-hdr,'+P+' .ynu-lst.ynu-lcp .ynu-it{grid-template-columns:52px minmax(0,1.6fr) 140px minmax(150px,210px) 90px 82px}',
   P+' .ynu-hdr{color:var(--y-mut);font-size:12.5px;padding:14px 20px 8px}',
   P+' .ynu-r{text-align:right}',
@@ -188,18 +208,59 @@
   P+' .ynu-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 20px;border-top:1px solid var(--y-line);color:var(--y-mut);font-size:13.5px}',
   P+' .ynu-foot button{color:var(--y-blue);min-height:44px;white-space:nowrap}'+P+' .ynu-foot button:hover{text-decoration:underline}'+P+' .ynu-klf{display:none}',
   P+' .ynu-empty{padding:44px 20px;text-align:center;color:var(--y-mut)}',
-  /* kart görünümü */
-  P+' .ynu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;padding:14px}',
-  P+' .ynu-kc{display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid var(--y-line);border-radius:18px;background:#fff;cursor:pointer;position:relative;min-width:0}',
-  P+' .ynu-kc:hover{border-color:#cfc9bf}',
-  P+' .ynu-kc .ynu-ph{width:100%;height:104px;border-radius:12px;margin-bottom:4px}',
-  P+' .ynu-kc .ynu-ph svg{width:52px;height:52px}',
+  /* kart görünümü (fotoğraf tam sığar, maliyet dağılımı) */
+  P+' .ynu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;padding:16px}',
+  P+' .ynu-kc{display:flex;flex-direction:column;padding:0 0 14px;border:1px solid var(--y-line);border-radius:18px;background:#fff;cursor:pointer;position:relative;min-width:0;overflow:hidden}',
+  P+' .ynu-kc:hover{border-color:#cfc9bf;box-shadow:0 10px 24px -18px rgba(29,28,26,.35)}',
+  P+' .ynu-kimg{aspect-ratio:2/1;background:#fff;border-bottom:1px solid var(--y-line);padding:12px 14px;position:relative;overflow:hidden}',
+  P+' .ynu-kimg .ynu-ph{position:absolute;inset:12px 14px;width:auto;height:auto;border:0;border-radius:12px;margin:0}',
+  P+' .ynu-kimg .ynu-ph img{position:absolute;inset:0;width:100%;height:100%}',
+  P+' .ynu-kimg .ynu-ph.ynu-im{background:#fff;border:0}'+P+' .ynu-kimg .ynu-ph img{object-fit:contain;padding:0!important;border:0!important;background:#fff!important}',
+  P+' .ynu-kimg .ynu-ph svg{width:56px;height:56px}',
+  P+' .ynu-khd{display:flex;align-items:flex-start;gap:8px;padding:12px 14px 0}'+P+' .ynu-khd>div{flex:1}',
+  P+' .ynu-kc .ynu-ed{width:36px;height:36px;border-radius:10px;flex:none;margin:-4px -6px 0 0}',
   P+' .ynu-kc .ynu-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}',
-  P+' .ynu-kc .ynu-ed{position:absolute;top:16px;right:16px;background:rgba(251,250,248,.92)}',
+  P+' .ynu-kcost{margin:12px 14px 0;padding:11px 12px 10px;background:var(--y-soft);border-radius:14px}',
+  P+' .ynu-kl2{color:var(--y-mut);font-size:12.5px}',
+  P+' .ynu-kv{font-size:18px;white-space:nowrap}',
+  P+' .ynu-kempty{color:var(--y-mut);font-size:13px;background:repeating-linear-gradient(-45deg,#efece7 0 4px,#f6f4f0 4px 9px)}',
+  P+' .ynu-split{display:flex;gap:2px;height:8px;border-radius:5px;overflow:hidden;background:#e6e2dc;margin:8px 0 7px}',
+  P+' .ynu-split i{display:block;height:100%;min-width:0}',
+  P+' .s-m{background:var(--y-blue)}'+P+' .s-i{background:var(--y-org)}'+P+' .s-x{background:#b5aea3}',
+  P+' .ynu-split.ynu-sm{height:5px;margin:5px 0 3px 0;gap:1px;min-width:90px;margin-left:auto}',
+  P+' .ynu-splg{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:12.5px;color:var(--y-mut)}',
+  P+' .ynu-splg span{white-space:nowrap}'+P+' .ynu-splg b{color:var(--y-ink2)}',
+  P+' .ynu-splg i,'+P+' .ynu-lgd{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:0}',
+  P+' .ynu-lgd{margin-left:2px}',
+  P+' .ynu-hs{display:block;font-size:11.5px;color:var(--y-mut)}',
+  P+' .ynu-grp{display:flex;align-items:baseline;gap:10px;padding:16px 20px 6px;border-top:1px solid var(--y-line);background:var(--y-soft)}'+P+' .ynu-grp span{color:var(--y-mut);font-size:13px}',
+  P+' .ynu-grid .ynu-grp{grid-column:1/-1;background:none;border:0;padding:6px 2px 0;border-bottom:1px solid var(--y-line);padding-bottom:6px}'+P+' .ynu-grid .ynu-grp:not(:first-child){margin-top:8px}',
+  P+' .ynu-pr small.ynu-mi{white-space:nowrap;font-size:12px}'+P+' .ynu-mi .ynu-lgd{width:7px;height:7px;margin:0 4px 0 6px}'+P+' .ynu-mi .ynu-lgd:first-child{margin-left:0}',
+  P+' .ynu-kft{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;padding:12px 14px 0}',
+  P+' .ynu-kpr{display:flex;flex-direction:column;gap:1px;min-width:0}'+P+' .ynu-kpr b{white-space:nowrap}',
+  P+' .ynu-nop{display:inline-block;margin-top:2px;padding:1px 9px;border:1px dashed #cbc4b9;border-radius:8px;color:var(--y-mut);font-size:13px;width:max-content}',
+  P+' .ynu-mgc{flex:none;padding:3px 10px;border-radius:9px;background:#e4efe7;color:var(--y-green);font-size:13px;white-space:nowrap;cursor:help}',
+  P+' .ynu-mgc.lo{background:#fcecd9;color:#b8661a}'+P+' .ynu-mgc.neg{background:#f8e1dc;color:var(--y-red)}',
+  P+' .ynu-kav{padding:9px 14px 0}',
+  P+' .ynu-avc{font-size:12.5px;color:var(--y-mut);cursor:help}'+P+' .ynu-avc::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#cfc9bf;margin-right:6px;vertical-align:1px}',
+  P+' .ynu-avc.hi{color:var(--y-red)}'+P+' .ynu-avc.hi::before{background:var(--y-red)}'+P+' .ynu-avc.dn{color:var(--y-green)}'+P+' .ynu-avc.dn::before{background:var(--y-green)}',
+  /* reçeteli ürünler */
+  P+' .ynu-lst.ynu-lrc .ynu-hdr,'+P+' .ynu-lst.ynu-lrc .ynu-it{grid-template-columns:72px minmax(0,1.25fr) 150px 140px minmax(200px,1.3fr) 130px;gap:16px}',
+  P+' .ynu-lrc .ynu-ph{width:72px;height:50px}'+P+' .ynu-ph.ynu-tc{font-size:11.5px;letter-spacing:.02em;color:#8b867e;background:repeating-linear-gradient(-45deg,#f3f1ed 0 5px,#efece7 5px 10px)}',
+  P+' .ynu-lrc .ynu-ph.ynu-im img{padding:4px}',
+  P+' .c-cmp{font-size:14px;color:var(--y-ink2);white-space:nowrap}',
+  P+' .ynu-lk{font-size:12.5px;color:var(--y-mut);margin-top:2px}'+P+' .ynu-lk i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--y-green);margin-right:6px;vertical-align:1px}',
+  P+' .ynu-lk.no{color:var(--y-red)}'+P+' .ynu-lk.no i{background:var(--y-red)}'+P+' .ynu-lk.na i{display:none}',
+  P+' .ynu-stc{display:inline-block;padding:3px 10px;border-radius:9px;font-size:13px;white-space:nowrap}',
+  P+' .ynu-stc.ok{background:#e4efe7;color:var(--y-green)}'+P+' .ynu-stc.wn{background:#fcecd9;color:#b8661a}',
+  P+' .c-dist{min-width:0}'+P+' .c-dist .ynu-split{margin-top:0}',
+  P+' .c-tot{white-space:nowrap}'+P+' .c-tot b{font-size:16px;display:block}'+P+' .c-tot small{display:block;color:var(--y-mut);font-size:12px}',
+  P+' .ynu-n.ynu-wn{color:#b8661a}',
+  P+' .ynu-foot span .ynu-lgd{margin-left:6px}',
   P+' .ynu-note{margin:4px 2px 0;color:var(--y-mut);font-size:13px}',
   '@media (prefers-reduced-motion:no-preference){'+P+' :is(.ynu-it,.ynu-kc,.ynu-b2,.ynu-cta,.ynu-cats button,.ynu-mk button,.ynu-seg button,.ynu-tabs button){transition:background-color .18s,border-color .18s,color .18s}'+P+' .ynu-bar i{transition:width .35s ease}}',
   /* dar ekran (telefon) */
-  '@container ynu (max-width:900px){'+P+' .ynu-lst.ynu-lpr .ynu-hdr,'+P+' .ynu-lst.ynu-lpr .ynu-it{grid-template-columns:52px minmax(0,1.6fr) 110px minmax(120px,190px) 96px 44px}'+P+' .ynu-lst.ynu-lpr .c-mg{display:none}'+P+' .ynu-lst.ynu-lcp .ynu-hdr,'+P+' .ynu-lst.ynu-lcp .ynu-it{grid-template-columns:52px minmax(0,1.6fr) 130px minmax(120px,190px) 84px}'+P+' .ynu-lst.ynu-lcp .c-kul{display:none}'+P+' .ynu-lay{grid-template-columns:190px minmax(0,1fr)}'+P+' .ynu-sum{grid-template-columns:1.8fr 1fr 1fr}'+P+' .ynu-sum>div:nth-child(4){display:none}}',
+  '@container ynu (max-width:900px){'+P+' .ynu-lst.ynu-lpr .ynu-hdr,'+P+' .ynu-lst.ynu-lpr .ynu-it{grid-template-columns:52px minmax(0,1.6fr) 170px minmax(110px,170px) 96px 44px}'+P+' .ynu-lst.ynu-lpr .c-mg{display:none}'+P+' .ynu-lst.ynu-lcp .ynu-hdr,'+P+' .ynu-lst.ynu-lcp .ynu-it{grid-template-columns:52px minmax(0,1.6fr) 130px minmax(120px,190px) 84px}'+P+' .ynu-lst.ynu-lcp .c-kul{display:none}'+P+' .ynu-lay{grid-template-columns:190px minmax(0,1fr)}'+P+' .ynu-sum{grid-template-columns:1.8fr 1fr 1fr}'+P+' .ynu-sum>div:nth-child(4){display:none}'+P+' .ynu-lst.ynu-lrc .ynu-hdr,'+P+' .ynu-lst.ynu-lrc .ynu-it{grid-template-columns:64px minmax(0,1.2fr) 120px 120px minmax(150px,1fr) 112px;gap:12px}'+P+' .ynu-lrc .ynu-ph{width:64px}}',
   '@container ynu (max-width:700px){',
   P+' .ynu-head{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;align-items:stretch}',
   P+' .ynu-hx{grid-column:1/-1;margin:0}',
@@ -232,7 +293,11 @@
   P+' .ynu-it .ynu-mob{display:block}',
   P+' .ynu-foot{flex-direction:column;align-items:flex-start;gap:2px;padding:12px 16px}'+P+' .ynu-klf{display:inline-flex}',
   P+' .ynu-grid{grid-template-columns:1fr 1fr;gap:10px;padding:10px}',
-  P+' .ynu-kc .ynu-ph{height:88px}',
+  P+' .ynu-kimg{padding:8px}'+P+' .ynu-khd{padding:10px 10px 0}'+P+' .ynu-kcost{margin:10px 8px 0;padding:9px 9px 8px}'+P+' .ynu-kft{padding:10px 10px 0;flex-direction:column;align-items:flex-start}'+P+' .ynu-kav{padding:8px 10px 0}'+P+' .ynu-kc{padding-bottom:12px}',
+  P+' .ynu-kv{font-size:16px}'+P+' .ynu-splg{font-size:11.5px;gap:2px 8px}'+P+' .ynu-kc .ynu-ed{display:none}',
+  P+' .ynu-lst.ynu-lrc .ynu-it{grid-template-columns:64px minmax(0,1fr) auto;grid-template-areas:"ph nm tot" "ph cmp st" "dist dist dist";gap:6px 12px;padding:14px 16px;align-items:start}',
+  P+' .ynu-lrc .ynu-it .ynu-ph{grid-area:ph;width:64px;height:52px}'+P+' .ynu-lrc .c-nm{grid-area:nm}'+P+' .ynu-lrc .c-tot{grid-area:tot}'+P+' .ynu-lrc .c-cmp{grid-area:cmp;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:13px}'+P+' .ynu-lrc .c-cmp .ynu-lk{margin:0}'+P+' .ynu-lrc .c-st{grid-area:st;justify-self:end}'+P+' .ynu-lrc .c-dist{grid-area:dist;margin-top:4px;padding-top:9px;border-top:1px dashed var(--y-line)}',
+  P+' .ynu-lrc .ynu-stc{font-size:12px;padding:2px 8px}'+P+' .c-tot b{font-size:15px}',
   '}',
   P+' .smx{display:none}',
   '@container ynu (max-width:700px){'+P+' .lgx{display:none}'+P+' .smx{display:inline}}',
@@ -243,17 +308,18 @@
   ].join("\n");
 
   /* ---- durum ---- */
-  var shown=60, lastKey="", view=ls(KEY_VW)||"liste", sorts={pr:"kod",cp:"ad"}, menuOpen=false, busy=false, pend=0;
-  try{var so=JSON.parse(ls(KEY_SR)||"{}"); if(so.pr)sorts.pr=so.pr; if(so.cp)sorts.cp=so.cp}catch(e){}
-  var SORTS={pr:[["kod","Kod"],["maliyet","Maliyet"],["marj","Kâr marjı"],["fark","Ortalamadan sapma"]],cp:[["ad","Ad"],["artis","Artış oranı"],["fiyat","Fiyat"]]};
+  var shown=60, lastKey="", view=ls(KEY_VW)||"liste", sorts={pr:"kod",cp:"ad",rz:"model"}, menuOpen=false, busy=false, pend=0;
+  try{var so=JSON.parse(ls(KEY_SR)||"{}"); if(so.pr)sorts.pr=so.pr; if(so.cp)sorts.cp=so.cp; if(so.rz)sorts.rz=so.rz}catch(e){}
+  var SORTS={rz:[["model","Model"],["kod","Kod"],["maliyet","Maliyet"],["marj","Kâr marjı"],["fark","Ortalamadan sapma"]],pr:[["kod","Kod"],["maliyet","Maliyet"],["marj","Kâr marjı"],["fark","Ortalamadan sapma"]],cp:[["ad","Ad"],["artis","Artış oranı"],["fiyat","Fiyat"]]};
   var TABS=[["prTabP","prod"],["prTabR","rec"],["prTabC","comp"],["prTabH","raw"],["prTabF","pl"]];
 
   function curTab(){var t="prod"; TABS.forEach(function(x){var b=$(x[0]); if(b&&b.getAttribute("aria-pressed")==="true")t=x[1]}); return t}
   function chips(){
     var f=$("prfilt"); if(!f)return [];
-    return [].slice.call(f.querySelectorAll("button[data-prcat],button[data-prccat]")).map(function(b){
-      var at=b.hasAttribute("data-prcat")?"data-prcat":"data-prccat", i=b.querySelector("i"), n=i?i.textContent:"";
+    return [].slice.call(f.querySelectorAll("button[data-prcat],button[data-prccat],button[data-prrf]")).map(function(b){
+      var at=b.hasAttribute("data-prcat")?"data-prcat":b.hasAttribute("data-prrf")?"data-prrf":"data-prccat", i=b.querySelector("i"), n=i?i.textContent:"";
       var l=b.textContent; if(n&&l.slice(-n.length)===n)l=l.slice(0,-n.length);
+      if(at==="data-prrf")l=l.replace(/^[^0-9A-Za-zÇĞİÖŞÜçğıöşü]+/,"");
       return {at:at,v:b.getAttribute(at),l:l.trim(),n:n,on:b.getAttribute("aria-pressed")==="true"};
     });
   }
@@ -265,6 +331,7 @@
   function mode(){
     var t=curTab();
     if(t==="comp")return "cp";
+    if(t==="rec")return "rc";
     if(t==="prod"&&window.__DIV!=="civata"){if(view==="vitrin"&&hasVitrin())return "vit"; return "pr"}
     return "pass";
   }
@@ -310,7 +377,7 @@
     if(a==="more"){menuOpen=!menuOpen; paintActs(); if(menuOpen){var f=D.querySelector("#ynu-menu button"); if(f)f.focus()} return}
     if(a==="klasik"){ls(KEY_KL,"1"); schedule(); return}
     if(a==="view"){view=v; ls(KEY_VW,v); if(v==="vitrin"){var rb=D.querySelector('#prfilt [data-rzview="vitrin"]'); if(rb&&rb.getAttribute("aria-pressed")!=="true"){rb.click(); return}} schedule(); return}
-    if(a==="sort"){var m=mode()==="cp"?"cp":"pr", L=SORTS[m], i=0; L.forEach(function(x,j){if(x[0]===sorts[m])i=j}); sorts[m]=L[(i+1)%L.length][0]; ls(KEY_SR,JSON.stringify(sorts)); schedule(); return}
+    if(a==="sort"){var m=sortKey(), L=SORTS[m], i=0; L.forEach(function(x,j){if(x[0]===sorts[m])i=j}); sorts[m]=L[(i+1)%L.length][0]; ls(KEY_SR,JSON.stringify(sorts)); schedule(); return}
     if(a==="more-rows"){shown+=60; schedule(); return}
   }
 
@@ -335,6 +402,39 @@
     A.innerHTML=h; void m;
   }
 
+  /* ---- Rozet: model sırası (tek yardımcı). Klasik, Orkide, Menekşe, Irmak, Açılı Irmak, Kare, sonra diğerleri alfabetik;
+     aynı modelin renkleri art arda: Krom, Sarı, Paslanmaz, sonra diğerleri alfabetik. ---- */
+  var RZ_M=["klasik","orkide","menekse","irmak","acili irmak","kare"], RZ_C=["krom","sari","paslanmaz"];
+  var RZ_CW=["krom","sari","paslanmaz","siyah","saten","beyaz","altin","gumus","bronz","antik","mat","parlak","nikel","kirmizi","mavi","yesil"], RZ_SKIP=["celik","dkp","alm","aluminyum","rozet"];
+  function isRz(){return window.__DIV==="rozet"}
+  function sortKey(){var m=mode(); return m==="cp"?"cp":isRz()?"rz":"pr"}
+  function rzModel(p){
+    var tk=String(p.name||p.code||"").split(/\s+/).filter(Boolean), col=[], mdl=[];
+    tk.forEach(function(t){var f=fold(t); if(RZ_CW.indexOf(f)>-1)col.push(t); else if(RZ_SKIP.indexOf(f)<0)mdl.push(t)});
+    var m=mdl.join(" ")||"Diğer";
+    return {m:m,mf:fold(m),c:col.join(" "),cf:fold(col.join(" "))};
+  }
+  function rzRank(mf){var i=RZ_M.indexOf(mf); return i<0?99:i}
+  function rzCmp(a,b){
+    var x=rzModel(a), y=rzModel(b), ca=(+a.cat||0), cb=(+b.cat||0);
+    if(ca!==cb)return ca-cb;
+    var r=rzRank(x.mf)-rzRank(y.mf); if(r)return r;
+    if(x.mf!==y.mf)return x.m.localeCompare(y.m,"tr");
+    var ia=RZ_C.indexOf(x.cf), ib=RZ_C.indexOf(y.cf); ia=ia<0?9:ia; ib=ib<0?9:ib; if(ia!==ib)return ia-ib;
+    return x.c.localeCompare(y.c,"tr")||String(a.code||"").localeCompare(String(b.code||""),"tr",{numeric:true});
+  }
+  /* Vitrin (uygulamanın rzGroups'u) yalnızca Yeni Sakin'de bu sırayı kullanır */
+  window.__yuRz={on:function(){return isB()&&isRz()},groups:function(ord){
+    ord.forEach(function(g){g.vars.sort(function(a,b){return rzCmp(a.p,b.p)})});
+    ord.sort(function(a,b){return rzCmp(a.vars[0].p,b.vars[0].p)});
+  }};
+  function rzHead(list,i){
+    var m=rzModel(list[i].p), pv=i?rzModel(list[i-1].p):null, cat=+list[i].p.cat||0;
+    if(pv&&pv.mf===m.mf&&(+list[i-1].p.cat||0)===cat)return "";
+    var n=0; for(var j=i;j<list.length&&rzModel(list[j].p).mf===m.mf&&(+list[j].p.cat||0)===cat;j++)n++;
+    return '<div class="ynu-grp"><b>'+esc(m.m)+'</b><span>'+(list[i].cat?esc(list[i].cat)+' · ':'')+int(n)+' ürün</span></div>';
+  }
+
   /* ---- ürün satırları ---- */
   function prodRows(){
     var ch=chips(), on=ch.filter(function(c){return c.on})[0], k=on?+on.v:-1, qq=q(), favs=[];
@@ -343,7 +443,7 @@
     var pm=priceMap();
     var all=(UDY.products||[]).map(function(p){
       var parts=p.parts||[], c=prodCost(parts), pr=pm[fold(p.code||"").trim()]||null;
-      return {p:p,c:c,n:parts.length,pr:pr,mg:(pr&&c>0)?(pr.v-c)/pr.v*100:null,cat:cn[String(p.cat||0)]||""};
+      return {p:p,c:c,b:brk(parts),n:parts.length,pr:pr,mg:(pr&&c>0)?(pr.v-c)/pr.v*100:null,cat:cn[String(p.cat||0)]||""};
     });
     var list=all.filter(function(r){var p=r.p;
       if(k===-2&&r.n)return false; if(k===-3&&favs.indexOf(p.id)<0)return false; if(k>=0&&(p.cat||0)!==k)return false;
@@ -355,8 +455,9 @@
 
   function paintProd(){
     var d=prodRows(), list=d.list, cs=list.filter(function(r){return r.c>0}).map(function(r){return r.c}), av=avg(cs), sc=Math.max(av*2,0.01);
-    var srt=sorts.pr;
-    if(srt==="maliyet")list=list.slice().sort(function(a,b){return b.c-a.c});
+    var srt=sorts[sortKey()], grpOn=srt==="model"&&isRz();
+    if(grpOn)list=list.slice().sort(function(a,b){return rzCmp(a.p,b.p)});
+    else if(srt==="maliyet")list=list.slice().sort(function(a,b){return b.c-a.c});
     else if(srt==="marj")list=list.slice().sort(function(a,b){return (a.mg==null?1e9:a.mg)-(b.mg==null?1e9:b.mg)});
     else if(srt==="fark")list=list.slice().sort(function(a,b){return Math.abs(b.c-av)-Math.abs(a.c-av)});
     $("ynu-cnt").textContent=int(list.length)+" ürün";
@@ -386,19 +487,28 @@
     }
     function sub(r){return [r.cat,r.p.cust].filter(Boolean).join(", ")||(r.n?r.n+" parça":"Bilgi girilmedi")}
     function price(r){return r.pr?'<div class="ynu-pr">'+tl(r.pr.v)+'<small>'+esc(r.pr.s)+'</small></div>':'<div class="ynu-pr ynu-no">fiyat yok</div>'}
-    function cost(r){return r.c>0?'<div class="ynu-pr">'+tl(r.c)+'<small>'+r.n+' parça</small></div>':'<div class="ynu-pr ynu-no">—</div>'}
+    function cost(r){return r.c>0?'<div class="ynu-pr" title="Malzeme '+n2(r.b.mat)+' ₺ · İşçilik '+n2(r.b.isc)+' ₺'+(r.b.mas>0?' · Masraf '+n2(r.b.mas)+' ₺':'')+'">'+tl(r.c)+split(r.b,"ynu-sm")+'<small class="ynu-mi"><i class="ynu-lgd s-m"></i>Malz. '+n2(r.b.mat)+' <i class="ynu-lgd s-i"></i>İşç. '+n2(r.b.isc)+(r.b.mas>0?' <i class="ynu-lgd s-x"></i>Mas. '+n2(r.b.mas):'')+'</small></div>':'<div class="ynu-pr ynu-no">—</div>'}
     var h;
+    function avTag(r){
+      if(!(r.c>0)||!(av>0))return "";
+      var df=(r.c/av-1)*100, cl=df>25?"hi":df<-25?"dn":"eq", tx=Math.abs(df)<1?"Ortalama maliyette":("Ortalamanın "+pct(df)+" "+(df>0?"üstünde":"altında"));
+      return '<span class="ynu-avc '+cl+'" title="Bu listenin ortalama maliyeti '+esc(tl(av))+'. Bu ürün '+esc(tl(r.c))+'.">'+tx+'</span>';
+    }
     if(view==="kart"){
-      h='<div class="ynu-grid">'+rows.map(function(r){var t=prTitle(r.p);
-        return '<div class="ynu-kc" role="button" tabindex="0" data-prview="'+esc(r.p.id)+'" aria-label="'+esc((t.c+" "+t.n).trim())+' aç">'+tile(r.p.th,r.cat+" "+r.p.name,t.c||t.n)+
-          '<button type="button" class="ynu-ed" data-ynu="edit" data-v="'+esc(r.p.id)+'" aria-label="Düzenle">'+SV.edit+'</button>'+
-          '<div class="ynu-nm">'+(t.c?'<span>'+esc(t.c)+'</span>':'')+'<b>'+esc(t.n||"—")+'</b></div><div class="ynu-sb">'+esc(sub(r))+'</div>'+
-          '<div class="ynu-row"><span class="ynu-sb">Maliyet</span><b>'+(r.c>0?tl(r.c):"—")+'</b></div>'+
-          '<div class="ynu-row"><span class="ynu-sb">'+(r.pr?"Fiyat · marj":"Fiyat")+'</span><span>'+(r.pr?tl(r.pr.v)+(r.mg!=null?' · <span class="ynu-mg'+(r.mg<10?' ynu-lo':'')+'">'+(r.mg<0?"−":"")+'%'+Math.abs(Math.round(r.mg))+'</span>':''):'<span class="ynu-mg ynu-no">yok</span>')+'</span></div>'+bar(r)+'</div>'}).join("")+'</div>';
+      h='<div class="ynu-grid">'+rows.map(function(r,ri){var t=prTitle(r.p), b=r.b, gh=grpOn?rzHead(list,ri):"";
+        var cost=r.c>0?'<div class="ynu-kcost"><div class="ynu-row"><span class="ynu-kl2">Maliyet</span><b class="ynu-kv">'+tl(r.c)+'</b></div>'+split(b)+splitLg(b)+'</div>'
+          :'<div class="ynu-kcost ynu-kempty">'+(r.n?"Maliyet hesaplanamadı: parça fiyatları eksik":"Reçete girilmemiş")+'</div>';
+        var price=r.pr?'<div class="ynu-kpr"><span class="ynu-kl2">Satış fiyatı</span><b>'+tl(r.pr.v)+'</b></div>'+(r.mg!=null?'<span class="ynu-mgc'+(r.mg<0?' neg':r.mg<10?' lo':'')+'" title="Kâr marjı = (satış fiyatı − maliyet) ÷ satış fiyatı">Marj '+(r.mg<0?"−":"")+'%'+Math.abs(Math.round(r.mg))+'</span>':'')
+          :'<div class="ynu-kpr"><span class="ynu-kl2">Satış fiyatı</span><span class="ynu-nop">Fiyat yok</span></div>';
+        return gh+'<div class="ynu-kc" role="button" tabindex="0" data-prview="'+esc(r.p.id)+'" aria-label="'+esc((t.c+" "+t.n).trim())+' aç">'+
+          '<div class="ynu-kimg">'+tile(r.p.th,r.cat+" "+r.p.name,t.c||t.n)+'</div>'+
+          '<div class="ynu-khd"><div style="min-width:0"><div class="ynu-nm">'+(t.c?'<span>'+esc(t.c)+'</span>':'')+'<b>'+esc(t.n||"—")+'</b></div><div class="ynu-sb">'+esc(sub(r))+'</div></div>'+
+          '<button type="button" class="ynu-ed" data-ynu="edit" data-v="'+esc(r.p.id)+'" aria-label="'+esc(t.c||t.n)+' düzenle" title="Düzenle">'+SV.edit+'</button></div>'+
+          cost+'<div class="ynu-kft">'+price+'</div>'+(avTag(r)?'<div class="ynu-kav">'+avTag(r)+'</div>':'')+'</div>'}).join("")+'</div>';
     }else{
-      h='<div class="ynu-hdr"><span></span><span>Ürün</span><span class="ynu-r c-cost">Maliyet</span><span>Ortalamaya göre</span><span class="ynu-r c-pr">Satış fiyatı</span><span class="ynu-r c-mg">Marj</span><span></span></div>'+
-        rows.map(function(r){var t=prTitle(r.p);
-          return '<div class="ynu-it" role="button" tabindex="0" data-prview="'+esc(r.p.id)+'" aria-label="'+esc((t.c+" "+t.n).trim())+' aç">'+tile(r.p.th,r.cat+" "+r.p.name,t.c||t.n)+
+      h='<div class="ynu-hdr"><span></span><span>Ürün</span><span class="ynu-r c-cost">Maliyet <small class="ynu-hs">malzeme / işçilik</small></span><span>Ortalamaya göre</span><span class="ynu-r c-pr">Satış fiyatı</span><span class="ynu-r c-mg">Marj</span><span></span></div>'+
+        rows.map(function(r,ri){var t=prTitle(r.p);
+          return (grpOn?rzHead(list,ri):"")+'<div class="ynu-it" role="button" tabindex="0" data-prview="'+esc(r.p.id)+'" aria-label="'+esc((t.c+" "+t.n).trim())+' aç">'+tile(r.p.th,r.cat+" "+r.p.name,t.c||t.n)+
             '<div class="c-nm" style="min-width:0"><div class="ynu-nm">'+(t.c?'<span>'+esc(t.c)+'</span>':'')+'<b>'+esc(t.n||"—")+'</b></div><div class="ynu-sb">'+esc(sub(r))+'</div>'+
             '<div class="ynu-mob">'+(r.pr?"Fiyat "+tl(r.pr.v)+(r.mg!=null?" · marj "+(r.mg<0?"−":"")+"%"+Math.abs(Math.round(r.mg)):""):"Satış fiyatı yok")+'</div></div>'+
             '<div class="ynu-r c-cost">'+cost(r)+'</div>'+bar(r)+
@@ -406,7 +516,7 @@
             '<div class="ynu-r c-mg"><span class="ynu-mg'+(r.mg==null?' ynu-no':r.mg<10?' ynu-lo':'')+'">'+(r.mg==null?"—":(r.mg<0?"−":"")+"%"+Math.abs(Math.round(r.mg)))+'</span></div>'+
             '<button type="button" class="ynu-ed" data-ynu="edit" data-v="'+esc(r.p.id)+'" aria-label="'+esc((t.c||t.n))+' düzenle" title="Düzenle">'+SV.edit+'</button></div>'}).join("");
     }
-    h+='<div class="ynu-foot"><span>Çubuktaki siyah çizgi bu listenin ortalama maliyeti ('+tl(av)+'). Kırmızı: ortalamanın belirgin üstü.</span>'+
+    h+='<div class="ynu-foot"><span>'+(view==="kart"?'Renkli çubuk maliyetin dağılımı: <i class="ynu-lgd s-m"></i>malzeme, <i class="ynu-lgd s-i"></i>işçilik, <i class="ynu-lgd s-x"></i>masraf. Ortalama maliyet '+tl(av)+'.':'Çubuktaki siyah çizgi bu listenin ortalama maliyeti ('+tl(av)+'). Kırmızı: ortalamanın belirgin üstü.')+'</span>'+
       (list.length>rows.length?'<button type="button" data-ynu="more-rows">'+int(rows.length)+' / '+int(list.length)+' gösteriliyor, devamı</button>':'<span>'+int(list.length)+' ürün</span>')+'<button type="button" class="ynu-kl ynu-klf" data-ynu="klasik">Klasik görünüm</button></div>';
     L.innerHTML=h;
     $("ynu-note").textContent="Satış fiyatı: açık bölümün kataloğundaki birim fiyat, yoksa ürünün son siparişindeki birim fiyat.";
@@ -464,6 +574,41 @@
     L.innerHTML=h; $("ynu-note").textContent="";
   }
 
+  /* ---- reçeteli ürünler: sıra/filtre/arama uygulamanın kendi listesinden (#prlist) okunur ---- */
+  function recPaint(){
+    var P0=UDY.products||[], byId={}; P0.forEach(function(p){byId[p.id]=p});
+    var pl=$("prlist"), sb={}, ids=pl?[].slice.call(pl.querySelectorAll("[data-prview]")).map(function(e){var id=e.getAttribute("data-prview"), sm=e.querySelector(".ftx small"); sb[id]=sm?sm.textContent:""; return id}):[];
+    var cut=!!(pl&&pl.querySelector(".note"));
+    var all=P0.filter(function(p){return p.parts&&p.parts.length}).map(function(p){return {p:p,b:brk(p.parts)}});
+    var nMiss=all.filter(function(x){return x.b.miss>0}).length, nFull=all.length-nMiss, nUnl=all.filter(function(x){return x.b.lk<x.b.nb}).length;
+    var T=Math.max(all.length,1), w=function(n){return (n/T*100).toFixed(2)+"%"};
+    var full=all.filter(function(x){return !x.b.miss&&x.b.tot>0}), sM=0,sI=0,sX=0; full.forEach(function(x){sM+=x.b.mat; sI+=x.b.isc; sX+=x.b.mas});
+    var sT=sM+sI+sX, avT=full.length?sT/full.length:0;
+    $("ynu-cnt").textContent=int(ids.length)+(cut?"+":"")+" ürün";
+    $("ynu-sum").innerHTML=
+      '<div><div class="ynu-l">Reçeteli ürün</div><div class="ynu-n">'+int(all.length)+'</div>'+
+      '<div class="ynu-dist" aria-hidden="true"><i style="width:'+w(nFull)+';background:var(--y-green)"></i><i style="width:'+w(nMiss)+';background:var(--y-org)"></i></div>'+
+      '<div class="ynu-lg"><span><i style="background:var(--y-green)"></i>'+int(nFull)+' fiyatı tam</span><span><i style="background:var(--y-org)"></i>'+int(nMiss)+' fiyat eksik</span>'+(nUnl?'<span><i style="background:#d8d3cb"></i>'+int(nUnl)+' bağlantısız bileşenli</span>':'')+'</div></div>'+
+      '<div><div class="ynu-l">Fiyatı tam</div><div class="ynu-n">'+int(nFull)+'</div><div class="ynu-s">%'+Math.round(nFull/T*100)+' hazır</div></div>'+
+      '<div><div class="ynu-l">Fiyat eksik</div><div class="ynu-n'+(nMiss?' ynu-wn':'')+'">'+int(nMiss)+'</div><div class="ynu-s">'+(nMiss?'<button type="button" data-prrf="miss">Eksikleri göster</button>':'Hepsi tamam')+'</div></div>'+
+      '<div><div class="ynu-l">Ortalama maliyet</div><div class="ynu-n">'+(full.length?tl(avT):"—")+'</div><div class="ynu-s">'+(sT>0?'malzeme %'+Math.round(sM/sT*100)+' · işçilik %'+Math.round(sI/sT*100)+(sX>0?' · masraf %'+Math.round(sX/sT*100):''):'fiyatı tam ürün yok')+'</div></div>';
+    var L=$("ynu-lst"); L.className="ynu-card ynu-lst ynu-lrc";
+    if(!ids.length){L.innerHTML='<div class="ynu-empty">'+(all.length?"Bu filtreye uyan ürün yok.":"Henüz reçetesi girilmiş ürün yok. Ürünler sekmesinden bir ürüne parça ekleyebilirsin.")+'</div>'; return}
+    var rows=ids.slice(0,shown).map(function(id){var p=byId[id]; return p?{p:p,b:brk(p.parts)}:null}).filter(Boolean);
+    function grp(p){var t=String(sb[p.id]||"").replace(/^—$/,""); return t||[p.name&&p.name!==p.code?p.name:"",p.cust].filter(Boolean).join(" · ")}
+    var h='<div class="ynu-hdr"><span></span><span>Ürün</span><span>Bileşenler</span><span>Fiyat durumu</span><span>Maliyet dağılımı</span><span class="ynu-r">Toplam maliyet</span></div>'+
+      rows.map(function(x){var p=x.p, b=x.b, ok=!b.miss, t=prTitle(p);
+        var comp='<div class="c-cmp"><b>'+int(p.parts.length)+'</b> kalem'+(b.nb?'<div class="ynu-lk'+(b.lk<b.nb?' no':'')+'"><i></i>'+b.lk+' / '+b.nb+' listeye bağlı</div>':'<div class="ynu-lk na">satın alınan yok</div>')+'</div>';
+        var st='<div class="c-st">'+(ok?'<span class="ynu-stc ok">✓ Fiyatlar tam</span>':'<span class="ynu-stc wn">'+b.miss+' fiyat eksik</span>')+'</div>';
+        var dist='<div class="c-dist">'+(b.tot>0?split(b)+splitLg(b):'<span class="ynu-sb">Hesaplanamadı</span>')+'</div>';
+        return '<div class="ynu-it" role="button" tabindex="0" data-prview="'+esc(p.id)+'" aria-label="'+esc((t.c+" "+t.n).trim())+' aç">'+tile(p.th,"",p.code||p.name,6)+
+          '<div class="c-nm" style="min-width:0"><div class="ynu-nm"><b>'+esc(p.code||p.name||"—")+'</b></div><div class="ynu-sb">'+esc(grp(p)||"—")+'</div></div>'+
+          comp+st+dist+'<div class="ynu-r c-tot"><b>'+tl(b.tot)+'</b>'+(ok?'':'<small>eksik fiyatlar hariç</small>')+'</div></div>'}).join("");
+    h+='<div class="ynu-foot"><span><i class="ynu-lgd s-m"></i>Malzeme: çelik, satın alınan parçalar, kaplama ve dövme · <i class="ynu-lgd s-i"></i>İşçilik · <i class="ynu-lgd s-x"></i>Masraf</span>'+
+      (ids.length>rows.length?'<button type="button" data-ynu="more-rows">'+int(rows.length)+' / '+int(ids.length)+' gösteriliyor, devamı</button>':'<span>'+int(ids.length)+' ürün'+(cut?' (ilk 300; aramayı daralt)':'')+'</span>')+'<button type="button" class="ynu-kl ynu-klf" data-ynu="klasik">Klasik görünüm</button></div>';
+    L.innerHTML=h;
+  }
+
   /* ---- ana çizim ---- */
   function paint(){
     pend=0;
@@ -479,7 +624,7 @@
       /* sekmeler */
       $("ynu-tabs").innerHTML=TABS.map(function(x){var b=$(x[0]); if(!b||b.hidden)return ""; return '<button type="button" data-ynu="tab" data-v="'+x[0]+'" aria-pressed="'+(b.getAttribute("aria-pressed")==="true")+'">'+esc(b.textContent.trim())+'</button>'}).join("");
       var tab=curTab();
-      $("ynu-sub").innerHTML='<span class="ynu-subt">'+(tab==="comp"?"Bileşen ve hammadde kataloğu. Fiyatlar geçen yılın son alışıyla karşılaştırılır.":tab==="prod"?"Ürün kartları, reçeteler ve maliyet. Çubuk, maliyeti listenin ortalamasıyla karşılaştırır.":"Ürün bilgileri ve reçeteler.")+'</span>'+
+      $("ynu-sub").innerHTML='<span class="ynu-subt">'+(tab==="rec"?"Reçetesi girilmiş ürünler: bileşen bağlantısı, eksik fiyatlar ve malzeme / işçilik maliyeti.":tab==="comp"?"Bileşen ve hammadde kataloğu. Fiyatlar geçen yılın son alışıyla karşılaştırılır.":tab==="prod"?"Ürün kartları, reçeteler ve maliyet. Çubuk, maliyeti listenin ortalamasıyla karşılaştırır.":"Ürün bilgileri ve reçeteler.")+'</span>'+
         ' <button type="button" class="ynu-kl" data-ynu="klasik">Klasik görünüm</button>';
       paintActs();
       var lay=$("ynu-lay"), mk=$("ynu-mk");
@@ -496,10 +641,13 @@
       qi.placeholder=tab==="comp"?"Ad, kategori veya tedarikçi ara":"Kod, ad veya müşteri ara";
       if(os&&D.activeElement!==qi&&qi.value!==os.value)qi.value=os.value;
       var vs=[["liste","Liste"],["kart","Kart"]]; if(tab==="prod"&&hasVitrin())vs.push(["vitrin","Vitrin"]);
+      $("ynu-vw").hidden=m==="rc";
       if(!vs.some(function(x){return x[0]===view})&&m!=="vit")view="liste";
       $("ynu-vw").innerHTML=vs.map(function(x){return '<button type="button" data-ynu="view" data-v="'+x[0]+'" aria-pressed="'+(view===x[0])+'">'+x[1]+'</button>'}).join("");
-      var sk=m==="cp"?"cp":"pr", sl=SORTS[sk].filter(function(x){return x[0]===sorts[sk]})[0]||SORTS[sk][0];
-      var sb=$("ynu-sort"); sb.setAttribute("data-ynu","sort"); sb.textContent="Sırala: "+sl[1]; sb.hidden=m==="vit";
+      var sk=sortKey(), sl=SORTS[sk].filter(function(x){return x[0]===sorts[sk]})[0]||SORTS[sk][0];
+      var sb=$("ynu-sort"); sb.hidden=m==="vit";
+      if(m==="rc"){var os2=D.querySelector("#prfilt [data-prrs]"); sb.removeAttribute("data-ynu"); sb.setAttribute("data-prrs","1"); sb.textContent="Sırala: "+(os2&&/maliyet/i.test(os2.textContent)?"Maliyet":"Kod"); sb.hidden=!os2}
+      else{sb.removeAttribute("data-prrs"); sb.setAttribute("data-ynu","sort"); sb.textContent="Sırala: "+sl[1]}
       lay.hidden=false;
       var key=m+"|"+tab+"|"+ch.map(function(c){return c.on?c.v:""}).join("")+"|"+q();
       if(key!==lastKey){lastKey=key; shown=60}
@@ -507,8 +655,9 @@
         lay.style.gridTemplateColumns="1fr"; $("ynu-cats").hidden=true; $("ynu-sum").hidden=true; $("ynu-lst").hidden=true; $("ynu-note").textContent=""; $("ynu-cnt").textContent=int((UDY.products||[]).length)+" ürün";
         return;
       }
-      lay.style.gridTemplateColumns=""; $("ynu-cats").hidden=false; $("ynu-sum").hidden=false; $("ynu-lst").hidden=false;
-      if(m==="cp")compPaint(); else paintProd();
+      lay.style.gridTemplateColumns=m==="rc"?"1fr":""; $("ynu-cats").hidden=m==="rc"; $("ynu-sum").hidden=false; $("ynu-lst").hidden=false;
+      if(m==="rc"){mk.style.display="flex"; recPaint()}
+      else if(m==="cp")compPaint(); else paintProd();
     }catch(e){try{console.warn("yeni/urunler:",e)}catch(x){}}
     finally{busy=false}
   }

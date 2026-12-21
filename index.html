@@ -22125,6 +22125,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     list.forEach(function(p){var x=rzParse(p), k=(p.cat||0)+"|"+x.fam; if(!g[k]){g[k]={k:k,cat:p.cat||0,fam:x.fam,ttl:x.ttl,vars:[]}; ord.push(g[k])} g[k].vars.push({p:p,col:x.col})});
     ord.forEach(function(f){f.vars.sort(function(a,b){var ia=a.col?RZ_COL.indexOf(a.col):9, ib=b.col?RZ_COL.indexOf(b.col):9; return ia-ib})});
     ord.sort(function(a,b){return a.cat-b.cat||rzFamOrder(a.fam)-rzFamOrder(b.fam)||a.fam.localeCompare(b.fam,"tr")});
+    try{if(window.__yuRz&&window.__yuRz.on())window.__yuRz.groups(ord)}catch(e){} /* Yeni Sakin: model sırası (yeni/urunler.js) */
     return ord;
   }
   function rzTone(v){return v&&v.col?v.col[1]:"def"}
@@ -23289,7 +23290,9 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   }
   function pcTechTable(p){
     var r=pcTechList(p); if(!r.length)return '<div class="rxe">Teknik bilgi girilmemiş.</div>';
-    return '<div class="pckv">'+r.map(function(x,i){var L=fold(x[0]), k=(x[2]==="oem"||/^urun kodu$/.test(L))?"hd":/agirlik|boy$|gramaj|ceki|akma|dayan/.test(L)?"dim":/metrik|dis |disi|adim/.test(L)?"thr":"cmp", ic={hd:"#",dim:"⚖",thr:"🔩",cmp:"◆"}[k]; if(/boy$/.test(L))ic="↔"; return '<div class="pckr k-'+k+(String(x[1]).length>20?' long':'')+'"><span><i class="pki">'+ic+'</i>'+esc(x[0])+'</span><b>'+esc(x[1])+(x[2]==="oem"?'<button type="button" class="pccp mini" data-pcact="copy" aria-label="Kopyala">⧉</button>':'')+'</b></div>'}).join("")+'</div>';
+    /* Yeni Sakin: iki sütunda tek kalan kısa alan tam genişlik olsun diye işaretlenir (kbsolo); diğer temalarda stili yok */
+    var kbS=-1, kbN=0; r.forEach(function(x,i){if(x[2]!=="oem"&&!/^urun kodu$/.test(fold(x[0]))&&String(x[1]).length<=20){kbN++; kbS=i}}); if(!(kbN%2))kbS=-1;
+    return '<div class="pckv">'+r.map(function(x,i){var L=fold(x[0]), k=(x[2]==="oem"||/^urun kodu$/.test(L))?"hd":/agirlik|boy$|gramaj|ceki|akma|dayan/.test(L)?"dim":/metrik|dis |disi|adim/.test(L)?"thr":"cmp", ic={hd:"#",dim:"⚖",thr:"🔩",cmp:"◆"}[k]; if(/boy$/.test(L))ic="↔"; return '<div class="pckr k-'+k+(String(x[1]).length>20?' long':'')+(i===kbS?' kbsolo':'')+'"><span><i class="pki">'+ic+'</i>'+esc(x[0])+'</span><b>'+esc(x[1])+(x[2]==="oem"?'<button type="button" class="pccp mini" data-pcact="copy" aria-label="Kopyala">⧉</button>':'')+'</b></div>'}).join("")+'</div>';
   }
   function pcOemBody(p){
     var o=pcOems(p); if(!o.length)return '<div class="rxe">OEM numarası girilmemiş.<small>OEM numaralarını bana at, işleyeyim ya da ✏️ Düzenle › Diğer bilgiler’e yaz.</small></div>';
