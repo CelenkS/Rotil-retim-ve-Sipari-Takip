@@ -7467,7 +7467,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     </section>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 21.12 14:02</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 21.12 14:07</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -14781,8 +14781,13 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
       var ni=document.querySelector('[data-poline="'+(poCur.lines.length-1)+'"] [data-pof="name"]'); if(ni){ni.focus(); ni.select()} return}
     if(a==="save"){ if(poPersist(poNew()?"Teklif talebi oluşturuldu":"Düzenlendi",function(){poMsg("Kaydedildi ✓")})){ poFormOpenPaint(); poMsg("Kaydedildi ✓") } return }
     if(a==="send"){
-      var pv0=poCur.status, ps0=poCur.sentTs; poCur.status="sent"; poCur.sentTs=Date.now();
-      if(poPersist("Teklif talebi gönderildi",null)){ poFormOpenPaint(); poMsg("“Gönderildi” olarak işaretlendi. Yazdır / Paylaş ile tedarikçiye ilet."); logActivity("Satınalma: "+poCur.ref+" teklif talebi gönderildi · "+(poCur.supName||""),"buy"); poShare() } else {poCur.status=pv0; poCur.sentTs=ps0}
+      var o0=poCur, sp0=poSupOf(o0.sup)||{};
+      var markSent=function(){
+        if(poCur!==o0)return; var pv0=o0.status, ps0=o0.sentTs; o0.status="sent"; o0.sentTs=Date.now();
+        if(poPersist("Teklif talebi gönderildi",null)){ poFormOpenPaint(); poMsg("Teklif talebi gönderildi ✓"); logActivity("Satınalma: "+o0.ref+" teklif talebi gönderildi · "+(o0.supName||""),"buy") } else {o0.status=pv0; o0.sentTs=ps0}
+      };
+      udSendDlg({name:o0.supName||sp0.name,meta:["Talep "+o0.ref,o0.lines.length+" kalem"],phone:sp0.phone,email:sp0.email,subject:"Teklif talebi "+o0.ref,onSent:markSent,
+        text:udRfqText({contact:sp0.contact,dn:divInfo(o0.div).name,ref:o0.ref,dd:o0.expected,deadline:o0.deadline,items:o0.lines.map(function(l){return l.name+" — "+nf.format(+l.qty||0)+" "+(l.unit||"adet")})})});
       return;
     }
     if(a==="confirm"){
@@ -15144,26 +15149,46 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     if(l.length===1)return l[0]; if(satDiv!=="all")return satDiv;
     l.sort(function(a,b){return c[b]-c[a]}); return l[0]||window.__DIV;
   }
-  function satText(grp,ref){
-    /* Teklif talebi şablonu: selamlama, talep no, numaralı kalemler, teslim yeri/tarihi, istenen bilgiler, imza */
-    var dv=satPoDiv(grp.it.map(function(i){return i.r})), dn=divInfo(dv).name, dd="";
-    grp.it.forEach(function(i){((i.r.e&&i.r.e.ords)||[]).forEach(function(x){var d=x.o&&x.o.dd; if(d&&(!dd||String(d)<String(dd)))dd=d})});
+  /* Gönderme penceresi (satın alma ortak): mesaj hazır, tek dokunuşla WhatsApp / e-posta açılır */
+  function udTel(p){var d=String(p||"").replace(/\D/g,""); if(!d)return ""; if(d.charAt(0)==="0")d=d.slice(1); if(d.length===10)d="90"+d; return d}
+  function udSendDlg(o){
+    var tx=o.text, tel=udTel(o.phone), em=String(o.email||"").trim();
+    var old=document.getElementById("satsend"); if(old)old.remove();
+    var w=document.createElement("div"); w.id="satsend"; w.setAttribute("role","dialog"); w.setAttribute("aria-modal","true"); w.setAttribute("aria-label","Teklif talebini gönder");
+    w.innerHTML='<style>#satsend{position:fixed;inset:0;z-index:9999;background:rgba(20,20,24,.45);display:flex;align-items:center;justify-content:center;padding:16px;font-family:var(--font-ui,inherit)}#satsend .ssb{background:var(--card,#fff);color:var(--ink,#1d1d1f);border-radius:20px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.25)}#satsend h3{margin:0 0 4px;font-size:20px}#satsend .ssm{color:var(--ink2,#666);font-size:13px;margin:0 0 14px}#satsend textarea{width:100%;box-sizing:border-box;min-height:220px;border:1px solid var(--line,#ddd);border-radius:12px;padding:12px;font:14px/1.45 inherit;background:var(--bg,#fafafa);color:inherit;resize:vertical}#satsend .ssa{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}#satsend .ssa button{flex:1 1 150px;min-height:48px;border-radius:12px;border:0;font:600 15px inherit;cursor:pointer}#satsend .wa{background:#1f9d55;color:#fff}#satsend .ml{background:#2f5fd8;color:#fff}#satsend .cp,#satsend .cl{background:var(--bg,#eee);color:inherit}#satsend .ssn{font-size:12px;color:var(--ink2,#777);margin-top:10px}#satsend .ssok{color:#1f7a45;font-weight:600;font-size:13px;margin-top:8px}</style>'+
+      '<div class="ssb"><h3 class="nocap">'+esc(o.name||"Tedarikçi")+' · teklif talebi gönder</h3><p class="ssm nocap">'+esc((o.meta||[]).concat([o.phone||"",em]).filter(Boolean).join(" · "))+'</p>'+
+      '<textarea id="satsendtx" class="nocap" aria-label="Mesaj">'+esc(tx)+'</textarea>'+
+      '<div class="ssa nocap">'+(tel?'<button type="button" class="wa" data-ss="wa">WhatsApp ile gönder</button>':'')+(em?'<button type="button" class="ml" data-ss="ml">E-posta ile gönder</button>':'')+'<button type="button" class="cp" data-ss="cp">Kopyala</button><button type="button" class="cl" data-ss="cl">Kapat</button></div>'+
+      (!tel&&!em?'<p class="ssn nocap">Bu tedarikçinin telefonu ya da e-postası kayıtlı değil. Firmalar’dan ekleyince buradan direkt gönderebilirsin; şimdilik Kopyala ile yapıştırabilirsin.</p>':'<p class="ssn nocap">Düğmeye basınca '+(tel&&em?'WhatsApp ya da e-posta':tel?'WhatsApp':'e-posta')+' mesaj yazılmış hâlde açılır, sadece Gönder’e basarsın. Talep “gönderildi” olarak işaretlenir.</p>')+'<div class="ssok" id="satsendok" hidden></div></div>';
+    document.body.appendChild(w);
+    var sent=false, close=function(){w.remove(); if(o.onClose)o.onClose()};
+    var done=function(m){if(!sent&&o.onSent){sent=true; o.onSent()} var k=document.getElementById("satsendok"); if(k){k.hidden=false; k.textContent=m}};
+    w.addEventListener("click",function(e){
+      if(e.target===w){close(); return}
+      var b=e.target.closest&&e.target.closest("[data-ss]"); if(!b)return;
+      var t=(document.getElementById("satsendtx")||{}).value||tx, k=b.getAttribute("data-ss");
+      if(k==="wa"){window.open("https://wa.me/"+tel+"?text="+encodeURIComponent(t),"_blank","noopener"); done("WhatsApp açıldı, talep gönderildi olarak işaretlendi ✓")}
+      else if(k==="ml"){location.href="mailto:"+em+"?subject="+encodeURIComponent(o.subject||"Teklif talebi")+"&body="+encodeURIComponent(t); done("E-posta açıldı, talep gönderildi olarak işaretlendi ✓")}
+      else if(k==="cp"){try{navigator.clipboard.writeText(t).then(function(){done("Metin kopyalandı ✓")})}catch(x){}}
+      else close();
+    });
+    w.addEventListener("keydown",function(e){if(e.key==="Escape")close()});
+    var f=w.querySelector("[data-ss]"); if(f)f.focus();
+  }
+  /* Teklif talebi şablonu (ortak) */
+  function udRfqText(o){
     var who=""; try{who=myNameStored()||""}catch(e){}
-    var tx="Merhaba"+(grp.s.contact?" "+grp.s.contact:"")+",\n\n"+
-      "Çelsan Group "+dn+" bölümü için aşağıdaki kalemlerde fiyat teklifinizi rica ederiz.\n\n"+
-      (ref?"Talep no: "+ref+"\n":"")+
-      "Teslim yeri: Çelsan Group · "+dn+"\n"+
-      (dd?"İstenen teslim: en geç "+(typeof purDateTxt==="function"?purDateTxt(dd):dd)+"\n":"")+
-      "\nKALEMLER\n";
-    grp.it.forEach(function(i,n){tx+=(n+1)+") "+i.r.name+(i.r.tool&&i.r.tool.code&&i.r.name.indexOf(i.r.tool.code)<0?" ("+i.r.tool.code+")":"")+" — "+satN(i.r.c.buy)+" "+i.r.unit+(i.r.c.packL?" ("+i.r.c.packL+")":"")+"\n"});
-    tx+="\nTeklifinizde lütfen şunları belirtin:\n"+
-      "• Birim fiyat (KDV hariç) ve para birimi\n"+
-      "• Teslim süresi\n"+
-      "• Ödeme şartı / vade\n"+
-      "• Teklifin geçerlilik süresi\n"+
-      "\nMiktarlarda paket/fire nedeniyle küçük farklar olabilir; uygun ambalaj miktarını da yazabilirsiniz.\n"+
-      "\nİyi çalışmalar,\n"+(who?who+"\n":"")+"Çelsan Group · Satın Alma";
+    var tx="Merhaba"+(o.contact?" "+o.contact:"")+",\n\n"+"Çelsan Group "+o.dn+" bölümü için aşağıdaki kalemlerde fiyat teklifinizi rica ederiz.\n\n"+
+      (o.ref?"Talep no: "+o.ref+"\n":"")+"Teslim yeri: Çelsan Group · "+o.dn+"\n"+(o.dd?"İstenen teslim: en geç "+purDateTxt(o.dd)+"\n":"")+(o.deadline?"Teklif için son tarih: "+purDateTxt(o.deadline)+"\n":"")+"\nKALEMLER\n";
+    o.items.forEach(function(l,n){tx+=(n+1)+") "+l+"\n"});
+    tx+="\nTeklifinizde lütfen şunları belirtin:\n• Birim fiyat (KDV hariç) ve para birimi\n• Teslim süresi\n• Ödeme şartı / vade\n• Teklifin geçerlilik süresi\n"+
+      "\nMiktarlarda paket/fire nedeniyle küçük farklar olabilir; uygun ambalaj miktarını da yazabilirsiniz.\n"+(o.note?"\nNot: "+o.note+"\n":"")+"\nİyi çalışmalar,\n"+(who?who+"\n":"")+"Çelsan Group · Satın Alma";
     return tx;
+  }
+  function satText(grp,ref){
+    var dv=satPoDiv(grp.it.map(function(i){return i.r})), dd="";
+    grp.it.forEach(function(i){((i.r.e&&i.r.e.ords)||[]).forEach(function(x){var d=x.o&&x.o.dd; if(d&&(!dd||String(d)<String(dd)))dd=d})});
+    return udRfqText({contact:grp.s.contact,dn:divInfo(dv).name,ref:ref,dd:dd,items:grp.it.map(function(i){return i.r.name+(i.r.tool&&i.r.tool.code&&i.r.name.indexOf(i.r.tool.code)<0?" ("+i.r.tool.code+")":"")+" — "+satN(i.r.c.buy)+" "+i.r.unit+(i.r.c.packL?" ("+i.r.c.packL+")":"")})});
   }
   function satSupHtml(rows){
     var G=satGroups(rows);
@@ -15289,28 +15314,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   function satSendDlg(sid){
     var rows=satRows(), grp=satGroups(rows).list.filter(function(g){return g.s.id===sid})[0]; if(!grp)return;
     var s=grp.s, po=grp.it.map(function(i){return i.x.po}).filter(Boolean)[0], lp=po?pos.filter(function(o){return o.id===po})[0]:null;
-    var tx=satText(grp,lp?lp.ref:""), tel=satTel(s.phone), em=String(s.email||"").trim(), subj="Teklif talebi"+(lp?" "+lp.ref:"");
-    var old=document.getElementById("satsend"); if(old)old.remove();
-    var w=document.createElement("div"); w.id="satsend"; w.setAttribute("role","dialog"); w.setAttribute("aria-modal","true"); w.setAttribute("aria-label","Teklif talebini gönder");
-    w.innerHTML='<style>#satsend{position:fixed;inset:0;z-index:9999;background:rgba(20,20,24,.45);display:flex;align-items:center;justify-content:center;padding:16px;font-family:var(--font-ui,inherit)}#satsend .ssb{background:var(--card,#fff);color:var(--ink,#1d1d1f);border-radius:20px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.25)}#satsend h3{margin:0 0 4px;font-size:20px}#satsend .ssm{color:var(--ink2,#666);font-size:13px;margin:0 0 14px}#satsend textarea{width:100%;box-sizing:border-box;min-height:220px;border:1px solid var(--line,#ddd);border-radius:12px;padding:12px;font:14px/1.45 inherit;background:var(--bg,#fafafa);color:inherit;resize:vertical}#satsend .ssa{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}#satsend .ssa button{flex:1 1 150px;min-height:48px;border-radius:12px;border:0;font:600 15px inherit;cursor:pointer}#satsend .wa{background:#1f9d55;color:#fff}#satsend .ml{background:#2f5fd8;color:#fff}#satsend .cp,#satsend .cl{background:var(--bg,#eee);color:inherit}#satsend .ssn{font-size:12px;color:var(--ink2,#777);margin-top:10px}#satsend .ssok{color:#1f7a45;font-weight:600;font-size:13px;margin-top:8px}</style>'+
-      '<div class="ssb"><h3 class="nocap">'+esc(s.name||"Tedarikçi")+' · teklif talebi gönder</h3><p class="ssm nocap">'+esc([lp?"Talep "+lp.ref:"",grp.it.length+" kalem",s.phone||"",em].filter(Boolean).join(" · "))+'</p>'+
-      '<textarea id="satsendtx" class="nocap" aria-label="Mesaj">'+esc(tx)+'</textarea>'+
-      '<div class="ssa nocap">'+(tel?'<button type="button" class="wa" data-ss="wa">WhatsApp ile gönder</button>':'')+(em?'<button type="button" class="ml" data-ss="ml">E-posta ile gönder</button>':'')+'<button type="button" class="cp" data-ss="cp">Kopyala</button><button type="button" class="cl" data-ss="cl">Kapat</button></div>'+
-      (!tel&&!em?'<p class="ssn nocap">Bu tedarikçinin telefonu ya da e-postası kayıtlı değil. Firmalar’dan ekleyince buradan direkt gönderebilirsin.</p>':'<p class="ssn nocap">Düğmeye basınca '+(tel&&em?'WhatsApp ya da e-posta':tel?'WhatsApp':'e-posta')+' mesaj yazılmış hâlde açılır, sadece Gönder’e basarsın. Talep “gönderildi” olarak işaretlenir.</p>')+'<div class="ssok" id="satsendok" hidden></div></div>';
-    document.body.appendChild(w);
-    var close=function(){w.remove(); satPaint(true)};
-    var done=function(m){satMarkSent(sid); var k=document.getElementById("satsendok"); if(k){k.hidden=false; k.textContent=m}};
-    w.addEventListener("click",function(e){
-      if(e.target===w){close(); return}
-      var b=e.target.closest&&e.target.closest("[data-ss]"); if(!b)return;
-      var t=(document.getElementById("satsendtx")||{}).value||tx, k=b.getAttribute("data-ss");
-      if(k==="wa"){window.open("https://wa.me/"+tel+"?text="+encodeURIComponent(t),"_blank","noopener"); done("WhatsApp açıldı, talep gönderildi olarak işaretlendi ✓")}
-      else if(k==="ml"){location.href="mailto:"+em+"?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(t); done("E-posta açıldı, talep gönderildi olarak işaretlendi ✓")}
-      else if(k==="cp"){try{navigator.clipboard.writeText(t).then(function(){done("Metin kopyalandı ✓")})}catch(x){}}
-      else close();
-    });
-    w.addEventListener("keydown",function(e){if(e.key==="Escape")close()});
-    var f=w.querySelector("[data-ss]"); if(f)f.focus();
+    udSendDlg({name:s.name,meta:[lp?"Talep "+lp.ref:"",grp.it.length+" kalem"],text:satText(grp,lp?lp.ref:""),phone:s.phone,email:s.email,subject:"Teklif talebi"+(lp?" "+lp.ref:""),onSent:function(){satMarkSent(sid)},onClose:function(){satPaint(true)}});
   }
   function satMarkSent(sid){
     var rows=satRows(), G=satGroups(rows), grp=G.list.filter(function(g){return g.s.id===sid})[0]; if(!grp)return;
