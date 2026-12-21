@@ -26662,7 +26662,7 @@ function plzAutoReset(){
         if(!(o.st||[])[i])return; var sg=STAGES[i], c=snCalc(o,sg.sec,i), nd=Math.round(c.nd*f), dn=Math.min(c.dn,nd), ppu=c.nd>0?c.reqR/c.nd:0;
         if(!(nd>0))return;
         var g=by[sg.sec]||(by[sg.sec]={sg:sg,req:0,done:0,reqR:0,doneR:0,items:[]});
-        g.req+=nd; g.done+=dn; g.reqR+=nd*ppu; g.doneR+=dn*ppu; g.items.push({o:o,nd:nd,dn:dn,c:e.cust});
+        g.req+=nd; g.done+=dn; g.reqR+=nd*ppu; g.doneR+=dn*ppu; g.items.push({o:o,nd:nd,dn:dn,c:e.cust,ppu:ppu});
       });
     });
     var h="", tr=0, td=0, seen={};
@@ -26670,12 +26670,12 @@ function plzAutoReset(){
       var sg=STAGES[i]; if(seen[sg.sec])return; var g=by[sg.sec]; if(!g)return; seen[sg.sec]=1;
       var so=SECTIONS.filter(function(z){return z.id===sg.sec})[0]||{h1:"#6c5ce7"}, pc=g.req?Math.round(g.done/g.req*100):0, open=shWorkOpen===sg.sec;
       tr+=g.req; td+=g.done;
-      h+='<button type="button" class="needrow click nr2" data-shwork="'+sg.sec+'" style="--c:'+so.h1+'"><span class="nh"><span class="nn"><span class="dot" style="background:'+so.h1+'"></span>'+esc(sg.name)+'</span><span class="npc">%'+pc+'</span><span class="nchev">'+(open?'▾':'▸')+'</span></span><div class="nbar"><i style="width:'+Math.min(100,pc)+'%"></i></div><div class="nst"><div class="ns"><small>Adet</small><b>'+nf.format(g.done)+'</b><em>/ '+nf.format(g.req)+' · kalan '+nf.format(g.req-g.done)+'</em></div>'+(g.reqR>0?'<div class="ns"><small>Ciro</small><b>'+money(g.doneR)+' ₺</b><em>/ '+money(g.reqR)+' ₺ · kalan '+money(g.reqR-g.doneR)+' ₺</em></div>':'')+'</div></button>';
+      h+='<button type="button" class="needrow click nr2" data-shwork="'+sg.sec+'" data-rr="'+g.reqR+'" data-rd="'+g.doneR+'" style="--c:'+so.h1+'"><span class="nh"><span class="nn"><span class="dot" style="background:'+so.h1+'"></span>'+esc(sg.name)+'</span><span class="npc">%'+pc+'</span><span class="nchev">'+(open?'▾':'▸')+'</span></span><div class="nbar"><i style="width:'+Math.min(100,pc)+'%"></i></div><div class="nst"><div class="ns"><small>Adet</small><b>'+nf.format(g.done)+'</b><em>/ '+nf.format(g.req)+' · kalan '+nf.format(g.req-g.done)+'</em></div>'+(g.reqR>0?'<div class="ns"><small>Ciro</small><b>'+money(g.doneR)+' ₺</b><em>/ '+money(g.reqR)+' ₺ · kalan '+money(g.reqR-g.doneR)+' ₺</em></div>':'')+'</div></button>';
       if(open){
         var its=g.items.slice().sort(function(a,b){var ra=a.nd-a.dn, rb=b.nd-b.dn; return (rb>0)-(ra>0)||rb-ra});
         h+='<div class="shw-l">'+its.map(function(x){
           var ip=x.nd?Math.min(100,Math.round(x.dn/x.nd*100)):0, th=x.o.th||"", fin=x.dn>=x.nd;
-          return '<div class="shw-p'+(fin?' fin':'')+'" data-shopen="'+esc(x.o.id)+'">'+(th?'<img class="shw-i" alt="" src="'+th+'">':'<span class="shw-i ph">'+esc((oTi(x.o)||"?").charAt(0).toUpperCase())+'</span>')+
+          return '<div class="shw-p'+(fin?' fin':'')+'" data-shopen="'+esc(x.o.id)+'" data-ppu="'+x.ppu+'" data-rr="'+(x.nd*x.ppu)+'" data-rd="'+(x.dn*x.ppu)+'">'+(th?'<img class="shw-i" alt="" src="'+th+'">':'<span class="shw-i ph">'+esc((oTi(x.o)||"?").charAt(0).toUpperCase())+'</span>')+
             '<span class="shw-x"><b class="nocap">'+oNmT(x.o)+'</b><small>'+esc(x.c||x.o.cust||"")+'</small><span class="shw-b"><i style="width:'+ip+'%"></i></span></span>'+
             '<span class="shw-q"><b>'+nf.format(x.dn)+'<em> / '+nf.format(x.nd)+'</em></b><small>'+(fin?'✓ tamam':'%'+ip)+'</small></span></div>';
         }).join("")+'</div>';
@@ -26884,7 +26884,7 @@ function plzAutoReset(){
       var i=r.i, sg=r.sg, nd=r.nd, dn=r.dn, pc=r.pc, clz=r.clz, fin=r.fin, mu=muOf(od,i), so=SECTIONS.filter(function(x){return x.id===sg.sec})[0];
       var ordc={}; var ents=dn.e.map(function(en){var c=ordc[en.d]||0; ordc[en.d]=c+1; return Object.assign({ord:c},en)}).sort(function(a,b){return a.d<b.d?1:(a.d>b.d?-1:b.ord-a.ord)});
       var open=ccOpen&&ccOpen.scope==="stage"&&ccOpen.oid===od.id&&ccOpen.i===i;
-      h+='<div class="odx-sc'+(fin?' done':'')+'" style="--sc:'+so.h1+'"><div class="odx-sh"><span class="odx-sd"></span><b>'+(od.stk&&od.zs?esc(zsStageLbl(od.zs,sg.sec)):sg.name)+(mu>1?' <small>×'+mu+'</small>':'')+(i===5&&od.kp?' <small>· '+esc(od.kp)+'</small>':'')+'</b><span class="odx-sn">'+(fin?'✓ ':'')+nf.format(dn.q)+' <i>/ '+nf.format(nd)+'</i></span></div>'+
+      h+='<div class="odx-sc'+(fin?' done':'')+'" data-sec="'+sg.sec+'" style="--sc:'+so.h1+'"><div class="odx-sh"><span class="odx-sd"></span><b>'+(od.stk&&od.zs?esc(zsStageLbl(od.zs,sg.sec)):sg.name)+(mu>1?' <small>×'+mu+'</small>':'')+(i===5&&od.kp?' <small>· '+esc(od.kp)+'</small>':'')+'</b><span class="odx-sn">'+(fin?'✓ ':'')+nf.format(dn.q)+' <i>/ '+nf.format(nd)+'</i></span></div>'+
         '<div class="odx-sb"><i style="width:'+Math.min(100,pc)+'%"></i></div>'+
         '<div class="odx-sm"><span class="pc">%'+pc+(clz&&dn.q<nd?' · ✓ '+nf.format(dn.q)+' adette tamamlandı':'')+'</span>'+(dn.q?'<span>ciro '+money(dn.r)+' ₺</span><span>ort. '+money(dn.r/dn.q)+' ₺</span>':'')+(!fin&&!od.stk?'<span class="rest">kalan '+nf.format(nd-dn.q)+'</span>':'')+'</div>'+
         (opSplit(sg.sec,od)?'<div class="odx-sx">Ön işleme <b>'+nf.format(Math.min(dn.qo,nd))+'</b> / '+nf.format(nd)+' · Kanal işleme <b>'+nf.format(Math.min(dn.qk,nd))+'</b> / '+nf.format(nd)+'</div>':'')+
