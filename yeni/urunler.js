@@ -27,7 +27,10 @@
   function pBrut(p){return pGram(p)*(1+pnum(p.f)/100)}
   var mm=null, mmSrc=null;
   function mat(id){var M=UDY.materials||[]; if(mmSrc!==M){mmSrc=M; mm={}; M.forEach(function(m){mm[m.id]=m})} return id?(mm[id]||null):null}
-  function partUnit(p){var u=pnum(p.p); if(!u&&p.m&&p.k!=="made"){var m=mat(p.m); u=m?(+m.p||0):0} return u}
+  /* uygulamadaki partUnit ile aynı: bağlı bileşen fiyatı, yoksa bağlı ürün kartının (pid) reçete maliyeti */
+  var pb=null, pbSrc=null, puD=0;
+  function prod(id){var P=UDY.products||[]; if(pbSrc!==P){pbSrc=P; pb={}; P.forEach(function(x){pb[x.id]=x})} return id?(pb[id]||null):null}
+  function partUnit(p){var u=pnum(p.p); if(!u&&p.m&&p.k!=="made"){var m=mat(p.m); u=m?(+m.p||0):0} if(!u&&p.pid&&p.k==="buy"&&puD<4){var lp=prod(p.pid); if(lp){puD++; try{u=prodCost(lp.parts)}finally{puD--}}} return u}
   function partCost(p){var q=pnum(p.q)||1; return p.k==="made"?pBrut(p)/1000*partUnit(p)*q:p.k==="coat"?pnum(p.wt)*partUnit(p)*q:partUnit(p)*q}
   function prodCost(parts){return (parts||[]).reduce(function(a,p){return a+(p?partCost(p):0)},0)}
   /* uygulamadaki prBreak ile aynı ayrım: malzeme (çelik + satın alınan + kaplama + dövme) · işçilik · masraf */
@@ -37,7 +40,7 @@
     var r={mat:0,isc:0,mas:0,miss:0,nb:0,lk:0};
     (parts||[]).forEach(function(p){if(!p)return; var c=partCost(p); if(!(c>0))r.miss++;
       if(p.k==="lab"){var g=labGroup(p); if(g==="isc")r.isc+=c; else if(g==="mas")r.mas+=c; else r.mat+=c}
-      else{r.mat+=c; if(p.k==="buy"&&!isDovAny(p)){r.nb++; if(p.m)r.lk++}}});
+      else{r.mat+=c; if(p.k==="buy"&&!isDovAny(p)){r.nb++; if(p.m||p.pid)r.lk++}}});
     r.tot=r.mat+r.isc+r.mas; return r;
   }
   function n2(n){return (+n||0).toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2})}
@@ -142,6 +145,12 @@
   P+' .ynu-cats button i{font-style:normal;color:var(--y-mut)}',
   P+' .ynu-cats button:hover{background:var(--y-soft)}',
   P+' .ynu-cats button[aria-pressed="true"]{background:var(--y-ink);color:#fff}'+P+' .ynu-cats button[aria-pressed="true"] i{color:#bdb8af}',
+  P+' .ynu-tg{margin:2px 0}',
+  P+' .ynu-cats button.ynu-tp span{font-weight:600}',
+  P+' .ynu-tc2{margin-left:14px;padding-left:8px;border-left:1px solid var(--y-line)}',
+  P+' .ynu-cats button.ynu-tch{min-height:36px;font-size:14px}',
+  P+' .ynu-cats button.ynu-t0:not([aria-pressed="true"]) span,'+P+' .ynu-cats button.ynu-t0:not([aria-pressed="true"]) i{color:#a19b93}',
+  P+' .ynu-ce{display:flex;flex-direction:column;align-items:center;gap:6px;padding:56px 20px}'+P+' .ynu-ce b{color:var(--y-ink);font-size:17px}'+P+' .ynu-ce .ynu-cta{margin-top:10px}',
   P+' .ynu-mk{display:none;gap:8px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px;scrollbar-width:none}',
   P+' .ynu-mk::-webkit-scrollbar{display:none}',
   P+' .ynu-mk button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:14px;background:var(--y-card);border:1px solid var(--y-line);white-space:nowrap}',
@@ -379,6 +388,7 @@
     if(a==="view"){view=v; ls(KEY_VW,v); if(v==="vitrin"){var rb=D.querySelector('#prfilt [data-rzview="vitrin"]'); if(rb&&rb.getAttribute("aria-pressed")!=="true"){rb.click(); return}} schedule(); return}
     if(a==="sort"){var m=sortKey(), L=SORTS[m], i=0; L.forEach(function(x,j){if(x[0]===sorts[m])i=j}); sorts[m]=L[(i+1)%L.length][0]; ls(KEY_SR,JSON.stringify(sorts)); schedule(); return}
     if(a==="more-rows"){shown+=60; schedule(); return}
+    if(a==="newcat"){try{window.prNewFor(+v)}catch(x){} return}
   }
 
   /* ---- araçlar (orijinal düğmeler) ---- */
@@ -405,7 +415,7 @@
   /* ---- Rozet: model sırası (tek yardımcı). Klasik, Orkide, Menekşe, Irmak, Açılı Irmak, Kare, sonra diğerleri alfabetik;
      aynı modelin renkleri art arda: Krom, Sarı, Paslanmaz, sonra diğerleri alfabetik. ---- */
   var RZ_M=["klasik","orkide","menekse","irmak","acili irmak","kare"], RZ_C=["krom","sari","paslanmaz"];
-  var RZ_CW=["krom","sari","paslanmaz","siyah","saten","beyaz","altin","gumus","bronz","antik","mat","parlak","nikel","kirmizi","mavi","yesil"], RZ_SKIP=["celik","dkp","alm","aluminyum","rozet"];
+  var RZ_CW=["krom","sari","paslanmaz","siyah","saten","beyaz","altin","gumus","bronz","antik","mat","parlak","nikel","kirmizi","mavi","yesil"], RZ_SKIP=["celik","dkp","alm","aluminyum","rozet","tas","pul","vida"];
   function isRz(){return window.__DIV==="rozet"}
   function sortKey(){var m=mode(); return m==="cp"?"cp":isRz()?"rz":"pr"}
   function rzModel(p){
@@ -424,7 +434,7 @@
     return x.c.localeCompare(y.c,"tr")||String(a.code||"").localeCompare(String(b.code||""),"tr",{numeric:true});
   }
   /* Vitrin (uygulamanın rzGroups'u) yalnızca Yeni Sakin'de bu sırayı kullanır */
-  window.__yuRz={on:function(){return isB()&&isRz()},groups:function(ord){
+  window.__yuRz={cmp:rzCmp,on:function(){return isB()&&isRz()},groups:function(ord){
     ord.forEach(function(g){g.vars.sort(function(a,b){return rzCmp(a.p,b.p)})});
     ord.sort(function(a,b){return rzCmp(a.vars[0].p,b.vars[0].p)});
   }};
@@ -439,16 +449,16 @@
   function prodRows(){
     var ch=chips(), on=ch.filter(function(c){return c.on})[0], k=on?+on.v:-1, qq=q(), favs=[];
     try{favs=JSON.parse(localStorage.getItem("ud_pfav")||"[]")||[]}catch(e){}
-    var cn={}; ch.forEach(function(c){if(+c.v>=0)cn[c.v]=c.l});
+    var cn={}, CD=window.PR_CATDEF; ch.forEach(function(c){if(+c.v>=0)cn[c.v]=c.l}); if(CD&&CD.cats)CD.cats.forEach(function(l,i){if(!cn[i])cn[i]=l});
     var pm=priceMap();
     var all=(UDY.products||[]).map(function(p){
       var parts=p.parts||[], c=prodCost(parts), pr=pm[fold(p.code||"").trim()]||null;
       return {p:p,c:c,b:brk(parts),n:parts.length,pr:pr,mg:(pr&&c>0)?(pr.v-c)/pr.v*100:null,cat:cn[String(p.cat||0)]||""};
     });
     var list=all.filter(function(r){var p=r.p;
-      if(k===-2&&r.n)return false; if(k===-3&&favs.indexOf(p.id)<0)return false; if(k>=0&&(p.cat||0)!==k)return false;
+      if(k===-2&&r.n)return false; if(k===-3&&favs.indexOf(p.id)<0)return false; if(k>=0&&(p.cat||0)!==k)return false; if(k===-10&&(+p.cat||0)>3)return false;
       return !qq||tok([p.code,p.name,p.cust,p.oem,p.veh,p.raf].join(" "),qq)});
-    return {all:all,list:list,cat:on?on.l:"Hepsi"};
+    return {all:all,list:list,cat:on?on.l:"Hepsi",k:k};
   }
   function avg(a){return a.length?a.reduce(function(s,x){return s+x},0)/a.length:0}
   function prTitle(p){var rz=window.__DIV==="rozet"; return rz?{c:"",n:p.name||p.code||"—"}:{c:p.code||"—",n:p.name||""}}
@@ -478,7 +488,10 @@
       '<div><div class="ynu-l">'+(mgs.length?"Ortalama kâr marjı":"En maliyetli kategori")+'</div><div class="ynu-n">'+(mgs.length?"%"+Math.round(avg(mgs)):(top?esc(top.c):"—"))+'</div><div class="ynu-s">'+(mgs.length?int(mgs.length)+" fiyatlı üründe":(top?"ortalama "+tl(top.a)+", "+top.n+" ürün":""))+'</div></div>';
     /* liste */
     var L=$("ynu-lst"); L.className="ynu-card ynu-lst ynu-lpr";
-    if(!list.length){L.innerHTML='<div class="ynu-empty">'+((UDY.products||[]).length?"Eşleşen ürün yok.":"Henüz ürün kartı yok. “Yeni ürün / maliyet” ile ekleyebilirsin.")+'</div>'; $("ynu-note").textContent=""; return}
+    if(!list.length){
+      var catEmpty=(d.k>=0||d.k===-10)&&!q()&&typeof window.prNewFor==="function";
+      L.innerHTML=catEmpty?'<div class="ynu-empty ynu-ce nocap"><b>Henüz ürün yok</b><span>'+esc(d.cat)+' kategorisinde kayıtlı ürün yok.</span><button type="button" class="ynu-cta" data-ynu="newcat" data-v="'+d.k+'">'+SV.plus+'Ürün ekle</button></div>'
+        :'<div class="ynu-empty">'+((UDY.products||[]).length?"Eşleşen ürün yok.":"Henüz ürün kartı yok. “Yeni ürün / maliyet” ile ekleyebilirsin.")+'</div>'; $("ynu-note").textContent=""; return}
     var rows=list.slice(0,shown);
     function bar(r){
       if(!(r.c>0))return '<div class="ynu-dv ynu-no">'+(r.n?"Maliyet hesaplanamadı":"Reçete yok")+'</div>';
@@ -609,6 +622,24 @@
     L.innerHTML=h;
   }
 
+  /* ---- Rozet kategori ağacı: Rozet ▸ Çelik / DKP / Alm · Tas · Pul · Vida · Ara parçalar (boşlar da görünür) ---- */
+  function catTree(ch){
+    var CD=window.PR_CATDEF; if(!CD||!CD.groups||curTab()!=="prod")return null;
+    var P=UDY.products||[], cnt={}; P.forEach(function(p){var c=+p.cat||0; cnt[c]=(cnt[c]||0)+1});
+    var on=ch.filter(function(c){return c.on})[0], sel=on?String(on.v):"-1";
+    function b(v,l,n,cls){return '<button type="button" data-prcat="'+v+'" aria-pressed="'+(sel===String(v))+'"'+(cls?' class="'+cls+'"':'')+'><span>'+esc(l)+'</span><i>'+int(n)+'</i></button>'}
+    var top=ch.filter(function(c){return +c.v<0&&c.v!=="-10"}).map(function(c){return b(c.v,c.l,+c.n||0)}).join("");
+    var side=top, chips=top;
+    CD.groups.forEach(function(g){
+      var n=g.c.reduce(function(a,c){return a+(cnt[c]||0)},0);
+      if(g.c.length>1){
+        side+='<div class="ynu-tg">'+b(g.k,g.n,n,"ynu-tp")+'<div class="ynu-tc2">'+g.c.filter(function(c){return CD.form.indexOf(c)>-1||cnt[c]}).map(function(c){return b(c,CD.cats[c].replace(/\s*rozet$/i,""),cnt[c]||0,"ynu-tch"+(cnt[c]?"":" ynu-t0"))}).join("")+'</div></div>';
+        chips+=b(g.k,g.n,n)+g.c.filter(function(c){return cnt[c]}).map(function(c){return b(c,CD.cats[c],cnt[c])}).join("");
+      }else{var c0=g.c[0]; side+=b(c0,g.n,cnt[c0]||0,cnt[c0]?"":"ynu-t0"); chips+=b(c0,g.n,cnt[c0]||0)}
+    });
+    return {side:side,chips:chips};
+  }
+
   /* ---- ana çizim ---- */
   function paint(){
     pend=0;
@@ -633,8 +664,9 @@
       /* kategoriler */
       var ch=chips();
       var cb=function(c){return '<button type="button" '+c.at+'="'+esc(c.v)+'" aria-pressed="'+c.on+'"><span>'+esc(c.l)+'</span><i>'+esc(c.n)+'</i></button>'};
-      $("ynu-cats").innerHTML='<div class="ynu-t"><b>Kategoriler</b></div>'+ch.map(cb).join("");
-      mk.innerHTML=ch.map(cb).join("");
+      var tree=catTree(ch);
+      $("ynu-cats").innerHTML='<div class="ynu-t"><b>Kategoriler</b></div>'+(tree?tree.side:ch.map(cb).join(""));
+      mk.innerHTML=tree?tree.chips:ch.map(cb).join("");
       if(m==="vit")mk.style.display="flex";
       /* arama + görünüm + sıralama */
       var qi=$("ynu-q"), os=$("prsearch");

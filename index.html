@@ -22244,7 +22244,10 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   function pf(n){return (+n||0).toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:4})}
   var _mmSrc=null,_mm={};
   function matById(id){if(_mmSrc!==materials){_mmSrc=materials;_mm={};materials.forEach(function(m){_mm[m.id]=m})} return id?(_mm[id]||null):null}
-  function partUnit(p){var u=pnum(p.p); if(!u&&p.m&&p.k!=="made"){var m=matById(p.m); u=m?(+m.p||0):0} return u}
+  /* "buy" parça başka bir ürün kartına bağlanabilir (pid): fiyat boşsa o ürünün reçete maliyeti kullanılır (ör. rozet → tas / vida / pul kartı) */
+  var _pbSrc=null,_pb={},_puD=0;
+  function prodById(id){if(!id)return null; if(_pbSrc!==products){_pbSrc=products;_pb={};products.forEach(function(x){_pb[x.id]=x})} return _pb[id]||products.filter(function(x){return x.id===id})[0]||null}
+  function partUnit(p){var u=pnum(p.p); if(!u&&p.m&&p.k!=="made"){var m=matById(p.m); u=m?(+m.p||0):0} if(!u&&p.pid&&p.k==="buy"&&_puD<4){var lp=prodById(p.pid); if(lp){_puD++; try{u=prodCost(lp.parts)}finally{_puD--}}} return u}
   function partCost(p){var q=pnum(p.q)||1; return p.k==="made"?pBrut(p)/1000*partUnit(p)*q:p.k==="coat"?pnum(p.wt)*partUnit(p)*q:partUnit(p)*q}
   function prodCost(parts){return (parts||[]).reduce(function(a,p){return a+partCost(p)},0)}
   function labGroup(p){if(p.lg)return p.lg; var n=fold(p.n||""); if(/iscilik|dis acma/.test(n))return "isc"; if(/dovme/.test(n))return "bil"; return "mas"}
@@ -22261,7 +22264,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     var r={cel:0,buy:0,coat:0,bil:0,isc:0,mas:0,miss:0,nb:0,lk:0};
     (parts||[]).forEach(function(p){
       var c=partCost(p); if(!(c>0))r.miss++;
-      if(p.k==="made")r.cel+=c; else if(p.k==="coat")r.coat+=c; else if(p.k==="lab")r[labGroup(p)]+=c; else if(isDovAny(p))r.bil+=c; else{r.buy+=c; r.nb++; if(p.m)r.lk++}
+      if(p.k==="made")r.cel+=c; else if(p.k==="coat")r.coat+=c; else if(p.k==="lab")r[labGroup(p)]+=c; else if(isDovAny(p))r.bil+=c; else{r.buy+=c; r.nb++; if(p.m||p.pid)r.lk++}
     });
     r.mat=r.cel+r.buy+r.coat+r.bil; r.tot=r.mat+r.isc+r.mas; return r;
   }
@@ -22284,7 +22287,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     function one(p){
       return db.doc("pimg/"+p.id).get().then(function(sn){return sn.exists&&sn.data()&&sn.data().d?sn.data().d:null}).catch(function(){return null})
       .then(function(full){return prShrink(full||p.th||null,720)})
-      .then(function(img){out.push({id:p.id,code:p.code||"",name:p.name||"",cat:ORDER_CATS[p.cat]||"",oem:p.oem||"",veh:p.veh||"",nw:p.nw||"",len:p.len||"",thr:p.thr||"",note:p.note||"",th:p.th||"",img:img||""}); done++; if(done%10===0||done===list.length)say("Hazırlanıyor… "+done+"/"+list.length)});
+      .then(function(img){out.push({id:p.id,code:p.code||"",name:p.name||"",cat:prCatName(p.cat),oem:p.oem||"",veh:p.veh||"",nw:p.nw||"",len:p.len||"",thr:p.thr||"",note:p.note||"",th:p.th||"",img:img||""}); done++; if(done%10===0||done===list.length)say("Hazırlanıyor… "+done+"/"+list.length)});
     }
     function next(){
       if(i0>=list.length)return Promise.resolve();
@@ -22320,7 +22323,15 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     $("prstatus").textContent=db?"Güncel":"Bağlantı yok";
   }
   function prodsHome(){$("prods").hidden=true; $("home").hidden=false; window.scrollTo(0,0); refreshHome()}
-  function prCatName(c){return ORDER_CATS[c]||""}
+  /* Ürün kategorileri: products.cat sayısal kalır (sipariş kategorileriyle aynı sıra, eski kayıtlar aynen çalışır).
+     Rozet'te 0-2 rozet alt grupları (Çelik / DKP / Alm), 3 sipariş türü (Bileşen siparişi), 4 Tas, 5 Pul, 6 Vida, 7 Ara parça.
+     Ağaç: Rozet ▸ Çelik / DKP / Alm · Tas · Pul · Vida · Ara parçalar. Siparişler ORDER_CATS'i kullanmaya devam eder. */
+  var PR_CATS=IS_RZ?ORDER_CATS.slice(0,4).concat(["Tas","Pul","Vida","Ara parça"]):ORDER_CATS.slice();
+  var PR_CGRP=IS_RZ?[{n:"Rozet",k:-10,c:[0,1,2,3]},{n:"Tas",c:[4]},{n:"Pul",c:[5]},{n:"Vida",c:[6]},{n:"Ara parçalar",c:[7]}]:null;
+  var PR_FORMCATS=IS_RZ?[0,1,2,4,5,6,7]:ORDER_CATS.map(function(c,i){return i});
+  window.PR_CATDEF={cats:PR_CATS,groups:PR_CGRP,form:PR_FORMCATS};
+  function prCatIn(p,k){var c=+p.cat||0; return k===-10?c<=3:c===k}
+  function prCatName(c){return PR_CATS[c]||ORDER_CATS[c]||""}
   /* Rozet: bileşene bağlı üretilen parçanın görünen adı, bileşenin adından gelir (Bileşenler'de yapılan isim değişikliği reçeteye de yansır) */
   function matBase(n,x){
     n=String(n||""); var i=n.lastIndexOf(" · "); if(i<1)return n; var seg=n.slice(i+3), f=fold(seg);
@@ -22757,7 +22768,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     if(IS_CV){cvRenderCat(q); return}
     var nr=products.filter(function(p){return !(p.parts&&p.parts.length)}).length;
     var nfav=products.filter(function(p){return pcIsFav(p.id)}).length;
-    var fl=[{k:-1,l:"Hepsi",n:products.length},{k:-2,l:"Reçetesi yok",n:nr}].concat(nfav?[{k:-3,l:"★ Favoriler",n:nfav}]:[]).concat(ORDER_CATS.map(function(c,i){return {k:i,l:c,n:products.filter(function(p){return (p.cat||0)===i}).length}}).filter(function(x){return x.n}));
+    var fl=[{k:-1,l:"Hepsi",n:products.length},{k:-2,l:"Reçetesi yok",n:nr}].concat(nfav?[{k:-3,l:"★ Favoriler",n:nfav}]:[]).concat(PR_CATS.map(function(c,i){return {k:i,l:c,n:products.filter(function(p){return (p.cat||0)===i}).length}}).filter(function(x){return x.n||x.k===prCatF})).concat(prCatF===-10&&PR_CGRP?[{k:-10,l:"Rozet",n:products.filter(function(p){return prCatIn(p,-10)}).length}]:[]);
     if(fl.every(function(x){return x.k!==prCatF}))prCatF=-1;
     $("prfilt").innerHTML=fl.map(function(x){return '<button type="button" data-prcat="'+x.k+'" aria-pressed="'+(prCatF===x.k)+'">'+esc(x.l)+'<i>'+x.n+'</i></button>'}).join("")+(RZ_ON?'<span class="prvtog" role="group" aria-label="Görünüm"><button type="button" data-rzview="vitrin" aria-pressed="'+(rzView==="vitrin")+'">✨ Vitrin</button><button type="button" data-rzview="liste" aria-pressed="'+(rzView!=="vitrin")+'">☰ Liste</button></span>':"");
     var list=products.filter(function(p){
@@ -22765,6 +22776,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
       if(prCatF===-3&&!pcIsFav(p.id))return false;
       if(prCatF>=0&&(p.cat||0)!==prCatF)return false;
       return !q||prTok([p.code,p.name,p.cust,p.oem,p.veh,p.raf].join(" "),q);
+      if(prCatF===-10&&!prCatIn(p,-10))return false;
     });
     if(RZ_ON&&rzView==="vitrin"){rzList=list; rzPaint(); return}
     $("prlist").innerHTML=list.length?list.slice(0,300).map(prCardHtml).join("")+(list.length>300?'<div class="note" style="text-align:center">İlk 300 gösteriliyor — aramayı daralt.</div>':''):'<div class="empty">'+(products.length?"Eşleşen ürün yok.":"Henüz ürün kartı yok.<br>“+ Yeni ürün” ile ekle, “Siparişlerden getir” ile siparişlerdeki ürünleri toplu oluştur ya da “📦 Excel verisini içe aktar” kullan.")+'</div>';
@@ -22846,7 +22858,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     $("prlist").innerHTML=l.length?l.slice(0,300).map(prRecRowHtml).join("")+(l.length>300?'<div class="note" style="text-align:center">İlk 300 gösteriliyor — aramayı daralt.</div>':''):'<div class="empty">'+(all.length?"Bu filtreye uyan ürün yok.":"Henüz reçetesi girilmiş ürün yok.<br>Ürünler sekmesinden bir ürüne parça ekle ya da Excel verisini içe aktar.")+'</div>';
   }
   /* --- ürün formu --- */
-  function prNewDraft(){return {id:"",code:"",name:"",cust:"",cat:1,note:"",oem:"",veh:"",nw:"",len:"",thr:"",raf:"",th:"",full:null,dirty:false,parts:[]}}
+  function prNewDraft(){return {id:"",code:"",name:"",cust:"",cat:1,note:"",oem:"",veh:"",nw:"",len:"",thr:"",raf:"",th:"",sp:"",tm:"",full:null,dirty:false,parts:[]}}
   function prPartNew(k){return k==="made"?{k:"made",n:"",kal:"",d:"",l:"",f:"0",wt:"",q:"1",p:"",m:"",th:"",nt:""}:k==="coat"?{k:"coat",n:"Kaplama",wt:"",q:"1",p:"",m:"",th:"",nt:""}:k==="lab"?{k:"lab",n:"",q:"1",p:"",m:"",th:"",nt:""}:{k:"buy",n:"",q:((typeof prDraft!=="undefined"&&prDraft&&prDraft.cat===0&&zsOn())?"2":"1"),u:"adet",p:"",sup:"",m:"",th:"",nt:""}}
   function prCostTxt(p){var c=partCost(p); return c>0?'Parça maliyeti: <b>'+pf(c)+' ₺</b>'+(!pnum(p.p)&&p.m?' (bileşen fiyatından)':''):'Fiyat girilirse maliyet hesaplanır'}
   var prOpenI=-1, prAdv={}, prMoreOpen=false;
@@ -22911,6 +22923,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   function prTotTxt(){var st=pSteelTotal(prDraft.parts); return prDraft.parts.length?prDraft.parts.length+' parça'+(st>0?' · çelik '+gFmt(st):''):'Henüz parça eklenmedi'}
   function prFormHtml(){
     var d=prDraft, custs=[], seen={}; orders.forEach(function(o){if(o.cust&&!seen[o.cust]){seen[o.cust]=1;custs.push(o.cust)}});
+    if(prKbOn()&&!prKbClassic)return prKbFormHtml();
     var b0=prBreak(d.parts);
     var h='<div class="shead"><div><h2 id="sh-title">'+(d.id?esc(d.code||"Ürün"):"Yeni ürün")+'</h2><small>Ürün kartı ve reçete</small></div><button type="button" class="tpill" id="prcancel">Kapat</button></div><div class="form prf">'+
       '<div class="prtop"><div class="imgpick" style="gap:8px"><div class="pv" id="prpv" style="width:76px;height:76px;flex-basis:76px">'+(d.th?'<img alt="" src="'+d.th+'" style="width:100%;height:100%;object-fit:contain;background:#fff;border-radius:16px">':'Görsel')+'</div><div style="display:flex;flex-direction:column;gap:5px"><label class="tpill" for="primgf" style="margin:0">📷 Görsel</label><input id="primgf" type="file" accept="image/*"><button type="button" class="tpill" id="primgrm"'+(d.th?'':' hidden')+'>Kaldır</button></div></div>'+
@@ -22918,7 +22931,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
       '<label class="pcf"><span>Ürün adı</span><input class="fin" type="text" id="prf-name" data-prf="name" value="'+esc(IS_RZ&&!d.name?d.code:d.name)+'" autocomplete="off"></label></div></div>'+
       '<label class="pcf wide"><span>Raf no <small>ör. A3, B8</small></span><input class="fin" type="text" id="prf-raf" data-prf="raf" value="'+esc(d.raf||"")+'" autocomplete="off" autocapitalize="characters" placeholder="ör. A3"></label>'+
       '<label class="pcf wide"><span>Müşteri</span><input class="fin" type="text" id="prf-cust" data-prf="cust" list="prcustl" value="'+esc(d.cust)+'" autocomplete="off"><datalist id="prcustl">'+custs.map(function(c){return '<option value="'+esc(c)+'">'}).join("")+'</datalist></label>'+
-      '<div class="stffilt" style="padding:0">'+ORDER_CATS.slice(0,IS_RZ?3:99).map(function(c,i){return '<button type="button" data-prfcat="'+i+'" aria-pressed="'+(d.cat===i)+'">'+esc(c)+'</button>'}).join("")+'</div>'+
+      '<div class="stffilt" style="padding:0">'+PR_FORMCATS.map(function(i){return '<button type="button" data-prfcat="'+i+'" aria-pressed="'+(d.cat===i)+'">'+esc(PR_CATS[i])+'</button>'}).join("")+'</div>'+
       '<details class="prmore" id="prmore"'+(prMoreOpen?' open':'')+'><summary>Diğer bilgiler <small>OEM, araçlar, ağırlık, diş, not</small></summary><div class="prmb">'+
       '<label class="pcf wide"><span>OEM numaraları</span><input class="fin" type="text" id="prf-oem" data-prf="oem" value="'+esc(d.oem)+'" autocomplete="off"></label>'+
       '<label class="pcf wide"><span>Kullanıldığı araçlar</span><textarea class="fin" id="prf-veh" data-prf="veh" rows="2">'+esc(d.veh)+'</textarea></label>'+
@@ -23016,22 +23029,46 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   });
   /* ---------- Yeni ürün: şablon / kopyala ---------- */
   var PR_TPL=[
-    {k:"rotil",n:"Rotil",d:"Aşık + gövde, kaplama, pul, yuva, toz lastik, segmanlar, işçilik",cat:1,s:[["made","Aşık"],["made","Gövde"],["coat","Kaplama"],["buy","Kapak pulu","Pul"],["buy","Aşık somun","Somun"],["buy","İç yuva","Yuva"],["buy","Toz lastik","Toz lastik"],["buy","Boğaz segman","Boğaz segman"],["buy","Ezme segman","Ezme segman"],["buy","Kopilya","Kopilya"],["buy","Ambalaj","Ambalaj"],["lab","Gres yağı"],["lab","Görünmeyen masraf","","4"],["lab","İşçilik · montaj"],["lab","İşçilik · aşık"],["lab","İşçilik · gövde"]]},
-    {k:"rotbasi",n:"Rot başı",d:"Aşık + gövde, kaplama, bileşenler, işçilik",cat:2,s:[["made","Aşık"],["made","Gövde"],["coat","Kaplama"],["buy","Kapak pulu","Pul"],["buy","İç yuva","Yuva"],["buy","Toz lastik","Toz lastik"],["buy","Boğaz segman","Boğaz segman"],["buy","Ezme segman","Ezme segman"],["buy","Ambalaj","Ambalaj"],["lab","Gres yağı"],["lab","Görünmeyen masraf","","4"],["lab","İşçilik · montaj"],["lab","İşçilik · aşık"],["lab","İşçilik · gövde"]]},
-    {k:"zrot",n:"Z-Rot",d:"Aşık + gövde + mil, kaplama, somun, pul, yuva, toz lastik, segmanlar",cat:0,s:[["made","Aşık"],["made","Gövde"],["made","Mil"],["coat","Kaplama"],["buy","Aşık somun","Somun"],["buy","Kapak pulu","Pul"],["buy","İç yuva","Yuva"],["buy","Toz lastik","Toz lastik"],["buy","Boğaz segman","Boğaz segman"],["buy","Ezme segman","Ezme segman"],["buy","Ambalaj","Ambalaj"],["lab","Gres yağı"],["lab","Görünmeyen masraf","","4"],["lab","İşçilik"]]},
-    {k:"rotmili",n:"Rot mili",d:"Aşık mil + kafa gövdesi, kaplama, somun, yuva, ambalaj, işçilik",cat:3,s:[["made","Aşık mil"],["made","Kafa gövdesi"],["coat","Kaplama · aşık mil"],["coat","Kaplama · kafa gövdesi"],["buy","Aşık somun","Somun"],["buy","İç yuva","Yuva"],["buy","Ambalaj","Ambalaj"],["lab","Gres yağı"],["lab","Görünmeyen masraf","","4"],["lab","İşçilik · montaj"],["lab","İşçilik · aşık"],["lab","İşçilik · gövde"]]}
+    {k:"rotil",g:"rotil",n:"Rotil",d:"Aşık + gövde, kaplama, pul, yuva, toz lastik, segmanlar, işçilik",cat:1,s:[["made","Aşık"],["made","Gövde"],["coat","Kaplama"],["buy","Kapak pulu","Pul"],["buy","Aşık somun","Somun"],["buy","İç yuva","Yuva"],["buy","Toz lastik","Toz lastik"],["buy","Boğaz segman","Boğaz segman"],["buy","Ezme segman","Ezme segman"],["buy","Kopilya","Kopilya"],["buy","Ambalaj","Ambalaj"],["lab","Gres yağı"],["lab","Görünmeyen masraf","","4"],["lab","İşçilik · montaj"],["lab","İşçilik · aşık"],["lab","İşçilik · gövde"]]},
+    {k:"rotbasi",g:"rotil",n:"Rot başı",d:"Aşık + gövde, kaplama, bileşenler, işçilik",cat:2,s:[["made","Aşık"],["made","Gövde"],["coat","Kaplama"],["buy","Kapak pulu","Pul"],["buy","İç yuva","Yuva"],["buy","Toz lastik","Toz lastik"],["buy","Boğaz segman","Boğaz segman"],["buy","Ezme segman","Ezme segman"],["buy","Ambalaj","Ambalaj"],["lab","Gres yağı"],["lab","Görünmeyen masraf","","4"],["lab","İşçilik · montaj"],["lab","İşçilik · aşık"],["lab","İşçilik · gövde"]]},
+    {k:"zrot",g:"rotil",n:"Z-Rot",d:"Aşık + gövde + mil, kaplama, somun, pul, yuva, toz lastik, segmanlar",cat:0,s:[["made","Aşık"],["made","Gövde"],["made","Mil"],["coat","Kaplama"],["buy","Aşık somun","Somun"],["buy","Kapak pulu","Pul"],["buy","İç yuva","Yuva"],["buy","Toz lastik","Toz lastik"],["buy","Boğaz segman","Boğaz segman"],["buy","Ezme segman","Ezme segman"],["buy","Ambalaj","Ambalaj"],["lab","Gres yağı"],["lab","Görünmeyen masraf","","4"],["lab","İşçilik"]]},
+    {k:"rotmili",g:"rotil",n:"Rot mili",d:"Aşık mil + kafa gövdesi, kaplama, somun, yuva, ambalaj, işçilik",cat:3,s:[["made","Aşık mil"],["made","Kafa gövdesi"],["coat","Kaplama · aşık mil"],["coat","Kaplama · kafa gövdesi"],["buy","Aşık somun","Somun"],["buy","İç yuva","Yuva"],["buy","Ambalaj","Ambalaj"],["lab","Gres yağı"],["lab","Görünmeyen masraf","","4"],["lab","İşçilik · montaj"],["lab","İşçilik · aşık"],["lab","İşçilik · gövde"]]}
   ];
-  var prCopyQ="";
+  /* Rozet şablonları: kalemler gerçekçi, değerler boş (kullanıcı doldurur). Boş bırakılan satırlar kaydedilmez.
+     Nesne biçimli satır: {k, n, sc (bileşen kategorisi), q, lg, op (bölüm/makine), kal, sh (hammadde şekli: disc sac daire · ring pul · bar çubuk · kg)} */
+  (function(){
+    function T(k,n,o){return Object.assign({k:k,n:n},o||{})}
+    var KAP=T("coat","Kaplama",{nt:"krom / sarı / siyah / paslanmaz"}), PAK=T("lab","Paketleme",{lg:"mas"});
+    PR_TPL.push(
+      {k:"rz_celik",g:"rozet",n:"Çelik rozet",cat:0,d:"Çelik sac, kesim, pres / çekme, delik, çapak alma, kaplama, tas + vida + pul, paketleme",s:[
+        T("made","Çelik sac",{kal:"Çelik",sh:"disc"}),T("buy","Tas",{sc:"Tas",q:"1"}),T("buy","Vida",{sc:"Vida",q:"2"}),T("buy","Pul",{sc:"Pul",q:"1"}),
+        T("lab","İşçilik · kesim",{lg:"isc"}),T("lab","İşçilik · pres / çekme",{lg:"isc"}),T("lab","İşçilik · delik",{lg:"isc"}),T("lab","İşçilik · çapak alma",{lg:"isc"}),KAP,PAK]},
+      {k:"rz_dkp",g:"rozet",n:"DKP rozet",cat:1,d:"DKP sac, pres, delik, tas kaynak / geçme, kaplama, paketleme",s:[
+        T("made","DKP sac",{kal:"DKP",sh:"disc"}),T("buy","Tas",{sc:"Tas",q:"1"}),T("buy","Vida",{sc:"Vida",q:"2"}),T("buy","Pul",{sc:"Pul",q:"1"}),
+        T("lab","İşçilik · pres",{lg:"isc"}),T("lab","İşçilik · delik",{lg:"isc"}),T("lab","İşçilik · tas kaynak / geçme",{lg:"isc"}),KAP,PAK]},
+      {k:"rz_tas",g:"rozet",n:"Tas",cat:4,d:"Sac, derin çekme / pres, kaplama",s:[
+        T("made","Sac",{kal:"DKP",sh:"disc"}),T("lab","İşçilik · derin çekme / pres",{lg:"isc"}),KAP]},
+      {k:"rz_pul",g:"rozet",n:"Pul",cat:5,d:"Sac / şerit (kalınlık, iç / dış çap), kesim / pres, kaplama",s:[
+        T("made","Sac / şerit",{kal:"DKP",sh:"ring"}),T("lab","İşçilik · kesim / pres",{lg:"isc"}),KAP]},
+      {k:"rz_vida",g:"rozet",n:"Vida",cat:6,d:"Tel / çubuk ya da alınan vida, diş açma, kaplama",s:[
+        T("made","Tel / çubuk",{kal:"Tel",sh:"bar"}),T("buy","Alınan vida",{sc:"Vida",q:"1"}),T("lab","İşçilik · diş açma",{lg:"isc"}),KAP]},
+      {k:"rz_ara",g:"rozet",n:"Ara parça",cat:7,d:"Hammadde, işleme, kaplama",s:[
+        T("made","Hammadde",{sh:"bar"}),T("lab","İşçilik · işleme",{lg:"isc"}),KAP]}
+    );
+  })();
+  function prTplOrd(){var dv=window.__DIV||"rotil"; return PR_TPL.filter(function(t){return t.g===dv}).concat(PR_TPL.filter(function(t){return t.g!==dv}))}
+  var prCopyQ="", prCopyCat=-1;
   function prSlotEmpty(p){
     if(p.k==="made")return !pnum(p.d)&&!pnum(p.l)&&!pnum(p.wt);
     if(p.k==="coat")return !pnum(p.wt);
-    if(p.k==="buy")return !p.m&&!pnum(p.p);
-    return !pnum(p.p);
+    if(p.k==="buy")return !p.m&&!p.pid&&!pnum(p.p);
+    return !pnum(p.p)&&!pnum(p.pct);
   }
   function prStartHtml(){
     var q=fold(prCopyQ.trim()), l=products.filter(function(x){return x.parts&&x.parts.length&&(!q||prTok([x.code,x.name,x.cust].join(" "),q))}).slice(0,25);
+    if(prKbOn())return prKbStartHtml();
     return '<div class="shead"><div><h2 id="sh-title">Yeni ürün · maliyet çalışması</h2><small>Nasıl başlayalım?</small></div><button type="button" class="tpill" id="prstclose">Kapat</button></div><div class="form" style="gap:12px">'+
-      '<div class="edsec" style="margin-top:0">Şablonla başla</div><div class="prtpl">'+PR_TPL.map(function(t){return '<button type="button" data-prtpl="'+t.k+'"><b>'+esc(t.n)+'</b><small>'+esc(t.d)+'</small></button>'}).join("")+'</div>'+
+      '<div class="edsec" style="margin-top:0">Şablonla başla</div><div class="prtpl">'+prTplOrd().map(function(t){return '<button type="button" data-prtpl="'+t.k+'"><b>'+esc(t.n)+'</b><small>'+esc(t.d)+'</small></button>'}).join("")+'</div>'+
       '<button type="button" class="btn ghost" data-prtpl="blank">Boş kart (parçaları kendim eklerim)</button>'+
       '<div class="edsec">Mevcut üründen kopyala</div><div class="note" style="margin:0">Benzer bir ürünün reçetesini kopyalayıp yeni kodla düzenlersin.</div>'+
       '<input class="search" id="prcopyq" type="search" autocomplete="off" placeholder="Kopyalanacak ürün kodu / ad…" value="'+esc(prCopyQ)+'">'+
@@ -23040,8 +23077,10 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   function prDraftFromTpl(k){
     var d=prNewDraft(); if(k==="blank")return d;
     var t=PR_TPL.filter(function(x){return x.k===k})[0]; if(!t)return d;
-    d.cat=t.cat;
-    d.parts=t.s.map(function(sp){var o=prPartNew(sp[0]); o.n=sp[1]; if(sp[0]==="buy")o.sc=sp[2]||""; if(sp[0]==="lab"&&sp[3])o.p=sp[3]; if(sp[0]==="lab")o.lg=labGroup(o); o.slot=true; return o});
+    d.cat=(t.g===(window.__DIV||"rotil"))?t.cat:0;
+    d.parts=t.s.map(function(sp){
+      if(!Array.isArray(sp)){var ob=prPartNew(sp.k); Object.keys(sp).forEach(function(k){if(k!=="k"&&k!=="sh")ob[k]=sp[k]}); if(sp.sh)ob.det={sh:sp.sh}; if(ob.k==="lab"&&!ob.lg)ob.lg=labGroup(ob); ob.slot=true; return ob}
+      var o=prPartNew(sp[0]); o.n=sp[1]; if(sp[0]==="buy")o.sc=sp[2]||""; if(sp[0]==="lab"&&sp[3])o.p=sp[3]; if(sp[0]==="lab")o.lg=labGroup(o); o.slot=true; return o});
     return d;
   }
   function prDraftFromCopy(id){
@@ -23050,7 +23089,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     d.parts=(src.parts||[]).map(function(x){var o=Object.assign({},x); ["d","l","f","wt","q","p"].forEach(function(k){if(o[k]!==undefined&&o[k]!==0)o[k]=String(o[k]); else if(o[k]===0)o[k]=""}); o.th=""; return o});
     return d;
   }
-  function prOpenDraft(d,note){prDraft=d; prDelArm=false; prOpenI=(d.id||!d.parts.length)?-1:-1; prAdv={}; sheetMode="prod"; $("ov").hidden=false; renderSheet(); $("sheet").scrollTop=0; var c=$("prf-code"); if(c&&!d.id)c.focus(); if(note){var n=$("prfnote"); if(n)n.textContent=note}}
+  function prOpenDraft(d,note){prDraft=d; prKbClassic=false; kbPick={i:-1,q:""}; prDelArm=false; prOpenI=(d.id||!d.parts.length)?-1:-1; prAdv={}; sheetMode="prod"; $("ov").hidden=false; renderSheet(); $("sheet").scrollTop=0; var c=$("prf-code"); if(c&&!d.id)c.focus(); if(note){var n=$("prfnote"); if(n)n.textContent=note}}
   document.addEventListener("click",function(e){
     var t=e.target.closest&&e.target.closest("#prstclose,[data-prtpl],[data-prcopy]"); if(!t)return;
     if(sheetMode!=="prstart")return;
@@ -23062,6 +23101,267 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     if(e.target&&e.target.id==="prcopyq"&&sheetMode==="prstart"){prCopyQ=e.target.value; var sc=$("sheet").scrollTop, f=e.target.selectionStart; renderSheet(); var n=$("prcopyq"); if(n){n.focus(); try{n.setSelectionRange(f,f)}catch(x){}} $("sheet").scrollTop=sc}
   });
   /* ---------- Aşık gramajı: boy ekleme tablosuna göre toplu hesap (önizleme → uygula → geri al) ---------- */
+  /* ---------- Yeni Sakin (data-yeni="b"): reçete oluşturma / düzenleme ekranı ----------
+     Aynı prDraft'ı ve aynı kaydetme / hesap fonksiyonlarını kullanır (partCost, prBreak, prSaveDraftPart, #prsave).
+     Solda bölümler (genel · hammadde · bileşenler · işçilik · masraflar · notlar), sağda yapışkan maliyet özeti.
+     Yeni parça alanları (geriye uyumlu): made.det {sh: disc|ring|bar|kg, t, ac, dc, ic} · lab.op (bölüm/makine) · lab.sn (sn/adet) · lab.su (₺/saat)
+     · lab.pct (genel gider %: tutar diğer kalemlerin toplamından hesaplanıp p'ye yazılır) · buy.pid (bağlı ürün kartı). Ürün: sp (satış fiyatı), tm (hedef marj %). */
+  var prKbClassic=false, kbPick={i:-1,q:""};
+  function prKbOn(){return document.documentElement.getAttribute("data-yeni")==="b"}
+  function prPctApply(parts){
+    var base=0; (parts||[]).forEach(function(x){if(!(x.k==="lab"&&pnum(x.pct)))base+=partCost(x)});
+    (parts||[]).forEach(function(x){if(x.k==="lab"&&pnum(x.pct)){var v=base*pnum(x.pct)/100/(pnum(x.q)||1); x.p=v>0?String(Math.round(v*10000)/10000):""}});
+  }
+  function kbSh(p){var d=p.det||{}; if(d.sh)return d.sh; if(pnum(p.d)||pnum(p.l))return "bar"; if(pnum(p.wt))return "kg"; return "bar"}
+  /* sac daire: π/4·Ø²·t · pul: π/4·(D²−d²)·t · yoğunluk 7,86 g/cm³ (uygulamanın gramaj yöntemiyle aynı π=3,14) */
+  function kbShapeG(p){var d=p.det||{}, sh=kbSh(p), t=pnum(d.t);
+    if(sh==="disc")return PR_PI/4*pnum(d.ac)*pnum(d.ac)*t*PR_RHO;
+    if(sh==="ring"){var D=pnum(d.dc), i=pnum(d.ic); return D>i?PR_PI/4*(D*D-i*i)*t*PR_RHO:0}
+    return 0}
+  function kbSec(p){if(p.k==="made")return "ham"; if(p.k==="buy")return "bil"; if(p.k==="coat")return "mas"; var g=labGroup(p); return g==="isc"?"isc":g==="bil"?"bil":"mas"}
+  var KB_SECS=[["gen","Genel bilgiler"],["ham","Hammadde"],["bil","Bileşenler"],["isc","İşçilik ve operasyonlar"],["mas","Kaplama ve masraflar"],["not","Notlar"]];
+  function kbTL(n){return pmon(n)+" ₺"}
+  function kbIn(lbl,attrs,val,o){o=o||{}; return '<label class="kf'+(o.cls?' '+o.cls:'')+'"><span>'+lbl+'</span><span class="kfi"><input class="fin" type="text"'+(o.txt?'':' inputmode="decimal"')+' '+attrs+' value="'+esc(val==null?"":val)+'"'+(o.ph?' placeholder="'+esc(o.ph)+'"':'')+(o.list?' list="'+o.list+'"':'')+(o.id?' id="'+o.id+'"':'')+' autocomplete="off">'+(o.u?'<em>'+o.u+'</em>':'')+'</span></label>'}
+  function kbPF(lbl,i,key,p,o){return kbIn(lbl,'data-pf="'+key+'" data-pi="'+i+'"',p[key],o)}
+  function kbPD(lbl,i,key,p,o){var d=p.det||{}; return kbIn(lbl,'data-prdet="'+key+'" data-pi="'+i+'"',d[key],o)}
+  function kbLinkTxt(p){
+    if(p.k==="buy"&&p.pid){var lp=prodById(p.pid); return lp?{t:"Ürün kartı: "+(lp.name||lp.code||"—"),v:prodCost(lp.parts),pr:1}:{t:"Bağlı ürün bulunamadı",v:0,pr:1}}
+    var lm=matById(p.m); if(lm)return {t:(lm.cat?(PR_CATLBL[lm.cat]||lm.cat)+": ":"")+lm.name,v:+lm.p||0};
+    return null}
+  function kbCalc(p){
+    var c=partCost(p);
+    if(p.k==="made"){var g=pGram(p); return g>0?'Gramaj <b>'+gFmt(g)+'</b>'+(pnum(p.f)?' · fireli <b>'+gFmt(pBrut(p))+'</b>':'')+(pnum(p.q)>1?' · ×'+nf.format(pnum(p.q))+' = <b>'+gFmt(pBrut(p)*pnum(p.q))+'</b>':'')+(partUnit(p)?'':' · <i class="kw">₺/kg girilmedi</i>'):'<i class="kw">Ölçü ya da ağırlık girilmedi</i>'}
+    if(p.k==="lab"&&pnum(p.pct))return 'Diğer kalemlerin %'+nf.format(pnum(p.pct))+' kadarı';
+    if(p.k==="lab"&&pnum(p.sn)&&pnum(p.su))return nf.format(pnum(p.sn))+' sn × '+pmon(pnum(p.su))+' ₺/saat';
+    if(!(c>0))return '<i class="kw">Fiyat girilmedi</i>';
+    return "";
+  }
+  function kbRowAct(i){return '<span class="kr-act"><button type="button" data-kbmv="'+i+'" data-v="-1" aria-label="Yukarı taşı" title="Yukarı">↑</button><button type="button" data-kbmv="'+i+'" data-v="1" aria-label="Aşağı taşı" title="Aşağı">↓</button><button type="button" data-kbdup="'+i+'" aria-label="Çoğalt" title="Çoğalt">⧉</button><button type="button" class="bad" data-prprm="'+i+'" aria-label="Sil" title="Sil">✕</button></span>'}
+  function kbPickHtml(i){
+    if(kbPick.i!==i)return "";
+    return '<div class="kr-pick"><div class="kr-pq"><input class="fin" id="kbpq" type="search" autocomplete="off" placeholder="Ara: ad, kategori, tedarikçi…" value="'+esc(kbPick.q)+'"><button type="button" class="kbtn" data-kbpx="1">Kapat</button></div><div class="kr-pr" id="kbpr">'+kbPickList(i)+'</div></div>';
+  }
+  function kbPickList(i){
+    var p=prDraft.parts[i]; if(!p)return ""; var q=fold(kbPick.q.trim()), sc=fold(p.sc||p.n||"").split(/\s/)[0], out=[];
+    materials.forEach(function(m){
+      var hay=[m.name,m.cat,m.sup].join(" "); if(q&&!prTok(hay,q))return;
+      var sco=(sc&&fold(m.cat||"").indexOf(sc)===0?2:0)+(p.k==="made"&&/sac|hammadde|celik|dkp|tel|cubuk|mil|serit|levha/.test(fold(hay))?1:0);
+      out.push({t:"m",id:m.id,n:m.name,s:[m.cat||"Diğer",m.sup].filter(Boolean).join(" · "),v:+m.p||0,u:(p.k==="made"?"₺/kg":"₺"),sco:sco,th:typeof matImg==="function"?matImg(m):""});
+    });
+    if(p.k==="buy")products.forEach(function(x){
+      if(prDraft.id&&x.id===prDraft.id)return; var nm=x.name||x.code||"", cn=prCatName(x.cat); if(q&&!prTok([nm,x.code,cn].join(" "),q))return;
+      var sco=(sc&&fold(cn).indexOf(sc)===0?3:0)+((+x.cat||0)>=4?1:0); if(!q&&sco<1)return;
+      out.push({t:"p",id:x.id,n:nm,s:"Ürün kartı · "+cn,v:prodCost(x.parts),u:"₺",sco:sco,th:x.th||""});
+    });
+    out.sort(function(a,b){return b.sco-a.sco||a.n.localeCompare(b.n,"tr",{numeric:true})});
+    if(!out.length)return '<div class="kr-pe">'+(materials.length||products.length?"Eşleşen kayıt yok.":"Önce Bileşenler sekmesinden bileşen ekle.")+'</div>';
+    return out.slice(0,30).map(function(o){return '<button type="button" class="kr-po" data-kbpm="'+o.t+'|'+o.id+'">'+(o.th?'<img alt="" src="'+esc(o.th)+'">':'<i class="kr-pph">'+(o.t==="p"?"▣":"◌")+'</i>')+'<span><b>'+esc(o.n)+'</b><small>'+esc(o.s)+'</small></span><em>'+(o.v>0?pf(o.v)+' '+o.u:'fiyat yok')+'</em></button>'}).join("");
+  }
+  function kbRowHtml(p,i){
+    var c=partCost(p), sec=kbSec(p), lk=kbLinkTxt(p), empty=p.slot&&prSlotEmpty(p), body="";
+    var head='<div class="kr-h"><input class="fin kr-n" type="text" data-pf="n" data-pi="'+i+'" value="'+esc(p.n||"")+'" placeholder="'+esc(prPartTitle(p))+'" aria-label="Kalem adı" autocomplete="off">'+kbRowAct(i)+'</div>';
+    if(p.k==="made"){
+      var sh=kbSh(p), d=p.det||{}, auto=(sh==="disc"||sh==="ring");
+      body+='<div class="kr-seg" role="group" aria-label="Hammadde biçimi">'+[["disc","Sac (daire)"],["ring","Pul (halka)"],["bar","Çubuk / tel"],["kg","Ağırlık gir"]].map(function(x){return '<button type="button" data-kbsh="'+i+'" data-v="'+x[0]+'" aria-pressed="'+(sh===x[0])+'">'+x[1]+'</button>'}).join("")+'</div>';
+      body+='<div class="kr-g">'+kbPF("Malzeme",i,"kal",p,{txt:1,ph:"Çelik, DKP, 1040…"});
+      if(sh==="disc")body+=kbPD("Kalınlık",i,"t",p,{u:"mm"})+kbPD("Açınım çapı",i,"ac",p,{u:"mm"});
+      else if(sh==="ring")body+=kbPD("Kalınlık",i,"t",p,{u:"mm"})+kbPD("Dış çap",i,"dc",p,{u:"mm"})+kbPD("İç çap",i,"ic",p,{u:"mm"});
+      else if(sh==="bar"){body+=kbPF("Çap",i,"d",p,{u:"mm"})+kbPF("Boy",i,"l",p,{u:"mm"}); if(pnum(p.ek)||!IS_RZ)body+=kbPF("Boy ekleme",i,"ek",p,{u:"mm",ph:"0"})}
+      body+=kbIn(auto?"Adet başı ağırlık":"Kesim ağırlığı",'data-pf="wt" data-pi="'+i+'"',p.wt,{u:"kg",ph:auto?"ölçüden":(sh==="kg"?"":"otomatik"),id:"kbw-"+i})+
+        kbPF("Fire",i,"f",p,{u:"%",ph:"0"})+kbPF("Adet / ürün",i,"q",p,{u:"ad"})+kbPF("Birim fiyat",i,"p",p,{u:"₺/kg",ph:"₺/kg"})+'</div>';
+      if(p.kr||(d.sa||d.db||d.gc||d.gk))body+='<div class="kr-x">'+esc([p.kr?'Küre '+p.kr:'',d.sa?'Şaft Ø'+d.sa:'',d.db?'Diş boyu '+d.db:'',d.gc?'Gövde Ø'+d.gc:'',d.gk?'Kalınlık '+d.gk:''].filter(Boolean).join(' · '))+' <button type="button" class="kl" data-kbcls="1">ayrıntılar klasik düzende</button></div>';
+    }else if(p.k==="buy"){
+      body+='<div class="kr-g">'+kbPF("Adet / ürün",i,"q",p,{u:esc(p.u||"adet")})+kbPF("Birim",i,"u",p,{txt:1,ph:"adet"})+kbIn("Birim fiyat",'data-pf="p" data-pi="'+i+'"',p.p,{u:"₺",ph:lk&&lk.v>0?pf(lk.v):""})+kbPF("Tedarikçi",i,"sup",p,{txt:1,cls:"w2",ph:"isteğe bağlı"})+'</div>';
+    }else if(p.k==="coat"){
+      var cn=fold(p.n||"");
+      body+='<div class="kr-seg" role="group" aria-label="Kaplama türü">'+["Krom","Sarı","Siyah","Paslanmaz","Nikel"].map(function(k){return '<button type="button" data-kbcoat="'+i+'" data-v="'+k+'" aria-pressed="'+(cn.indexOf(fold(k))>-1)+'">'+k+'</button>'}).join("")+'</div>'+
+        '<div class="kr-g">'+kbIn("Ağırlık",'data-pf="wt" data-pi="'+i+'"',p.wt,{u:"kg",id:"kbw-"+i})+kbPF("Kaplama fiyatı",i,"p",p,{u:"₺/kg"})+kbPF("Adet / ürün",i,"q",p,{u:"ad"})+'<div class="kf kfb"><span>&nbsp;</span><button type="button" class="kbtn" data-kbwt="'+i+'">Hammadde ağırlığını al</button></div></div>';
+    }else{
+      var g=labGroup(p), isPct=pnum(p.pct)>0||p.pctOn;
+      if(g==="isc")body+='<div class="kr-g">'+kbPF("Bölüm / makine",i,"op",p,{txt:1,cls:"w2",list:"kbopl",ph:"ör. Pres, CNC 3"})+kbPF("Süre",i,"sn",p,{u:"sn/ad",ph:"isteğe bağlı"})+kbPF("Saat ücreti",i,"su",p,{u:"₺/sa",ph:"isteğe bağlı"})+kbIn("Adet başı ücret",'data-pf="p" data-pi="'+i+'"',p.p,{u:"₺",id:"kbp-"+i})+kbPF("Adet / ürün",i,"q",p,{u:"ad"})+'</div>';
+      else if(isPct)body+='<div class="kr-g">'+kbPF("Genel gider",i,"pct",p,{u:"%"})+kbIn("Hesaplanan tutar",'data-pf="p" data-pi="'+i+'" readonly tabindex="-1"',p.p,{u:"₺",id:"kbp-"+i})+'</div>';
+      else body+='<div class="kr-g">'+kbIn("Tutar",'data-pf="p" data-pi="'+i+'"',p.p,{u:"₺",id:"kbp-"+i})+kbPF("Adet / ürün",i,"q",p,{u:"ad"})+'</div>';
+      body+='<div class="kr-seg sm" role="group" aria-label="Grup">'+[["isc","İşçilik"],["mas","Masraf"],["bil","Dış hizmet"]].map(function(x){return '<button type="button" data-prlg="'+x[0]+'" data-prlgi="'+i+'" aria-pressed="'+(g===x[0])+'">'+x[1]+'</button>'}).join("")+'</div>';
+    }
+    var pl=(p.k==="made"||p.k==="buy");
+    var link=pl?'<div class="kr-l">'+(lk?'<span class="kr-chip'+(lk.pr?' pr':'')+'">'+esc(lk.t)+(lk.v>0?' · '+pf(lk.v)+(p.k==="made"?' ₺/kg':' ₺'):'')+'<button type="button" data-kbunl="'+i+'" aria-label="Bağlantıyı kaldır">✕</button></span>':'')+
+      '<button type="button" class="kbtn" data-kbpick="'+i+'">'+(lk?'Değiştir':(p.k==="buy"?'Bileşen ya da ürün kartı seç':'Stoktan malzeme seç'))+(p.sc&&!lk?' · '+esc(p.sc):'')+'</button></div>':'';
+    return '<div class="kr'+(empty?' empty':'')+'" data-kbr="'+i+'" id="kbr-'+i+'"><div class="kr-m">'+head+body+link+kbPickHtml(i)+'</div>'+
+      '<div class="kr-c"><b id="kbc-'+i+'">'+(c>0?kbTL(c):'—')+'</b><small id="kbk-'+i+'">'+kbCalc(p)+'</small>'+(empty?'<small class="kr-e">boş · kaydedilmez</small>':'')+'</div></div>';
+  }
+  function kbSecTot(sec){return prDraft.parts.reduce(function(a,p){return a+(kbSec(p)===sec?partCost(p):0)},0)}
+  function kbSecHtml(sec,title,sub,adds){
+    var rows=[]; prDraft.parts.forEach(function(p,i){if(kbSec(p)===sec)rows.push(kbRowHtml(p,i))});
+    return '<section class="ks" id="kbs-'+sec+'"><header class="ks-h"><div><h3>'+title+'</h3><small>'+sub+'</small></div><b id="kbst-'+sec+'">'+(rows.length?kbTL(kbSecTot(sec)):'')+'</b></header>'+
+      (rows.length?'<div class="ks-rows">'+rows.join("")+'</div>':'<div class="ks-e">Henüz kalem yok.</div>')+
+      '<div class="ks-add">'+adds.map(function(a){return '<button type="button" data-kbadd="'+a[0]+'">+ '+a[1]+'</button>'}).join("")+'</div></section>';
+  }
+  function kbSumHtml(){
+    var d=prDraft; prPctApply(d.parts); var b=prBreak(d.parts), T=b.tot>0?b.tot:1, w=function(v){return (v/T*100).toFixed(2)+"%"}, pc=function(v){return b.tot>0?"%"+Math.round(v/b.tot*100):""};
+    var miss=d.parts.map(function(p,i){return {p:p,i:i}}).filter(function(x){return !(x.p.slot&&prSlotEmpty(x.p))&&!(partCost(x.p)>0)});
+    var nEmpty=d.parts.filter(function(p){return p.slot&&prSlotEmpty(p)}).length, st=pSteelTotal(d.parts);
+    var h='<div class="kx-t"><small>Adet başı maliyet</small><b>'+kbTL(b.tot)+'</b></div>'+
+      '<div class="kx-bar" role="img" aria-label="Hammadde ve malzeme '+pmon(b.mat)+' ₺, işçilik '+pmon(b.isc)+' ₺, masraf '+pmon(b.mas)+' ₺"><i class="s-m" style="width:'+w(b.mat)+'"></i><i class="s-i" style="width:'+w(b.isc)+'"></i><i class="s-x" style="width:'+w(b.mas)+'"></i></div>'+
+      '<div class="kx-l"><div class="r"><span><i class="s-m"></i>Hammadde ve malzeme</span><b>'+kbTL(b.mat)+'</b><em>'+pc(b.mat)+'</em></div>'+
+      '<div class="r sub"><span>Hammadde</span><b>'+kbTL(b.cel)+'</b></div><div class="r sub"><span>Bileşenler'+(b.bil>0?' ve dış hizmet':'')+'</span><b>'+kbTL(b.buy+b.bil)+'</b></div><div class="r sub"><span>Kaplama</span><b>'+kbTL(b.coat)+'</b></div>'+
+      '<div class="r"><span><i class="s-i"></i>İşçilik</span><b>'+kbTL(b.isc)+'</b><em>'+pc(b.isc)+'</em></div>'+
+      '<div class="r"><span><i class="s-x"></i>Masraf</span><b>'+kbTL(b.mas)+'</b><em>'+pc(b.mas)+'</em></div></div>'+
+      (st>0?'<div class="kx-n">Hammadde ağırlığı (fireli): <b>'+gFmt(st)+'</b></div>':'');
+    if(miss.length)h+='<div class="kx-w"><b>⚠ '+miss.length+' kalemin fiyatı yok</b><span>Toplam eksik olabilir.</span><div>'+miss.slice(0,6).map(function(x){return '<button type="button" data-kbgor="'+x.i+'">'+esc(prPartTitle(x.p))+'</button>'}).join("")+(miss.length>6?'<i>+'+(miss.length-6)+'</i>':'')+'</div></div>';
+    else if(d.parts.length)h+='<div class="kx-ok">✓ Tüm kalemlerin fiyatı var</div>';
+    if(nEmpty)h+='<div class="kx-n">'+nEmpty+' boş şablon satırı kaydedilmez.</div>';
+    return h;
+  }
+  function kbSellRes(){
+    var d=prDraft, b=prBreak(d.parts), sp=pnum(d.sp), tm=pnum(d.tm), h="";
+    if(sp>0&&b.tot>0){var mg=(sp-b.tot)/sp*100; h+='<div class="r"><span>Kâr marjı</span><b class="'+(mg<0?'neg':mg<10?'lo':'ok')+'">'+(mg<0?'−':'')+'%'+nf.format(Math.abs(Math.round(mg*10)/10))+'</b></div><div class="r"><span>Adet başı kâr</span><b>'+kbTL(sp-b.tot)+'</b></div>'}
+    if(tm>0&&tm<100&&b.tot>0)h+='<div class="r"><span>%'+nf.format(tm)+' marj için önerilen fiyat</span><b>'+kbTL(b.tot/(1-tm/100))+'</b></div>';
+    if(!h)h='<div class="kx-n">Satış fiyatı ya da hedef marj gir, kâr ve önerilen fiyat burada görünür.</div>';
+    return h;
+  }
+  function prKbFormHtml(){
+    var d=prDraft, custs=[], seen={}; orders.forEach(function(o){if(o.cust&&!seen[o.cust]){seen[o.cust]=1;custs.push(o.cust)}});
+    prPctApply(d.parts);
+    var ops={}; SECTIONS.forEach(function(x){ops[x.name]=1}); (machinesList||[]).forEach(function(m){if(m&&m.name)ops[m.name]=1}); products.forEach(function(x){(x.parts||[]).forEach(function(y){if(y&&y.op)ops[y.op]=1})});
+    var b=prBreak(d.parts), ttl=IS_RZ?(d.name||d.code):(d.code||d.name);
+    var catHtml=PR_CGRP?PR_CGRP.map(function(g){var cs=g.c.filter(function(c){return PR_FORMCATS.indexOf(c)>-1||d.cat===c}); if(!cs.length)return ""; return cs.length>1?'<div class="kc-g"><span>'+esc(g.n)+'</span>'+cs.map(function(c){return '<button type="button" data-prfcat="'+c+'" aria-pressed="'+(d.cat===c)+'">'+esc(PR_CATS[c].replace(/\s*rozet$/i,"")||PR_CATS[c])+'</button>'}).join("")+'</div>':'<div class="kc-g"><button type="button" data-prfcat="'+cs[0]+'" aria-pressed="'+(d.cat===cs[0])+'">'+esc(g.n)+'</button></div>'}).join(""):
+      '<div class="kc-g">'+PR_FORMCATS.map(function(c){return '<button type="button" data-prfcat="'+c+'" aria-pressed="'+(d.cat===c)+'">'+esc(PR_CATS[c])+'</button>'}).join("")+'</div>';
+    var gen='<section class="ks" id="kbs-gen"><header class="ks-h"><div><h3>Genel bilgiler</h3><small>Kod, ad, kategori, müşteri ve görsel</small></div></header><div class="kg">'+
+      '<div class="kg-img"><div class="kg-pv" id="prpv">'+(d.th?'<img alt="" src="'+d.th+'">':'<span>Görsel yok</span>')+'</div><label class="kbtn" for="primgf">Görsel seç</label><input id="primgf" type="file" accept="image/*" hidden><button type="button" class="kbtn" id="primgrm"'+(d.th?'':' hidden')+'>Kaldır</button></div>'+
+      '<div class="kg-f"><div class="kr-g">'+(IS_RZ?'':kbIn("Ürün kodu",'data-prf="code"',d.code,{txt:1,id:"prf-code",ph:"ör. 14809"}))+kbIn("Ürün adı",'data-prf="name"',IS_RZ&&!d.name?d.code:d.name,{txt:1,id:"prf-name",cls:IS_RZ?"w3":"w2",ph:IS_RZ?"ör. Krom Çelik Klasik Rozet":""})+
+      kbIn("Müşteri",'data-prf="cust"',d.cust,{txt:1,id:"prf-cust",list:"prcustl",cls:"w2"})+kbIn("Raf no",'data-prf="raf"',d.raf||"",{txt:1,id:"prf-raf",ph:"ör. A3"})+'</div><datalist id="prcustl">'+custs.map(function(c){return '<option value="'+esc(c)+'">'}).join("")+'</datalist>'+
+      '<div class="kc"><span class="kc-l">Kategori</span>'+catHtml+'</div>'+
+      '<details class="kg-more" id="prmore"'+(prMoreOpen?' open':'')+'><summary>Diğer bilgiler <small>OEM, araçlar, ağırlık, boy, diş</small></summary><div class="kr-g">'+
+      kbIn("OEM numaraları",'data-prf="oem"',d.oem,{txt:1,cls:"w3",id:"prf-oem"})+'<label class="kf w3"><span>Kullanıldığı araçlar</span><textarea class="fin" id="prf-veh" data-prf="veh" rows="2">'+esc(d.veh)+'</textarea></label>'+
+      kbIn("Net ağırlık",'data-prf="nw"',d.nw,{u:"kg",id:"prf-nw"})+kbIn("Tam boy",'data-prf="len"',d.len,{u:"mm",id:"prf-len"})+kbIn("Diş ölçüleri",'data-prf="thr"',d.thr,{txt:1,id:"prf-thr",ph:"ör. M12X1,25"})+'</div></details></div></div></section>';
+    var notes='<section class="ks" id="kbs-not"><header class="ks-h"><div><h3>Notlar</h3><small>Üretim, tedarik ya da müşteriyle ilgili notlar</small></div></header><textarea class="fin kn" id="prf-note" data-prf="note" rows="4" placeholder="Ürünle ilgili notlar…">'+esc(d.note)+'</textarea></section>';
+    var nav='<nav class="kb-nav" aria-label="Bölümler">'+KB_SECS.map(function(s){var n=s[0]==="gen"||s[0]==="not"?"":prDraft.parts.filter(function(p){return kbSec(p)===s[0]}).length; return '<button type="button" data-kbgo="'+s[0]+'">'+esc(s[1].split(" ")[0])+(n?'<i>'+n+'</i>':'')+'</button>'}).join("")+'</nav>';
+    var h='<div class="kbr nocap" id="kbr"><header class="kb-top"><div class="kb-tt"><small>'+(d.id?'Ürün kartı · reçete':'Yeni ürün · reçete')+(prCatName(d.cat)?' · '+esc(prCatName(d.cat)):'')+'</small><h2 id="sh-title">'+esc(ttl||"Yeni ürün")+'</h2></div>'+
+      '<div class="kb-ta"><button type="button" class="kbtn ghost" data-kbcls="1" title="Eski düzende aç">Klasik düzen</button>'+(d.id?'<button type="button" class="kbtn bad" id="prdel">'+(prDelArm?'Emin misin? Sil':'Ürünü sil')+'</button>':'')+'<button type="button" class="kbtn" id="prcancel">Kapat</button><button type="button" class="kbtn pri" data-kbsave="1">Kaydet</button></div></header>'+nav+
+      '<div class="kb-lay"><div class="kb-main">'+gen+
+      kbSecHtml("ham","Hammadde","Malzeme, ölçü, ağırlık, ₺/kg ve fire",[["made","Hammadde"]])+
+      kbSecHtml("bil","Bileşenler","Alınan parçalar ve bağlı ürün kartları (tas, vida, pul…)",[["buy","Bileşen"],["buyp","Ürün kartı bağla"],["labbil","Dış hizmet"]])+
+      kbSecHtml("isc","İşçilik ve operasyonlar","Operasyon, bölüm / makine, süre ya da adet başı ücret",[["lab","Operasyon"]])+
+      kbSecHtml("mas","Kaplama ve masraflar","Kaplama, paketleme, ambalaj, nakliye, genel gider %",[["coat","Kaplama"],["mas:Paketleme","Paketleme"],["mas:Ambalaj","Ambalaj"],["mas:Nakliye","Nakliye"],["pct","Genel gider %"]])+
+      notes+'</div>'+
+      '<aside class="kb-side" aria-label="Maliyet özeti"><div class="kx"><h3>Maliyet özeti</h3><div id="kbsum">'+kbSumHtml()+'</div>'+
+      '<div class="kx-s"><h4>Satış</h4><div class="kr-g">'+kbIn("Satış fiyatı",'data-prf="sp"',d.sp,{u:"₺",id:"prf-sp"})+kbIn("Hedef marj",'data-prf="tm"',d.tm,{u:"%",id:"prf-tm"})+'</div><div class="kx-sr" id="kbsell">'+kbSellRes()+'</div></div>'+
+      '<div class="note" id="prfnote"></div><button type="button" class="kbtn pri wide" id="prsave">Kaydet</button></div></aside></div>'+
+      '<div class="kb-mbar"><div><small>Adet başı</small><b id="kbmt">'+kbTL(b.tot)+'</b></div><div class="kx-bar sm" id="kbmb"><i class="s-m" style="width:'+(b.tot>0?(b.mat/b.tot*100).toFixed(1):0)+'%"></i><i class="s-i" style="width:'+(b.tot>0?(b.isc/b.tot*100).toFixed(1):0)+'%"></i><i class="s-x" style="width:'+(b.tot>0?(b.mas/b.tot*100).toFixed(1):0)+'%"></i></div><button type="button" class="kbtn" data-kbgo="sum">Özet</button><button type="button" class="kbtn pri" data-kbsave="1">Kaydet</button></div>'+
+      '<datalist id="kbopl">'+Object.keys(ops).sort(function(a,b2){return a.localeCompare(b2,"tr")}).map(function(o){return '<option value="'+esc(o)+'">'}).join("")+'</datalist></div>';
+    return h;
+  }
+  function kbRefresh(){
+    if(sheetMode!=="prod"||!prDraft||!$("kbr"))return;
+    prPctApply(prDraft.parts);
+    prDraft.parts.forEach(function(p,i){
+      var c=$("kbc-"+i); if(c)c.textContent=partCost(p)>0?kbTL(partCost(p)):"—"; var k=$("kbk-"+i); if(k)k.innerHTML=kbCalc(p);
+      if(p.k==="lab"&&pnum(p.pct)){var pi=$("kbp-"+i); if(pi&&document.activeElement!==pi)pi.value=p.p||""}
+    });
+    ["ham","bil","isc","mas"].forEach(function(s){var e=$("kbst-"+s); if(e&&e.textContent)e.textContent=kbTL(kbSecTot(s))});
+    var sm=$("kbsum"); if(sm)sm.innerHTML=kbSumHtml(); var sl=$("kbsell"); if(sl)sl.innerHTML=kbSellRes();
+    var b=prBreak(prDraft.parts), mt=$("kbmt"); if(mt)mt.textContent=kbTL(b.tot);
+    var mb=$("kbmb"); if(mb){var is=mb.querySelectorAll("i"), T=b.tot>0?b.tot:1; is[0].style.width=(b.mat/T*100).toFixed(1)+"%"; is[1].style.width=(b.isc/T*100).toFixed(1)+"%"; is[2].style.width=(b.mas/T*100).toFixed(1)+"%"}
+  }
+  function kbRender(){var sh=$("sheet"), sc=sh.scrollTop; renderSheet(); sh.scrollTop=sc}
+  function kbScrollTo(el){if(!el)return; var sh=$("sheet"), r=el.getBoundingClientRect(), r0=sh.getBoundingClientRect(); sh.scrollTo({top:sh.scrollTop+r.top-r0.top-12,behavior:"smooth"})}
+  /* Üretilen parça stoktan bir malzemeye bağlanınca: fiyat malzemeden dolar; o malzemeyi kullanan başka bir ürün varsa ölçüleri de alınır (eski seçicideki gibi) */
+  function kbPickApply(p,kind,id){
+    if(kind==="p"){var lp=prodById(id); if(!lp)return; p.pid=id; p.m=""; if(!(p.n||"").trim()||p.slot)p.n=lp.name||lp.code||p.n; p.p=""; return}
+    var pm=matById(id); if(!pm)return; p.m=pm.id; if(p.k==="buy")p.pid="";
+    if(!(p.n||"").trim())p.n=pm.name; if(p.k==="buy"&&!p.sup&&pm.sup)p.sup=pm.sup;
+    if(p.k==="made"){
+      var srcP=null; products.forEach(function(pr){if(srcP||pr.id===prDraft.id)return; (pr.parts||[]).forEach(function(x){if(!srcP&&x&&x.k==="made"&&x.m===pm.id)srcP=x})});
+      if(srcP){["kal","nt","kr","ce"].forEach(function(k){if(srcP[k]!==undefined)p[k]=srcP[k]}); ["d","l","f","ek","wt","p"].forEach(function(k){var v=srcP[k]; if(v!==undefined&&v!==0&&v!=="")p[k]=String(v)}); if(srcP.det)p.det=Object.assign({},srcP.det)}
+      if(+pm.p>0)p.p=String(pm.p);
+      if(!p.kal){var mk=String(pm.name||"").match(/\b(DKP|1040|1020|ST\s?37|Paslanmaz|Galvaniz|Alüminyum|Çelik)\b/i); if(mk)p.kal=mk[1]}
+    }
+    prDraft.dirty=true;
+  }
+  document.addEventListener("click",function(e){
+    if(sheetMode!=="prod"||!prDraft||!prKbOn())return;
+    if(e.target.closest&&e.target.closest("[data-prprm]")&&kbPick.i>-1){kbPick={i:-1,q:""}; kbRender(); return}
+    var t=e.target.closest&&e.target.closest("[data-kbadd],[data-kbmv],[data-kbdup],[data-kbsh],[data-kbcoat],[data-kbwt],[data-kbpick],[data-kbpx],[data-kbpm],[data-kbunl],[data-kbgo],[data-kbgor],[data-kbsave],[data-kbcls]"); if(!t)return;
+    var P=prDraft.parts, ds=t.dataset;
+    if(ds.kbsave){var sv=$("prsave"); if(sv)sv.click(); var nt=$("prfnote"); if(nt&&nt.textContent&&window.innerWidth<900)kbScrollTo(nt); return}
+    if(ds.kbcls){prKbClassic=true; renderSheet(); $("sheet").scrollTop=0; return}
+    if(ds.kbgo){var tg=ds.kbgo==="sum"?document.querySelector(".kb-side"):$("kbs-"+ds.kbgo); kbScrollTo(tg); return}
+    if(ds.kbgor!==undefined){var r0=$("kbr-"+ds.kbgor); kbScrollTo(r0); if(r0){var f0=r0.querySelector('input[data-pf="p"]:not([readonly])'); if(f0)setTimeout(function(){try{f0.focus({preventScroll:true})}catch(x){}},350)} return}
+    if(ds.kbadd){
+      var a=ds.kbadd, np;
+      if(a==="buyp"){np=prPartNew("buy"); np.q="1"} else if(a==="labbil"){np=prPartNew("lab"); np.lg="bil"; np.n="Dış hizmet"}
+      else if(a==="lab"){np=prPartNew("lab"); np.lg="isc"; np.n="İşçilik · "}
+      else if(a.indexOf("mas:")===0){np=prPartNew("lab"); np.lg="mas"; np.n=a.slice(4)}
+      else if(a==="pct"){np=prPartNew("lab"); np.lg="mas"; np.n="Genel gider"; np.pctOn=true; np.q="1"}
+      else{np=prPartNew(a); if(a==="made"){np.det={sh:IS_RZ?"disc":"bar"}; np.f=""}}
+      // aynı bölümün son satırının arkasına ekle
+      var sec=kbSec(np), at=-1; P.forEach(function(p,i){if(kbSec(p)===sec)at=i}); var ni=at<0?P.length:at+1; P.splice(ni,0,np);
+      if(a==="buyp")kbPick={i:ni,q:""}; else kbPick={i:-1,q:""};
+      kbRender(); var nr=$("kbr-"+ni); if(nr){kbScrollTo(nr); var nf0=a==="buyp"?$("kbpq"):nr.querySelector('input[data-pf="n"]'); if(nf0)setTimeout(function(){try{nf0.focus({preventScroll:true}); if(nf0.select&&a!=="buyp")nf0.setSelectionRange(nf0.value.length,nf0.value.length)}catch(x){}},300)}
+      return;
+    }
+    if(ds.kbmv!==undefined){var i=+ds.kbmv, dir=+ds.v, sec2=kbSec(P[i]), j=i+dir; while(j>=0&&j<P.length&&kbSec(P[j])!==sec2)j+=dir; if(j<0||j>=P.length)return; var tmp=P[i]; P[i]=P[j]; P[j]=tmp; kbPick={i:-1,q:""}; kbRender(); return}
+    if(ds.kbdup!==undefined){var i2=+ds.kbdup, cp=JSON.parse(JSON.stringify(P[i2])); delete cp.slot; P.splice(i2+1,0,cp); kbPick={i:-1,q:""}; kbRender(); return}
+    if(ds.kbsh!==undefined){var p3=P[+ds.kbsh]; p3.det=p3.det||{}; p3.det.sh=ds.v; if(ds.v==="disc"||ds.v==="ring"){p3.d=""; p3.l=""; var g3=kbShapeG(p3); if(g3>0)p3.wt=String(Math.round(g3)/1000)} kbRender(); return}
+    if(ds.kbcoat!==undefined){var p4=P[+ds.kbcoat]; p4.n="Kaplama · "+ds.v.toLocaleLowerCase("tr"); if(/krom \/ sarı/.test(p4.nt||""))p4.nt=""; kbRender(); return}
+    if(ds.kbwt!==undefined){var p5=P[+ds.kbwt], g5=P.reduce(function(a,x){return a+(x.k==="made"?pGram(x)*(pnum(x.q)||1):0)},0); if(g5>0){p5.wt=String(Math.round(g5)/1000); kbRender()} return}
+    if(ds.kbpick!==undefined){kbPick={i:(kbPick.i===+ds.kbpick?-1:+ds.kbpick),q:""}; kbRender(); var pq=$("kbpq"); if(pq)try{pq.focus({preventScroll:true})}catch(x){} return}
+    if(ds.kbpx){kbPick={i:-1,q:""}; kbRender(); return}
+    if(ds.kbpm){var p6=P[kbPick.i], sp6=ds.kbpm.split("|"); if(p6)kbPickApply(p6,sp6[0],sp6[1]); kbPick={i:-1,q:""}; kbRender(); return}
+    if(ds.kbunl!==undefined){var p7=P[+ds.kbunl]; p7.m=""; p7.pid=""; kbRender(); return}
+  });
+  document.addEventListener("input",function(e){
+    var el=e.target; if(!el||sheetMode!=="prod"||!prDraft||!prKbOn()||!$("kbr"))return;
+    if(el.id==="kbpq"){kbPick.q=el.value; var pr=$("kbpr"); if(pr)pr.innerHTML=kbPickList(kbPick.i); return}
+    var ds=el.dataset||{}, i=+ds.pi, p=ds.pi!==undefined?prDraft.parts[i]:null;
+    // bu dinleyici uygulamanın genel dinleyicisinden önce çalışır: değeri burada da yaz (aynı değer, sıra fark etmez)
+    if(p&&ds.prdet!==undefined){p.det=p.det||{}; p.det[ds.prdet]=el.value} else if(p&&ds.pf!==undefined)p[ds.pf]=el.value; else if(ds.prf)prDraft[ds.prf]=el.value;
+    if(p&&ds.prdet!==undefined&&p.k==="made"&&(kbSh(p)==="disc"||kbSh(p)==="ring")){
+      var g=kbShapeG(p), w=$("kbw-"+i); if(g>0){p.wt=String(Math.round(g)/1000); if(w)w.value=p.wt}
+      var dd=p.det||{}, auto=/^\d+(?:[.,]\d+)?x\d+(?:[.,]\d+)?$/i.test(String(p.nt||"").trim())||!String(p.nt||"").trim(), dim=kbSh(p)==="disc"?(dd.t&&dd.ac?dd.t+"x"+dd.ac:""):(dd.t&&dd.dc?dd.t+"x"+dd.dc:"");
+      if(auto&&dim)p.nt=String(dim).replace(/\s/g,"");
+    }
+    if(p&&p.k==="lab"&&(ds.pf==="sn"||ds.pf==="su")&&pnum(p.sn)&&pnum(p.su)){p.p=String(Math.round(pnum(p.sn)*pnum(p.su)/3600*10000)/10000); var pi2=$("kbp-"+i); if(pi2)pi2.value=p.p}
+    if(ds.prf==="name"&&IS_RZ||ds.prf==="code"){var tt=$("sh-title"); if(tt)tt.textContent=(IS_RZ?prDraft.name:prDraft.code)||"Yeni ürün"}
+    kbRefresh();
+  });
+  /* ---------- Yeni Sakin: "Yeni ürün" başlangıç penceresi ---------- */
+  var KB_TIC={rotil:'<path d="M7 20h10M9 20l1-6h4l1 6M12 14V9"/><circle cx="12" cy="6.5" r="2.5"/>',rozet:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2"/>',
+    tas:'<path d="M4 9h16l-2 8H6z"/><path d="M7 9a5 5 0 0 1 10 0"/>',pul:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/>',vida:'<path d="M8 3.5h8v3H8zM10.5 6.5v13l1.5 1.5 1.5-1.5v-13M10.5 10h3M10.5 13.5h3M10.5 17h3"/>',ara:'<rect x="5" y="8" width="14" height="8" rx="2"/><circle cx="12" cy="12" r="1.8"/>'};
+  function kbTplIc(t){var k=t.k==="rz_tas"?"tas":t.k==="rz_pul"?"pul":t.k==="rz_vida"?"vida":t.k==="rz_ara"?"ara":t.g; return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(KB_TIC[k]||KB_TIC.rotil)+'</svg>'}
+  function kbTplCnt(t){var c={made:0,buy:0,isc:0,mas:0}; t.s.forEach(function(sp){var k=Array.isArray(sp)?sp[0]:sp.k, n=Array.isArray(sp)?sp[1]:sp.n; if(k==="made")c.made++; else if(k==="buy")c.buy++; else if(k==="coat")c.mas++; else{var g=(Array.isArray(sp)?null:sp.lg)||labGroup({n:n}); if(g==="isc")c.isc++; else c.mas++}});
+    return [c.made?c.made+" hammadde":"",c.buy?c.buy+" bileşen":"",c.isc?c.isc+" işçilik":"",c.mas?c.mas+" masraf":""].filter(Boolean)}
+  function prKbStartHtml(){
+    var dv=window.__DIV||"rotil", G=[["rozet","Rozet"],["rotil","Rotil"]].sort(function(a,b){return (a[0]===dv?0:1)-(b[0]===dv?0:1)});
+    var tpl=G.map(function(g,gi){var ts=PR_TPL.filter(function(t){return t.g===g[0]}); if(!ts.length)return "";
+      return '<div class="kt-g'+(g[0]!==dv?' oth':'')+'"><h4>'+esc(g[1])+'<small>'+(g[0]===dv?'bu bölüm':'başka bölüm · kategori sonradan seçilir')+'</small></h4><div class="kt-grid">'+ts.map(function(t){
+        return '<button type="button" class="kt" data-prtpl="'+t.k+'"><span class="kt-ic">'+kbTplIc(t)+'</span><span class="kt-tx"><b>'+esc(t.n)+'</b><small>'+esc(t.d)+'</small><span class="kt-ch">'+(g[0]===dv&&prCatName(t.cat)?'<i class="c">'+esc(prCatName(t.cat))+'</i>':'')+kbTplCnt(t).map(function(x){return '<i>'+x+'</i>'}).join("")+'</span></span></button>'}).join("")+'</div></div>'}).join("");
+    var q=fold(prCopyQ.trim()), withR=products.filter(function(x){return x.parts&&x.parts.length});
+    var cc={}; withR.forEach(function(x){var k=PR_CGRP&&(+x.cat||0)<=3?-10:(+x.cat||0); cc[k]=(cc[k]||0)+1});
+    if(prCopyCat!==-1&&!cc[prCopyCat])prCopyCat=-1;
+    var l=withR.filter(function(x){return (prCopyCat===-1||(PR_CGRP&&prCopyCat===-10?(+x.cat||0)<=3:(+x.cat||0)===prCopyCat))&&(!q||prTok([x.code,x.name,x.cust,prCatName(x.cat)].join(" "),q))});
+    var rzc=window.__yuRz&&window.__yuRz.cmp; l.sort(function(a,b){return rzc&&IS_RZ?rzc(a,b):String(a.code||a.name||"").localeCompare(String(b.code||b.name||""),"tr",{numeric:true})});
+    var chips='<div class="kp-f"><button type="button" data-kbcc="-1" aria-pressed="'+(prCopyCat===-1)+'">Hepsi<i>'+withR.length+'</i></button>'+Object.keys(cc).map(Number).sort(function(a,b){return (a===-10?-1:a)-(b===-10?-1:b)}).map(function(k){return '<button type="button" data-kbcc="'+k+'" aria-pressed="'+(prCopyCat===k)+'">'+esc(k===-10?"Rozet":prCatName(k))+'<i>'+cc[k]+'</i></button>'}).join("")+'</div>';
+    var rows=l.slice(0,60).map(function(x){var b=prBreak(x.parts), T=b.tot>0?b.tot:1, nm=IS_RZ?(x.name||x.code):(x.code||x.name);
+      return '<button type="button" class="kp" data-prcopy="'+x.id+'"><span class="kp-im">'+(x.th?'<img alt="" src="'+esc(x.th)+'">':'<i>'+esc(String(nm||"?").slice(0,2))+'</i>')+'</span><span class="kp-tx"><b>'+esc(nm||"—")+'</b><small>'+(prCatName(x.cat)?'<i class="c">'+esc(prCatName(x.cat))+'</i>':'')+esc([!IS_RZ&&x.name?x.name:"",x.cust].filter(Boolean).join(" · "))+' · '+x.parts.length+' kalem</small></span>'+
+        '<span class="kp-c"><b>'+kbTL(b.tot)+'</b><span class="kx-bar sm"><i class="s-m" style="width:'+(b.mat/T*100).toFixed(1)+'%"></i><i class="s-i" style="width:'+(b.isc/T*100).toFixed(1)+'%"></i><i class="s-x" style="width:'+(b.mas/T*100).toFixed(1)+'%"></i></span><small>'+(b.miss?'⚠ '+b.miss+' fiyat eksik':'malz. '+pmon(b.mat)+' · işç. '+pmon(b.isc))+'</small></span></button>'}).join("");
+    return '<div class="kbs nocap"><header class="kb-top"><div class="kb-tt"><small>Nasıl başlayalım?</small><h2 id="sh-title">Yeni ürün · maliyet çalışması</h2></div><div class="kb-ta"><button type="button" class="kbtn" id="prstclose">Kapat</button></div></header>'+
+      '<div class="kbs-lay"><section class="kbs-t"><h3>Şablonla başla</h3><p>Kalemler hazır gelir, değerleri sen doldurursun. Boş bıraktığın satırlar kaydedilmez.</p>'+tpl+
+      '<button type="button" class="kt kt-b" data-prtpl="blank"><span class="kt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="5" y="4" width="14" height="16" rx="2.5"/><path d="M12 9v6M9 12h6"/></svg></span><span class="kt-tx"><b>Boş kart</b><small>Kalemleri kendim eklerim</small></span></button></section>'+
+      '<section class="kbs-c"><h3>Mevcut üründen kopyala</h3><p>Benzer bir ürünün reçetesini kopyala, yeni adla düzenle.</p><label class="kp-q"><input class="fin" id="prcopyq" type="search" autocomplete="off" placeholder="Ürün adı, kod ya da müşteri ara" value="'+esc(prCopyQ)+'"></label>'+chips+
+      '<div class="kp-l">'+(rows||'<div class="kp-e">'+(withR.length?"Eşleşen ürün yok.":"Henüz reçetesi olan ürün yok.")+'</div>')+(l.length>60?'<div class="kp-e">İlk 60 gösteriliyor, aramayı daralt.</div>':'')+'</div></section></div></div>';
+  }
+  document.addEventListener("click",function(e){
+    if(sheetMode!=="prstart")return; var t=e.target.closest&&e.target.closest("[data-kbcc]"); if(!t)return;
+    prCopyCat=+t.dataset.kbcc; var sc=$("sheet").scrollTop; renderSheet(); $("sheet").scrollTop=sc;
+  });
+  /* Ürünlerim'de boş kategori → o kategorinin şablonuyla yeni ürün (Yeni Sakin ürün listesi çağırır) */
+  window.prNewFor=function(k){
+    k=+k; var dv=window.__DIV||"rotil", t=PR_TPL.filter(function(x){return x.g===dv&&(x.cat===k||(k===-10&&x.cat===0))})[0];
+    prCopyQ="";
+    if(t)prOpenDraft(prDraftFromTpl(t.k),"Şablon hazır: adı gir, kalemleri doldur. Boş bıraktığın satırlar kaydedilmez.");
+    else{var d=prNewDraft(); if(k>=0)d.cat=k; prOpenDraft(d)}
+  };
   var prEkMsg="", prEkBusy=false;
   function prEkPlan(){
     var out=[], undo=0, undoP=0;
@@ -25206,8 +25506,8 @@ function plzAutoReset(){
   });
   function openProdForm(id){
     var p=id?products.filter(function(x){return x.id===id})[0]:null;
-    prDraft=p?{id:p.id,code:p.code||"",name:p.name||"",cust:p.cust||"",cat:p.cat||0,note:p.note||"",oem:p.oem||"",veh:p.veh||"",nw:p.nw?String(p.nw):"",len:p.len?String(p.len):"",thr:p.thr||"",raf:p.raf||"",th:p.th||"",full:null,dirty:false,parts:(p.parts||[]).map(function(x){var o=Object.assign({},x); ["d","l","f","ek","wt","q","p"].forEach(function(k){if(o[k]!==undefined&&o[k]!==0)o[k]=String(o[k]); else if(o[k]===0)o[k]=""}); return o})}:prNewDraft();
-    prDelArm=false; prOpenI=-1; prAdv={}; sheetMode="prod"; $("ov").hidden=false; renderSheet();
+    prDraft=p?{id:p.id,code:p.code||"",name:p.name||"",cust:p.cust||"",cat:p.cat||0,note:p.note||"",oem:p.oem||"",veh:p.veh||"",nw:p.nw?String(p.nw):"",len:p.len?String(p.len):"",thr:p.thr||"",raf:p.raf||"",th:p.th||"",sp:p.sp?String(p.sp):"",tm:p.tm?String(p.tm):"",full:null,dirty:false,parts:(p.parts||[]).map(function(x){var o=Object.assign({},x); if(o.det)o.det=Object.assign({},o.det); ["d","l","f","ek","wt","q","p","sn","su","pct"].forEach(function(k){if(o[k]!==undefined&&o[k]!==0)o[k]=String(o[k]); else if(o[k]===0)o[k]=""}); return o})}:prNewDraft();
+    prDelArm=false; prOpenI=-1; prAdv={}; prKbClassic=false; kbPick={i:-1,q:""}; sheetMode="prod"; $("ov").hidden=false; renderSheet();
   }
   /* --- bileşen seçici --- */
   function prPickHtml(){
@@ -25531,8 +25831,8 @@ function plzAutoReset(){
     var o={k:p.k,n:(p.n||"").trim(),q:pnum(p.q)||1,m:p.m||"",th:p.th||"",nt:(p.nt||"").trim(),p:pnum(p.p)};
     if(p.k==="made"){o.kal=(p.kal||"").trim(); o.d=pnum(p.d); o.l=pnum(p.l); o.f=pnum(p.f); o.ek=pnum(p.ek); o.wt=pnum(p.wt); if(p.kr)o.kr=p.kr; if(p.ce)o.ce=p.ce}
     else if(p.k==="coat"){o.wt=pnum(p.wt)}
-    else if(p.k==="lab"){o.lg=labGroup(p)}
-    else{o.u=(p.u||"adet").trim()||"adet"; o.sup=(p.sup||"").trim(); if(p.pd)o.pd=p.pd}
+    else if(p.k==="lab"){o.lg=labGroup(p); if(String(p.op||"").trim())o.op=String(p.op).trim(); if(pnum(p.sn))o.sn=pnum(p.sn); if(pnum(p.su))o.su=pnum(p.su); if(pnum(p.pct))o.pct=pnum(p.pct)}
+    else{o.u=(p.u||"adet").trim()||"adet"; o.sup=(p.sup||"").trim(); if(p.pd)o.pd=p.pd; if(p.pid)o.pid=p.pid}
     if(p.det&&Object.keys(p.det).some(function(k){return p.det[k]}))o.det=p.det;
     return o;
   }
@@ -25692,12 +25992,14 @@ function plzAutoReset(){
       var dup=products.filter(function(x){return x.id!==d.id&&String(x.code||"").trim().toLowerCase()===d.code.toLowerCase()})[0];
       if(dup&&!d.dupOk){d.dupOk=true; if(nt2)nt2.textContent="Bu kodla başka bir kart var. Yine de kaydetmek için tekrar Kaydet'e bas."; return}
       var parts=d.parts.filter(function(x){return !(x.slot&&prSlotEmpty(x))}).map(prSaveDraftPart);
+      prPctApply(d.parts);
       if(!d.id){var dap=dovAutoPart(d.code,parts); if(dap)parts.unshift(dap)}
-      var doc2={code:d.code,name:d.name.trim(),cust:d.cust.trim(),cat:d.cat,note:d.note.trim(),oem:d.oem.trim(),veh:d.veh.trim(),nw:pnum(d.nw),len:pnum(d.len),thr:d.thr.trim(),raf:String(d.raf||"").trim().toUpperCase(),th:d.th||"",parts:parts,ts:Date.now()};
+      var doc2={code:d.code,name:d.name.trim(),cust:d.cust.trim(),cat:d.cat,note:d.note.trim(),oem:d.oem.trim(),veh:d.veh.trim(),nw:pnum(d.nw),len:pnum(d.len),thr:d.thr.trim(),raf:String(d.raf||"").trim().toUpperCase(),th:d.th||"",sp:pnum(d.sp),tm:pnum(d.tm),parts:parts,ts:Date.now()};
       if(zsOn()&&d.cat===0){doc2.zq=1; if(!d.id){doc2.parts=zrParts(doc2.parts)||doc2.parts} else doc2.parts=doc2.parts.map(function(x){return (x&&x.k==="buy"&&zrIsPack(x)&&(pnum(x.q)||1)===2)?Object.assign({},x,{q:1}):x})}
-      if(d.id){var exP=products.filter(function(x){return x.id===d.id})[0]; if(exP&&exP.rt)doc2.rt=exP.rt; if(exP&&exP.cv)doc2.cv=exP.cv; if(exP&&exP.tech)doc2.tech=exP.tech}
+      if(d.id){var exP=products.filter(function(x){return x.id===d.id})[0]; if(exP&&exP.rt)doc2.rt=exP.rt; if(exP&&exP.cv)doc2.cv=exP.cv; if(exP&&exP.tech)doc2.tech=exP.tech; if(exP&&exP.zq&&!doc2.zq)doc2.zq=0}
       var ref=d.id?db.doc("products/"+d.id):db.collection("products").doc(), id=ref.id;
-      ref.set(doc2).then(function(){
+      // merge: kalıp bilgisi (kl) gibi bu formda olmayan alanlar korunur; yeni alanlar (sp, tm, parça op/sn/su/pct/pid) geriye uyumlu eklenir
+      ref.set(doc2,{merge:true}).then(function(){
         if(d.dirty){ if(d.full)db.doc("pimg/"+id).set({d:d.full}).catch(function(){}); else db.doc("pimg/"+id).delete().catch(function(){}) }
         if(d.full)prImgFull[id]=d.full;
         prDraft=null; $("prstatus").textContent="Kaydedildi";
