@@ -51,14 +51,15 @@
   /* kırılım kalemleri: Rotil/Cıvata'da dövme var, Rozet'te yok */
   function hasDov(){return window.__DIV!=="rozet"}
   function segs(b){var a=[]; if(hasDov())a.push(["s-d","Dövme","Dövme",b.dov]); a.push(["s-h","Hammadde","Hamm.",b.ham],["s-m","Satın alınan","Satın al.",b.buy],["s-i","İşçilik","İşç.",b.isc]); if(b.mas>0)a.push(["s-x","Masraf","Mas.",b.mas]); return a}
-  function segTxt(b){return segs(b).map(function(x){return x[1]+" "+n2(x[3])+" ₺"}).join(", ")}
+  function segTxt(b){var T=b.tot>0?b.tot:0; return segs(b).map(function(x){return x[1]+" "+n2(x[3])+" ₺"+(T>0&&x[3]>0?" (%"+Math.round(x[3]/T*100)+")":"")}).join(", ")}
   function split(b,cls){
     var T=b.tot>0?b.tot:1, w=function(v){return (v/T*100).toFixed(2)+"%"};
     return '<div class="ynu-split '+(cls||"")+'" role="img" aria-label="'+esc(segTxt(b))+'">'+segs(b).map(function(x){return x[3]>0?'<i class="'+x[0]+'" style="width:'+w(x[3])+'"></i>':''}).join("")+'</div>';
   }
+  function pcT(v,b){var T=b.tot>0?b.tot:0; if(!(T>0)||!(v>0))return ""; var p=v/T*100; return '<em class="ynu-pc">%'+(p<10?p.toFixed(1).replace(".",","):Math.round(p))+'</em>'}
   function splitLg(b){
-    return '<div class="ynu-splg">'+segs(b).map(function(x){return '<span><i class="'+x[0]+'"></i>'+x[1]+' <b>'+n2(x[3])+'</b></span>'}).join("")+'</div>'+
-      '<div class="ynu-sptot"><span>Toplam malzeme <b>'+n2(b.mat)+' ₺</b></span><span>Toplam işçilik <b>'+n2(b.isc)+' ₺</b></span></div>';
+    return '<div class="ynu-splg">'+segs(b).map(function(x){return '<span><i class="'+x[0]+'"></i>'+x[1]+' <b>'+n2(x[3])+'</b>'+pcT(x[3],b)+'</span>'}).join("")+'</div>'+
+      '<div class="ynu-sptot"><span>Toplam malzeme <b>'+n2(b.mat)+' ₺</b>'+pcT(b.mat,b)+'</span><span>Toplam işçilik <b>'+n2(b.isc)+' ₺</b>'+pcT(b.isc,b)+'</span></div>';
   }
 
   /* ---- Satış fiyatı: açık bölüm kataloğundaki birim fiyat, yoksa son siparişin birim fiyatı ---- */
@@ -254,6 +255,7 @@
   P+' .ynu-split.ynu-sm{height:5px;margin:5px 0 3px 0;gap:1px;min-width:90px;margin-left:auto}',
   P+' .ynu-splg{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:12.5px;color:var(--y-mut)}',
   P+' .ynu-splg span{white-space:nowrap}'+P+' .ynu-splg b{color:var(--y-ink2)}',
+  P+' .ynu-pc{font-style:normal;font-size:11.5px;font-weight:600;color:var(--y-ink2);background:rgba(29,28,26,.07);border-radius:999px;padding:1px 6px;margin-left:5px;font-variant-numeric:tabular-nums}',
   P+' .ynu-splg i,'+P+' .ynu-lgd{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:0}',
   P+' .ynu-lgd{margin-left:2px}',
   P+' .ynu-hs{display:block;font-size:11.5px;color:var(--y-mut)}',

@@ -3170,7 +3170,9 @@ button.pcpan:hover{border-color:color-mix(in srgb,var(--divc1,#0f8b8d) 55%,var(-
 .pcpl-sum>div{border-radius:14px;padding:9px 11px;background:var(--bg);border:1px solid var(--line);min-width:0}
 .pcpl-sum>div:first-child{background:color-mix(in srgb,var(--divc1,#0f8b8d) 10%,var(--surface));border-color:color-mix(in srgb,var(--divc1,#0f8b8d) 30%,transparent)}
 .pcpl-sum small{display:block;font:800 10px var(--font-ui);letter-spacing:.4px;text-transform:uppercase;color:var(--ink2)}
-.pcpl-sum b{font:800 15px var(--font-num);color:var(--ink);overflow-wrap:anywhere}
+.pcpl-sum b{font:800 15px var(--font-num);color:var(--ink);overflow-wrap:anywhere}.pcpl-sum em{display:block;font:600 10.5px var(--font-ui);font-style:normal;color:var(--ink2);margin-top:2px}
+.pcpl-r{display:flex;align-items:center;gap:10px;flex:0 0 auto;margin-left:auto}.pcpl-kr{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:62px;padding:5px 8px;border-radius:12px;background:color-mix(in srgb,#2e9e5b 13%,var(--surface));color:#1f7a45}.pcpl-kr b{font:800 16px var(--font-num);white-space:nowrap}.pcpl-kr small{font:700 10.5px var(--font-ui)}
+.pcpl-kr.warn{background:color-mix(in srgb,#E0883A 16%,var(--surface));color:#a65a14}.pcpl-kr.bad{background:color-mix(in srgb,#d64545 14%,var(--surface));color:#b03030}
 .pcpls{display:flex;flex-direction:column;gap:8px}
 .pcpl{border:1px solid var(--line);border-radius:16px;padding:11px 12px;background:var(--surface);display:flex;flex-direction:column;gap:8px}
 .pcpl.none{background:var(--bg)}
@@ -7656,7 +7658,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     </section>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 22.12 14:27</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 22.12 14:31</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -24529,13 +24531,14 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
       if(v>0)vals.push(v);
       var cs=(L.custs||[]).filter(Boolean), mg=v>0&&cost>0?(v-cost)/v*100:null, dt=pcPlDate(L);
       return '<div class="pcpl'+(v>0?'':' none')+'"><div class="pcpl-h"><span class="pcpl-av">'+esc(String(L.name||"L").trim().charAt(0).toUpperCase())+'</span><span class="pcpl-n"><b>'+esc(L.name||"Liste")+' listesi'+(L.def?' <em>★ varsayılan</em>':'')+'</b><small>₺ TL'+(dt?' · '+dt+' tarihli':'')+'</small></span>'+
-        '<span class="pcpl-v">'+(v>0?'<b>'+pf(v)+' ₺</b>'+(raw>0?'':'<small>grup fiyatı</small>'):'<b class="mut">—</b><small>'+(fb>0?'varsayılandan '+pf(fb)+' ₺':'fiyat yok')+'</small>')+'</span></div>'+
-        '<div class="pcpl-f">'+(mg!==null?'<span class="pcpl-mg '+(mg<0?'bad':mg<15?'warn':'ok')+'">Marj %'+nf.format(Math.round(mg*10)/10)+' · '+(v-cost>=0?'+':'')+pf(v-cost)+' ₺</span>':(v>0?'<span class="pcpl-mg mut">Marj için reçete maliyeti gerekli</span>':''))+
-        (cs.length?'<span class="pcpl-cs">'+cs.slice(0,6).map(function(c){return '<span>'+esc(c)+'</span>'}).join("")+(cs.length>6?'<span>+'+(cs.length-6)+'</span>':'')+'</span>':'<span class="pcpl-cs"><span class="mut">'+(L.def?'Listesi olmayan tüm müşteriler':'Bağlı müşteri yok')+'</span></span>')+'</div></div>';
+        '<span class="pcpl-r"><span class="pcpl-v">'+(v>0?'<b>'+pf(v)+' ₺</b>'+(raw>0?'':'<small>grup fiyatı</small>'):'<b class="mut">—</b><small>'+(fb>0?'varsayılandan '+pf(fb)+' ₺':'fiyat yok')+'</small>')+'</span>'+
+        (mg!==null?'<span class="pcpl-kr '+(mg<0?'bad':mg<15?'warn':'ok')+'"><b>%'+nf.format(Math.round(mg*10)/10)+'</b><small>kâr</small></span>':'')+'</span></div>'+
+        '<div class="pcpl-f">'+(mg!==null?'<span class="pcpl-mg '+(mg<0?'bad':mg<15?'warn':'ok')+' nocap">Adet başı '+(v-cost>=0?'+':'')+pf(v-cost)+' ₺ kâr · maliyetin %'+nf.format(Math.round((v-cost)/cost*1000)/10)+' üstü</span>':(v>0?'<span class="pcpl-mg mut nocap">Kâr için reçete maliyeti gerekli</span>':(cost>0?'<span class="pcpl-mg mut nocap">Bu listede fiyat girilince kâr oranı görünür</span>':'')))+
+        (cs.length?'<span class="pcpl-cs">'+cs.slice(0,6).map(function(c){return '<span>'+esc(c)+'</span>'}).join("")+(cs.length>6?'<span>+'+(cs.length-6)+'</span>':'')+'</span>':'<span class="pcpl-cs"><span class="mut nocap">'+(L.def?'Listesi olmayan tüm müşteriler':'Bağlı müşteri yok')+'</span></span>')+'</div></div>';
     }).join("");
-    var mn=vals.length?Math.min.apply(null,vals):0, mx=vals.length?Math.max.apply(null,vals):0;
-    var top='<div class="pcpl-sum"><div><small>Liste fiyatı</small><b>'+(vals.length?(mn===mx?pf(mn):pf(mn)+' – '+pf(mx))+' ₺':'—')+'</b></div><div><small>Reçete maliyeti</small><b>'+(cost>0?pmon(cost)+' ₺':'—')+'</b></div><div><small>Fiyatlı liste</small><b>'+vals.length+' / '+plists.length+'</b></div></div>';
-    return top+'<div class="pcpls">'+rows+'</div><div class="pcnote">Fiyatlar Ürünlerim › Fiyat listeleri’nden gelir; marj = (liste fiyatı − reçete maliyeti) ÷ liste fiyatı.</div>';
+    var mn=vals.length?Math.min.apply(null,vals):0, mx=vals.length?Math.max.apply(null,vals):0, km=function(v){return nf.format(Math.round((v-cost)/v*1000)/10)};
+    var top='<div class="pcpl-sum"><div><small>Liste fiyatı</small><b>'+(vals.length?(mn===mx?pf(mn):pf(mn)+' – '+pf(mx))+' ₺':'—')+'</b></div><div><small>Reçete maliyeti</small><b>'+(cost>0?pmon(cost)+' ₺':'—')+'</b></div><div><small>Kâr oranı</small><b>'+(vals.length&&cost>0?(mn===mx?'%'+km(mn):'%'+km(mn)+' – %'+km(mx)):'—')+'</b><em>'+vals.length+' / '+plists.length+' listede fiyat var</em></div></div>';
+    return top+'<div class="pcpls">'+rows+'</div><div class="pcnote nocap">Fiyatlar Ürünlerim › Fiyat listeleri’nden gelir; marj = (liste fiyatı − reçete maliyeti) ÷ liste fiyatı.</div>';
   }
   function pcSections(p,rec,sum){
     var any=opSecsOf(p).some(function(x){return opOf(p.code,x.id)>0}), nOem=pcOems(p).length, nVeh=pcVehs(p).length, S=[];
@@ -24694,7 +24697,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     function row(c,t,v){return '<div class="pccr2"><i class="rv-d" style="--c:'+c+';background:'+c+'"></i><span>'+t+'</span><u>%'+pc(v)+'</u><b>'+pmon(v)+' ₺</b></div>'}
     return '<div class="pccost"><small>Reçete maliyeti</small><div class="pcctot">'+pmon(b.tot)+'<em>₺ / adet</em></div><div class="pcbar">'+S.map(function(x){return x[2]>0?'<i style="width:'+(x[2]/T*100)+'%;background:'+x[0]+'"></i>':''}).join("")+'</div>'+
       S.map(function(x){return row(x[0],x[1],x[2])}).join("")+
-      '<div class="pcct2"><div><small>Toplam malzeme</small><b>'+pmon(mat)+' ₺</b><em>'+(IS_RZ?'hammadde + satın alınan':'dövme + hammadde + satın alınan')+'</em></div><div><small>Toplam işçilik</small><b>'+pmon(b.isc)+' ₺</b><em>%'+pc(b.isc)+'</em></div></div>'+
+      '<div class="pcct2"><div><small>Toplam malzeme</small><b>'+pmon(mat)+' ₺</b><em>%'+pc(mat)+' · '+(IS_RZ?'hammadde + satın alınan':'dövme + hammadde + satın alınan')+'</em></div><div><small>Toplam işçilik</small><b>'+pmon(b.isc)+' ₺</b><em>%'+pc(b.isc)+'</em></div></div>'+
       '<div class="pccg"><span>Toplam</span><b>'+pmon(b.tot)+' ₺</b></div>'+(b.miss?'<div class="pcmiss">⚠ '+b.miss+' satırın fiyatı girilmemiş — toplam eksik olabilir.</div>':'')+'</div>';
   }
   function prViewHtml(){
