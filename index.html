@@ -7656,7 +7656,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     </section>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 22.12 10:07</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 22.12 10:09</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -8283,6 +8283,13 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     var br=0; WK.br.forEach(function(r){var o=Math.min(y,r[1])-Math.max(x,r[0]); if(o>0)br+=o});
     return {gross:y-x,br:br,net:y-x-br,out:(x<WK.a||y>WK.b)};
   }
+  // Üretim satırı süresi: bitiş başlangıçtan küçükse gece vardiyası sayılır (bitiş ertesi gün, +24 sa). Eşitse geçersiz.
+  function wkNetX(a,b){
+    var n=wkNet(a,b); if(n)return n;
+    var x=wkMin(a), y=wkMin(b); if(x===null||y===null||y===x)return null;
+    var br=0; WK.br.forEach(function(r){[0,1440].forEach(function(o){var q=Math.min(y+1440,r[1]+o)-Math.max(x,r[0]+o); if(q>0)br+=q})});
+    return {gross:y+1440-x,br:br,net:y+1440-x-br,out:true,nd:true};
+  }
   function wkFmt(m){m=Math.round(m); if(!(m>0))return "0 dk"; var h=Math.floor(m/60), r=m%60; return (h?h+" sa":"")+(h&&r?" ":"")+(r?r+" dk":"")}
   function wkSa(dk){dk=+dk; if(!(dk>0))return ""; var v=60/dk; v=v>=10?Math.round(v):Math.round(v*10)/10; return ' <span class="nocap">· saatte '+String(v).replace(".",",")+' adet</span>'}
   function wkSn(dk){return opSecFmt((+dk||0)*60)}
@@ -8313,9 +8320,9 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   function wkLineInfo(a,b,q,std){
     var h="";
     if(a&&b){
-      var n=wkNet(a,b);
+      var n=wkNetX(a,b);
       if(!n)return '<span class="wkbad">⚠ Bitiş, başlangıçtan sonra olmalı</span>';
-      h='<span class="wkn">Net <b>'+wkFmt(n.net)+'</b></span>'+(n.br?'<span class="wkm">mola −'+n.br+' dk</span>':'')+(n.out?'<span class="wkm">mesai dışı dahil</span>':'');
+      h='<span class="wkn">Net <b>'+wkFmt(n.net)+'</b></span>'+(n.nd?'<span class="wkm">bitiş ertesi gün</span>':'')+(n.br?'<span class="wkm">mola −'+n.br+' dk</span>':'')+(n.out?'<span class="wkm">mesai dışı dahil</span>':'');
       if(q>0&&n.net>0){var per=n.net/q; h+='<span class="wkn">gerçek <b>'+wkSn(per)+'/adet'+wkSa(per)+'</b></span>';
         if(std>0)h+='<span class="'+(per<=std*1.05?'wkok':'wkwarn')+'">standart '+wkSn(std)+(per<=std*1.05?' ✓':' ⚠')+'</span>'}
       else if(std>0&&q>0)h+='';
@@ -9559,15 +9566,20 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   // elemanlar/makineler arasından seçilir (bölüm henüz eleman/makine tanımlamadıysa liste
   // boş kalır, o zaman seçiciler hiç gösterilmez, karmaşa olmasın).
   function empsInSec(secId){return employees.filter(function(e){return (e.secs||[]).indexOf(secId)>-1})}
-  function empOptions(sel){
+  function empOptions(sel,all){
     var es=empsInSec(sec.id).slice();
     if(sel&&!es.some(function(e){return e.id===sel})){
       var ex=employees.filter(function(e){return e.id===sel})[0];
       if(ex)es=es.concat([ex]);
     }
+    var oth=all?employees.filter(function(e){return es.indexOf(e)<0}).sort(function(a,b){return String(a.name||"").localeCompare(String(b.name||""),"tr")}):[];
+    var o1=function(e){return '<option value="'+esc(e.id)+'"'+(e.id===sel?" selected":"")+'>'+esc(e.name)+'</option>'};
     return '<option value=""'+(sel===""?" selected":"")+'>Eleman yok</option>'+
-      es.map(function(e){return '<option value="'+esc(e.id)+'"'+(e.id===sel?" selected":"")+'>'+esc(e.name)+'</option>'}).join("");
+      (oth.length&&es.length?'<optgroup label="Bu bölüm">'+es.map(o1).join("")+'</optgroup><optgroup label="Diğer elemanlar">'+oth.map(o1).join("")+'</optgroup>':es.concat(oth).map(o1).join(""));
   }
+  // Serbest metin operatör adları (eleman listesi boşsa): son kullanılanlar hatırlanır (datalist)
+  function opRecent(){try{return JSON.parse(localStorage.getItem("ud_op_recent")||"[]")}catch(e){return []}}
+  function opRemember(n){try{var a=opRecent().filter(function(x){return x!==n}); a.unshift(n); localStorage.setItem("ud_op_recent",JSON.stringify(a.slice(0,12)))}catch(e){}}
   function macOptions(sel){
     var ms=machinesInSec(sec.id).slice();
     if(sel&&!ms.some(function(m){return m.id===sel})){
@@ -9655,7 +9667,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     var tq=0, tr=0; made.forEach(function(x){tq+=lqA(x.l); tr+=x.l.q*x.l.p});
     var h='<div class="dsumtop"><div><span>Yapılan</span><b>'+nf.format(tq)+'</b><small>adet</small></div><div><span>Çeşit</span><b>'+made.length+'</b><small>ürün</small></div><div><span>Ciro</span><b>'+money(tr)+'</b><small>₺</small></div></div>';
     if(!made.length)h+='<div class="gnote">Bu gün için henüz adet girilmemiş.</div>';
-    var wkT=0, wkC=0; ls.forEach(function(l){var n=wkNet(l.a,l.b); if(n){wkT+=n.net; wkC++}});
+    var wkT=0, wkC=0; ls.forEach(function(l){var n=wkNetX(l.a,l.b); if(n){wkT+=n.net; wkC++}});
     if(wkC)h+='<div class="dsumtm">⏱ Süre girilen işler <b>'+wkFmt(wkT)+'</b> <span>('+wkC+' satır · mola düşüldü)</span></div>';
     for(var k=-1;k<COLS.length;k++){
       var g=made.filter(function(x){return effK(x.l)===k});
@@ -9665,12 +9677,12 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
       h+='<div class="ghead '+cls+'"><span class="dot"></span>'+esc(k===-1?"Kategori dışı":COLS[k])+'<span class="gsum">'+nf.format(gq)+' adet · '+money(gr)+' ₺</span></div>';
       g.sort(function(a,b){return b.l.q-a.l.q}).forEach(function(x){
         var l=x.l, od=l.o?orders.filter(function(o){return o.id===l.o})[0]:null, img=(od&&od.th)||codeThumb(l.c);
-        var emp=nameOf(employees,l.e), mac=(function(){var mo=machinesList.filter(function(y){return y.id===l.m})[0]; return mo?macLabel(mo):""})(), tm=fmtTime(l.t);
+        var emp=nameOf(employees,l.e)||l.op||"", mac=(function(){var mo=machinesList.filter(function(y){return y.id===l.m})[0]; return mo?macLabel(mo):""})(), tm=fmtTime(l.t);
         h+='<div class="dcard '+cls+'">'+
           (img?'<img class="dcth" alt="" src="'+img+'">':'<div class="dcth ph">'+esc((l.c||"?").charAt(0).toUpperCase())+'</div>')+
           '<div class="dcb"><div class="dcc"><b>'+esc(cvTi(l.c))+'</b>'+(l.o?'<span class="ot">Sipariş</span>':'')+'</div>'+
           '<div class="dcu">'+esc(l.u||"Müşteri yok")+'</div>'+
-          ((emp||mac||tm||(l.a&&l.b))?'<div class="dcm">'+(tm?'<span>🕒 '+tm+'</span>':'')+(wkNet(l.a,l.b)?'<span>⏱ '+esc(l.a)+'–'+esc(l.b)+' · net '+wkFmt(wkNet(l.a,l.b).net)+'</span>':'')+(mac?'<span>⚙ '+esc(mac)+'</span>':'')+(emp?'<span>👤 '+esc(emp)+'</span>':'')+'</div>':'')+'</div>'+
+          ((emp||mac||tm||(l.a&&l.b))?'<div class="dcm">'+(tm?'<span>🕒 '+tm+'</span>':'')+(wkNetX(l.a,l.b)?'<span>⏱ '+esc(l.a)+'–'+esc(l.b)+(wkNetX(l.a,l.b).nd?' (ertesi gün)':'')+' · net '+wkFmt(wkNetX(l.a,l.b).net)+'</span>':'')+(mac?'<span>⚙ '+esc(mac)+'</span>':'')+(emp?'<span>👤 '+esc(emp)+'</span>':'')+'</div>':'')+'</div>'+
           '<div class="dcr"><b>'+nf.format(l.q)+'</b><small>adet</small><em>'+money(l.q*l.p)+' ₺</em></div>'+
           lineOrdHtml(l)+
           '<button type="button" class="dced" data-sedit="'+x.i+'">✎ Düzenle</button></div>';
@@ -9737,7 +9749,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
       h+='<div class="ghead '+cls+'"><span class="dot"></span>'+esc(k===-1?"Kategori dışı":COLS[k])+'<span class="gsum">'+nf.format(gq)+' adet · '+money(gr)+' ₺</span></div>';
       g.sort(function(a,b){return b.l.q-a.l.q}).forEach(function(x){
         var l=x.l, od=l.o?orders.filter(function(o){return o.id===l.o})[0]:null, img=(od&&od.th)||codeThumb(l.c);
-        var emp=nameOf(employees,l.e), mac=(function(){var mo=machinesList.filter(function(y){return y.id===l.m})[0]; return mo?macLabel(mo):""})();
+        var emp=nameOf(employees,l.e)||l.op||"", mac=(function(){var mo=machinesList.filter(function(y){return y.id===l.m})[0]; return mo?macLabel(mo):""})();
         var dchips=x.days.map(function(d){return '<button type="button" class="dcday" data-wday="'+d.iso+'">'+(+d.iso.slice(8))+' '+AY[+d.iso.slice(5,7)-1]+' · '+nf.format(d.q)+'</button>'}).join("");
         h+='<div class="dcard '+cls+'">'+
           (img?'<img class="dcth" alt="" src="'+img+'">':'<div class="dcth ph">'+esc((l.c||"?").charAt(0).toUpperCase())+'</div>')+
@@ -9758,7 +9770,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
       return;
     }
     if(cardMode!=="gun"){$("lines").innerHTML=weekSummaryHtml(); return}
-    var ls=lines(selected), html="", secEmps=empsInSec(sec.id), secMacs=machinesInSec(sec.id), showEM=secEmps.length||secMacs.length;
+    var ls=lines(selected), html="", secEmps=empsInSec(sec.id).length?empsInSec(sec.id):employees, secMacs=machinesInSec(sec.id), showEM=true;
     var vm=curDayView();
     if(IS_RZ)cpInit();
     if(ls.length&&vm==="sum"){$("lines").innerHTML=dayToggleHtml(vm)+daySummaryHtml(ls); return}
@@ -9791,7 +9803,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
             ((IS_RZ&&sec.id==="cncg"&&!l.cj)?'<div class="sdsel" role="group" aria-label="Ön veya arka işleme">'+[["","Genel"],["o","Ön işleme"],["a","Arka işleme"]].map(function(x){return '<button type="button" data-sdset="'+i+'" data-sdv="'+x[0]+'" aria-pressed="'+((l.sd||"")===x[0])+'">'+x[1]+'</button>'}).join("")+'</div>':'')+
             '<div class="lgr">'+
               '<label class="lg"><small>Müşteri</small><select class="lsel" data-f="u" aria-label="'+esc(l.c)+' müşteri">'+custOptions(l.u||"")+'</select></label>'+
-              (showEM?(secEmps.length?'<label class="lg"><small>Eleman</small><select class="lsel" data-f="emp" aria-label="'+esc(l.c)+' eleman">'+empOptions(l.e||"")+'</select></label>':'')+
+              (showEM?(secEmps.length?'<label class="lg"><small>Eleman</small><select class="lsel" data-f="emp" aria-label="'+esc(l.c)+' eleman">'+empOptions(l.e||"",true)+'</select></label>':'<label class="lg"><small>Operatör</small><input type="text" class="lsel" data-f="op" list="opRecentDl" maxlength="60" autocomplete="off" placeholder="Ad" value="'+esc(l.op||"")+'" aria-label="'+esc(l.c)+' operatör"></label>')+
               (secMacs.length?'<label class="lg"><small>Makine</small><select class="lsel" data-f="mac" aria-label="'+esc(l.c)+' makine">'+macOptions(l.m||"")+'</select></label>':''):'')+
             '</div>'+
             '<div class="ltmw"><div class="ltm"><div class="ltg"><small>Başlangıç</small><div class="ltr"><input type="time" data-f="a" value="'+esc(l.a||"")+'" aria-label="'+esc(l.c)+' başlangıç saati"><button type="button" class="ltn" data-tnow="'+i+':a" aria-label="Başlangıç şimdi">şimdi</button></div></div><div class="ltg"><small>Bitiş</small><div class="ltr"><input type="time" data-f="b" value="'+esc(l.b||"")+'" aria-label="'+esc(l.c)+' bitiş saati"><button type="button" class="ltn" data-tnow="'+i+':b" aria-label="Bitiş şimdi">şimdi</button></div></div></div><div class="ltmi" id="ln'+i+'"></div></div>'+
@@ -9806,6 +9818,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
         });
       }
     }
+    if(!employees.length)html+='<datalist id="opRecentDl">'+opRecent().map(function(n){return '<option value="'+esc(n)+'">'}).join("")+'</datalist>';
     $("lines").innerHTML=html;
     refreshLineTotals();
   }
@@ -9843,14 +9856,14 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   }
   function changeLine(i,f,val){
     var arr=lines(selected).slice(), l=Object.assign({},arr[i]), oldQ=l.q;
-    if(f==="q"){l.q=cleanNum(val,99999,true); l.t=Date.now()} else if(f==="u")l.u=String(val); else if(f==="emp")l.e=String(val); else if(f==="mac")l.m=String(val); else if(f==="nt"){var ntv=String(val||"").slice(0,200); if(ntv.trim())l.nt=ntv; else delete l.nt} else if(f==="sd"){
+    if(f==="q"){l.q=cleanNum(val,99999,true); l.t=Date.now()} else if(f==="u")l.u=String(val); else if(f==="emp"){l.e=String(val); if(l.e){delete l.op; curEmp=l.e; try{localStorage.setItem(secPrefix(sec.id)+"emp",curEmp)}catch(x){}}} else if(f==="op"){var opv=String(val||"").trim().slice(0,60); if(opv){l.op=opv; l.e=""; opRemember(opv)} else delete l.op} else if(f==="mac"){l.m=String(val); if(l.m){curMac=l.m; try{localStorage.setItem(secPrefix(sec.id)+"mac",curMac)}catch(x){}}} else if(f==="nt"){var ntv=String(val||"").slice(0,200); if(ntv.trim())l.nt=ntv; else delete l.nt} else if(f==="sd"){
       var nsd=String(val), was=l.sd||"";
       if(IS_RT&&sec.id==="cncg"){
         if(!was&&nsd)l.p=opHalf(l.p); else if(was&&!nsd)l.p=opDbl(l.p);       // eski (birleşik) kayıt → işlem satırı: fiyat yarıya iner
         if(was!=="k"&&nsd==="k")applyRecipeUsage(l.c,-l.q); else if(was==="k"&&nsd!=="k")applyRecipeUsage(l.c,l.q);   // hammadde düşümü yalnız ön işlemede
       }
       l.sd=nsd;
-    } else if(f==="a"||f==="b"){var tv=String(val||""); if(wkMin(tv)!==null)l[f]=tv; else delete l[f]} else l.p=cleanNum(val,99999999,false);
+    } else if(f==="a"||f==="b"){var tv=String(val||""); if(wkMin(tv)!==null)l[f]=tv; else delete l[f]} else if(f==="p")l.p=cleanNum(val,99999999,false); else return;
     arr[i]=l; lns[selected]=arr; touch(); refreshLineTotals();
     if(f==="q"&&l.q!==oldQ){recUse(l,l.q-oldQ); cpAfterLine(l,l.q-oldQ); zsAfterLine(l,l.q-oldQ)}
   }
@@ -32707,12 +32720,15 @@ function plzAutoReset(){
         daysTo:daysTo,shLots:shLots,oTi:oTi,esc:esc,money:money,fmt:function(v){return nf.format(v)},dashMoney:dashMoney,fmtHM:fmtHM,
         isoAdd:isoAdd,isoWeekMonday:isoWeekMonday,isoWeekRange:isoWeekRange,isoDayLabel:isoDayLabel,isoWeekLabel:isoWeekLabel,wdCount:wdCount,monthKeyNow:monthKeyNow,AY:AY,
         dayRow:dashDayRow,weekRow:dashWeekRow,pickDay:dashPickDay,planSum:dashPlan,secMetric:dashMetric,secById:secById,macFault:macFault,greet:csGreet,icon:function(k){return HC_ICONS[k]||""},
+        wkNetX:wkNetX,wkFmt:wkFmt,empsInSec:empsInSec,opRecent:opRecent,curEmp:function(){return curEmp},curMac:function(){return curMac},
         planProgressFor:planProgressFor,plansOfSec:plansOfSec,machinesInSec:machinesInSec,macLabel:macLabel,machineNameOf:machineNameOf,planKey:function(){return key()},curWeekKey:curWeekKey,selected:function(){return selected},planScope:function(){return planScope},
         planK:function(sc){sc=sc||planScope; return sc==="day"?selected:sc==="month"?key():(planWeekKey||curWeekKey())}},
       act:{
         navGo:function(k){navGo(k)},
         go:function(k,ns){ns=ns||""; if(ns==="mesai")stfTab="mesai"; else if(ns==="day"||ns==="week"||ns==="month")pvWant=ns; else if(ns==="open"||ns==="late"||ns==="done"||ns==="ship")ordStatWant=ns; navGo(k); if(ns==="mesai"){try{watchMesai()}catch(e){}}},
         openOrder:function(id){openOrderDetail(id)}, newOrder:function(){openOrderForm()}, enterSection:function(id){navGo("sec:"+id)},
+        /* Seçili günün i. üretim satırına saat/operatör/makine yazar (uygulamanın kendi changeLine'ı → kayıt set+merge). p: {a,b,emp,op,mac} */
+        lineSet:function(i,p){var l=lines(selected)[i]; if(!l||!p)return false; ["a","b","emp","op","mac"].forEach(function(f){if(f in p)changeLine(i,f,p[f])}); if(!$("app").hidden)renderLines(); return true},
         openMachine:function(id){mcOpenCard(id)}, openEmployee:function(id,o){ecOpenCard(id,o)},
         newProduct:function(){navGo("prods"); var b=$("prnew"); if(b)b.click()}, openProduct:function(id){openProdForm(id)},
         loadDash:function(mks){dashLoad(false,mks||[])}, loadHome:function(){homeLoad()}, lookPick:function(){lookPickOpen()},
