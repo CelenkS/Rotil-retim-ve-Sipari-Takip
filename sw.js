@@ -14,11 +14,11 @@
 // yayın yapıldığında bazen eski ekran görünmeye devam ediyordu. no-store bu
 // tarayıcı önbelleğini atlayıp her seferinde gerçekten sunucudan (GitHub
 // Pages'ten) taze bir kopya ister.
-var CACHE = "montaj-defteri-shell-v52";
+var CACHE = "montaj-defteri-shell-v53";
 var SHELL = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./tema-ka.css", "./tema-kb.css", "./tema-kc.css", "./uretim-rota.js", "./yeni/yukle.js", "./yeni/uretim.js", "./yeni/plan.js", "./yeni/stok.js", "./yeni/urunler.js", "./yeni/kroki.js", "./yeni/urunsec.js", "./yeni/satinalma.js", "./yeni/takim.js", "./yeni/firmalar.js", "./fonts/plex-sans-latin.woff2", "./fonts/plex-sans-latin-ext.woff2", "./fabrika3d.js", "./vendor/three/three.module.js", "./vendor/three/three.core.js", "./vendor/three/GLTFLoader.js", "./vendor/three/BufferGeometryUtils.js", "./vendor/three/SkeletonUtils.js"];
 
 self.addEventListener("install", function(e){
-  e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(SHELL); }));
+  e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(SHELL.map(function(u){return new Request(u,{cache:"reload"})})); }));
   self.skipWaiting();
 });
 
@@ -43,13 +43,16 @@ self.addEventListener("fetch", function(e){
   if(url.origin !== location.origin) return;
 
   if(isShellPage(e.request,url)){
+    // Hızlı açılış: önbellekteki kopya hemen verilir, arkada ağdan yenisi alınıp önbelleğe yazılır.
+    // Yeni sürüm yayınlanınca sw.js değişir, kurulumda dosyalar baştan çekilir ve sayfa bir kez kendiliğinden yenilenir.
+    var net=fetch(e.request,{cache:"no-store"}).then(function(res){
+      if(res&&res.ok){var copy=res.clone(); caches.open(CACHE).then(function(c){ c.put(e.request,copy); });}
+      return res;
+    });
     e.respondWith(
-      fetch(e.request,{cache:"no-store"}).then(function(res){
-        var copy=res.clone();
-        caches.open(CACHE).then(function(c){ c.put(e.request,copy); });
-        return res;
-      }).catch(function(){
-        return caches.match(e.request).then(function(c){ return c || caches.match("./index.html"); });
+      caches.match(e.request,{ignoreSearch:true}).then(function(c){
+        if(c){ e.waitUntil(net.catch(function(){})); return c; }
+        return net.catch(function(){ return caches.match("./index.html"); });
       })
     );
     return;

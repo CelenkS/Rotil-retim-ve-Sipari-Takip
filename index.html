@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Outfit:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Bricolage+Grotesque:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <script>try{if(!localStorage.getItem("ud_look_sakin1")){localStorage.setItem("ud_look","sakin");localStorage.setItem("ud_look_sakin1","1")}}catch(e){}</script>
 <script>try{var _l=localStorage.getItem("ud_look");if(_l==="ka"||_l==="kb"||_l==="kc"){var _k=document.documentElement;_k.setAttribute("data-theme","celsan");_k.setAttribute("data-ui","celsan");_k.setAttribute("data-yeni",_l.charAt(1));if(_l!=="ka"){_k.setAttribute("data-gmode","light");_k.setAttribute("data-csc","sakin")}}else if(_l==="sakin"){var _s=document.documentElement;_s.setAttribute("data-theme","celsan");_s.setAttribute("data-ui","celsan");_s.setAttribute("data-gmode","light");_s.setAttribute("data-csc","sakin")}else if(_l==="cdark"||_l==="clight"||_l==="cwarm"){var _q=document.documentElement;_q.setAttribute("data-theme","celsan");_q.setAttribute("data-ui","celsan");if(_l!=="cdark")_q.setAttribute("data-gmode","light");if(_l==="cwarm")_q.setAttribute("data-csc","warm")}else if(_l==="glass"||_l==="glasslight"||_l==="glassfrost"||_l==="emerald"||_l==="mdark"||_l==="mlight"){var _r=document.documentElement;_r.setAttribute("data-theme","glass");if(_l==="glasslight"||_l==="glassfrost"||_l==="mlight")_r.setAttribute("data-gmode","light");if(_l==="glassfrost")_r.setAttribute("data-gstyle","frost");if(_l==="emerald"||_l==="mdark")_r.setAttribute("data-gstyle","emerald");if(_l==="mdark"||_l==="mlight")_r.setAttribute("data-ui","modern")}}catch(e){}</script>
-<script>try{if(localStorage.getItem("ud_authed")==="1"){document.documentElement.setAttribute("data-lgwait","1");setTimeout(function(){document.documentElement.removeAttribute("data-lgwait")},7000)}}catch(e){}</script>
+<script>try{if(localStorage.getItem("ud_authed")==="1"){document.documentElement.setAttribute("data-lgwait","1");setTimeout(function(){document.documentElement.removeAttribute("data-lgwait")},20000)}}catch(e){}</script>
 <style>
 :root{
   --bg:#F3F7F5; --bg2:#DDEFEA; --surface:#FFFFFF; --ink:#16303A; --ink2:#5E7680; --line:#E1EAE8;
@@ -6254,6 +6254,8 @@ html:root:root:root[data-ui="celsan"][data-gmode="light"][data-csc="warm"] #cz .
 html:root:root:root[data-ui="celsan"][data-gmode="light"][data-csc="warm"] #csdock .csfab .csdi{box-shadow:0 12px 28px rgba(240,100,60,.5),inset 0 1px 0 rgba(255,255,255,.5),0 0 0 6px color-mix(in srgb,var(--cs-body) 70%,transparent)}
 
 html[data-lgwait] #loginGate .lgcard>:not(.cglogin){visibility:hidden}
+/* Daha önce giriş yapılmışsa bekleme ekranı gösterme: uygulama hemen açılır, oturum yoksa giriş kutusu sonra çıkar */
+html[data-lgwait] #loginGate{display:none!important}
 html:root:root:root[data-ui="celsan"] .sheet:has(.pcpage),html:root:root:root[data-ui="celsan"] .sheet:has(.floorwrap){max-width:none;width:100%;height:100%;max-height:100%;border-radius:0;border:0;box-shadow:none;background:var(--cs-sheet)}
 /* ---- Çelsan: ana sayfa panelleri (ciro, plan, not) — bento görünümü ---- */
 html:root:root:root[data-ui="celsan"] #dash{display:flex;flex-direction:column;gap:16px}
@@ -7658,7 +7660,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     </section>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 22.12 14:31</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 22.12 15:33</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -8059,6 +8061,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   <div id="tdbox"></div>
 </div>
 
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
 <script src="firebase-config.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
