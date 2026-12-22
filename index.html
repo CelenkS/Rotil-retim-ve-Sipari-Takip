@@ -7660,7 +7660,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     </section>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 22.12 16:38</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 22.12 16:39</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -22803,7 +22803,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   document.addEventListener("change",function(e){if(e.target&&e.target.id==="rctpin"){rcTpSave(e.target.value); e.target.value=RC_TP?String(RC_TP).replace(".",","):""}});
   document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("#homesetbtn,#lookbtn,[data-ynav],[data-nav]"))setTimeout(function(){rcTpWatch(); var i=document.getElementById("rctpin"); if(i&&document.activeElement!==i)i.value=RC_TP?String(RC_TP).replace(".",","):""},50)});
   function pTpSet(p){return p.tp!==undefined&&p.tp!==null&&String(p.tp).trim()!==""}
-  function pTp(p){rcTpWatch(); if(!p||p.k!=="made"||pnum(p.wt)>0||!(pnum(p.l)>0))return 0; return pTpSet(p)?Math.max(0,pnum(p.tp)):RC_TP}
+  function pTp(p){rcTpWatch(); if(!p||p.k!=="made"||pnum(p.wt)>0||!(pnum(p.l)>0))return 0; if(pTpSet(p))return Math.max(0,pnum(p.tp)); return prIsAs(p)?0:RC_TP} // aşıkta bölüm testere payı eklenmez (boy ekleme tablosu yeterli)
   function pLTxt(p){var tp=pTp(p); return nf.format(pnum(p.l))+(pnum(p.ek)?" +"+nf.format(pnum(p.ek)):"")+(tp>0?" +"+nf.format(tp)+" testere":"")+" mm"}
   function pCutL(p){return pnum(p.l)+pnum(p.ek)+pTp(p)}
   function pCutTxt(p){var tp=pTp(p), ek=pnum(p.ek); if(!(pnum(p.l)>0)||pnum(p.wt)>0||!(tp>0||ek>0))return "";
@@ -24018,7 +24018,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     var pl=prEkPlan(), byP={}; pl.list.forEach(function(x){byP[x.pr.id]=1});
     var h='<div class="shead"><div><h2 id="sh-title">Aşık gramajı</h2><small>Boy ekleme tablosuna göre</small></div><button type="button" class="tpill" id="prekclose">Kapat</button></div><div class="form" style="gap:12px">';
     var ap=prAsPlan(), apP={}; ap.list.forEach(function(x){apP[x.pr.id]=1});
-    h+='<div class="note" style="margin:0"><b>Tüm aşıkları baştan hesapla.</b> Eklenecek boy, malzeme (mil) çapı × küre çapı tablosundan gelir (ör. Ø20 · 19K → +6,5 mm). Kesim boyu = net boy + eklenecek boy'+(RC_TP?' + testere payı':'')+'; gramaj = 3,14 ÷ 4 × çap² × kesim boyu × 7,85. Net boy ve çap değişmez; elle girilmiş kesim ağırlıkları silinip yeniden hesaplanır. Eski değerler saklanır, <b>Geri al</b> ile dönersin.</div>';
+    h+='<div class="note" style="margin:0"><b>Tüm aşıkları baştan hesapla.</b> Eklenecek boy, malzeme (mil) çapı × küre çapı tablosundan gelir (ör. Ø20 · 19K → +6,5 mm). Kesim boyu = net boy + eklenecek boy (testere payı eklenmez); gramaj = 3,14 ÷ 4 × çap² × kesim boyu × 7,85. Net boy ve çap değişmez; elle girilmiş kesim ağırlıkları silinip yeniden hesaplanır. Eski değerler saklanır, <b>Geri al</b> ile dönersin.</div>';
     h+='<div class="stfsum" style="margin-top:0"><div><b>'+ap.list.length+'</b><small>Değişecek aşık</small></div><div><b>'+Object.keys(apP).length+'</b><small>Ürün</small></div><div><b>'+ap.miss.length+'</b><small>Hesaplanamayan</small></div></div>';
     h+=ap.list.length?'<div class="gcrows">'+ap.list.map(function(x){var q=x.pr.parts[x.i]; return '<div class="r" style="flex-wrap:wrap"><span style="flex:1;min-width:0"><b style="margin:0;font:800 13px var(--font-ui);color:var(--ink)">'+esc(x.pr.code)+' · '+esc(q.n||"Aşık")+'</b><br><small>Ø'+nf.format(x.d)+' · '+nf.format(x.k)+'K · net '+nf.format(x.l)+' + '+nf.format(x.ek)+' = '+nf.format(x.l+x.ek)+' mm</small></span><b>'+gFmt(x.g0)+' → '+gFmt(x.g1)+'</b>'+(x.c0>0||x.c1>0?'<small style="width:100%;text-align:right">maliyet '+pf(x.c0)+' → '+pf(x.c1)+' ₺</small>':'')+'</div>'}).join("")+'</div>':'<div class="empty">Tablodan değişecek aşık yok.</div>';
     if(ap.miss.length)h+='<div class="note" style="margin:0"><b>Hesaplanamayan aşıklar</b> (dokunulmaz):<br>'+ap.miss.map(function(x){var q=x.pr.parts[x.i]; return esc(x.pr.code+' · '+(q.n||"Aşık")+' — '+x.why)}).join("<br>")+'</div>';
