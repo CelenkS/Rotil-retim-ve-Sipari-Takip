@@ -3356,6 +3356,7 @@ html:root #prods.rzvit #prlist{display:block!important;container:rzc/inline-size
 .pcbar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--bg);margin:10px 0 8px}.pcbar i{display:block;height:100%}
 .pccr2{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px dashed var(--line);font:600 13.5px var(--font-ui)}
 .pccr2 span{flex:1}.pccr2 u{text-decoration:none;color:var(--ink2);font:700 12px var(--font-num)}.pccr2 b{font:800 14px var(--font-num);min-width:96px;text-align:right}
+.pcct2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.pcct2>div{border:1px solid var(--line);border-radius:14px;padding:9px 11px;background:var(--bg);min-width:0;display:flex;flex-direction:column}.pcct2 small{font:800 10.5px var(--font-ui);letter-spacing:.4px;text-transform:uppercase;color:var(--ink2)}.pcct2 b{font:800 16px var(--font-num);color:var(--ink)}.pcct2 em{font:600 11px var(--font-ui);font-style:normal;color:var(--ink2)}
 .pccg{display:flex;justify-content:space-between;align-items:center;padding-top:12px;font:800 14px var(--font-ui)}.pccg b{font:800 20px var(--font-num);color:var(--divc2,#1b5f7a)}
 .pcmiss{margin-top:10px;font:700 12px/1.4 var(--font-ui);color:var(--bad)}
 .pcwarn{position:sticky;bottom:12px;z-index:12;display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:16px;background:#fff7e6;border:1px solid #f1d199;color:#7a4a05;box-shadow:0 10px 28px rgba(0,0,0,.14)}
@@ -7563,7 +7564,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     </section>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 22.12 09:36</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 22.12 09:38</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -24260,10 +24261,14 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
       '<span class="q">'+mq+'</span><span class="u">'+esc(un)+'</span><span class="up">'+up+'</span><div class="am">'+(chg&&oc!==c?'<span class="was">'+(oc>0?pf(oc)+' ₺':'—')+'</span>':'')+(c>0?pf(c)+' ₺':'—')+(edt?'<span class="ed">✎</span>':'')+'</div></div>';
   }
   function pcCostCard(b){
-    var T=b.tot||1, pc=function(v){return Math.round(v/T*100)};
-    function row(c,t,v){return '<div class="pccr2"><i class="rv-d" style="--c:var('+c+')"></i><span>'+t+'</span><u>%'+pc(v)+'</u><b>'+pmon(v)+' ₺</b></div>'}
-    return '<div class="pccost"><small>Reçete maliyeti</small><div class="pcctot">'+pmon(b.tot)+'<em>₺ / adet</em></div><div class="pcbar"><i style="width:'+(b.mat/T*100)+'%;background:var(--p1)"></i><i style="width:'+(b.isc/T*100)+'%;background:var(--p0)"></i><i style="width:'+(b.mas/T*100)+'%;background:var(--p3)"></i></div>'+
-      row("--p1","Bileşen",b.mat)+row("--p0","İşçilik",b.isc)+row("--p3","Masraf",b.mas)+'<div class="pccg"><span>Toplam</span><b>'+pmon(b.tot)+' ₺</b></div>'+(b.miss?'<div class="pcmiss">⚠ '+b.miss+' satırın fiyatı girilmemiş — toplam eksik olabilir.</div>':'')+'</div>';
+    /* kırılım: dövme (Rozet'te yok) · hammadde · satın alınan (kaplama dahil) · işçilik · masraf; toplam malzeme = dövme + hammadde + satın alınan */
+    var T=b.tot||1, pc=function(v){return Math.round(v/T*100)}, buy=b.buy+b.coat, mat=b.bil+b.cel+buy;
+    var S=[]; if(!IS_RZ)S.push(["#7a4b9c","Dövme",b.bil]); S.push(["#2a8a7a","Hammadde",b.cel],["#2f5fd8","Satın alınan bileşenler",buy],["#e8892b","İşçilik",b.isc]); if(b.mas>0)S.push(["#b5aea3","Masraf",b.mas]);
+    function row(c,t,v){return '<div class="pccr2"><i class="rv-d" style="--c:'+c+';background:'+c+'"></i><span>'+t+'</span><u>%'+pc(v)+'</u><b>'+pmon(v)+' ₺</b></div>'}
+    return '<div class="pccost"><small>Reçete maliyeti</small><div class="pcctot">'+pmon(b.tot)+'<em>₺ / adet</em></div><div class="pcbar">'+S.map(function(x){return x[2]>0?'<i style="width:'+(x[2]/T*100)+'%;background:'+x[0]+'"></i>':''}).join("")+'</div>'+
+      S.map(function(x){return row(x[0],x[1],x[2])}).join("")+
+      '<div class="pcct2"><div><small>Toplam malzeme</small><b>'+pmon(mat)+' ₺</b><em>'+(IS_RZ?'hammadde + satın alınan':'dövme + hammadde + satın alınan')+'</em></div><div><small>Toplam işçilik</small><b>'+pmon(b.isc)+' ₺</b><em>%'+pc(b.isc)+'</em></div></div>'+
+      '<div class="pccg"><span>Toplam</span><b>'+pmon(b.tot)+' ₺</b></div>'+(b.miss?'<div class="pcmiss">⚠ '+b.miss+' satırın fiyatı girilmemiş — toplam eksik olabilir.</div>':'')+'</div>';
   }
   function prViewHtml(){
     var p=products.filter(function(x){return x.id===prViewId})[0];

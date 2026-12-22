@@ -37,20 +37,28 @@
   function labGroup(p){if(p.lg)return p.lg; var n=fold(p.n||""); if(/iscilik|dis acma/.test(n))return "isc"; if(/dovme/.test(n))return "bil"; return "mas"}
   function isDovAny(p){if(p.k==="buy"&&p.m){var m=mat(p.m); if(m&&m.cat==="Dövme")return true} return (p.k==="lab"&&labGroup(p)==="bil")||(p.k==="buy"&&!p.m&&/dovme/.test(fold(p.n||"")))}
   function brk(parts){
-    var r={mat:0,isc:0,mas:0,miss:0,nb:0,lk:0};
+    /* dov: dövme · ham: hammadde (çelik/çubuk/sac) · buy: satın alınan bileşenler (kaplama dahil) · isc: işçilik · mas: masraf; mat = dov+ham+buy */
+    var r={mat:0,dov:0,ham:0,buy:0,isc:0,mas:0,miss:0,nb:0,lk:0};
     (parts||[]).forEach(function(p){if(!p)return; var c=partCost(p); if(!(c>0))r.miss++;
-      if(p.k==="lab"){var g=labGroup(p); if(g==="isc")r.isc+=c; else if(g==="mas")r.mas+=c; else r.mat+=c}
-      else{r.mat+=c; if(p.k==="buy"&&!isDovAny(p)){r.nb++; if(p.m||p.pid)r.lk++}}});
-    r.tot=r.mat+r.isc+r.mas; return r;
+      if(p.k==="lab"){var g=labGroup(p); if(g==="isc")r.isc+=c; else if(g==="mas")r.mas+=c; else r.dov+=c}
+      else if(p.k==="made")r.ham+=c;
+      else if(isDovAny(p))r.dov+=c;
+      else{r.buy+=c; if(p.k==="buy"){r.nb++; if(p.m||p.pid)r.lk++}}});
+    r.mat=r.dov+r.ham+r.buy; r.tot=r.mat+r.isc+r.mas; return r;
   }
   function n2(n){return (+n||0).toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2})}
   /* malzeme / işçilik / masraf çubuğu + değerler */
+  /* kırılım kalemleri: Rotil/Cıvata'da dövme var, Rozet'te yok */
+  function hasDov(){return window.__DIV!=="rozet"}
+  function segs(b){var a=[]; if(hasDov())a.push(["s-d","Dövme","Dövme",b.dov]); a.push(["s-h","Hammadde","Hamm.",b.ham],["s-m","Satın alınan","Satın al.",b.buy],["s-i","İşçilik","İşç.",b.isc]); if(b.mas>0)a.push(["s-x","Masraf","Mas.",b.mas]); return a}
+  function segTxt(b){return segs(b).map(function(x){return x[1]+" "+n2(x[3])+" ₺"}).join(", ")}
   function split(b,cls){
     var T=b.tot>0?b.tot:1, w=function(v){return (v/T*100).toFixed(2)+"%"};
-    return '<div class="ynu-split '+(cls||"")+'" role="img" aria-label="Malzeme '+n2(b.mat)+' ₺, işçilik '+n2(b.isc)+' ₺'+(b.mas>0?', masraf '+n2(b.mas)+' ₺':'')+'"><i class="s-m" style="width:'+w(b.mat)+'"></i><i class="s-i" style="width:'+w(b.isc)+'"></i>'+(b.mas>0?'<i class="s-x" style="width:'+w(b.mas)+'"></i>':'')+'</div>';
+    return '<div class="ynu-split '+(cls||"")+'" role="img" aria-label="'+esc(segTxt(b))+'">'+segs(b).map(function(x){return x[3]>0?'<i class="'+x[0]+'" style="width:'+w(x[3])+'"></i>':''}).join("")+'</div>';
   }
   function splitLg(b){
-    return '<div class="ynu-splg"><span><i class="s-m"></i>Malzeme <b>'+n2(b.mat)+'</b></span><span><i class="s-i"></i>İşçilik <b>'+n2(b.isc)+'</b></span>'+(b.mas>0?'<span><i class="s-x"></i>Masraf <b>'+n2(b.mas)+'</b></span>':'')+'</div>';
+    return '<div class="ynu-splg">'+segs(b).map(function(x){return '<span><i class="'+x[0]+'"></i>'+x[1]+' <b>'+n2(x[3])+'</b></span>'}).join("")+'</div>'+
+      '<div class="ynu-sptot"><span>Toplam malzeme <b>'+n2(b.mat)+' ₺</b></span><span>Toplam işçilik <b>'+n2(b.isc)+' ₺</b></span></div>';
   }
 
   /* ---- Satış fiyatı: açık bölüm kataloğundaki birim fiyat, yoksa son siparişin birim fiyatı ---- */
@@ -239,7 +247,9 @@
   P+' .ynu-kempty{color:var(--y-mut);font-size:13px;background:repeating-linear-gradient(-45deg,#efece7 0 4px,#f6f4f0 4px 9px)}',
   P+' .ynu-split{display:flex;gap:2px;height:8px;border-radius:5px;overflow:hidden;background:#e6e2dc;margin:8px 0 7px}',
   P+' .ynu-split i{display:block;height:100%;min-width:0}',
-  P+' .s-m{background:var(--y-blue)}'+P+' .s-i{background:var(--y-org)}'+P+' .s-x{background:#b5aea3}',
+  P+' .s-m{background:var(--y-blue)}'+P+' .s-i{background:var(--y-org)}'+P+' .s-x{background:#b5aea3}'+P+' .s-d{background:#7a4b9c}'+P+' .s-h{background:#2a8a7a}',
+  P+' .ynu-sptot{display:flex;flex-wrap:wrap;gap:3px 14px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--y-line);font-size:12.5px;color:var(--y-mut)}'+P+' .ynu-sptot b{color:var(--y-ink)}',
+  P+' .ynu-pr small.ynu-mi span{white-space:nowrap}'+P+' .ynu-pr small.ynu-mi{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 9px;white-space:normal}'+P+' .ynu-pr small.ynu-mt{color:var(--y-mut);font-size:11.5px}'+P+' .ynu-pr small.ynu-mt b{color:var(--y-ink2)}',
   P+' .ynu-split.ynu-sm{height:5px;margin:5px 0 3px 0;gap:1px;min-width:90px;margin-left:auto}',
   P+' .ynu-splg{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:12.5px;color:var(--y-mut)}',
   P+' .ynu-splg span{white-space:nowrap}'+P+' .ynu-splg b{color:var(--y-ink2)}',
@@ -504,7 +514,7 @@
     }
     function sub(r){return [r.cat,r.p.cust].filter(Boolean).join(", ")||(r.n?r.n+" parça":"Bilgi girilmedi")}
     function price(r){return r.pr?'<div class="ynu-pr">'+tl(r.pr.v)+'<small>'+esc(r.pr.s)+'</small></div>':'<div class="ynu-pr ynu-no">fiyat yok</div>'}
-    function cost(r){return r.c>0?'<div class="ynu-pr" title="Malzeme '+n2(r.b.mat)+' ₺ · İşçilik '+n2(r.b.isc)+' ₺'+(r.b.mas>0?' · Masraf '+n2(r.b.mas)+' ₺':'')+'">'+tl(r.c)+split(r.b,"ynu-sm")+'<small class="ynu-mi"><i class="ynu-lgd s-m"></i>Malz. '+n2(r.b.mat)+' <i class="ynu-lgd s-i"></i>İşç. '+n2(r.b.isc)+(r.b.mas>0?' <i class="ynu-lgd s-x"></i>Mas. '+n2(r.b.mas):'')+'</small></div>':'<div class="ynu-pr ynu-no">—</div>'}
+    function cost(r){return r.c>0?'<div class="ynu-pr" title="'+esc(segTxt(r.b))+' · Toplam malzeme '+n2(r.b.mat)+' ₺ · Toplam işçilik '+n2(r.b.isc)+' ₺">'+tl(r.c)+split(r.b,"ynu-sm")+'<small class="ynu-mi">'+segs(r.b).map(function(x){return '<span><i class="ynu-lgd '+x[0]+'"></i>'+x[2]+' '+n2(x[3])+'</span>'}).join("")+'</small><small class="ynu-mi ynu-mt">Malzeme <b>'+n2(r.b.mat)+'</b> · İşçilik <b>'+n2(r.b.isc)+'</b></small></div>':'<div class="ynu-pr ynu-no">—</div>'}
     var h;
     function avTag(r){
       if(!(r.c>0)||!(av>0))return "";
@@ -523,7 +533,7 @@
           '<button type="button" class="ynu-ed" data-ynu="edit" data-v="'+esc(r.p.id)+'" aria-label="'+esc(t.c||t.n)+' düzenle" title="Düzenle">'+SV.edit+'</button></div>'+
           cost+'<div class="ynu-kft">'+price+'</div>'+(avTag(r)?'<div class="ynu-kav">'+avTag(r)+'</div>':'')+'</div>'}).join("")+'</div>';
     }else{
-      h='<div class="ynu-hdr"><span></span><span>Ürün</span><span class="ynu-r c-cost">Maliyet <small class="ynu-hs">malzeme / işçilik</small></span><span>Ortalamaya göre</span><span class="ynu-r c-pr">Satış fiyatı</span><span class="ynu-r c-mg">Marj</span><span></span></div>'+
+      h='<div class="ynu-hdr"><span></span><span>Ürün</span><span class="ynu-r c-cost">Maliyet <small class="ynu-hs">kalem kırılımı</small></span><span>Ortalamaya göre</span><span class="ynu-r c-pr">Satış fiyatı</span><span class="ynu-r c-mg">Marj</span><span></span></div>'+
         rows.map(function(r,ri){var t=prTitle(r.p);
           return (grpOn?rzHead(list,ri):"")+'<div class="ynu-it" role="button" tabindex="0" data-prview="'+esc(r.p.id)+'" aria-label="'+esc((t.c+" "+t.n).trim())+' aç">'+tile(r.p.th,r.cat+" "+r.p.name,t.c||t.n)+
             '<div class="c-nm" style="min-width:0"><div class="ynu-nm">'+(t.c?'<span>'+esc(t.c)+'</span>':'')+'<b>'+esc(t.n||"—")+'</b></div><div class="ynu-sb">'+esc(sub(r))+'</div>'+
@@ -533,7 +543,7 @@
             '<div class="ynu-r c-mg"><span class="ynu-mg'+(r.mg==null?' ynu-no':r.mg<10?' ynu-lo':'')+'">'+(r.mg==null?"—":(r.mg<0?"−":"")+"%"+Math.abs(Math.round(r.mg)))+'</span></div>'+
             '<button type="button" class="ynu-ed" data-ynu="edit" data-v="'+esc(r.p.id)+'" aria-label="'+esc((t.c||t.n))+' düzenle" title="Düzenle">'+SV.edit+'</button></div>'}).join("");
     }
-    h+='<div class="ynu-foot"><span>'+(view==="kart"?'Renkli çubuk maliyetin dağılımı: <i class="ynu-lgd s-m"></i>malzeme, <i class="ynu-lgd s-i"></i>işçilik, <i class="ynu-lgd s-x"></i>masraf. Ortalama maliyet '+tl(av)+'.':'Çubuktaki siyah çizgi bu listenin ortalama maliyeti ('+tl(av)+'). Kırmızı: ortalamanın belirgin üstü.')+'</span>'+
+    h+='<div class="ynu-foot"><span>'+(view==="kart"?'Renkli çubuk maliyetin dağılımı: '+(hasDov()?'<i class="ynu-lgd s-d"></i>dövme, ':'')+'<i class="ynu-lgd s-h"></i>hammadde, <i class="ynu-lgd s-m"></i>satın alınan, <i class="ynu-lgd s-i"></i>işçilik, <i class="ynu-lgd s-x"></i>masraf. Ortalama maliyet '+tl(av)+'.':'Çubuktaki siyah çizgi bu listenin ortalama maliyeti ('+tl(av)+'). Kırmızı: ortalamanın belirgin üstü.')+'</span>'+
       (list.length>rows.length?'<button type="button" data-ynu="more-rows">'+int(rows.length)+' / '+int(list.length)+' gösteriliyor, devamı</button>':'<span>'+int(list.length)+' ürün</span>')+'<button type="button" class="ynu-kl ynu-klf" data-ynu="klasik">Klasik görünüm</button></div>';
     L.innerHTML=h;
     $("ynu-note").textContent="Satış fiyatı: açık bölümün kataloğundaki birim fiyat, yoksa ürünün son siparişindeki birim fiyat.";
@@ -621,7 +631,7 @@
         return '<div class="ynu-it" role="button" tabindex="0" data-prview="'+esc(p.id)+'" aria-label="'+esc((t.c+" "+t.n).trim())+' aç">'+tile(p.th,"",p.code||p.name,6)+
           '<div class="c-nm" style="min-width:0"><div class="ynu-nm"><b>'+esc(p.code||p.name||"—")+'</b></div><div class="ynu-sb">'+esc(grp(p)||"—")+'</div></div>'+
           comp+st+dist+'<div class="ynu-r c-tot"><b>'+tl(b.tot)+'</b>'+(ok?'':'<small>eksik fiyatlar hariç</small>')+'</div></div>'}).join("");
-    h+='<div class="ynu-foot"><span><i class="ynu-lgd s-m"></i>Malzeme: çelik, satın alınan parçalar, kaplama ve dövme · <i class="ynu-lgd s-i"></i>İşçilik · <i class="ynu-lgd s-x"></i>Masraf</span>'+
+    h+='<div class="ynu-foot"><span>'+(hasDov()?'<i class="ynu-lgd s-d"></i>Dövme · ':'')+'<i class="ynu-lgd s-h"></i>Hammadde (çelik/çubuk/sac) · <i class="ynu-lgd s-m"></i>Satın alınan (kaplama dahil) · <i class="ynu-lgd s-i"></i>İşçilik · <i class="ynu-lgd s-x"></i>Masraf · Toplam malzeme = dövme + hammadde + satın alınan</span>'+
       (ids.length>rows.length?'<button type="button" data-ynu="more-rows">'+int(rows.length)+' / '+int(ids.length)+' gösteriliyor, devamı</button>':'<span>'+int(ids.length)+' ürün'+(cut?' (ilk 300; aramayı daralt)':'')+'</span>')+'<button type="button" class="ynu-kl ynu-klf" data-ynu="klasik">Klasik görünüm</button></div>';
     L.innerHTML=h;
   }
