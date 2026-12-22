@@ -7563,7 +7563,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     </section>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 22.12 09:32</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 22.12 09:34</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -9153,6 +9153,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
         var old=planFor(planScope,k).filter(function(x){return x.oid===oid&&(x.mid||"")===(a.mid||"")})[0];
         if(old&&old.ad)e.ad=1;
       }
+      var oldN=planFor(planScope,k).filter(function(x){return x.oid===oid&&(x.mid||"")===(a.mid||"")})[0]; if(oldN&&oldN.n)e.n=oldN.n;   // Yeni bölüm planındaki not kaybolmasın
       return e;
     });
     // Aynı ürün birden fazla makineye planlanabilir (Yerleşim ekranından): form her ürün için tek satır
@@ -9406,7 +9407,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
       var o=orders.filter(function(x){return x.id===pe.oid})[0]; if(!o)return;
       var price=+((o.pr||[])[si])||0, dn=doneOf(o.id,secId), pd=planDoneOn(items,pe,dn,rng), wq=pd.w;
       tq+=pe.q; tp+=pe.q*price; dq+=wq; dr+=wq*price;
-      out.push({o:o,plan:pe.q,done:wq,tot:pd.tot,price:price,mid:pe.mid||"",eid:pe.eid||"",au:pe.au?1:0,a:pe.a||"",b:pe.b||""});
+      out.push({o:o,plan:pe.q,done:wq,tot:pd.tot,price:price,mid:pe.mid||"",eid:pe.eid||"",au:pe.au?1:0,a:pe.a||"",b:pe.b||"",n:pe.n||""});
     });
     return {items:out,tq:tq,tp:tp,dq:dq,dr:dr};
   }
@@ -32286,14 +32287,36 @@ function plzAutoReset(){
       fn:{doneOf:doneOf,need:need,muOf:muOf,stageIdx:stageIdx,isComplete:isComplete,completionDateOf:completionDateOf,orderTotal:orderTotal,effQty:effQty,
         daysTo:daysTo,shLots:shLots,oTi:oTi,esc:esc,money:money,fmt:function(v){return nf.format(v)},dashMoney:dashMoney,fmtHM:fmtHM,
         isoAdd:isoAdd,isoWeekMonday:isoWeekMonday,isoWeekRange:isoWeekRange,isoDayLabel:isoDayLabel,isoWeekLabel:isoWeekLabel,wdCount:wdCount,monthKeyNow:monthKeyNow,AY:AY,
-        dayRow:dashDayRow,weekRow:dashWeekRow,pickDay:dashPickDay,planSum:dashPlan,secMetric:dashMetric,secById:secById,macFault:macFault,greet:csGreet,icon:function(k){return HC_ICONS[k]||""}},
+        dayRow:dashDayRow,weekRow:dashWeekRow,pickDay:dashPickDay,planSum:dashPlan,secMetric:dashMetric,secById:secById,macFault:macFault,greet:csGreet,icon:function(k){return HC_ICONS[k]||""},
+        planProgressFor:planProgressFor,plansOfSec:plansOfSec,machinesInSec:machinesInSec,macLabel:macLabel,machineNameOf:machineNameOf,planKey:function(){return key()},curWeekKey:curWeekKey,selected:function(){return selected},planScope:function(){return planScope},
+        planK:function(sc){sc=sc||planScope; return sc==="day"?selected:sc==="month"?key():(planWeekKey||curWeekKey())}},
       act:{
         navGo:function(k){navGo(k)},
         go:function(k,ns){ns=ns||""; if(ns==="mesai")stfTab="mesai"; else if(ns==="day"||ns==="week"||ns==="month")pvWant=ns; else if(ns==="open"||ns==="late"||ns==="done"||ns==="ship")ordStatWant=ns; navGo(k); if(ns==="mesai"){try{watchMesai()}catch(e){}}},
         openOrder:function(id){openOrderDetail(id)}, newOrder:function(){openOrderForm()}, enterSection:function(id){navGo("sec:"+id)},
         openMachine:function(id){mcOpenCard(id)}, openEmployee:function(id,o){ecOpenCard(id,o)},
         newProduct:function(){navGo("prods"); var b=$("prnew"); if(b)b.click()}, openProduct:function(id){openProdForm(id)},
-        loadDash:function(mks){dashLoad(false,mks||[])}, loadHome:function(){homeLoad()}, lookPick:function(){lookPickOpen()}
+        loadDash:function(mks){dashLoad(false,mks||[])}, loadHome:function(){homeLoad()}, lookPick:function(){lookPickOpen()},
+        /* Yeni bölüm planı: bir bölümün gün/hafta plan dizisini güvenli yazar (yalnızca o tarih, set+merge). Makine planı (kroki) aynı diziyi okur. */
+        planPut:function(secId,scope,k,mutate,cb){
+          scope=scope==="week"?"week":"day";
+          function apply(P){P[scope]=P[scope]||{}; var arr=(P[scope][k]||[]).map(function(x){return Object.assign({},x)}); arr=mutate(arr)||arr; P[scope][k]=arr; return arr}
+          function done(ok){try{if(!$("plans").hidden)renderPlansScreen()}catch(e){} fire("plan"); if(cb)cb(ok)}
+          if(inApp()&&secId===sec.id){apply(plans); pdirty=true; lsSet(); scheduleSave(); try{renderHero()}catch(e){} done(true); return}
+          var cur=pmPlans[secId+"|"+key()]||normPlans(null); pmPlans[secId+"|"+key()]=cur; apply(cur); done(true);
+          if(!db){if(cb)cb(false); return}
+          var ref=db.doc(secCol(secId)+"/"+key());
+          ref.get().then(function(sn){
+            var P=normPlans(sn.exists?(sn.data()||{}).plans:null), arr=apply(P), patch={plans:{}}; patch.plans[scope]={}; patch.plans[scope][k]=arr;
+            return ref.set(patch,{merge:true}).then(function(){pmPlans[secId+"|"+key()]=P; setTimeout(autoStartPlans,50); done(true)});
+          }).catch(function(){done(false)});
+        },
+        openFloor:function(k,mid){
+          floorLabel=null; floorMacId=mid||null; floorDayKey=(k&&k!==todayIso)?k:null;
+          floorFrom="floorall"; sheetMode=mid?"macdetail":"floorall"; $("ov").hidden=false; renderSheet();
+          loadProgress(true).then(function(){if(!$("ov").hidden&&(sheetMode==="floorall"||sheetMode==="macdetail"))renderSheet()});
+        },
+        planScope:function(sc){setPvScope(sc)}
       },
       on:function(evt,cb){var h=function(e){cb(e.detail||{})}; document.addEventListener("udy:"+evt,h); return function(){document.removeEventListener("udy:"+evt,h)}}
     };
