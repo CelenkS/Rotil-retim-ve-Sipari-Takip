@@ -7660,7 +7660,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     </section>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 22.12 15:33</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 22.12 16:38</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -22777,11 +22777,16 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
      Parça "buy" = satın alınan: p = birim fiyat. m = bağlı bileşen (materials belgesi) — p boşsa onun fiyatı kullanılır.
      Bileşenler "materials" koleksiyonunda: name, unit, stock, crit, cat, p (2026), p5 (2025), sup, pd, note. Stok düşümü henüz yok. */
   var products=[], unsubProd=null, prLoaded=false, matsLoaded=false, prQ="", prCatF=-1, prTab="prod", prCompCat="", prDraft=null, prCDraft=null, prImgFull={}, prDelArm=false, prImpList=null, prDataPlan=null, prDataRaw=null, prOver=false, prRecF="all", prRecS="code", prPickI=-1, prPickQ="", prPickCat="";
-  var PR_PI=3.14, PR_RHO=0.00786;
+  var PR_PI=3.14, PR_RHO=0.00785; // AŞIK ÇEŞİTLERİ.xlsx ile aynı: π=3,14, çelik 7,85 g/cm³
   function pnum(v){var n=parseFloat(String(v==null?"":v).replace(",",".")); return isFinite(n)&&n>0?n:0}
   // Aşık kesim boyu = boy + "boy ekleme" (Excel'deki BOY EKLEME tablosu: küre + çap → eklenecek mm)
   var PR_EK={"22K|16": 29, "22K|18": 21, "25K|16": 42, "25K|18": 24, "25K|20": 15, "25K|22": 8, "27K|20": 24, "30K|24": 19, "27K|22": 22, "32K|24": 20, "35K|27": 30, "40K|27": 31, "40K|32": 33, "30K|22": 14, "35K|24": 30, "27K|24": 24, "30K|27": 10, "30K|20": 14, "32K|27": 32, "25K|16.6": 42, "25K|14.4": 48, "25K|14": 38, "20K|16": 16, "10K|20": 10, "10K|14.4": 10, "13K|14": 16, "13K|16": 10, "13K|14.4": 10, "16K|18": 6, "19K|20": 9, "20K|22": 5, "20K|20": 5, "22K|22": 10, "27K|18": 25, "32K|22": 20};
-  function prEkFor(p){var k=String(p.kal||"").toUpperCase().replace(/\s/g,""), d=pnum(p.d); return (k&&d&&PR_EK[k+"|"+d])||0}
+  /* AŞIK: kesim boyu = net boy + eklenecek boy. Eklenecek boy, AŞIK ÇEŞİTLERİ.xlsx › BOY EKLEME tablosundan: malzeme (mil) çapı × küre çapı → mm */
+  var PR_EKA={"16|22":18.5,"16|25":28.5,"18|19":5,"18|22":10.5,"18|25":22,"18|27":25.5,"20|22":5.5,"20|25":11.5,"20|27":15.5,"22|25":6.5,"22|27":11.5,"22|30":17.5,"22|32":24.5,"24|27":7.5,"24|30":11.5,"24|35":29.5,"27|40":31.5,"20|19":6.5,"27|30":10,"28|32":10,"28|35":15};
+  function prKr(p){var k=pnum(p.kr); if(k)return k; var m=String(p.kal||"").match(/(\d+(?:[.,]\d+)?)\s*K/i); return m?pnum(m[1]):0}
+  function prIsAs(p){return !!p&&p.k==="made"&&(zsIsAsik(p)||pnum(p.kr)>0||/^\s*\d+(?:[.,]\d+)?\s*K/i.test(String(p.kal||"")))}
+  function prEkAs(p){var d=pnum(p.d), k=prKr(p); return d&&k?(PR_EKA[String(d)+"|"+String(k)]||0):0}
+  function prEkFor(p){if(prIsAs(p))return prEkAs(p); var k=String(p.kal||"").toUpperCase().replace(/\s/g,""), d=pnum(p.d); return (k&&d&&PR_EK[k+"|"+d])||0}
   /* Testere payı: çubuktan kesilen parçada (çap + tam boy) net boya eklenen kesim payı (mm).
      Sıra: parçada yazılı değer (0 dahil) → bölüm varsayılanı (Ayarlar › Reçete, ayarlar/recete.tp) → 0.
      Kesim boyu = tam boy + boy ekleme + testere payı; gramaj, maliyet ve malzeme ihtiyacı kesim boyuyla hesaplanır. */
@@ -23972,6 +23977,27 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     else{var d=prNewDraft(); if(k>=0)d.cat=k; prOpenDraft(d)}
   };
   var prEkMsg="", prEkBusy=false;
+  /* Tüm aşıkları tabloya göre baştan hesapla: eklenecek boy tablodan, elle girilen kesim ağırlığı silinir (gramaj çap × kesim boyundan).
+     Eski değerler parçada "ab" alanında saklanır → Geri al. */
+  function prAsPlan(){
+    var out=[], miss=[], undo=0, undoP=0;
+    products.forEach(function(pr){
+      var any=false;
+      (pr.parts||[]).forEach(function(x,i){
+        if(x.ab)undo++, any=true;
+        if(!prIsAs(x))return;
+        var d=pnum(x.d), k=prKr(x), l=pnum(x.l);
+        if(!d||!k||!l){miss.push({pr:pr,i:i,why:!l?"net boy yok":!d?"malzeme çapı yok":"küre çapı yok"});return}
+        var ek=prEkAs(x); if(!ek){miss.push({pr:pr,i:i,why:"tabloda yok: Ø"+nf.format(d)+" × "+nf.format(k)+"K"});return}
+        var x2=Object.assign({},x,{ek:String(ek)}); delete x2.wt; delete x2.wa;
+        var g0=pGram(x), g1=pGram(x2), u=partUnit(x), q=pnum(x.q)||1;
+        if(Math.abs(g0-g1)<0.05&&pnum(x.ek)===ek&&!(pnum(x.wt)>0))return;
+        out.push({pr:pr,i:i,ek:ek,d:d,k:k,l:l,g0:g0,g1:g1,c0:g0/1000*u*q,c1:g1/1000*u*q});
+      });
+      if(any)undoP++;
+    });
+    return {list:out,miss:miss,undo:undo,undoP:undoP};
+  }
   function prEkPlan(){
     var out=[], undo=0, undoP=0;
     products.forEach(function(pr){
@@ -23991,6 +24017,16 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   function prEkHtml(){
     var pl=prEkPlan(), byP={}; pl.list.forEach(function(x){byP[x.pr.id]=1});
     var h='<div class="shead"><div><h2 id="sh-title">Aşık gramajı</h2><small>Boy ekleme tablosuna göre</small></div><button type="button" class="tpill" id="prekclose">Kapat</button></div><div class="form" style="gap:12px">';
+    var ap=prAsPlan(), apP={}; ap.list.forEach(function(x){apP[x.pr.id]=1});
+    h+='<div class="note" style="margin:0"><b>Tüm aşıkları baştan hesapla.</b> Eklenecek boy, malzeme (mil) çapı × küre çapı tablosundan gelir (ör. Ø20 · 19K → +6,5 mm). Kesim boyu = net boy + eklenecek boy'+(RC_TP?' + testere payı':'')+'; gramaj = 3,14 ÷ 4 × çap² × kesim boyu × 7,85. Net boy ve çap değişmez; elle girilmiş kesim ağırlıkları silinip yeniden hesaplanır. Eski değerler saklanır, <b>Geri al</b> ile dönersin.</div>';
+    h+='<div class="stfsum" style="margin-top:0"><div><b>'+ap.list.length+'</b><small>Değişecek aşık</small></div><div><b>'+Object.keys(apP).length+'</b><small>Ürün</small></div><div><b>'+ap.miss.length+'</b><small>Hesaplanamayan</small></div></div>';
+    h+=ap.list.length?'<div class="gcrows">'+ap.list.map(function(x){var q=x.pr.parts[x.i]; return '<div class="r" style="flex-wrap:wrap"><span style="flex:1;min-width:0"><b style="margin:0;font:800 13px var(--font-ui);color:var(--ink)">'+esc(x.pr.code)+' · '+esc(q.n||"Aşık")+'</b><br><small>Ø'+nf.format(x.d)+' · '+nf.format(x.k)+'K · net '+nf.format(x.l)+' + '+nf.format(x.ek)+' = '+nf.format(x.l+x.ek)+' mm</small></span><b>'+gFmt(x.g0)+' → '+gFmt(x.g1)+'</b>'+(x.c0>0||x.c1>0?'<small style="width:100%;text-align:right">maliyet '+pf(x.c0)+' → '+pf(x.c1)+' ₺</small>':'')+'</div>'}).join("")+'</div>':'<div class="empty">Tablodan değişecek aşık yok.</div>';
+    if(ap.miss.length)h+='<div class="note" style="margin:0"><b>Hesaplanamayan aşıklar</b> (dokunulmaz):<br>'+ap.miss.map(function(x){var q=x.pr.parts[x.i]; return esc(x.pr.code+' · '+(q.n||"Aşık")+' — '+x.why)}).join("<br>")+'</div>';
+    if(ap.list.length)h+='<div class="frow"><button type="button" class="btn" id="prasgo"'+(prEkBusy?' disabled':'')+'>'+ap.list.length+' aşığı tabloya göre hesapla</button></div>';
+    if(ap.undo)h+='<div class="frow"><button type="button" class="btn ghost bad" id="prasundo"'+(prEkBusy?' disabled':'')+'>↩ Aşık hesabını geri al ('+ap.undo+' parça)</button></div>';
+    h+='<div class="note" id="prekmsg" style="margin:0">'+esc(prEkMsg)+'</div><hr style="border:0;border-top:1px solid var(--line);margin:6px 0">';
+    if(pl.undo)h+='<div class="frow"><button type="button" class="btn ghost bad" id="prekundo"'+(prEkBusy?' disabled':'')+'>↩ Eski tablo eklemelerini geri al ('+pl.undo+' parça)</button></div>';
+    return h+'</div>';
     h+='<div class="note" style="margin:0">Aşık gibi küre + çap bilgisi olan çelik parçalarda (ör. 25K · Ø16) kesim boyu = boy + tablodaki ekleme (ör. +42 mm). Kesim ağırlığı elle girilmiş parçalara dokunmaz. Önce aşağıdaki önizlemeye bak, beğenmezsen uygulama; uygulayınca da <b>Geri al</b> ile eski haline dönersin.</div>';
     h+='<div class="stfsum" style="margin-top:0"><div><b>'+pl.list.length+'</b><small>Hesaplanacak parça</small></div><div><b>'+Object.keys(byP).length+'</b><small>Ürün</small></div></div>';
     h+=pl.list.length?'<div class="gcrows">'+pl.list.slice(0,14).map(function(x){var q=x.pr.parts[x.i]; return '<div class="r" style="flex-wrap:wrap"><span style="flex:1;min-width:0"><b style="margin:0;font:800 13px var(--font-ui);color:var(--ink)">'+esc(x.pr.code)+' · '+esc(q.n||"Aşık")+'</b><br><small>'+esc((q.kal||"")+' Ø'+nf.format(pnum(q.d))+' × '+nf.format(pnum(q.l))+' mm → +'+x.ek+' mm')+'</small></span><b>'+gFmt(x.g0)+' → '+gFmt(x.g1)+'</b>'+(x.c0>0?'<small style="width:100%;text-align:right">maliyet '+pf(x.c0)+' → '+pf(x.c1)+' ₺</small>':'')+'</div>'}).join("")+(pl.list.length>14?'<div class="r"><span>… ve '+(pl.list.length-14)+' parça daha</span></div>':'')+'</div>':'<div class="empty">Hesaplanacak yeni parça yok.</div>';
@@ -24008,7 +24044,21 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
       .catch(function(){prEkBusy=false; prEkMsg="Hata oluştu ("+done+" ürün yazıldı). Tekrar dene."; if(sheetMode==="prek")renderSheet()});
   }
   document.addEventListener("click",function(e){
-    var t=e.target.closest&&e.target.closest("#prekb,#prekclose,#prekgo,#prekundo"); if(!t)return;
+    var t=e.target.closest&&e.target.closest("#prekb,#prekclose,#prekgo,#prekundo,#prasgo,#prasundo"); if(!t)return;
+    if(sheetMode==="prek"&&t.id==="prasgo"){
+      var keep=prAsPlan(), want={}; keep.list.forEach(function(x){(want[x.pr.id]=want[x.pr.id]||{})[x.i]=x.ek});
+      prEkWrite(function(pr){var w=want[pr.id]; if(!w)return null; return (pr.parts||[]).map(function(x,i){if(w[i]===undefined)return x;
+        var y=Object.assign({},x); if(!y.ab)y.ab={ek:x.ek===undefined?null:x.ek,wt:x.wt===undefined?null:x.wt,wa:x.wa===undefined?null:x.wa,ea:x.ea===undefined?null:x.ea};
+        y.ek=String(w[i]); delete y.wt; delete y.wa; delete y.ea; return y})},
+        function(n){return "Tamam: "+n+" ürünün aşık gramajı tabloya göre hesaplandı. Beğenmezsen Geri al."});
+      return;
+    }
+    if(sheetMode==="prek"&&t.id==="prasundo"){
+      prEkWrite(function(pr){var ch=false, np=(pr.parts||[]).map(function(x){if(!x.ab)return x; ch=true; var y=Object.assign({},x), b=x.ab; delete y.ab;
+        ["ek","wt","wa","ea"].forEach(function(f){if(b[f]===null||b[f]===undefined)delete y[f]; else y[f]=b[f]}); return y}); return ch?np:null},
+        function(n){return "Geri alındı: "+n+" ürün eski haline döndü."});
+      return;
+    }
     if(t.id==="prekb"){prEkMsg=""; sheetMode="prek"; $("ov").hidden=false; renderSheet(); $("sheet").scrollTop=0; return}
     if(t.id==="prekclose"){closeSheet(); return}
     if(sheetMode!=="prek")return;
