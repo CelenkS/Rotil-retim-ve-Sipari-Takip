@@ -108,6 +108,18 @@
     P+' .tlx-k{display:flex!important;flex-direction:row;align-items:center;justify-content:flex-end}'+P+' .tlx-k small{display:none}'+
     P+' .tlx-m::before,'+P+' .tlx-p::before{content:attr(data-l);display:block;width:100%;font-size:11.5px;color:var(--y-mut);margin-bottom:2px}'+
     P+' #tllist .tlrow .tlact{justify-content:stretch}'+P+' #tllist .tlrow .tlact button{flex:1 1 0!important;height:40px}'+P+' #tllist .tlrow .tlact button[data-tlin]{display:inline-flex;justify-content:center;align-items:center}'+P+' #tllist .tlrow .tlact button.tled{flex:0 0 40px!important;width:40px}}',
+  /* makine türü çipleri + gruplu görünüm (dosya kartı) */
+  P+' .tlmch{margin:10px 0 0!important;gap:6px}',
+  P+' .tlmch button{height:36px;padding:0 14px!important;border-radius:10px!important;border:1px solid var(--y-line)!important;background:var(--y-card)!important;color:var(--y-ink2)!important;font:500 13.5px inherit!important;font-family:inherit!important}',
+  P+' .tlmch button[aria-pressed=true]{background:var(--y-ink)!important;color:#fff!important;border-color:var(--y-ink)!important}',
+  P+' .tltg{margin-top:5px}'+P+' .tlmt,'+P+' .tlsh,'+P+' .tlgp{font-family:inherit;font-weight:600;font-size:11px}',
+  P+' #tllist .tlgrp{margin:0;border:0;border-top:1px solid var(--y-line);border-radius:0;background:transparent}',
+  P+' #tllist .tlgrp.low .tlgh{box-shadow:inset 3px 0 0 var(--y-red)}',
+  P+' #tllist .tlgh{padding:14px 18px}'+P+' #tllist .tlgh:hover{background:var(--y-soft)}',
+  P+' .tlgt .tlpc2,'+P+' .tlgt .tlpc2 b{font-size:12px!important;font-weight:500!important}',
+  P+' .tlgi{width:56px;height:48px}'+P+' .tlgt b{font-weight:600;font-family:inherit}'+P+' .tlgc{color:var(--y-blue)}',
+  P+' #tllist .tlgin{padding:0 0 0 18px;background:var(--y-soft)}'+P+' #tllist .tlgin .tlrow{background:var(--y-card)!important}',
+  '@container ytl (max-width:719.98px){'+P+' #tllist .tlgrp{border:1px solid var(--y-line);border-radius:18px;background:var(--y-card)}'+P+' #tllist .tlgin{padding:8px;display:flex;flex-direction:column;gap:8px}}',
   /* görsel: kırpılmaz, beyaz zemin; görsel yoksa türe göre simge */
   P+' img.tlth{object-fit:contain!important;background:#fff!important;border:1px solid var(--y-line)!important;padding:3px}',
   P+' .tlth.ph{background:var(--y-soft)!important;color:#6b6862!important;border:1px solid var(--y-line)!important}',
