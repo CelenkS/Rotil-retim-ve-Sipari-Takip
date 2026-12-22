@@ -7641,7 +7641,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     </section>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 22.12 09:50</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 22.12 10:04</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -8595,6 +8595,11 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     return a;
   }
   function sum(a){var t=0;for(var i=0;i<a.length;i++)t+=(a[i]||0);return t}
+  // Günün TOPLAM adet / ciro'su — listedeki "o gün" hesabıyla birebir aynı: elle girilen kategori değerleri + o günün
+  // TÜM üretim satırları (kategorisi bu cihazdaki kategori listesinin dışında kalan / "Kategori dışı" satırlar dahil).
+  // vals()/rvals() kategori dağılımı içindir; toplamlar (takvim, günlük/haftalık/aylık özet) bundan okunur.
+  function dayA(iso){var t=sum(mvals(iso)); lines(iso).forEach(function(l){t+=lqA(l)}); return t}
+  function dayR(iso){var t=sum(mrvals(iso)); lines(iso).forEach(function(l){t+=(+l.q||0)*(+l.p||0)}); return t}
   // Arama için Türkçe uyumlu normalleştirme: büyük/küçük harf, ı/İ/I → i, ş→s, ç→c, ğ→g, ö→o, ü→u
   function fold(s){return String(s==null?"":s).replace(/[İIı]/g,"i").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
   function money(n){return nf.format(Math.round(n*100)/100)}
@@ -9028,16 +9033,17 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     el.innerHTML=t?items.map(function(x){var p=x.v/t*100; return '<i style="width:'+p+'%;background:'+x.c+'"'+(p>0?' title="%'+Math.round(p)+'"':'')+'>'+(p>=7?'<b>%'+Math.round(p)+'</b>'+(p>=12&&x.n?'<em>'+esc(x.n)+'</em>':''):'')+'</i>'}).join(""):"";
   }
   function renderHero(){
-    var ds=periodDays(), ca=zero(), cr=zero(), cu={}, order=[];
+    var ds=periodDays(), ca=zero(), cr=zero(), cu={}, order=[], hA=0, hR=0;
     function addC(n,a,r){if(!cu[n]){cu[n]={a:0,r:0};order.push(n)}cu[n].a+=a;cu[n].r+=r}
     ds.forEach(function(iso){
       var v=vals(iso), r=rvals(iso);
       for(var i=0;i<COLS.length;i++){ca[i]+=v[i];cr[i]+=r[i]}
+      hA+=dayA(iso); hR+=dayR(iso);
       var mv=sum(mvals(iso)), mr=sum(mrvals(iso));
       if(mv||mr)addC("",mv,mr);
       lines(iso).forEach(function(l){addC(l.u||"",lqA(l),l.q*l.p)});
     });
-    var byR=false, tA=sum(ca), tR=sum(cr), t=byR?tR:tA;
+    var byR=false, tA=hA, tR=hR, t=byR?tR:tA;
     $("plabel").textContent=periodLabel();
     $("mtotal").textContent=nf.format(tA);
     $("mrev").textContent=money(tR)+" ₺";
@@ -9367,7 +9373,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   function renderRows(){
     var T=targets, n=dim(), html="", wA=0, wR=0, allA=0, allR=0, wkFirst=1;
     for(var d=1;d<=n;d++){
-      var iso=isoOf(d), v=vals(iso), r=rvals(iso), w=wd(d), sa=sum(v), sr=sum(r);
+      var iso=isoOf(d), v=vals(iso), w=wd(d), sa=dayA(iso), sr=dayR(iso);
       wA+=sa; wR+=sr; allA+=sa; allR+=sr;
       var skip=(w>=5&&!sa&&!sr);
       var cls="day"+(w>=5?" weekend":"")+(iso===todayIso?" today":"")+(iso===selected?" sel":"");
@@ -9494,13 +9500,13 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   function renderWeekSum(){
     var p=selParts(), w=(new Date(p.y,p.m,p.d).getDay()+6)%7;
     var first=Math.max(1,p.d-w), last=Math.min(dim(),p.d-w+6);
-    var pa=zero(),pr=zero();
-    for(var d=first;d<=last;d++){var v=vals(isoOf(d)),rr=rvals(isoOf(d));for(var i=0;i<COLS.length;i++){pa[i]+=v[i];pr[i]+=rr[i]}}
+    var pa=0,pr=0;
+    for(var d=first;d<=last;d++){pa+=dayA(isoOf(d)); pr+=dayR(isoOf(d))}
     $("wsum").innerHTML='<span>Bu hafta · '+(first===last?first:first+"–"+last)+' '+AY[p.m]+'</span>'+
-      '<span><b>'+nf.format(sum(pa))+'</b> adet · <b class="m">'+money(sum(pr))+' ₺</b></span>';
+      '<span><b>'+nf.format(pa)+'</b> adet · <b class="m">'+money(pr)+' ₺</b></span>';
   }
   function renderDayPills(){
-    var T=targets, sa=sum(vals(selected)), sr=sum(rvals(selected)), p=selParts(), w=(new Date(p.y,p.m,p.d).getDay()+6)%7;
+    var T=targets, sa=dayA(selected), sr=dayR(selected), p=selParts(), w=(new Date(p.y,p.m,p.d).getDay()+6)%7;
     var skip=(w>=5&&!sa&&!sr);
     $("etotal").textContent=nf.format(sa); $("erev").textContent=money(sr)+" ₺";
     $("etotal").className=st(sa,T.da,selected,selected,skip)?"s-"+st(sa,T.da,selected,selected,skip):"";
@@ -9514,7 +9520,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     var sh3=document.querySelector("#app .sec h3"); if(sh3)sh3.textContent=mon?"Ayın ürünleri":wkm?"Haftanın ürünleri":"Yapılan ürünler";
     $("edate").textContent=wkm?periodLabel(cardMode):p.d+" "+AY[p.m]+" "+GUN[w];
     if(wkm){
-      var wa=0, wr=0; periodDays(cardMode).forEach(function(iso){wa+=sum(vals(iso)); wr+=sum(rvals(iso))});
+      var wa=0, wr=0; periodDays(cardMode).forEach(function(iso){wa+=dayA(iso); wr+=dayR(iso)});
       $("etotal").textContent=nf.format(wa); $("erev").textContent=money(wr)+" ₺";
       $("etotal").className=""; $("erev").className="";
       var tga=mon?targets.ma:targets.wa, tgr=mon?targets.mr:targets.wr;
