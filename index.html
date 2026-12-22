@@ -3100,6 +3100,24 @@ button.doth{border:1px solid color-mix(in srgb,var(--c1) 26%,var(--line))}
 .pcpan.main{box-shadow:0 12px 26px color-mix(in srgb,var(--divc2,#1b5f7a) 35%,transparent);position:relative;overflow:hidden}
 .pcpan.main::after{content:"";position:absolute;right:-30px;top:-40px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.13)}
 .pcpan b{letter-spacing:-.3px}
+.pctg{display:flex;flex-direction:column;gap:14px;container-type:inline-size}
+.pctgs h4{margin:0 0 4px;font:800 10.5px var(--font-ui);letter-spacing:.6px;text-transform:uppercase;color:var(--divc2,#1b5f7a);display:flex;align-items:center;gap:8px}
+.pctgs h4::after{content:"";flex:1;height:1px;background:color-mix(in srgb,var(--divc1,#0f8b8d) 25%,transparent)}
+.pctg dl{margin:0}
+.pcti{display:grid;grid-template-columns:minmax(110px,38%) minmax(0,1fr);gap:4px 14px;align-items:baseline;padding:9px 2px;border-bottom:1px solid color-mix(in srgb,var(--line) 75%,transparent)}
+.pcti:last-child{border-bottom:0}
+.pcti dt{font:600 13px/1.35 var(--font-ui);color:var(--ink2);min-width:0;overflow-wrap:anywhere}
+.pcti dd{margin:0;display:flex;align-items:baseline;gap:6px;min-width:0}
+.pctv{flex:1;min-width:0;font:700 14px/1.4 var(--font-ui);color:var(--ink);overflow-wrap:anywhere;word-break:break-word}
+.pctv.code{font-family:var(--font-num,var(--font-ui));letter-spacing:.2px}
+.pctthr{display:inline-block;max-width:100%;font:800 13px/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;letter-spacing:.2px;padding:3px 8px;border-radius:7px;background:color-mix(in srgb,var(--divc1,#0f8b8d) 11%,var(--surface));color:var(--divc2,#1b5f7a);border:1px solid color-mix(in srgb,var(--divc1,#0f8b8d) 22%,transparent);overflow-wrap:anywhere;margin-right:auto}
+.pcta{display:inline-flex;gap:4px;flex:none;margin-left:auto}
+.pctc,.pctl{width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);font:700 13px/1 var(--font-ui);display:grid;place-items:center;cursor:pointer;padding:0}
+.pctl{color:var(--divc2,#1b5f7a);border-color:color-mix(in srgb,var(--divc1,#0f8b8d) 35%,var(--line))}
+.pctc:hover,.pctl:hover{background:color-mix(in srgb,var(--divc1,#0f8b8d) 12%,var(--surface));color:var(--divc2,#1b5f7a)}
+@media (hover:hover){.pctc{opacity:0;transition:opacity .12s}.pcti:hover .pctc,.pcti:focus-within .pctc,.pctc:focus-visible{opacity:1}}
+@container (max-width:380px){.pcti{grid-template-columns:minmax(0,1fr);gap:2px}.pcti dt{font-size:11.5px;font-weight:700;letter-spacing:.2px}}
+@media (max-width:560px){.pcti{grid-template-columns:minmax(0,1fr);gap:2px;padding:7px 2px}.pcti dt{font-size:11.5px;font-weight:700}.pctc,.pctl{width:24px;height:24px;font-size:12px}}
 /* ürün detayı: siparişler + fiyat listeleri */
 button.pcpan{font:inherit;text-align:left;cursor:pointer;color:inherit;transition:transform .15s,box-shadow .15s,border-color .15s}
 button.pcpan:hover{border-color:color-mix(in srgb,var(--divc1,#0f8b8d) 55%,var(--line));box-shadow:0 8px 20px color-mix(in srgb,var(--divc1,#0f8b8d) 16%,transparent);transform:translateY(-1px)}
@@ -7575,7 +7593,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     </section>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 22.12 09:42</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 22.12 09:44</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -24096,11 +24114,39 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     }
     return r;
   }
+  /* Teknik bilgiler: gruplu tanım listesi (Genel · Ölçüler ve dişler · Bileşenler); boşlar gizli, uzun değer satırda kırılır, her değer kopyalanır */
+  var PC_TG_DIM={gm:1,am:1,as:1,len:1}, PC_TG_GEN={kg:1,kk:1};
+  function pcMatFor(v){
+    var f=fold(v||"").replace(/\s+/g," ").trim(); if(f.length<3)return null; var best=null, bl=0;
+    (materials||[]).forEach(function(m){var n=fold(m.name||"").replace(/\s+/g," ").trim(); if(n.length<4)return; if(n===f||f.indexOf(n)>-1||n.indexOf(f)>-1){if(n.length>bl){best=m; bl=n.length}}});
+    return best;
+  }
+  function pcTechGroups(p){
+    var G=[{t:"Genel",r:[]},{t:"Ölçüler ve dişler",r:[]},{t:"Bileşenler",r:[]}], o=pcOems(p);
+    function add(g,l,v,k){v=v==null?"":String(v).trim(); if(!v||v==="—"||/^yok$/i.test(v))return; G[g].r.push({l:l,v:v,k:k||""})}
+    if(IS_CV&&p.cv){
+      pcTechList(p).forEach(function(x){var L=fold(x[0]); add(/metrik|boy|adim|gramaj/.test(L)?1:0,x[0],x[1],/metrik|adim/.test(L)?"thr":"")});
+    }else if(IS_RZ){
+      pcTechList(p).forEach(function(x){add(0,x[0],x[1])});
+      pcTechRows(p).forEach(function(x){add(2,x[0],x[1],"cmp")});
+    }else{
+      add(0,"Ürün kodu",p.code,"code"); add(0,"Ürün grubu",prCatName(p.cat)); add(0,"Müşteri",p.cust);
+      if(+p.nw>0)add(0,"Net ağırlık",kgF(+p.nw)+" kg"); if(o.length)add(0,"OEM No",o.map(function(x){return x.no}).join(", "),"oem");
+      if(+p.len>0)add(1,"Tam boy",nf.format(+p.len)+" mm");
+      var t=p.tech||{};
+      RX_TECH.forEach(function(x){var k=x[0]; if(k==="len"&&+p.len>0)return; var v=t[k]; if(v===undefined)return;
+        if(PC_TG_DIM[k])add(1,x[1],v,(k==="gm"||k==="am")?"thr":""); else if(PC_TG_GEN[k])add(0,x[1],v); else add(2,x[1],v,"cmp")});
+      if(p.thr&&!t.gm&&!t.am)add(1,"Diş ölçüsü",p.thr,"thr");
+    }
+    return G.filter(function(g){return g.r.length});
+  }
   function pcTechTable(p){
-    var r=pcTechList(p); if(!r.length)return '<div class="rxe">Teknik bilgi girilmemiş.</div>';
-    /* Yeni Sakin: iki sütunda tek kalan kısa alan tam genişlik olsun diye işaretlenir (kbsolo); diğer temalarda stili yok */
-    var kbS=-1, kbN=0; r.forEach(function(x,i){if(x[2]!=="oem"&&!/^urun kodu$/.test(fold(x[0]))&&String(x[1]).length<=20){kbN++; kbS=i}}); if(!(kbN%2))kbS=-1;
-    return '<div class="pckv">'+r.map(function(x,i){var L=fold(x[0]), k=(x[2]==="oem"||/^urun kodu$/.test(L))?"hd":/agirlik|boy$|gramaj|ceki|akma|dayan/.test(L)?"dim":/metrik|dis |disi|adim/.test(L)?"thr":"cmp", ic={hd:"#",dim:"⚖",thr:"🔩",cmp:"◆"}[k]; if(/boy$/.test(L))ic="↔"; return '<div class="pckr k-'+k+(String(x[1]).length>20?' long':'')+(i===kbS?' kbsolo':'')+'"><span><i class="pki">'+ic+'</i>'+esc(x[0])+'</span><b>'+esc(x[1])+(x[2]==="oem"?'<button type="button" class="pccp mini" data-pcact="copy" aria-label="Kopyala">⧉</button>':'')+'</b></div>'}).join("")+'</div>';
+    var G=pcTechGroups(p); if(!G.length)return '<div class="rxe">Teknik bilgi girilmemiş.</div>';
+    return '<div class="pctg">'+G.map(function(g){
+      return '<section class="pctgs"><h4>'+esc(g.t)+'</h4><dl>'+g.r.map(function(x){
+        var thr=x.k==="thr"||/^m\s?\d/i.test(x.v)&&x.v.length<=24, m=x.k==="cmp"?pcMatFor(x.v):null;
+        var val=thr?'<span class="pctthr">'+esc(x.v)+'</span>':'<span class="pctv'+(x.k==="code"?' code':'')+'">'+esc(x.v)+'</span>';
+        return '<div class="pcti"><dt>'+esc(x.l)+'</dt><dd>'+val+'<span class="pcta">'+(m?'<button type="button" class="pctl" data-prcedit="'+esc(m.id)+'" title="Bileşen kartını aç: '+esc(m.name)+'" aria-label="'+esc(m.name)+' bileşen kartını aç">→</button>':'')+'<button type="button" class="pctc" data-pctcp="'+esc(x.v)+'" title="Kopyala" aria-label="'+esc(x.l)+' kopyala">⧉</button></span></dd></div>'}).join("")+'</dl></section>'}).join("")+'</div>';
   }
   function pcOemBody(p){
     var o=pcOems(p); if(!o.length)return '<div class="rxe">OEM numarası girilmemiş.<small>OEM numaralarını bana at, işleyeyim ya da ✏️ Düzenle › Diğer bilgiler’e yaz.</small></div>';
@@ -24283,7 +24329,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   }
   document.addEventListener("click",function(e){
     if(sheetMode!=="prview")return;
-    var t=e.target.closest&&e.target.closest("[data-pcnav],[data-pcact],[data-pcoem],[data-pcbr],[data-pcvall],[data-pcopen],[data-pcx],[data-pcord],[data-pczoom]"); if(!t)return;
+    var t=e.target.closest&&e.target.closest("[data-pcnav],[data-pcact],[data-pcoem],[data-pcbr],[data-pcvall],[data-pcopen],[data-pcx],[data-pcord],[data-pczoom],[data-pctcp]"); if(!t)return;
     e.stopPropagation(); e.preventDefault();
     var p=products.filter(function(x){return x.id===prViewId})[0]; if(!p)return;
     var sc=function(){var s=$("sheet").scrollTop; renderSheet(); $("sheet").scrollTop=s};
@@ -24296,6 +24342,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     if(d.pcopen!==undefined){if(prVW&&prVWid===p.id){pcToast("Önce kaydet ya da vazgeç"); return} prViewId=d.pcopen; prVW=null; renderSheet(); $("sheet").scrollTop=0; return}
     if(d.pcact==="close"){closeSheet(); return}
     if(d.pczoom!==undefined){pcZoom(p); return}
+    if(d.pctcp!==undefined){pcCopy(d.pctcp,"Kopyalandı: "+d.pctcp); return}
     if(d.pcord!==undefined){if(prVW&&prVWid===p.id){pcToast("Önce kaydet ya da vazgeç"); return} if(orders.some(function(o){return o.id===d.pcord})){pcBackPid=p.id; openOrderDetail(d.pcord)} return}
     if(d.pcact==="sipall"){pcSipAll=true; sc(); return}
     if(d.pcact==="edit"){prVW=null; openProdForm(prViewId); return}
