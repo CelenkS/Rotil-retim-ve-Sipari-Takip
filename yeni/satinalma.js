@@ -103,6 +103,20 @@
     P+' .porow .c4,'+P+' .porow .c7{display:none!important}'+P+' .porow.hd{display:grid!important;background:var(--y-soft)!important}'+P+' .porow .c10{grid-area:c10}'+P+' .porow .c11{grid-area:c11}'+P+' .porow.hd>*{font-weight:500!important;letter-spacing:.02em}}',
   '@container po (min-width:740px) and (max-width:1079.98px){'+P+' .porow,'+P+' .porow.hd{grid-template-columns:84px minmax(0,1.6fr) 110px 120px 130px minmax(120px,1fr)!important;grid-template-areas:"c1 c2 c5 c8 c9 c11"!important;gap:10px!important}'+
     P+' .porow .c3,'+P+' .porow .c4,'+P+' .porow .c6,'+P+' .porow .c7,'+P+' .porow .c10{display:none!important}'+P+' .porow .c11{grid-area:c11}}',
+  /* kalem alt satırları: ad + tür, miktar, bölüm, hangi sipariş/ürün için */
+  P+' .porow .c2 small>.kbx{display:none!important}',
+  P+' .porow .cln{grid-column:1/-1!important;grid-row:auto;display:flex;flex-direction:column;gap:0;margin:2px 0 0;padding:4px 0 0 12px;border-left:2px solid var(--y-line)}',
+  P+' .porow .poli{display:grid!important;grid-template-columns:minmax(0,1.5fr) 110px 90px minmax(0,2fr);gap:12px;align-items:center;padding:6px 0;font:400 13px var(--font-ui)!important;color:var(--y-ink2)!important}',
+  P+' .porow .poli+.poli{border-top:1px dashed var(--y-line)}',
+  P+' .porow .poli.more{display:block!important;color:var(--y-mut)!important;font-size:12.5px!important}',
+  P+' .porow .poli .pln{min-width:0;display:flex;align-items:center;gap:8px}'+P+' .porow .poli .pln b{font-weight:600;color:var(--y-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+  P+' .porow .poli .plk{flex:none;margin:0!important;opacity:1!important;padding:1px 8px;border-radius:7px;font-size:11.5px;background:var(--y-soft);color:var(--y-ink2)}',
+  P+' .porow .poli .plk.k-ham{background:#e8eefc;color:var(--y-blue)}'+P+' .porow .poli .plk.k-tool{background:#f3e9fb;color:#7a3fb0}',
+  P+' .porow .poli .plq{font-variant-numeric:tabular-nums;color:var(--y-ink);font-weight:500;white-space:nowrap}',
+  P+' .porow .poli .pld .stkdv{font-size:12px!important;padding:2px 9px!important}',
+  P+' .porow .poli .pls{min-width:0;color:var(--y-ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+P+' .porow .poli .pls.g{color:var(--y-mut);font-style:italic}'+P+' .porow .poli .pls em{color:var(--y-mut);font-style:normal}',
+  P+' .poln .posrc{color:var(--y-blue)!important;font-size:12.5px!important;font-weight:500!important}',
+  '@container po (max-width:739.98px){'+P+' .porow .cln{padding-left:10px}'+P+' .porow .poli{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n q" "d d" "s s";gap:4px 10px}'+P+' .porow .poli .pln{grid-area:n}'+P+' .porow .poli .plq{grid-area:q;text-align:right}'+P+' .porow .poli .pld{grid-area:d}'+P+' .porow .poli .pls{grid-area:s;white-space:normal}}',
   /* telefon: kart listesi */
   '@container po (max-width:739.98px){'+P+' .potable{background:transparent!important;border:0!important;box-shadow:none!important;display:flex;flex-direction:column;gap:10px}'+
     P+' .porow:not(.hd){grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"c1 c9" "c2 c2" "c5 c6" "c10 c8" "c11 c11"!important;background:var(--y-card)!important;border:1px solid var(--y-line)!important;border-radius:18px!important;padding:14px 16px!important;gap:8px 12px!important}'+

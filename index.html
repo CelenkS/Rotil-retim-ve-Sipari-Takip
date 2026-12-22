@@ -3548,6 +3548,8 @@ html:root #prods.rzvit #prlist{display:block!important;container:rzc/inline-size
 .porow.hd{display:none;background:var(--bg);font:800 10.5px var(--font-ui);letter-spacing:.5px;text-transform:uppercase;color:var(--ink2);cursor:default}
 .porow .c1{grid-area:c1}.porow .c2{grid-area:c2}.porow .c3,.porow .c4{display:none}.porow .c5{grid-area:c5}.porow .c6{grid-area:c6}.porow .c7{grid-area:c7}.porow .c8{grid-area:c8}.porow .c9{grid-area:c9;justify-self:end}
 .porow .c1 b{font:800 15px var(--font-num);color:var(--poa)}
+.porow .cln{grid-column:1/-1;display:flex;flex-direction:column;gap:3px;margin-top:2px}.porow .poli{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font:600 12px var(--font-ui);color:var(--ink2)}.porow .poli .pln b{color:var(--ink)}.porow .poli .plk{font-style:normal;opacity:.75;margin-left:6px}.porow .poli .pls.g{font-style:italic}.porow .poli .pls em{opacity:.6}.porow .poli .stkdv{font-size:10.5px}
+.poln .posrc{display:block;color:var(--poa);font-weight:600}.poln .posrc.g{font-style:italic;opacity:.85}
 .porow .c2{font:700 14.5px var(--font-ui);overflow-wrap:anywhere}.porow .c2 small{display:block;font:600 11.5px var(--font-ui);color:var(--ink2);margin-top:2px}
 .porow .c5,.porow .c6,.porow .c7,.porow .c8{font:600 12.5px var(--font-num);color:var(--ink2)}
 .porow .c5::before,.porow .c6::before,.porow .c7::before,.porow .c8::before{content:attr(data-l) ": ";font:600 11px var(--font-ui);color:var(--ink2);opacity:.8}
@@ -7487,7 +7489,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     </section>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 22.12 09:23</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 22.12 09:28</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -14397,6 +14399,24 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   function poLnCat(l){if(l.tid){var t=poLnTool(l); return (t&&t.cat)||(t&&t.kind==="e"?"Elmas":"Takım (türsüz)")} var m=poLnMat(l); return m?matCatLbl(m):"Kategorisiz"}
   function poLnOk(l){return (!poFKind||poLnKind(l)===poFKind)&&(!poFCat||poLnCat(l)===poFCat)}
   function poLineF(){return !!(poFKind||poFCat)}
+  /* Kalem kaynağı: hangi müşteri siparişi / ürün için istendi. Yeni taleplerde lines[].src kaydedilir; eskilerde açık siparişlerden tahmin ("muhtemelen") */
+  var PO_KL={tool:"Takım / elmas",ham:"Hammadde",other:"Diğer"};
+  function poLnDivOf(l,o){return (l.tid?(l.tdiv||""):(l.mdiv||""))||(o&&o.div)||window.__DIV}
+  function poSrcOf(ords){return (ords||[]).slice().sort(function(a,b){return (b.q||0)-(a.q||0)}).slice(0,6).map(function(x){return {oid:x.o.id||"",code:String(x.o.code||""),cust:String(x.o.cust||""),q:Math.round((+x.q||0)*100)/100,dv:x.dv||""}})}
+  function poLnSrc(l,o){
+    if(l.src&&l.src.length)return {s:l.src,g:false};
+    var st=poStOf(o); if(st==="done"||st==="cancel"||typeof satRowsFor!=="function")return null;
+    var rows; try{rows=satRowsFor("all")||[]}catch(e){return null}
+    var r=rows.filter(function(r){return l.tid?(r.tool&&r.tool.id===l.tid):(l.mid&&r.mats.some(function(m){return m.id===l.mid&&(!l.mdiv||m._div===l.mdiv)}))})[0];
+    if(!r||!r.e||!r.e.ords||!r.e.ords.length)return null;
+    return {s:poSrcOf(r.e.ords),g:true};
+  }
+  function poSrcTxt(src,u){if(!src)return ""; var a=src.s, f=a.slice(0,2).map(function(x){return (x.cust||"Müşteri")+" siparişi · ürün "+(x.code||"—")+(x.q?" · "+nf.format(x.q)+(u?" "+u:""):"")}).join("; ")+(a.length>2?" +"+(a.length-2)+" sipariş daha":""); return (src.g?"Muhtemelen için: ":"İçin: ")+f}
+  function poLnSubHtml(o){
+    var ls=(o.lines||[]); if(!ls.length)return "";
+    return '<span class="cln nocap">'+ls.slice(0,6).map(function(l){var k=poLnKind(l), sr=poLnSrc(l,o);
+      return '<span class="poli"><span class="pln"><b>'+esc(l.name||"—")+'</b><i class="plk k-'+k+'">'+PO_KL[k]+'</i></span><span class="plq">'+nf.format(+l.qty||0)+' '+esc(l.unit||"adet")+'</span><span class="pld">'+poDivTag(poLnDivOf(l,o))+'</span><span class="pls'+(sr&&sr.g?' g':'')+'">'+(sr?esc(poSrcTxt(sr,l.unit||"")):'<em>'+(l.tid?'Stok için (müşteri siparişine bağlı değil)':'Müşteri siparişi belirtilmemiş')+'</em>')+'</span></span>'}).join("")+(ls.length>6?'<span class="poli more">+'+(ls.length-6)+' kalem daha</span>':'')+'</span>';
+  }
   function poFSumHtml(list){
     var am={}, qt={}, op={}, n=0;
     list.forEach(function(o){var st=poStOf(o), c=o.cur||"TRY"; (o.lines||[]).forEach(function(l){if(!poLnOk(l))return; n++; var u=l.unit||"adet", q=+l.qty||0; am[c]=(am[c]||0)+q*(+l.price||0); qt[u]=(qt[u]||0)+q; if(st==="po"||st==="partial")op[u]=(op[u]||0)+Math.max(0,q-(+l.recv||0))})});
@@ -14462,7 +14482,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
       '<span class="c7 r" data-l="Vergi hariç">'+poM(t.sub,o)+'</span>'+
       '<span class="c8 r" data-l="Toplam"><b>'+poM(t.total,o)+'</b><small class="kbx">KDV hariç '+poM(t.sub,o)+'</small></span>'+
       '<span class="c9"><i class="pobd s-'+st+'">'+PO_ST[st]+'</i></span>'+
-      '<span class="c11 kbx">'+(qa2?'<button type="button" class="poqa pri" data-poqa="'+qa2[0]+'" data-poid="'+o.id+'">'+qa2[1]+'</button>':'')+(qa?'<button type="button" class="poqa'+(qa2?'':' pri')+'" data-poqa="'+qa[0]+'" data-poid="'+o.id+'">'+qa[1]+'</button>':'')+'</span></div>';
+      poLnSubHtml(o)+'<span class="c11 kbx">'+(qa2?'<button type="button" class="poqa pri" data-poqa="'+qa2[0]+'" data-poid="'+o.id+'">'+qa2[1]+'</button>':'')+(qa?'<button type="button" class="poqa'+(qa2?'':' pri')+'" data-poqa="'+qa[0]+'" data-poid="'+o.id+'">'+qa[1]+'</button>':'')+'</span></div>';
   }
   function poRender(){
     var body=$("pobody"); if(!body)return;
@@ -14583,8 +14603,8 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   function poLineHtml(l,i,lock){
     var m=l.mid?allMats.filter(function(x){return x._div===l.mdiv&&x.id===l.mid})[0]:null, rem=Math.max(0,(+l.qty||0)-(+l.recv||0)), amt=(+l.qty||0)*(+l.price||0);
     var ro=lock||poRO();
-    return '<div class="poln" data-poline="'+i+'"><div class="lp" data-l="Ürün">'+((!l.mid&&!ro)?'<input class="fin" data-poln="'+i+'" data-pof="name" value="'+esc(l.name||"")+'" autocomplete="off" placeholder="Ürün adı" aria-label="Ürün adı">':'<b>'+esc(l.name||"—")+'</b>')+'<small>'+(l.tid?'Takım / elmas — teslimde takım stoğuna girer':(m?'Stok: '+nf.format(+m.stock||0)+' '+esc(m.unit||"adet"):(l.mid?'Malzeme bulunamadı':'Stoğa bağlı değil — teslimde yeni malzeme açılır')))+'</small></div>'+
-      '<div class="lb" data-l="Bölüm">'+(l.mdiv?poDivTag(l.mdiv):'<span class="mut">'+esc(divInfo(poCur.div).name)+'</span>')+'</div>'+
+    return '<div class="poln" data-poline="'+i+'"><div class="lp" data-l="Ürün">'+((!l.mid&&!ro)?'<input class="fin" data-poln="'+i+'" data-pof="name" value="'+esc(l.name||"")+'" autocomplete="off" placeholder="Ürün adı" aria-label="Ürün adı">':'<b>'+esc(l.name||"—")+'</b>')+'<small>'+(l.tid?'Takım / elmas — teslimde takım stoğuna girer':(m?'Stok: '+nf.format(+m.stock||0)+' '+esc(m.unit||"adet"):(l.mid?'Malzeme bulunamadı':'Stoğa bağlı değil — teslimde yeni malzeme açılır')))+'</small>'+(function(){var sr=poLnSrc(l,poCur); return sr?'<small class="posrc nocap'+(sr.g?' g':'')+'">'+esc(poSrcTxt(sr,l.unit||""))+'</small>':''})()+'</div>'+
+      '<div class="lb" data-l="Bölüm">'+((l.mdiv||l.tdiv)?poDivTag(l.tdiv||l.mdiv):'<span class="mut">'+esc(divInfo(poCur.div).name)+'</span>')+'</div>'+
       '<div data-l="Miktar">'+(ro?'<span class="ro">'+nf.format(+l.qty||0)+'</span>':'<input class="fin" data-poln="'+i+'" data-pof="qty" type="number" inputmode="decimal" min="0" step="any" value="'+(l.qty===0||l.qty?l.qty:"")+'">')+(poStOf(poCur)==="po"||poStOf(poCur)==="partial"||poStOf(poCur)==="done"?'<small class="rc'+(rem<=0?' ok':'')+'">teslim '+nf.format(+l.recv||0)+'/'+nf.format(+l.qty||0)+'</small>':'')+'</div>'+
       '<div data-l="Birim">'+(ro?'<span class="ro">'+esc(l.unit||"adet")+'</span>':'<input class="fin" data-poln="'+i+'" data-pof="unit" value="'+esc(l.unit||"adet")+'" autocomplete="off">')+'</div>'+
       '<div data-l="Birim fiyat">'+(ro?'<span class="ro">'+money(+l.price||0)+'</span>':'<input class="fin" data-poln="'+i+'" data-pof="price" type="number" inputmode="decimal" min="0" step="any" value="'+(l.price===0||l.price?l.price:"")+'" placeholder="0">')+'</div>'+
@@ -14675,7 +14695,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   function poDoc(){
     var o=poCur, t=poTot(o);
     return {ref:o.ref,status:o.status||"rfq",sup:o.sup||"",supName:o.supName||"",supRef:(o.supRef||"").trim(),agr:(o.agr||"").trim(),cur:o.cur||"TRY",deadline:o.deadline||"",expected:o.expected||"",div:o.div||window.__DIV,ask:!!o.ask,buyer:(o.buyer||"").trim(),note:(o.note||"").trim(),
-      lines:o.lines.map(function(l){var x={mid:l.mid||"",mdiv:l.mdiv||"",name:l.name||"",unit:l.unit||"adet",qty:+l.qty||0,price:+l.price||0,tax:+l.tax||0,recv:+l.recv||0}; if(l.tid){x.tid=l.tid; x.tdiv=l.tdiv||o.div||"rotil"} return x}),
+      lines:o.lines.map(function(l){var x={mid:l.mid||"",mdiv:l.mdiv||"",name:l.name||"",unit:l.unit||"adet",qty:+l.qty||0,price:+l.price||0,tax:+l.tax||0,recv:+l.recv||0}; if(l.tid){x.tid=l.tid; x.tdiv=l.tdiv||o.div||"rotil"} if(l.src&&l.src.length)x.src=l.src.slice(0,6); return x}),
       sub:Math.round(t.sub*100)/100,taxAmt:Math.round(t.tax*100)/100,total:Math.round(t.total*100)/100,hist:o.hist||[],by:o.by||whoAmI(),ts:o.ts||Date.now(),ordTs:o.ordTs||0,sentTs:o.sentTs||0,rcvTs:o.rcvTs||0};
   }
   function poMsg(t,bad){var m=$("pomsg"); if(m){m.textContent=t||""; m.style.color=bad?"var(--bad)":""}}
@@ -15366,9 +15386,10 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     var s=grp.s, ref=d.collection("purorders").doc(), now=Date.now(), pdiv=satPoDiv(it.map(function(i){return i.r}));
     var lines=it.map(function(i){
       var r=i.r, q=Math.round(r.c.buy*100)/100;
-      if(r.tool)return {mid:"",mdiv:"",tid:r.tool.id,tdiv:r.tool._div,name:r.name+(r.tool.code&&r.name.indexOf(r.tool.code)<0?" ("+r.tool.code+")":""),unit:"adet",qty:q,price:0,tax:20,recv:0};
+      var sc=poSrcOf(r.e&&r.e.ords);
+      if(r.tool)return {mid:"",mdiv:"",tid:r.tool.id,tdiv:r.tool._div,name:r.name+(r.tool.code&&r.name.indexOf(r.tool.code)<0?" ("+r.tool.code+")":""),unit:"adet",qty:q,price:0,tax:20,recv:0,src:sc};
       var ld=satLineDiv(r), m=(r.bd[ld]&&r.bd[ld].m)||r.mats.filter(function(x){return x._div===ld})[0]||null;
-      return {mid:m?m.id:"",mdiv:m?(m._div||ld):ld,name:r.name,unit:r.unit||"adet",qty:q,price:0,tax:20,recv:0};
+      return {mid:m?m.id:"",mdiv:m?(m._div||ld):ld,name:r.name,unit:r.unit||"adet",qty:q,price:0,tax:20,recv:0,src:sc};
     });
     var data={ref:poNextRef(),status:"rfq",sup:s.id,supName:s.name||"",supRef:"",agr:"",cur:s.cur||"TRY",deadline:"",expected:"",div:pdiv,ask:false,buyer:whoAmI(),
       note:"İhtiyaç listesinden otomatik (açık siparişlerin reçetesi ve kritik stoktaki takımlar).",lines:lines,sub:0,taxAmt:0,total:0,hist:[{ts:now,s:"İhtiyaç listesinden teklif talebi oluşturuldu",by:whoAmI()}],by:whoAmI(),ts:now,ordTs:0,sentTs:0,rcvTs:0,src:"need"};
