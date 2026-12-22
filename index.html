@@ -7564,7 +7564,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     </section>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 22.12 09:38</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 22.12 09:41</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -8907,6 +8907,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   var TD_Z=[1,1.5,2,3,4,6];
   function tdShow(ids,i,coll,label,names){
     if(!ids||!ids.length)return;
+    if(window.zvOpen){var c0=coll||""; window.zvOpen(ids.map(function(id,j){return {name:(names&&names[id])||((label||"Teknik resim")+" "+(j+1)),pdf:techIsPdf(id),thumb:(!techIsPdf(id)&&techCache[id])||"",load:function(cb){var o=tdV; tdV={coll:c0}; try{tdLoad(id,cb)}finally{tdV=o}}}}),i||0,label||"Teknik resim"); return}
     tdV={ids:ids,i:i||0,z:0,coll:coll||"",label:label||"Teknik resim",names:names||{},blob:""}; $("tdview").hidden=false; tdPaint();
   }
   function tdZoomApply(){var im=$("tdimg"); if(im&&tdV)im.style.width=(TD_Z[tdV.z]*100)+"%"}
@@ -13817,6 +13818,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     var code=p.code||pcTitle(p), k=techKey(code);
     if(t.dataset.pctdman){techOpen(code,"prview"); return}
     var g=t.dataset.g||"ids";
+    if(window.zvOpen){pcZoom(p,{g:g,i:+t.dataset.pctd}); return}
     tdShow(techArr(k,g).slice(),+t.dataset.pctd,"",techGLabel(g),techNames(k));
   },true);
   function applyRecipeUsage(code,deltaQty){
@@ -24066,6 +24068,20 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
       r("Adet fiyatı",u>0?pf(u)+' ₺<em>kilo fiyatı × gramaj</em>':'—<em>gramaj girilmemiş</em>')+r("Üretim şablonu","Cıvata üretim — "+(sw?"BEYAZ (çinko)":"SİYAH (kaplamasız)"))+'</div>';
   }
   function pcRotaBody(p){return '<div>'+(pcStageChain(p)||'<div class="rxe">Rota şablonu yok.<small>Aşağıdan şablonu kaydet; sipariş girerken otomatik gelir.</small></div>')+'</div>'+rtBoxHtml(p)+rnHtml(p)}
+  /* --- Görsel yakınlaştırıcı: ürün görseli (tam boy pimg/{id}) + ürünün teknik resimleri --- */
+  function pcZoom(p,startTd){
+    if(!p||!window.zvOpen)return;
+    var code=p.code||pcTitle(p), k=techKey(code);
+    var go=function(){
+      var it=[], nm=techNames(k);
+      if(p.th&&p.th.length>50)it.push({name:pcTitle(p),src:(IS_RZ&&typeof rzFull!=="undefined"&&rzFull[p.id])||p.th,thumb:p.th,load:function(cb){if(!db)return cb(null); db.doc("pimg/"+p.id).get().then(function(sn){cb(sn.exists&&sn.data()&&sn.data().d||null)}).catch(function(){cb(null)})}});
+      var i0=0;
+      techGroups().forEach(function(g){techArr(k,g[0]).forEach(function(id,j){if(startTd&&startTd.g===g[0]&&startTd.i===j)i0=it.length; it.push({name:(nm[id]||g[1]+" "+(j+1)),pdf:techIsPdf(id),thumb:(!techIsPdf(id)&&techCache[id])||"",load:function(cb){var o=tdV; tdV={coll:""}; try{tdLoad(id,cb)}finally{tdV=o}}})})});
+      if(it.length)window.zvOpen(it,i0,pcTitle(p));
+    };
+    if(techIdx[k]!==undefined||!db)go(); else db.doc("tech/"+k).get().then(function(sn){techApply(k,sn.exists?sn.data():{})}).catch(function(){techApply(k,{})}).then(go);
+  }
+  window.udZoomProduct=function(id){var p=products.filter(function(x){return x.id===id})[0]; if(p)pcZoom(p)};
   /* --- Ürün detayı: bu ürünün geçtiği tüm siparişler (aktif ayrı) ve fiyat listelerindeki fiyatları --- */
   var pcSipAll=false;
   function pcOrdStat(o){var c=false; try{c=isComplete(o)}catch(e){}
@@ -24178,7 +24194,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     panel+='<div class="pcpan"><small>İşlem süresi</small><b>'+(tot>0?opSecFmt(tot*60):'—')+'</b><em>'+(tot>0?'1 adet · '+opCapTxt(tot*60):'süre girilmemiş')+'</em></div>';
     panel+=oi.n?'<button type="button" class="pcpan pcpan-sip" data-pcnav="sip" aria-label="Siparişleri gör"><small>Siparişlerde <span class="pcpan-go">Gör ›</span></small><b>'+(oi.a?nf.format(oi.aq)+' adet':'Aktif yok')+'</b><em>'+(oi.a?oi.a+' aktif':'0 aktif')+' · toplam '+oi.n+' sipariş · '+nf.format(oi.q)+' adet</em></button>':'<div class="pcpan"><small>Siparişlerde</small><b>—</b><em>sipariş yok</em></div>';
     var sub=pcTitle(p)!==(p.code||"")&&p.code?'<div class="pcsub">Ürün no: <b>'+esc(p.code)+'</b></div>':'';
-    return '<section class="pcp"><div class="pcpi">'+img+'</div><div class="pcpm"><div class="pcchips">'+chips+'</div><h2 class="pcpt" id="sh-title">'+esc(pcTitle(p))+'</h2>'+sub+(p.note?'<div class="pcnb nocap">📝 <span>'+esc(p.note)+'</span></div>':'')+'<div class="pcdl">'+R.join("")+'</div>'+
+    return '<section class="pcp"><div class="pcpi'+(p.th&&p.th.length>50?' zvhint" data-pczoom="1" role="button" tabindex="0" aria-label="Görseli büyüt" title="Büyütmek için tıkla':'')+'">'+img+(p.th&&p.th.length>50?'<span class="zvmag" aria-hidden="true">🔍</span>':'')+'</div><div class="pcpm"><div class="pcchips">'+chips+'</div><h2 class="pcpt" id="sh-title">'+esc(pcTitle(p))+'</h2>'+sub+(p.note?'<div class="pcnb nocap">📝 <span>'+esc(p.note)+'</span></div>':'')+'<div class="pcdl">'+R.join("")+'</div>'+
       '<div class="pcacts2"><button type="button" class="pcbtn pri" data-pcact="order">📋 Sipariş oluştur</button><button type="button" class="pcbtn" data-pcact="edit">✏️ Düzenle</button><button type="button" data-pcact="fav" class="pcbtn'+(fav?' on':'')+'" aria-pressed="'+fav+'">'+(fav?'★ Favori':'☆ Favori')+'</button><button type="button" class="pcbtn" data-pcact="share">⤴ Paylaş</button></div></div>'+
       '<div class="pcpr">'+panel+'</div></section>';
   }
@@ -24208,7 +24224,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   }
   document.addEventListener("click",function(e){
     if(sheetMode!=="prview")return;
-    var t=e.target.closest&&e.target.closest("[data-pcnav],[data-pcact],[data-pcoem],[data-pcbr],[data-pcvall],[data-pcopen],[data-pcx],[data-pcord]"); if(!t)return;
+    var t=e.target.closest&&e.target.closest("[data-pcnav],[data-pcact],[data-pcoem],[data-pcbr],[data-pcvall],[data-pcopen],[data-pcx],[data-pcord],[data-pczoom]"); if(!t)return;
     e.stopPropagation(); e.preventDefault();
     var p=products.filter(function(x){return x.id===prViewId})[0]; if(!p)return;
     var sc=function(){var s=$("sheet").scrollTop; renderSheet(); $("sheet").scrollTop=s};
@@ -24220,6 +24236,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     if(d.pcoem!==undefined){var o=pcOems(p)[+d.pcoem]; if(o)pcCopy(o.no,"OEM kopyalandı: "+o.no); return}
     if(d.pcopen!==undefined){if(prVW&&prVWid===p.id){pcToast("Önce kaydet ya da vazgeç"); return} prViewId=d.pcopen; prVW=null; renderSheet(); $("sheet").scrollTop=0; return}
     if(d.pcact==="close"){closeSheet(); return}
+    if(d.pczoom!==undefined){pcZoom(p); return}
     if(d.pcord!==undefined){if(prVW&&prVWid===p.id){pcToast("Önce kaydet ya da vazgeç"); return} if(orders.some(function(o){return o.id===d.pcord})){pcBackPid=p.id; openOrderDetail(d.pcord)} return}
     if(d.pcact==="sipall"){pcSipAll=true; sc(); return}
     if(d.pcact==="edit"){prVW=null; openProdForm(prViewId); return}
@@ -32530,5 +32547,110 @@ html:root:root:root[data-ui="celsan"][data-gmode="light"][data-csc="sakin"] #app
 </script>
 <script src="yeni/yukle.js" async></script>
 <script src="yeni/firmalar.js" async></script>
+<style>
+/* Genel görsel yakınlaştırıcı (ürün görseli, teknik resim, kart görselleri) */
+#zv{position:fixed;inset:0;z-index:2147483000;background:rgba(10,10,16,.94);display:flex;flex-direction:column;color:#fff;font-family:var(--font-ui,system-ui);touch-action:none;user-select:none;-webkit-user-select:none}
+#zv[hidden]{display:none}
+#zv .zvh{display:flex;align-items:center;gap:8px;padding:10px 12px calc(10px) 16px;padding-top:max(10px,env(safe-area-inset-top,0px));background:linear-gradient(180deg,rgba(0,0,0,.55),transparent);position:absolute;left:0;right:0;top:0;z-index:3}
+#zv .zvt{flex:1;min-width:0;display:flex;flex-direction:column}
+#zv .zvt b{font:700 15px var(--font-ui,system-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#zv .zvt small{font:600 12px var(--font-ui,system-ui);opacity:.7}
+#zv button{font:inherit;color:#fff;cursor:pointer}
+#zv .zvb{height:40px;min-width:40px;padding:0 10px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);font:800 16px var(--font-ui,system-ui);display:inline-grid;place-items:center}
+#zv .zvb:hover{background:rgba(255,255,255,.18)}
+#zv .zvb:focus-visible{outline:2px solid #b9a2ff;outline-offset:2px}
+#zv .zvpc{min-width:58px;text-align:center;font:800 13px var(--font-num,var(--font-ui,system-ui));opacity:.9}
+#zv .zvs{flex:1;position:relative;overflow:hidden;cursor:grab}
+#zv .zvs.drag{cursor:grabbing}
+#zv .zvs img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;max-height:none;will-change:transform;-webkit-user-drag:none;image-rendering:auto}
+#zv .zvs .zvmsg{position:absolute;inset:0;display:grid;place-items:center;font:600 14px var(--font-ui,system-ui);opacity:.8}
+#zv .zvs iframe{position:absolute;inset:60px 12px 12px;width:calc(100% - 24px);height:calc(100% - 72px);border:0;border-radius:10px;background:#fff}
+#zv .zvnav{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:46px;height:64px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(20,20,30,.55);font:800 30px/1 var(--font-ui,system-ui)}
+#zv .zvnav.p{left:10px}#zv .zvnav.n{right:10px}#zv .zvnav[disabled]{opacity:.25;cursor:default}
+#zv .zvf{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 10px max(12px,env(safe-area-inset-bottom,0px));background:linear-gradient(0deg,rgba(0,0,0,.6),transparent)}
+#zv .zvtools{display:flex;gap:6px;align-items:center;background:rgba(20,20,30,.7);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:5px}
+#zv .zvstrip{display:flex;gap:6px;max-width:100%;overflow-x:auto;scrollbar-width:none;padding:2px}
+#zv .zvth{flex:0 0 54px;height:54px;border-radius:10px;border:2px solid transparent;background:rgba(255,255,255,.1);overflow:hidden;padding:0;display:grid;place-items:center;font:800 11px var(--font-ui,system-ui)}
+#zv .zvth img{width:100%;height:100%;object-fit:contain;background:#fff}
+#zv .zvth[aria-current=true]{border-color:#b9a2ff}
+@media (max-width:640px){#zv .zvnav{width:38px;height:52px;font-size:24px}#zv .zvb{height:38px;min-width:38px}}
+/* görsel üstünde büyüteç */
+.zvhint{cursor:zoom-in;position:relative}
+.zvmag{position:absolute;right:8px;bottom:8px;z-index:2;width:34px;height:34px;border-radius:50%;border:1px solid rgba(0,0,0,.08);background:rgba(255,255,255,.92);box-shadow:0 4px 12px rgba(0,0,0,.15);display:grid;place-items:center;font-size:15px;cursor:zoom-in;color:#222;padding:0}
+.zvmag:hover{transform:scale(1.06)}
+</style>
+<div id="zv" hidden role="dialog" aria-modal="true" aria-label="Görsel görüntüleyici">
+  <div class="zvh"><div class="zvt"><b id="zvtt"></b><small id="zvst"></small></div><button type="button" class="zvb" data-zv="x" aria-label="Kapat (Esc)">✕</button></div>
+  <div class="zvs" id="zvs"></div>
+  <button type="button" class="zvnav p" data-zv="prev" aria-label="Önceki">‹</button><button type="button" class="zvnav n" data-zv="next" aria-label="Sonraki">›</button>
+  <div class="zvf"><div class="zvtools"><button type="button" class="zvb" data-zv="out" aria-label="Uzaklaştır">−</button><span class="zvpc" id="zvpc">100%</span><button type="button" class="zvb" data-zv="in" aria-label="Yakınlaştır">+</button><button type="button" class="zvb" data-zv="fit" aria-label="Ekrana sığdır">⤢ Sığdır</button></div><div class="zvstrip" id="zvstrip"></div></div>
+</div>
+<script>
+/* zvOpen(items, idx): items=[{src?:url, load?:function(cb){cb(url)}, thumb?:url, name?:string}] — tekerlek, çift tık, sürükle, iki parmak, düğmeler; en fazla 12x */
+(function(){
+  var R=document.getElementById("zv"), S=document.getElementById("zvs"), PC=document.getElementById("zvpc"), ST=document.getElementById("zvstrip");
+  var V=null, img=null, s=1, fit=1, x=0, y=0, nw=0, nh=0, MAXR=12, ptr={}, pinch=null, last=null, tap=0, ret=null;
+  function clamp(){
+    var W=S.clientWidth, H=S.clientHeight, iw=nw*s, ih=nh*s;
+    x=iw<=W?(W-iw)/2:Math.min(0,Math.max(W-iw,x)); y=ih<=H?(H-ih)/2:Math.min(0,Math.max(H-ih,y));
+  }
+  function paint(){if(!img)return; clamp(); img.style.transform="translate("+x+"px,"+y+"px) scale("+s+")"; PC.textContent=Math.round(s/fit*100)+"%"}
+  function fitNow(){if(!img||!nw)return; var W=S.clientWidth, H=S.clientHeight; fit=Math.min(W/nw,H/nh)*0.94; if(!(fit>0))fit=1; s=fit; x=(W-nw*s)/2; y=(H-nh*s)/2; paint()}
+  function zoomAt(ns,cx,cy){if(!img)return; ns=Math.max(fit,Math.min(fit*MAXR,ns)); var k=ns/s; x=cx-(cx-x)*k; y=cy-(cy-y)*k; s=ns; paint()}
+  function rel(e){var r=S.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top}}
+  function show(i){
+    if(!V)return; V.i=i; var it=V.items[i]||{}; img=null; nw=nh=0;
+    document.getElementById("zvtt").textContent=it.name||V.title||"Görsel";
+    document.getElementById("zvst").textContent=V.items.length>1?(i+1)+" / "+V.items.length+(V.title&&it.name&&it.name!==V.title?" · "+V.title:""):(V.title&&it.name&&it.name!==V.title?V.title:"");
+    R.querySelector(".zvnav.p").hidden=R.querySelector(".zvnav.n").hidden=V.items.length<2;
+    R.querySelector(".zvnav.p").disabled=i<=0; R.querySelector(".zvnav.n").disabled=i>=V.items.length-1;
+    [].forEach.call(ST.children,function(b,j){b.setAttribute("aria-current",String(j===i)); if(j===i&&b.scrollIntoView)b.scrollIntoView({block:"nearest",inline:"center"})});
+    S.innerHTML='<div class="zvmsg">Yükleniyor…</div>'; PC.textContent="";
+    var tok=V.tok=(V.tok||0)+1;
+    var put=function(u){
+      if(!V||V.tok!==tok)return;
+      if(!u){S.innerHTML='<div class="zvmsg">Görsel yüklenemedi</div>'; return}
+      if(/^data:application\/pdf/.test(u)||it.pdf){S.innerHTML='<iframe title="PDF"></iframe>'; try{var bs=atob(u.split(",")[1]),ba=new Uint8Array(bs.length);for(var q=0;q<bs.length;q++)ba[q]=bs.charCodeAt(q); S.firstChild.src=URL.createObjectURL(new Blob([ba],{type:"application/pdf"}))}catch(e){S.firstChild.src=u} PC.textContent="PDF"; return}
+      var im=new Image(); im.alt=it.name||""; im.draggable=false;
+      im.onload=function(){if(!V||V.tok!==tok)return; S.innerHTML=""; S.appendChild(im); img=im; nw=im.naturalWidth||1; nh=im.naturalHeight||1; im.style.width=nw+"px"; im.style.height=nh+"px"; fitNow()};
+      im.onerror=function(){if(V&&V.tok===tok)S.innerHTML='<div class="zvmsg">Görsel yüklenemedi</div>'};
+      im.src=u;
+    };
+    if(it.src&&!it.load)put(it.src); else if(it.load){if(it.src)put(it.src); try{it.load(function(u){if(u&&u!==it.src)put(u); else if(!it.src)put(u)})}catch(e){if(!it.src)put(null)}} else put(null);
+  }
+  window.zvOpen=function(items,i,title){
+    items=(items||[]).filter(Boolean); if(!items.length)return;
+    ret=document.activeElement; V={items:items,i:0,title:title||""}; R.hidden=false;
+    ST.innerHTML=items.length>1?items.map(function(it,j){return '<button type="button" class="zvth" data-zvi="'+j+'" aria-label="'+(j+1)+'. görsel">'+(it.thumb||(it.src&&!/^data:application\/pdf/.test(it.src))?'<img alt="" src="'+(it.thumb||it.src)+'">':(it.pdf?'PDF':(j+1)))+'</button>'}).join(""):"";
+    show(Math.max(0,Math.min(items.length-1,i||0))); setTimeout(function(){var b=R.querySelector('[data-zv="x"]'); b&&b.focus()},30);
+  };
+  function close(){if(!V)return; [].forEach.call(S.querySelectorAll("iframe"),function(f){try{URL.revokeObjectURL(f.src)}catch(e){}}); V=null; img=null; R.hidden=true; S.innerHTML=""; ST.innerHTML=""; try{ret&&ret.focus&&ret.focus()}catch(e){}}
+  window.zvClose=close;
+  document.addEventListener("keydown",function(e){if(V||(e.key!=="Enter"&&e.key!==" "))return; var t=e.target; if(t&&t.hasAttribute&&t.hasAttribute("data-pczoom")){e.preventDefault(); t.click()}});
+  R.addEventListener("click",function(e){var b=e.target.closest("[data-zv],[data-zvi]"); if(!b||!V)return; e.stopPropagation();
+    if(b.dataset.zvi!==undefined)return show(+b.dataset.zvi);
+    var a=b.dataset.zv, c={x:S.clientWidth/2,y:S.clientHeight/2};
+    if(a==="x")close(); else if(a==="prev"&&V.i>0)show(V.i-1); else if(a==="next"&&V.i<V.items.length-1)show(V.i+1);
+    else if(a==="in")zoomAt(s*1.5,c.x,c.y); else if(a==="out")zoomAt(s/1.5,c.x,c.y); else if(a==="fit")fitNow();
+  });
+  document.addEventListener("keydown",function(e){if(!V)return; var c={x:S.clientWidth/2,y:S.clientHeight/2};
+    if(e.key==="Escape"){e.preventDefault(); e.stopPropagation(); close()} else if(e.key==="ArrowLeft"&&V.i>0)show(V.i-1); else if(e.key==="ArrowRight"&&V.i<V.items.length-1)show(V.i+1);
+    else if(e.key==="+"||e.key==="=")zoomAt(s*1.5,c.x,c.y); else if(e.key==="-")zoomAt(s/1.5,c.x,c.y); else if(e.key==="0")fitNow(); else return;
+  },true);
+  S.addEventListener("wheel",function(e){if(!img)return; e.preventDefault(); var p=rel(e); zoomAt(s*Math.exp(-e.deltaY*(e.deltaMode===1?0.05:0.0022)),p.x,p.y)},{passive:false});
+  S.addEventListener("dblclick",function(e){if(!img)return; var p=rel(e); if(s>fit*1.05)fitNow(); else zoomAt(fit*2,p.x,p.y)});
+  S.addEventListener("pointerdown",function(e){if(!img)return; S.setPointerCapture(e.pointerId); ptr[e.pointerId]=rel(e); var k=Object.keys(ptr);
+    if(k.length===2){var a=ptr[k[0]],b=ptr[k[1]]; pinch={d:Math.hypot(a.x-b.x,a.y-b.y),s:s,mx:(a.x+b.x)/2,my:(a.y+b.y)/2}} else {last=rel(e); S.classList.add("drag")}
+    if(e.pointerType!=="mouse"&&k.length===1){var t=Date.now(); if(t-tap<300){var p=rel(e); if(s>fit*1.05)fitNow(); else zoomAt(fit*2.5,p.x,p.y); tap=0} else tap=t}
+  });
+  S.addEventListener("pointermove",function(e){if(!ptr[e.pointerId]||!img)return; var p=rel(e); ptr[e.pointerId]=p; var k=Object.keys(ptr);
+    if(k.length>=2&&pinch){var a=ptr[k[0]],b=ptr[k[1]], d=Math.hypot(a.x-b.x,a.y-b.y), mx=(a.x+b.x)/2, my=(a.y+b.y)/2; x+=mx-pinch.mx; y+=my-pinch.my; pinch.mx=mx; pinch.my=my; zoomAt(pinch.s*d/pinch.d,mx,my); return}
+    if(last){x+=p.x-last.x; y+=p.y-last.y; last=p; paint()}
+  });
+  function up(e){delete ptr[e.pointerId]; var k=Object.keys(ptr); if(k.length<2)pinch=null; if(k.length===1){last=ptr[k[0]]} else if(!k.length){last=null; S.classList.remove("drag")}}
+  S.addEventListener("pointerup",up); S.addEventListener("pointercancel",up);
+  window.addEventListener("resize",function(){if(img){var r=s/fit; var W=S.clientWidth,H=S.clientHeight; fit=Math.min(W/nw,H/nh)*0.94; s=fit*r; paint()}});
+})();
+</script>
 </body>
 </html>
