@@ -192,6 +192,8 @@
   P+' .ynu-ph svg{width:28px;height:28px}',
   P+' .ynu-ph.ynu-tx{color:var(--y-mut);font-size:14px}',
   P+' .ynu-ph.ynu-im{background:#fff;border:1px solid var(--y-line)}'+P+' .ynu-ph img{width:100%;height:100%;object-fit:contain}',
+  /* grid kutuda height:100% satırı büyütüp görseli kesiyordu: görsel kutuya mutlak yerleşir, her zaman tamamı sığar */
+  P+' .ynu-ph.ynu-im{position:relative}'+P+' .ynu-ph.ynu-im img{position:absolute;inset:0}',
   P+' .ynu-nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
   P+' .ynu-nm span{color:var(--y-mut);margin-right:7px}',
   P+' .ynu-sb{color:var(--y-mut);font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
