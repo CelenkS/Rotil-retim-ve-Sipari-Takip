@@ -3589,8 +3589,19 @@ html:root #prods.rzvit #prlist{display:block!important;container:rzc/inline-size
 .satbdv>span{display:inline-flex;align-items:center;gap:5px}
 .sattg.tl{background:rgba(194,86,27,.13);color:#A9531A;border-color:transparent}
 .satnm.hasth{display:flex;align-items:center;gap:10px}
-.satnm .satnt{min-width:0;flex:1}
+.satnm .satnt{min-width:0;flex:1;text-align:left}.satnm.hasth{align-items:flex-start}
 .satnm .tlth{width:44px;height:44px;border-radius:12px;flex:none}
+.satim{width:44px;height:44px;border-radius:12px;flex:none;box-sizing:border-box;object-fit:contain;background:#fff;border:1px solid var(--line);padding:3px;display:grid;place-items:center;overflow:hidden}
+.satim.ph{padding:0;color:var(--ink2);background:color-mix(in srgb,var(--ink) 5%,var(--surface))}
+.satim.ph svg{width:58%;height:58%}
+.satim.ph.ic-tl{color:#B4561E;background:rgba(194,86,27,.10);border-color:rgba(194,86,27,.22)}
+.satim.ph.tx{font:800 13px var(--font-ui);letter-spacing:.02em;color:var(--ink2)}
+.satim.o{width:56px;height:56px;border-radius:14px}
+.satim.i{width:36px;height:36px;border-radius:10px;padding:2px}
+.satohl{display:flex;align-items:center;gap:12px;min-width:0;flex:1}.satoht{min-width:0}
+.satol{grid-template-columns:36px minmax(0,1fr) auto;gap:2px 12px}
+.satqh{display:none!important}
+@container po (max-width:520px){.satim.o{width:48px;height:48px;border-radius:12px}.satim.r{width:40px;height:40px}.satohl{gap:10px}}
 .sattl{display:flex;align-items:center;gap:10px}.sattl .tlth{width:64px;height:64px;border-radius:14px}.sattl b{display:block;font:800 14px var(--font-ui)}.sattl small{display:block;font:600 11.5px var(--font-ui);color:var(--ink2)}
 .sattlp{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 .satoc.tl{border-color:rgba(194,86,27,.45);box-shadow:inset 4px 0 0 #C2561B}
@@ -7564,7 +7575,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     </section>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 22.12 09:41</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 22.12 09:42</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -14597,6 +14608,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   function poPaintBody(h){
     var body=$("pobody"), ae=document.activeElement, id=ae&&(ae.id==="posearch"||ae.id==="posupq"||ae.id==="satsearch")?ae.id:"", kp=id?ae.selectionStart:0;
     body.innerHTML=h;
+    if(poTab==="need")try{satApplyQ()}catch(e){}
     if(id){var ni=$(id); if(ni){ni.focus(); try{ni.setSelectionRange(kp,kp)}catch(e){}}}
   }
   /* --- tedarikçiler --- */
@@ -15205,14 +15217,61 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     return '<div class="satkpi">'+k("o","Açık sipariş",satN(satNOrd()),satDiv==="all"?"tüm bölümler, reçetesi olan":satDivName(satDiv)+", reçetesi olan")+k("n","Gereken kalem",satN(rows.length),"hammadde, bileşen"+(nt?" ve "+nt+" takım":""))+k("a","Alınacak",satN(al),al?"stok + yolda yetmiyor":"her şey yeterli")+k("q","Teklif",satN(wq+gq),wq+" bekleniyor · "+gq+" geldi")+'</div>';
   }
   function satFilter(rows){
-    var q=fold(satQ.trim());
     return rows.filter(function(r){
       if(satF==="buy"&&!(r.c.buy>0||r.st==="istendi"||r.st==="geldi"))return false;
       if(satF==="new"&&!r.nw)return false;
       if(satF==="tool"&&r.kind!=="tool")return false;
-      if(q&&fold(r.name+" "+(r.tool?(r.tool.code||"")+" "+(r.tool.cat||"")+" takim elmas":"")+" "+r.e.ords.map(function(x){return (x.o.code||"")+" "+(x.o.cust||"")+" "+x.parts.join(" ")}).join(" ")+" "+r.sp.map(function(x){return x.s.name}).join(" ")).indexOf(q)<0)return false;
       return true;
     });
+  }
+  /* Görseller: büyük base64 dataURL'leri bir kez blob URL'ye çevir, DOM'a kısa adres bas (aynı görsel tekrar tekrar uzun metin olarak yazılmaz) */
+  var satBlobs=new Map();
+  function satUrl(s){
+    if(!s)return ""; s=String(s); if(s.length<4096||s.slice(0,5)!=="data:"||!window.URL||!URL.createObjectURL)return s;
+    var u=satBlobs.get(s); if(u)return u;
+    try{var i=s.indexOf(","), meta=s.slice(5,i), b64=/;base64/.test(meta), mime=meta.split(";")[0]||"image/png", bin=b64?atob(s.slice(i+1)):decodeURIComponent(s.slice(i+1)), n=bin.length, a=new Uint8Array(n); for(var j=0;j<n;j++)a[j]=bin.charCodeAt(j); u=URL.createObjectURL(new Blob([a],{type:mime}))}catch(e){u=s}
+    satBlobs.set(s,u); return u;
+  }
+  var SAT_IC={ml:'<path d="M3 10h18v4H3z"/><path d="M7 10v4M17 10v4"/>',sc:'<path d="M4 8l6-3 10 4-6 3z"/><path d="M4 8v3l10 4 6-3V9"/>',
+    vd:'<path d="M8 4h8l-1 3H9z"/><path d="M12 7v13"/><path d="M10 10l4 1M10 13l4 1M10 16l4 1"/>',sm:'<path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><circle cx="12" cy="12" r="3.2"/>',
+    sg:'<path d="M16.5 5.5A8 8 0 1 0 19 12"/><circle cx="18" cy="8" r="1"/>',ls:'<path d="M7 5h10l2 4-2 3 2 4-2 3H7l-2-3 2-4-2-3z"/>',
+    ab:'<path d="M3 8l9-4 9 4-9 4z"/><path d="M3 8v8l9 4 9-4V8"/><path d="M12 12v8"/>',yv:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>',
+    kp:'<path d="M9 3v14a3 3 0 0 0 6 0V3"/><path d="M12 3v11"/>',dg:'<rect x="5" y="5" width="14" height="14" rx="3"/>'};
+  function satIcKey(name,kind){
+    var g=fold(name||"");
+    if(kind==="ham"||/\bmil\b|1040|1020|crmo|cubuk|s235|st37|st52|ø/.test(g))return /dkp|sac|hrp|levha|galvaniz/.test(g)?"sc":"ml";
+    if(/sac|levha|dkp|hrp/.test(g))return "sc"; if(/vida|civata|cvt|bulon|saplama/.test(g))return "vd"; if(/somun/.test(g))return "sm";
+    if(/segman|pul|rondela/.test(g))return "sg"; if(/lastik|koruk|toz|kaucuk|o.?ring|keçe|kece/.test(g))return "ls"; if(/ambalaj|kutu|koli|poset|etiket|naylon/.test(g))return "ab";
+    if(/yuva|burc|rulman|bilya|kovan/.test(g))return "yv"; if(/kopilya|pim|perno/.test(g))return "kp"; return "dg";
+  }
+  function satIcSvg(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+(SAT_IC[k]||SAT_IC.dg)+'</svg>'}
+  function satImgTag(src,cls){return '<img class="satim '+cls+'" alt="" loading="lazy" decoding="async" src="'+satUrl(src)+'">'}
+  /* Kalem görseli (malzeme / bileşen / takım): yoksa cinse göre simge */
+  function satRowTh(r,cls){
+    var t="";
+    if(r.tool)t=r.tool.th||"";
+    else{try{t=(r.m&&matImg(r.m))||""; if(!t)for(var i=0;i<(r.mats||[]).length&&!t;i++)t=matImg(r.mats[i])||""}catch(e){}}
+    if(t)return satImgTag(t,cls);
+    var k=r.tool?"tl":satIcKey(r.name,r.kind);
+    return '<span class="satim ph '+cls+' ic-'+k+'" aria-hidden="true">'+(r.tool?(typeof tlIcSvg==="function"?tlIcSvg(r.tool):satIcSvg("dg")):satIcSvg(k))+'</span>';
+  }
+  /* Sipariş görseli: siparişin / ürünün th'si; yoksa kategori harfleri */
+  function satOrdTh(o,cur){
+    var t=""; try{t=cur&&typeof oThumb==="function"?oThumb(o):(o.th||"")}catch(e){t=o.th||""}
+    if(t)return satImgTag(t,"o");
+    return '<span class="satim ph o tx" aria-hidden="true">'+esc(String(o.code||"?").replace(/[^A-Za-z0-9ÇĞİÖŞÜçğıöşü]/g,"").slice(0,3).toLocaleUpperCase("tr"))+'</span>';
+  }
+  /* Arama: her kalem / kart için katlanmış arama metni çizimde bir kez hazırlanır; yazarken yalnızca gizle / göster */
+  var satQL=[], satQT=0;
+  function satQi(s){satQL.push(fold(s)); return ' data-sqi="'+(satQL.length-1)+'"'}
+  function satRowQ(r){if(r._q==null)r._q=r.name+" "+(r.tool?(r.tool.code||"")+" "+(r.tool.cat||"")+" takim elmas":"")+" "+r.e.ords.map(function(x){return (x.o.code||"")+" "+(x.o.cust||"")+" "+x.parts.join(" ")}).join(" ")+" "+r.sp.map(function(x){return x.s.name}).join(" "); return r._q}
+  function satApplyQ(){
+    var root=$("satroot"); if(!root)return;
+    var q=fold(satQ.trim()), els=root.querySelectorAll("[data-sqi]"), shown=0;
+    for(var i=0;i<els.length;i++){var e=els[i], s=satQL[+e.getAttribute("data-sqi")], hide=!!q&&(s==null||s.indexOf(q)<0); if(e.classList.contains("satqh")!==hide)e.classList.toggle("satqh",hide)}
+    var tc=root.querySelector(".satoc.tl"); if(tc){var any=tc.querySelector(".satol:not(.satqh)"); tc.classList.toggle("satqh",!!q&&!any)}
+    var vis=root.querySelectorAll(".satlist .satit:not(.satqh), .satords>.satoc:not(.satqh)").length, em=$("satqempty"), lst=root.querySelector(".satlist,.satords");
+    if(lst){lst.classList.toggle("satqh",!vis); if(em)em.hidden=!!vis}
   }
   function satAv(name){return '<span class="satav">'+esc(String(name||"?").trim().charAt(0).toLocaleUpperCase("tr"))+'</span>'}
   function satBdTxt(r){
@@ -15225,10 +15284,10 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     var tags=tl?'<i class="sattg tl">Takım / elmas · kritik stok</i><span class="nocap">'+esc([r.tool.sk,r.tool.code,r.tool.cat].filter(Boolean).join(" · "))+' · kritik '+satN(r.tool.crit)+'</span>':
       (r.kind==="ham"?'<i class="sattg h">Hammadde</i>':'<i class="sattg">Bileşen</i>')+(r.nw?'<i class="sattg nw">Yeni siparişte</i>':'')+(r.linked?'':'<i class="sattg x">Stokta tanımsız</i>')+'<span class="nocap">'+nO+' siparişte'+(parts.length?' · '+esc(parts.slice(0,3).join(", "))+(parts.length>3?'…':''):'')+'</span>';
     var dvt=r.dv==="all"?r.dvs.map(satDvTag).join(""):"";
-    return '<div class="satit'+(open?' open':'')+(r.c.buy>0?' need':'')+(tl?' tool':'')+'" data-satit="'+esc(r.k)+'">'+
+    return '<div class="satit'+(open?' open':'')+(r.c.buy>0?' need':'')+(tl?' tool':'')+'" data-satit="'+esc(r.k)+'"'+satQi(satRowQ(r))+'>'+
       '<div class="satrow" data-satopen="'+esc(r.k)+'" role="button" tabindex="0" aria-expanded="'+open+'">'+
         '<span class="satck" data-satck="'+esc(r.k)+'" role="checkbox" aria-checked="'+sel+'" title="Teklif listesine al" tabindex="0"></span>'+
-        '<span class="satnm'+(tl?' hasth':'')+'">'+(tl?tlThumb(r.tool):'')+'<span class="satnt"><b>'+esc(r.name)+dvt+'</b><small>'+tags+'</small>'+satBdTxt(r)+'</span></span>'+
+        '<span class="satnm hasth">'+satRowTh(r,"r")+'<span class="satnt"><b>'+esc(r.name)+dvt+'</b><small>'+tags+'</small>'+satBdTxt(r)+'</span></span>'+
         '<span class="satc" data-l="'+(tl?'Hedef':'İhtiyaç')+'"><b>'+satN(r.need)+'</b> '+u+'</span>'+
         '<span class="satc" data-l="Stok">'+(r.linked?satN(r.stock)+' '+u:'—')+(r.onOrd?'<small>+ '+satN(r.onOrd)+' yolda</small>':'')+'</span>'+
         '<span class="satc def" data-l="Eksik">'+(r.c.net>0?'<b>'+satN(r.c.net)+'</b> '+u:'<span class="okv">Yeterli</span>')+'</span>'+
@@ -15288,20 +15347,19 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   function satOrdHtml(rows){
     var by={}, ol=[];
     rows.forEach(function(r){r.e.ords.forEach(function(x){var gk=x.dv+"|"+x.o.id, g=by[gk]; if(!g){g=by[gk]={o:x.o,dv:x.dv,it:[]}; ol.push(g)} g.it.push({r:r,q:x.q,parts:x.parts})})});
-    var q=fold(satQ.trim()), tools0=rows.filter(function(r){return r.kind==="tool"&&(!q||fold(r.name+" "+(r.tool.code||"")).indexOf(q)>-1)});
-    ol=ol.filter(function(g){return !q||fold((g.o.code||"")+" "+(g.o.cust||"")+" "+g.it.map(function(i){return i.r.name}).join(" ")).indexOf(q)>-1});
+    var tools0=rows.filter(function(r){return r.kind==="tool"});
     if(satF==="new")ol=ol.filter(function(g){return satNew[g.o.id]&&g.dv===window.__DIV});
     if(satF==="tool")ol=[];
     ol.sort(function(a,b){return (!!satNew[b.o.id])-(!!satNew[a.o.id])||(b.o.ts||0)-(a.o.ts||0)||String(a.o.dd||"9").localeCompare(String(b.o.dd||"9"))});
     var showT=satF!=="new"&&tools0.length;
     if(!ol.length&&!showT)return '<div class="satempty big">'+(satF==="new"?'Son günlerde gelen yeni sipariş yok.':'Eşleşen sipariş yok.')+'</div>';
-    return '<div class="satords">'+(showT?'<div class="satoc tl"><div class="satoh"><div><b>Takım / elmas · kritik stok</b><small class="nocap">Stoğu kritik seviyeye inen takım ve elmaslar · önerilen, kritik seviyenin 2 katına tamamlar</small></div>'+(tools0.some(function(r){return r.c.net>0})?'<i class="satbd s-al">'+tools0.filter(function(r){return r.c.net>0}).length+' kalem eksik</i>':'<i class="satbd s-ok">Yolda olanla yeterli</i>')+'</div>'+
-      tools0.map(function(r){return '<div class="satol'+(r.c.net>0?' def':'')+'" data-satgo="'+esc(r.k)+'" role="button" tabindex="0"><span><b>'+esc(r.name)+'</b><small class="nocap">'+esc(divInfo(r.tool._div).name)+' · stok '+satN(r.stock)+' / kritik '+satN(r.tool.crit)+'</small></span><em>'+satN(r.c.buy)+' adet</em></div>'}).join("")+'</div>':'')+ol.map(function(g){
+    return '<div class="satords">'+(showT?'<div class="satoc tl"><div class="satoh"><div class="satohl"><span class="satim ph o ic-tl" aria-hidden="true">'+satIcSvg("vd")+'</span><div class="satoht"><b>Takım / elmas · kritik stok</b><small class="nocap">Stoğu kritik seviyeye inen takım ve elmaslar · önerilen, kritik seviyenin 2 katına tamamlar</small></div></div>'+(tools0.some(function(r){return r.c.net>0})?'<i class="satbd s-al">'+tools0.filter(function(r){return r.c.net>0}).length+' kalem eksik</i>':'<i class="satbd s-ok">Yolda olanla yeterli</i>')+'</div>'+
+      tools0.map(function(r){return '<div class="satol'+(r.c.net>0?' def':'')+'" data-satgo="'+esc(r.k)+'" role="button" tabindex="0"'+satQi(r.name+" "+(r.tool.code||"")+" "+(r.tool.cat||"")+" takim elmas")+'>'+satRowTh(r,"i")+'<span><b>'+esc(r.name)+'</b><small class="nocap">'+esc(divInfo(r.tool._div).name)+' · stok '+satN(r.stock)+' / kritik '+satN(r.tool.crit)+'</small></span><em>'+satN(r.c.buy)+' adet</em></div>'}).join("")+'</div>':'')+ol.map(function(g){
       var o=g.o, cur=g.dv===window.__DIV, t=(typeof oTi==="function"&&cur?oTi(o):o.code)||o.code||"—", rem=cur&&needAllOrd&&typeof needRemU==="function"?needRemU(o):0;
       g.it.sort(function(a,b){return (a.r.kind==="ham"?0:1)-(b.r.kind==="ham"?0:1)||b.q-a.q});
       var short=g.it.filter(function(i){return i.r.c.net>0}).length;
-      return '<div class="satoc'+(satNew[o.id]&&cur?' nw':'')+'"><div class="satoh"><div><b>'+esc(t)+'</b>'+(satDiv==="all"?satDvTag(g.dv):'')+(satNew[o.id]&&cur?'<i class="sattg nw">Yeni sipariş</i>':'')+'<small class="nocap">'+esc(o.cust||"")+' · '+nf.format(+o.qty||0)+' adet'+(rem&&rem!==+o.qty?' (kalan '+nf.format(rem)+')':'')+(o.dd?' · termin '+purDateTxt(o.dd):'')+'</small></div>'+(short?'<i class="satbd s-al">'+short+' kalem eksik</i>':'<i class="satbd s-ok">Stok yeterli</i>')+'</div>'+
-        g.it.map(function(i){return '<div class="satol'+(i.r.c.net>0?' def':'')+'" data-satgo="'+esc(i.r.k)+'" role="button" tabindex="0"><span><b>'+esc(i.r.name)+'</b><small class="nocap">'+esc(i.parts.join(", "))+'</small></span><em>'+satN(i.q)+' '+esc(i.r.unit)+'</em></div>'}).join("")+'</div>';
+      return '<div class="satoc'+(satNew[o.id]&&cur?' nw':'')+'"'+satQi((o.code||"")+" "+t+" "+(o.cust||"")+" "+g.it.map(function(i){return i.r.name+" "+i.r.sp.map(function(x){return x.s.name}).join(" ")}).join(" "))+'><div class="satoh"><div class="satohl">'+satOrdTh(o,cur)+'<div class="satoht"><b>'+esc(t)+'</b>'+(satDiv==="all"?satDvTag(g.dv):'')+(satNew[o.id]&&cur?'<i class="sattg nw">Yeni sipariş</i>':'')+'<small class="nocap">'+esc(o.cust||"")+' · '+nf.format(+o.qty||0)+' adet'+(rem&&rem!==+o.qty?' (kalan '+nf.format(rem)+')':'')+(o.dd?' · termin '+purDateTxt(o.dd):'')+'</small></div></div>'+(short?'<i class="satbd s-al">'+short+' kalem eksik</i>':'<i class="satbd s-ok">Stok yeterli</i>')+'</div>'+
+        g.it.map(function(i){return '<div class="satol'+(i.r.c.net>0?' def':'')+'" data-satgo="'+esc(i.r.k)+'" role="button" tabindex="0">'+satRowTh(i.r,"i")+'<span><b>'+esc(i.r.name)+'</b><small class="nocap">'+esc(i.parts.join(", "))+'</small></span><em>'+satN(i.q)+' '+esc(i.r.unit)+'</em></div>'}).join("")+'</div>';
     }).join("")+'</div>';
   }
   function satGroups(rows){
@@ -15393,7 +15451,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   }
   function satHtml(){
     var rows=satRows(), busy=needBusyN||(!needBy&&(!matsLoaded||!prLoaded));
-    var h='<div class="sat" id="satroot">';
+    var h='<div class="sat" id="satroot">'; satQL=[];
     if(!needBy){
       return h+'<div class="satempty big">'+(busy?'Açık siparişler reçetelere göre hesaplanıyor…':'İhtiyaçlar henüz hesaplanmadı.')+(busy?'':'<br><button type="button" class="btn" data-satref="1" style="margin-top:12px">Şimdi hesapla</button>')+'</div></div>';
     }
@@ -15409,6 +15467,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
       '<button type="button" class="satlnk" data-satref="1">↻ Yeniden hesapla</button></div>';
     var R=satAllRes(), nr=0; Object.keys(R).forEach(function(d){if(satDiv==="all"||satDiv===d)nr+=R[d].noRec||0});
     h+='<p class="satinfo nocap">'+(satDiv==="all"?'Tüm bölümler ('+window.__DIVS.map(function(d){return d.name}).join(", ")+')':satDivName(satDiv))+' · '+satNOrd()+' açık siparişin kalan adedi × ürün reçetesi'+(nr?' · '+nr+' üründe reçete yok, hesaba katılamadı':'')+' · kritik stoğa inen takım / elmaslar · stok ve yoldaki satınalmalar düşüldü · '+new Date(needBy.at).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})+((needBusyN||satPending())?' · diğer bölümler hesaplanıyor…':'')+'</p>';
+    if(satView!=="sup")h+='<div class="satempty big" id="satqempty" hidden>Aramaya uyan '+(satView==="ord"?'sipariş':'kalem')+' yok.</div>';
     if(satView==="ord")h+=satOrdHtml(rows);
     else if(satView==="sup")h+=satSupHtml(rows);
     else{
@@ -15528,7 +15587,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   });
   $("po").addEventListener("input",function(e){
     var t=e.target, d=t.dataset||{};
-    if(t.id==="satsearch"){satQ=t.value; satPaint(true); return}
+    if(t.id==="satsearch"){satQ=t.value; clearTimeout(satQT); satQT=setTimeout(satApplyQ,160); return}
     if(d.satnote!==undefined){
       var k=d.satnote, id=satDocId(k), sv=$("satsv-"+id); if(sv)sv.textContent="Kaydediliyor…";
       clearTimeout(satSaveT[id]); satSaveT[id]=setTimeout(function(){satSave(k,{note:t.value.trim()},function(ok){var s2=$("satsv-"+id); if(s2)s2.textContent=ok?"Kaydedildi ✓":"Kaydedilemedi, tekrar dene"})},600);
