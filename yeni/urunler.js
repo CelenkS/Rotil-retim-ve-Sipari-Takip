@@ -228,6 +228,8 @@
   P+' .ynu-kimg .ynu-ph img{position:absolute;inset:0;width:100%;height:100%}',
   P+' .ynu-kimg .ynu-ph.ynu-im{background:#fff;border:0}'+P+' .ynu-kimg .ynu-ph img{object-fit:contain;padding:0!important;border:0!important;background:#fff!important}',
   P+' .ynu-kimg .ynu-ph svg{width:56px;height:56px}',
+  P+' .ynu-kimg.ynu-kno{aspect-ratio:auto;height:84px;padding:10px 14px;background:var(--y-soft)}'+P+' .ynu-kimg.ynu-kno .ynu-ph{inset:10px 14px;background:transparent;color:#a39d93}'+P+' .ynu-kimg.ynu-kno .ynu-ph svg{width:40px;height:40px}'+P+' .ynu-kimg.ynu-kno .ynu-ph.ynu-tx{font-size:22px;color:#b5aea3}',
+  P+' .ynu-kcost .ynu-dv{margin-top:6px;font-size:13px}',
   P+' .ynu-khd{display:flex;align-items:flex-start;gap:8px;padding:12px 14px 0}'+P+' .ynu-khd>div{flex:1}',
   P+' .ynu-kc .ynu-ed{width:36px;height:36px;border-radius:10px;flex:none;margin:-4px -6px 0 0}',
   P+' .ynu-kc .ynu-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}',
@@ -276,7 +278,7 @@
   P+' .ynu-head{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;align-items:stretch}',
   P+' .ynu-hx{grid-column:1/-1;margin:0}',
   P+' .ynu-h1,'+P+' .ynu-subt{display:none}'+P+' .ynu-sub{margin:0;display:none}'+P+'.ynu-m-pass .ynu-sub,'+P+'.ynu-m-vit .ynu-sub{display:flex;justify-content:flex-end}',
-  P+' .ynu-tabs{display:flex;margin-top:0;width:100%}'+P+' .ynu-tabs button{flex:1;min-height:40px;padding:0 10px}',
+  P+' .ynu-tabs{display:flex;margin-top:0;width:100%}'+P+' .ynu-tabs button{flex:1 0 auto;min-height:40px;padding:0 12px}',
   P+' .ynu-kl{display:inline-flex;align-items:center;min-height:44px;margin:0}',
   P+' .ynu-acts{display:contents}',
   P+' .ynu-acts>.ynu-b2,'+P+' .ynu-acts>.ynu-cta{width:100%;padding:0 12px}',
@@ -573,9 +575,9 @@
     var h;
     if(view==="kart"){
       h='<div class="ynu-grid">'+rows.map(function(m){
-        return '<div class="ynu-kc" role="button" tabindex="0" data-prcedit="'+esc(m.id)+'" aria-label="'+esc(m.name||"Bileşen")+' düzenle">'+tile(m.th||img[m.id],(m.cat||"")+" "+m.name,m.name)+
-          '<div class="ynu-nm"><b>'+esc(m.name||"—")+'</b></div><div class="ynu-sb">'+esc([m.cat||"Diğer",m.sup].filter(Boolean).join(", "))+'</div>'+
-          '<div class="ynu-row"><span class="ynu-sb">Fiyat</span><b>'+(+m.p>0?tl(m.p):"—")+'</b></div>'+bar(m)+'</div>'}).join("")+'</div>';
+        return '<div class="ynu-kc" role="button" tabindex="0" data-prcedit="'+esc(m.id)+'" aria-label="'+esc(m.name||"Bileşen")+' düzenle"><div class="ynu-kimg'+((m.th||img[m.id])?'':' ynu-kno')+'">'+tile(m.th||img[m.id],(m.cat||"")+" "+m.name,m.name)+'</div>'+
+          '<div class="ynu-khd"><div style="min-width:0"><div class="ynu-nm"><b>'+esc(m.name||"—")+'</b></div><div class="ynu-sb">'+esc([m.cat||"Diğer",m.sup].filter(Boolean).join(", "))+'</div></div></div>'+
+          '<div class="ynu-kcost"><div class="ynu-row"><span class="ynu-kl2">Fiyat</span><b class="ynu-kv">'+(+m.p>0?tl(m.p):"—")+'</b></div>'+bar(m)+'</div></div>'}).join("")+'</div>';
     }else{
       h='<div class="ynu-hdr"><span></span><span>Bileşen</span><span class="ynu-r c-pr">Güncel fiyat</span><span>Geçen yıla göre</span><span class="ynu-r c-stk">Stok</span><span class="ynu-r c-kul">Kullanım</span></div>'+
         rows.map(function(m){
