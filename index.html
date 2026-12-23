@@ -24359,8 +24359,12 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
         var d=r[Object.keys(r)[0]].data, O=T*4, N=O*O, h=Math.min(st,H-t[1])*4, w=Math.min(st,W-t[0])*4, im=ox.createImageData(w,h), q=im.data;
         for(var yy=0;yy<h;yy++)for(var xx=0;xx<w;xx++){var si=(yy+P*4)*O+(xx+P*4), di=(yy*w+xx)*4; q[di]=Math.max(0,Math.min(255,d[si]*255+.5)); q[di+1]=Math.max(0,Math.min(255,d[N+si]*255+.5)); q[di+2]=Math.max(0,Math.min(255,d[2*N+si]*255+.5)); q[di+3]=255}
         ox.putImageData(im,t[0]*4,t[1]*4)})})},Promise.resolve()).then(function(){
-      /* Doğal karışım: yapay zeka çıktısı %60, orijinalin yumuşak büyütülmüşü %40; plastik / yağlı boya görünümünü azaltır. */
-      var bl=document.createElement("canvas"); bl.width=o.width; bl.height=o.height; var bx=bl.getContext("2d"); bx.imageSmoothingEnabled=true; bx.imageSmoothingQuality="high"; bx.drawImage(img,0,0,bl.width,bl.height); bx.globalAlpha=.6; bx.drawImage(o,0,0); o=bl;
+      /* Görüntüyü bozmadan: orijinalin yumuşak büyütülmüşü %70 + yapay zeka %30, ardından hafif keskinleştirme (unsharp mask). Şekil ve ayrıntı orijinalden gelir, yapay zeka sadece netlik katar. */
+      var bl=document.createElement("canvas"); bl.width=o.width; bl.height=o.height; var bx=bl.getContext("2d"); bx.imageSmoothingEnabled=true; bx.imageSmoothingQuality="high"; bx.drawImage(img,0,0,bl.width,bl.height); bx.globalAlpha=.3; bx.drawImage(o,0,0); bx.globalAlpha=1;
+      try{var bw=bl.width, bh=bl.height, bu=document.createElement("canvas"); bu.width=bw; bu.height=bh; var ux=bu.getContext("2d"); ux.filter="blur(1.4px)"; ux.drawImage(bl,0,0);
+        var A0=bx.getImageData(0,0,bw,bh), B0=ux.getImageData(0,0,bw,bh), a0=A0.data, b0=B0.data;
+        if(ux.filter==="blur(1.4px)"){for(var k=0;k<a0.length;k+=4)for(var c=0;c<3;c++){var dv=a0[k+c]-b0[k+c]; if(dv>3||dv<-3){var v=a0[k+c]+.7*dv; a0[k+c]=v<0?0:v>255?255:v}} bx.putImageData(A0,0,0)}}catch(x){}
+      o=bl;
       var M=1400, s=Math.min(1,M/Math.max(o.width,o.height)); if(s<1){var f=document.createElement("canvas"); f.width=Math.round(o.width*s); f.height=Math.round(o.height*s); f.getContext("2d").drawImage(o,0,0,f.width,f.height); o=f}
       return o.toDataURL("image/jpeg",.88)});
   }
@@ -24369,9 +24373,9 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     A.run=true; A.stop=false; A.done=0; A.skip=0; A.pos=0; A.total=ids.length; A.last=[]; upxMsg="Yapay zeka modeli yükleniyor…"; renderSheet();
     upxModel().then(function(){upxMsg="";
       return ids.reduce(function(pm0,id){return pm0.then(function(){if(A.stop)return; var p=pm[id]; A.pos++; A.cur=p.code||"";
-        return db.doc("pimg/"+id).get().then(function(sn){var dd=sn.exists?sn.data():null; if(dd&&dd.upx&&dd.uv>=2){A.skip++; return}
+        return db.doc("pimg/"+id).get().then(function(sn){var dd=sn.exists?sn.data():null; if(dd&&dd.upx&&dd.uv>=3){A.skip++; return}
           var orig=dd&&dd.upx?(dd.old||p.th):(dd&&dd.d||p.th), shown=dd&&dd.d||p.th; return upxImg(orig).then(function(img){if(Math.max(img.naturalWidth,img.naturalHeight)>500){A.skip++; return}
-            return upxUp(img).then(function(nw){var cur=shown; return db.doc("pimg/"+id).set({d:nw,old:dd&&dd.upx?(dd.old||""):(dd&&dd.d||""),upx:Date.now(),uv:2}).then(function(){A.done++; try{pcFullC[id]=nw; if(typeof rzFull!=="undefined")rzFull[id]=nw}catch(x){} A.last.unshift({a:cur,b:nw,c:p.code||""}); A.last=A.last.slice(0,6)})})})
+            return upxUp(img).then(function(nw){var cur=shown; return db.doc("pimg/"+id).set({d:nw,old:dd&&dd.upx?(dd.old||""):(dd&&dd.d||""),upx:Date.now(),uv:3}).then(function(){A.done++; try{pcFullC[id]=nw; if(typeof rzFull!=="undefined")rzFull[id]=nw}catch(x){} A.last.unshift({a:cur,b:nw,c:p.code||""}); A.last=A.last.slice(0,6)})})})
         }).catch(function(){A.skip++}).then(function(){if(sheetMode==="pupx"){var sc=$("sheet").scrollTop; renderSheet(); $("sheet").scrollTop=sc}})})},Promise.resolve())})
     .then(function(){A.run=false; upxMsg=A.stop?"Durduruldu. Tekrar başlatınca kaldığı yerden devam eder.":"Bitti: "+A.done+" görsel netleştirildi."; if(sheetMode==="pupx")renderSheet()})
     .catch(function(){A.run=false; upxMsg="Yapay zeka modeli yüklenemedi. İnternet bağlantısını kontrol edip tekrar dene."; if(sheetMode==="pupx")renderSheet()});
