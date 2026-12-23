@@ -7444,7 +7444,7 @@ html:root:root:root:root:root:root .frk{display:flex!important;align-items:cente
 .pcasgr b{white-space:nowrap}
 .pcasgr.on b{color:#2a8a7a}
 .pcasgd{font-size:.82em;opacity:.8;margin-top:4px}
-.pcav.logo{background-color:#fff!important;background-position:center!important;background-size:76%!important;background-repeat:no-repeat!important;box-shadow:inset 0 0 0 1px var(--line);width:30px;height:30px;border-radius:9px}
+.pcav.logo{background-color:#fff!important;background-position:center!important;background-size:contain!important;background-origin:content-box!important;padding:5px;box-sizing:border-box;background-repeat:no-repeat!important;box-shadow:inset 0 0 0 1px var(--line);width:30px;height:30px;border-radius:9px}
 .pcmd{display:flex;align-items:center;gap:10px;min-width:0}
 .pcvimg{flex:none;width:64px;height:40px;border-radius:9px;background:var(--bg) center/cover no-repeat;box-shadow:inset 0 0 0 1px var(--line);font-style:normal;opacity:.6;transition:opacity .25s}
 .pcvimg.on{opacity:1}.pcvimg.no{display:none}
@@ -7461,13 +7461,20 @@ html:root:root:root:root:root:root .frk{display:flex!important;align-items:cente
 .pcvph.on .pcvnone{display:none}
 .pcvin{display:flex;align-items:center;gap:12px;padding:12px 14px}
 .pcvin .pcav{width:40px;height:40px;border-radius:12px;font-size:16px}
-.pcvin .pcav.logo{width:40px;height:40px}
+.pcvin .pcav.logo{width:52px;height:52px;border-radius:14px;padding:6px}
 .pcvtx{display:flex;flex-direction:column;min-width:0}
 .pcvtx small{font:700 11px var(--font-ui);color:var(--ink2);letter-spacing:.3px}
 .pcvtx b{font:800 17px var(--font-head,var(--font-ui));color:var(--ink);line-height:1.2}
 .pcvtx span{font:600 12.5px var(--font-ui);color:var(--ink2)}
 .pcvtx em{font-style:normal}
 @media (max-width:520px){.pcvgrid{grid-template-columns:1fr 1fr;gap:10px}.pcvtx b{font-size:15px}.pcvin{padding:10px}}
+.pcvph{overflow:hidden;isolation:isolate}
+.pcvph.on{background:#eef0f2}
+.pcvph.on::before{content:"";position:absolute;inset:-20px;background:var(--vi) center/cover no-repeat;filter:blur(22px) saturate(1.1);opacity:.45;z-index:-1}
+.pcvph.on::after{content:"";position:absolute;inset:6px;background:var(--vi) center/contain no-repeat}
+#updnote{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99999;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:14px;background:#14303a;color:#fff;font:600 13.5px var(--font-ui,system-ui);box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:calc(100vw - 24px)}
+#updnote button{border:0;border-radius:10px;padding:7px 12px;font:700 13px var(--font-ui,system-ui);cursor:pointer;background:#fff;color:#14303a}
+#updnote #updx{background:transparent;color:#fff;padding:7px 8px}
 </style>
 <style id="odfull">
 #ecard .mc-bars{display:flex;align-items:flex-end;gap:3px;height:170px;padding:22px 0 0;overflow-x:auto}
@@ -7694,7 +7701,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     </section>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 23.12 11:10</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 23.12 11:17</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -24669,24 +24676,30 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   /* Uyumlu araçlar: marka logosu ve araç fotoğrafı Wikipedia / Wikidata'dan, kullanıcının tarayıcısında çekilir; sonuç cihazda saklanır (bir kez sorulur). Bulunamazsa harf rozeti kalır, fotoğraf alanı gizlenir. Sunucuya yalnızca marka ve model adı gider. */
   var VI_TITLE={"MERCEDES":"Mercedes-Benz","MERCEDES BENZ":"Mercedes-Benz","MERCEDES-BENZ":"Mercedes-Benz","VW":"Volkswagen","VOLKSWAGEN":"Volkswagen","FORD":"Ford Motor Company","HYUNDAI":"Hyundai Motor Company","KIA":"Kia","MAN":"MAN Truck & Bus","DAF":"DAF Trucks","SCANIA":"Scania AB","VOLVO":"Volvo Cars","LAND ROVER":"Land Rover","MINI":"Mini (marque)","SKODA":"Škoda Auto","ŠKODA":"Škoda Auto","CITROEN":"Citroën","CITROËN":"Citroën","MITSUBISHI":"Mitsubishi Motors","ISUZU":"Isuzu Motors","TOFAS":"Tofaş","TOFAŞ":"Tofaş","BMC":"BMC (Turkey)","NISSAN":"Nissan","HONDA":"Honda","MAZDA":"Mazda","SUZUKI":"Suzuki","TOYOTA":"Toyota","RENAULT":"Renault","DACIA":"Dacia","PEUGEOT":"Peugeot","OPEL":"Opel","FIAT":"Fiat","ALFA ROMEO":"Alfa Romeo","LANCIA":"Lancia","JEEP":"Jeep","CHEVROLET":"Chevrolet","BMW":"BMW","AUDI":"Audi","SEAT":"SEAT","IVECO":"Iveco","SSANGYONG":"SsangYong Motor","DAEWOO":"Daewoo Motors","PROTON":"Proton Holdings","LADA":"Lada","CHERY":"Chery","GEELY":"Geely","TATA":"Tata Motors","OTOKAR":"Otokar","TEMSA":"Temsa","KARSAN":"Karsan","SUBARU":"Subaru","PORSCHE":"Porsche","JAGUAR":"Jaguar Cars","SMART":"Smart (marque)","SAAB":"Saab Automobile","ROVER":"Rover Company","CHRYSLER":"Chrysler","DODGE":"Dodge","CADILLAC":"Cadillac","LEXUS":"Lexus","INFINITI":"Infiniti"};
   var viMem={}, viQ=[], viRun=0;
-  function viGet(k){if(viMem[k]!==undefined)return viMem[k]; try{var v=localStorage.getItem("ud_vi:"+k); if(v!==null){viMem[k]=v; return v}}catch(e){} return undefined}
-  function viSet(k,v){viMem[k]=v||""; try{localStorage.setItem("ud_vi:"+k,v||"")}catch(e){}}
+  function viGet(k){if(viMem[k]!==undefined)return viMem[k]; try{var v=localStorage.getItem("ud_vi2:"+k); if(v!==null){viMem[k]=v; return v}}catch(e){} return undefined}
+  function viSet(k,v){viMem[k]=v||""; try{localStorage.setItem("ud_vi2:"+k,v||"")}catch(e){}}
   function viJson(u){return fetch(u,{credentials:"omit",referrerPolicy:"no-referrer"}).then(function(r){if(!r.ok)throw 0; return r.json()})}
   function viTitleOf(b){var k=String(b||"").trim().toUpperCase(); return VI_TITLE[k]||String(b||"").trim().toLowerCase().replace(/(^|[\s-])\S/g,function(c){return c.toUpperCase()})}
   function viLogo(brand){
     var t=viTitleOf(brand);
     return viJson("https://www.wikidata.org/w/api.php?action=wbgetentities&sites=enwiki&redirects=yes&props=claims&format=json&origin=*&titles="+encodeURIComponent(t)).then(function(d){
       var e=d&&d.entities&&Object.keys(d.entities).map(function(k){return d.entities[k]})[0], c=e&&e.claims&&(e.claims.P154||e.claims.P41), f=c&&c[0]&&c[0].mainsnak&&c[0].mainsnak.datavalue&&c[0].mainsnak.datavalue.value;
-      return f?"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(f)+"?width=96":"";
+      return f?"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(f)+"?width=240":"";
     });
   }
+  function viNz(x){return fold(x).replace(/serisi\b/g,"series").replace(/sinifi\b/g,"class").replace(/[^a-z0-9]+/g," ").trim()}
   function viCar(brand,model,year){
-    var code=(String(year||"").match(/&\s*([A-Z0-9]{2,6})\b/i)||[])[1]||"", bt=viTitleOf(brand).replace(/\s*\(.*\)$/,"").replace(/ (Motor Company|Motors|Cars|Trucks|Truck & Bus|AB|Auto)$/,""), mw=String(model||"").trim();
-    var mk=fold(mw).split(/\s+/)[0]||"";
-    function q(term){return viJson("https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=3&gsrnamespace=0&prop=pageimages&piprop=thumbnail&pithumbsize=800&gsrsearch="+encodeURIComponent(term)).then(function(d){
+    var code=(String(year||"").match(/&\s*([A-Z0-9]{2,6})\b/i)||[])[1]||"", bt=viTitleOf(brand).replace(/\s*\(.*\)$/,"").replace(/ (Motor Company|Motors|Cars|Trucks|Truck & Bus|AB|Auto)$/,"");
+    var mw=viNz(model), mt=mw.split(" ").filter(function(x){return x&&!/^(i{1,3}|iv|vi{0,3}|ix|x|mk\d*|facelift|fl)$/.test(x)}), bk=viNz(bt).split(" ")[0]||"", ck=viNz(code);
+    if(!mt.length)return Promise.resolve("");
+    function ok(t){var w=" "+viNz(t)+" "; if(/^ ?(list of|lists of)/.test(w)||/disambiguation/.test(w))return false; if(bk&&w.indexOf(" "+bk+" ")<0&&w.indexOf(" "+bk)<0)return false; return mt.every(function(x){return w.indexOf(" "+x+" ")>-1||(x.length>3&&w.indexOf(x)>-1)})}
+    function q(term,needC){return viJson("https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=6&gsrnamespace=0&prop=pageimages&piprop=thumbnail&pithumbsize=800&gsrsearch="+encodeURIComponent(term)).then(function(d){
       var ps=d&&d.query&&d.query.pages?Object.keys(d.query.pages).map(function(k){return d.query.pages[k]}).sort(function(a,b){return (a.index||0)-(b.index||0)}):[];
-      var bk=fold(bt).split(/\s+/)[0]||"", hit=ps.filter(function(p){var ft=fold(p.title); return p.thumbnail&&mk&&ft.indexOf(mk)>-1&&(!bk||ft.indexOf(bk)>-1)&&!/^list of|disambiguation/.test(ft)})[0]; return hit?hit.thumbnail.source:""})}
-    return q(bt+" "+mw+(code?" "+code:"")).then(function(u){return u||(code?q(bt+" "+mw):"")});
+      ps=ps.filter(function(p){return p.thumbnail&&ok(p.title)});
+      if(ck&&needC){var wc=ps.filter(function(p){return (" "+viNz(p.title)+" ").indexOf(" "+ck+" ")>-1})[0]; if(wc)return wc.thumbnail.source; return ""}
+      return ps[0]?ps[0].thumbnail.source:""})}
+    var base=bt+" "+mw;
+    return (ck?q(base+" "+code,1):Promise.resolve("")).then(function(u){return u||(ck?q(bt+" "+code,1):"")}).then(function(u){return u||q(base,0)});
   }
   function viPump(){
     while(viRun<2&&viQ.length){var j=viQ.shift(); if(viGet(j.k)!==undefined){viPaint(j.k); continue} viRun++;
@@ -24696,7 +24709,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     var v=viGet(k)||"";
     document.querySelectorAll('[data-vkey="'+k.replace(/"/g,'')+'"]').forEach(function(el){
       if(el.classList.contains("pcav")){if(v){el.classList.add("logo"); el.style.backgroundImage='url("'+v+'")'; el.textContent=""}}
-      else{if(v){el.style.backgroundImage='url("'+v+'")'; el.classList.add("on"); el.setAttribute("data-vsrc",v)} else el.classList.add("no")}
+      else{if(v){if(el.classList.contains("pcvph"))el.style.setProperty("--vi",'url("'+v+'")'); else el.style.backgroundImage='url("'+v+'")'; el.classList.add("on"); el.setAttribute("data-vsrc",v)} else el.classList.add("no")}
     });
   }
   function viHydrate(root){
@@ -24713,7 +24726,8 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   document.addEventListener("click",function(e){
     var b=e.target.closest&&e.target.closest("[data-vzoom]"); if(!b)return; var v=b.getAttribute("data-vsrc"); if(!v||!window.zvOpen)return; e.preventDefault();
     var all=[].slice.call(document.querySelectorAll("[data-vzoom][data-vsrc]")), i=all.indexOf(b);
-    window.zvOpen(all.map(function(x){var t=x.getAttribute("data-vsrc"); return {name:x.getAttribute("data-vzoom"),thumb:t,src:t.replace(/\/(\d+)px-([^\/]+)$/,"/1600px-$2")}}),Math.max(0,i),"Uyumlu araçlar");
+    window.zvOpen(all.map(function(x){var t=x.getAttribute("data-vsrc"); var m=t.match(/\/thumb\/[0-9a-f]\/[0-9a-f]{2}\/([^\/]+)\/[^\/]+$/), big=m?"https://commons.wikimedia.org/wiki/Special:FilePath/"+m[1]+"?width=1280":"";
+      return {name:x.getAttribute("data-vzoom"),thumb:t,src:t,load:function(cb){if(!big){cb(t);return} var im=new Image(), done=false; im.onload=function(){if(!done){done=true; cb(big)}}; im.onerror=function(){if(!done){done=true; cb(t)}}; setTimeout(function(){if(!done){done=true; cb(t)}},6000); im.src=big}}}),Math.max(0,i),"Uyumlu araçlar");
   });
   function pcVehTable(p){
     var rows=pcVehRows(p), lim=pcVAll||pcQ||pcBr?rows.length:Math.min(rows.length,10);
@@ -24778,6 +24792,18 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     var o=pcOems(p); if(!o.length)return '<div class="rxe">OEM numarası girilmemiş.<small>OEM numaralarını bana at, işleyeyim ya da ✏️ Düzenle › Diğer bilgiler’e yaz.</small></div>';
     return '<div class="pcoems">'+o.map(function(x,i){return '<div class="pcoem"><div><b>'+esc(x.no)+'</b>'+(x.br?'<small>'+esc(x.br)+'</small>':'')+'</div><button type="button" class="pccp" data-pcoem="'+i+'" aria-label="'+esc(x.no)+' kopyala">⧉</button></div>'}).join("")+'</div>';
   }
+  /* Ürün kartındaki büyük görsel: küçük önizleme (th) yerine tam boy görsel (pimg/{id}) yüklenir, gelince değiştirilir; bellekte saklanır. */
+  var pcFullC={}, pcFullAsk={};
+  function pcFullGet(id){return pcFullC[id]||(IS_RZ&&typeof rzFull!=="undefined"&&rzFull[id])||""}
+  function pcFullLoad(){
+    document.querySelectorAll("img[data-pcfull]:not([data-pcfd])").forEach(function(im){
+      var id=im.getAttribute("data-pcfull"); im.setAttribute("data-pcfd","1"); var have=pcFullGet(id); if(have){if(im.src!==have)im.src=have; return}
+      if(pcFullAsk[id]||!db)return; pcFullAsk[id]=1;
+      try{db.doc("pimg/"+id).get().then(function(sn){var d=sn.exists&&sn.data()&&sn.data().d; if(!d)return; pcFullC[id]=d;
+        document.querySelectorAll('img[data-pcfull="'+id.replace(/"/g,"")+'"]').forEach(function(x){var t=new Image(); t.onload=function(){x.src=d}; t.src=d})}).catch(function(){})}catch(e){}
+    });
+  }
+  try{new MutationObserver(function(){if(document.querySelector("img[data-pcfull]:not([data-pcfd])"))pcFullLoad()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
   function pcAracBody(p){
     var G=pcVehGroups(p);
     if(!G.list.length)return '<div class="rxe">Kullanıldığı araçlar girilmemiş.<small>Araç listesini bana at, işleyeyim ya da ✏️ Düzenle › Diğer bilgiler’e yaz.</small></div>';
@@ -24907,7 +24933,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     var oems=pcOems(p), fav=pcIsFav(p.id), oi=pcOrdInfo(p), cost=pcCost(p), tot=pcOpTotal(p), G=pcVehGroups(p);
     var cat=IS_CV&&p.cv?p.cv.std:prCatName(p.cat);
     var chips='<span class="pcc d">'+esc(cat)+'</span>'+(IS_CV?'':(pcSecCount(p)?'<span class="pcc ok">✓ Reçeteli</span>':'<span class="pcc warn">Reçete yok</span>'))+zsStdChip(p,true);
-    var img=p.th?'<img alt="" src="'+p.th+'">':(IS_CV&&p.cv?pcBoltSvg(p.cv).svg.replace(/<g class="pcdim">.*?<\/g>/g,''):'<span class="pcmono">'+esc(pTi(p).slice(0,3))+'</span>');
+    var img=p.th?'<img alt="" data-pcfull="'+esc(p.id)+'" src="'+(pcFullGet(p.id)||p.th)+'">':(IS_CV&&p.cv?pcBoltSvg(p.cv).svg.replace(/<g class="pcdim">.*?<\/g>/g,''):'<span class="pcmono">'+esc(pTi(p).slice(0,3))+'</span>');
     var R=[];
     function kv(l,v,mut){R.push('<div class="pcdr"><span>'+l+'</span><b'+(mut?' class="mut"':'')+'>'+v+'</b></div>')}
     function dash(l,v){if(v!==""&&v!==null&&v!==undefined)kv(l,v); else kv(l,"—",true)}
@@ -33102,14 +33128,18 @@ function plzAutoReset(){
 if("serviceWorker" in navigator){
   window.addEventListener("load", function(){
     navigator.serviceWorker.register("sw.js").then(function(reg){
-      // Yeni bir sürüm yayınlandığında bunu hemen kontrol et ve devreye
-      // girince sayfayı bir kere otomatik yenile, kullanıcı eski sürümde
-      // takılı kalmasın (elle önbellek temizlemesine gerek kalmaz).
+      // Yeni sürüm arka planda iner; sayfa KENDİLİĞİNDEN YENİLENMEZ (yarım iş kaybolmasın).
+      // Altta küçük bir not çıkar: F5'e basınca ya da "Yenile"ye dokununca yeni sürüm açılır.
       reg.update().catch(function(){});
       setInterval(function(){reg.update().catch(function(){})},60000);
-      var refreshing=false;
+      var had=!!navigator.serviceWorker.controller, shown=false;
       navigator.serviceWorker.addEventListener("controllerchange",function(){
-        if(refreshing)return; refreshing=true; location.reload();
+        if(!had){had=true; return}
+        if(shown)return; shown=true;
+        var b=document.createElement("div"); b.id="updnote"; b.setAttribute("role","status");
+        b.innerHTML='<span>Yeni sürüm hazır. İşini bitirince <b>F5</b> ile yenile.</span><button type="button" id="updgo">Şimdi yenile</button><button type="button" id="updx" aria-label="Kapat">✕</button>';
+        document.body.appendChild(b);
+        b.addEventListener("click",function(e){if(e.target.id==="updgo")location.reload(); else if(e.target.id==="updx")b.remove()});
       });
     }).catch(function(){});
   });
