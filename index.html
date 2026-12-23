@@ -7444,6 +7444,14 @@ html:root:root:root:root:root:root .frk{display:flex!important;align-items:cente
 .pcasgr b{white-space:nowrap}
 .pcasgr.on b{color:#2a8a7a}
 .pcasgd{font-size:.82em;opacity:.8;margin-top:4px}
+.pcav.logo{background-color:#fff!important;background-position:center!important;background-size:76%!important;background-repeat:no-repeat!important;box-shadow:inset 0 0 0 1px var(--line);width:30px;height:30px;border-radius:9px}
+.pcmd{display:flex;align-items:center;gap:10px;min-width:0}
+.pcvimg{flex:none;width:64px;height:40px;border-radius:9px;background:var(--bg) center/cover no-repeat;box-shadow:inset 0 0 0 1px var(--line);font-style:normal;opacity:.6;transition:opacity .25s}
+.pcvimg.on{opacity:1}.pcvimg.no{display:none}
+@media (max-width:520px){.pcvimg{width:56px;height:36px}}
+.fgo .rawpth{flex:none;width:52px;height:52px;border-radius:12px;object-fit:contain;background:#fff;box-shadow:inset 0 0 0 1px var(--line);margin-right:12px}
+.fgo span.rawpth.none{display:grid;place-items:center;font:800 18px var(--font-head);color:var(--ink2);background:var(--bg)}
+.rawcat{font-weight:800;color:var(--ink)}
 </style>
 <style id="odfull">
 #ecard .mc-bars{display:flex;align-items:flex-end;gap:3px;height:170px;padding:22px 0 0;overflow-x:auto}
@@ -7670,7 +7678,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     </section>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 23.12 10:58</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 23.12 11:07</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -23523,7 +23531,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     return '<div class="shead"><div><h2 id="sh-title">'+esc(r.name)+'</h2><small>Hangi ürünlerde kullanılıyor</small></div><button type="button" class="tpill" id="prrawclose">Kapat</button></div><div class="form">'+(IS_RZ?'':'<div class="note" style="margin:0 0 10px;text-align:left">'+(r.alt?'Aşıklar bu çaptaki 1040 ya da 5140 Sıcak Çelik Mil\'den yapılır; hangisi olacağı siparişte seçilir. Parçanın kendisi (küre, çap, boy, gramaj) aynı kalır, ihtiyaç ve satın almaya parçanın gramajı kadar bu hammadde düşer.':'Z-Rot gövde ve mili bu çaptaki ST37 Çelik Mil\'den yapılır. İhtiyaç ve satın almaya parçanın gramajı kadar bu hammadde düşer.')+(function(){var sm=rawMatByName(materials,r.name); return sm?'<br>Stok: <b>'+nf.format(Math.round((+sm.stock||0)*100)/100)+' kg</b>':'<br>Stokta kayıtlı değil — Stok ekranındaki “Hepsini stoğa ekle” ile kaydedebilirsin.'})()+'</div>')+
       '<div class="stfsum" style="margin-top:0"><div><b>'+r.n+'</b><small>Ürün</small></div><div><b>'+r.uses.length+'</b><small>Parça</small></div><div><b>'+rawPrice(r).replace(" ₺/kg","")+'</b><small>₺ / kg</small></div></div>'+
       r.uses.slice().sort(function(a,b){return String(a.p.code||"").localeCompare(String(b.p.code||""),"tr")}).map(function(u){
-        return '<div class="fcard"><button type="button" class="fgo" data-prview="'+u.p.id+'"><div class="ftx"><b>'+esc(pTi(u.p))+'</b><small>'+esc(u.part)+(u.cut?' · '+u.cut:'')+(u.wt>0?' · '+nf.format(Math.round(u.wt*1000*10)/10)+' g':'')+''+'</small></div>'+(u.pu>0?'<span class="stfpill on">'+pf(u.pu)+' ₺/kg</span>':'')+'<span class="fchev">›</span></button></div>'}).join("")+'</div>';
+        return '<div class="fcard"><button type="button" class="fgo" data-prview="'+u.p.id+'">'+(u.p.th&&u.p.th.length>50?'<img class="rawpth" alt="" loading="lazy" src="'+u.p.th+'">':'<span class="rawpth none" aria-hidden="true">'+esc(String(prCatName(u.p.cat)||"?").charAt(0))+'</span>')+'<div class="ftx"><b>'+esc(pTi(u.p))+'</b><small>'+(prCatName(u.p.cat)?'<span class="rawcat">'+esc(prCatName(u.p.cat))+'</span> · ':'')+esc(u.part)+(u.cut?' · '+u.cut:'')+(u.wt>0?' · '+nf.format(Math.round(u.wt*1000*10)/10)+' g':'')+''+'</small></div>'+(u.pu>0?'<span class="stfpill on">'+pf(u.pu)+' ₺/kg</span>':'')+'<span class="fchev">›</span></button></div>'}).join("")+'</div>';
   }
   if(IS_RZ){var tbh=$("prTabH"); if(tbh)tbh.hidden=false; var tbf=$("prTabF"); if(tbf)tbf.hidden=false}
   else if(zsOn()){var tbh2=$("prTabH"); if(tbh2)tbh2.hidden=false}   /* Rotil: aşık / Z-Rot gövde-mil hammaddeleri */
@@ -24642,10 +24650,54 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     G.order.forEach(function(b){if(pcBr&&pcBr!==b)return; G.groups[b].forEach(function(x){if(q&&fold(x.raw).indexOf(q)>-1||!q)rows.push(pcVehParse(x))})});
     return rows;
   }
+  /* Uyumlu araçlar: marka logosu ve araç fotoğrafı Wikipedia / Wikidata'dan, kullanıcının tarayıcısında çekilir; sonuç cihazda saklanır (bir kez sorulur). Bulunamazsa harf rozeti kalır, fotoğraf alanı gizlenir. Sunucuya yalnızca marka ve model adı gider. */
+  var VI_TITLE={"MERCEDES":"Mercedes-Benz","MERCEDES BENZ":"Mercedes-Benz","MERCEDES-BENZ":"Mercedes-Benz","VW":"Volkswagen","VOLKSWAGEN":"Volkswagen","FORD":"Ford Motor Company","HYUNDAI":"Hyundai Motor Company","KIA":"Kia","MAN":"MAN Truck & Bus","DAF":"DAF Trucks","SCANIA":"Scania AB","VOLVO":"Volvo Cars","LAND ROVER":"Land Rover","MINI":"Mini (marque)","SKODA":"Škoda Auto","ŠKODA":"Škoda Auto","CITROEN":"Citroën","CITROËN":"Citroën","MITSUBISHI":"Mitsubishi Motors","ISUZU":"Isuzu Motors","TOFAS":"Tofaş","TOFAŞ":"Tofaş","BMC":"BMC (Turkey)","NISSAN":"Nissan","HONDA":"Honda","MAZDA":"Mazda","SUZUKI":"Suzuki","TOYOTA":"Toyota","RENAULT":"Renault","DACIA":"Dacia","PEUGEOT":"Peugeot","OPEL":"Opel","FIAT":"Fiat","ALFA ROMEO":"Alfa Romeo","LANCIA":"Lancia","JEEP":"Jeep","CHEVROLET":"Chevrolet","BMW":"BMW","AUDI":"Audi","SEAT":"SEAT","IVECO":"Iveco","SSANGYONG":"SsangYong Motor","DAEWOO":"Daewoo Motors","PROTON":"Proton Holdings","LADA":"Lada","CHERY":"Chery","GEELY":"Geely","TATA":"Tata Motors","OTOKAR":"Otokar","TEMSA":"Temsa","KARSAN":"Karsan","SUBARU":"Subaru","PORSCHE":"Porsche","JAGUAR":"Jaguar Cars","SMART":"Smart (marque)","SAAB":"Saab Automobile","ROVER":"Rover Company","CHRYSLER":"Chrysler","DODGE":"Dodge","CADILLAC":"Cadillac","LEXUS":"Lexus","INFINITI":"Infiniti"};
+  var viMem={}, viQ=[], viRun=0;
+  function viGet(k){if(viMem[k]!==undefined)return viMem[k]; try{var v=localStorage.getItem("ud_vi:"+k); if(v!==null){viMem[k]=v; return v}}catch(e){} return undefined}
+  function viSet(k,v){viMem[k]=v||""; try{localStorage.setItem("ud_vi:"+k,v||"")}catch(e){}}
+  function viJson(u){return fetch(u,{credentials:"omit",referrerPolicy:"no-referrer"}).then(function(r){if(!r.ok)throw 0; return r.json()})}
+  function viTitleOf(b){var k=String(b||"").trim().toUpperCase(); return VI_TITLE[k]||String(b||"").trim().toLowerCase().replace(/(^|[\s-])\S/g,function(c){return c.toUpperCase()})}
+  function viLogo(brand){
+    var t=viTitleOf(brand);
+    return viJson("https://www.wikidata.org/w/api.php?action=wbgetentities&sites=enwiki&redirects=yes&props=claims&format=json&origin=*&titles="+encodeURIComponent(t)).then(function(d){
+      var e=d&&d.entities&&Object.keys(d.entities).map(function(k){return d.entities[k]})[0], c=e&&e.claims&&(e.claims.P154||e.claims.P41), f=c&&c[0]&&c[0].mainsnak&&c[0].mainsnak.datavalue&&c[0].mainsnak.datavalue.value;
+      return f?"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(f)+"?width=96":"";
+    });
+  }
+  function viCar(brand,model,year){
+    var code=(String(year||"").match(/&\s*([A-Z0-9]{2,6})\b/i)||[])[1]||"", bt=viTitleOf(brand).replace(/\s*\(.*\)$/,"").replace(/ (Motor Company|Motors|Cars|Trucks|Truck & Bus|AB|Auto)$/,""), mw=String(model||"").trim();
+    var mk=fold(mw).split(/\s+/)[0]||"";
+    function q(term){return viJson("https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=3&gsrnamespace=0&prop=pageimages&piprop=thumbnail&pithumbsize=480&gsrsearch="+encodeURIComponent(term)).then(function(d){
+      var ps=d&&d.query&&d.query.pages?Object.keys(d.query.pages).map(function(k){return d.query.pages[k]}).sort(function(a,b){return (a.index||0)-(b.index||0)}):[];
+      var bk=fold(bt).split(/\s+/)[0]||"", hit=ps.filter(function(p){var ft=fold(p.title); return p.thumbnail&&mk&&ft.indexOf(mk)>-1&&(!bk||ft.indexOf(bk)>-1)&&!/^list of|disambiguation/.test(ft)})[0]; return hit?hit.thumbnail.source:""})}
+    return q(bt+" "+mw+(code?" "+code:"")).then(function(u){return u||(code?q(bt+" "+mw):"")});
+  }
+  function viPump(){
+    while(viRun<2&&viQ.length){var j=viQ.shift(); if(viGet(j.k)!==undefined){viPaint(j.k); continue} viRun++;
+      (function(j){j.f().then(function(u){viSet(j.k,u)},function(){viMem[j.k]=""}).then(function(){viRun--; viPaint(j.k); viPump()})})(j)}
+  }
+  function viPaint(k){
+    var v=viGet(k)||"";
+    document.querySelectorAll('[data-vkey="'+k.replace(/"/g,'')+'"]').forEach(function(el){
+      if(el.classList.contains("pcav")){if(v){el.classList.add("logo"); el.style.backgroundImage='url("'+v+'")'; el.textContent=""}}
+      else{if(v){el.style.backgroundImage='url("'+v+'")'; el.classList.add("on")} else el.classList.add("no")}
+    });
+  }
+  function viHydrate(root){
+    (root||document).querySelectorAll("[data-vlogo]:not([data-vkey]),[data-vimg]:not([data-vkey])").forEach(function(el){
+      var k, f;
+      if(el.hasAttribute("data-vlogo")){var b=el.getAttribute("data-vlogo"); k="L|"+fold(b); f=function(){return viLogo(b)}}
+      else{var a=el.getAttribute("data-vimg").split("|"); k="C|"+fold(a[0]+" "+a[1]+" "+(a[2]||"")); f=function(){return viCar(a[0],a[1],a[2])}}
+      k=k.replace(/"/g,""); el.setAttribute("data-vkey",k);
+      if(viGet(k)!==undefined)viPaint(k); else if(!viQ.some(function(j){return j.k===k}))viQ.push({k:k,f:f});
+    });
+    viPump();
+  }
+  try{new MutationObserver(function(){if(document.querySelector("[data-vlogo]:not([data-vkey]),[data-vimg]:not([data-vkey])"))viHydrate()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
   function pcVehTable(p){
     var rows=pcVehRows(p), lim=pcVAll||pcQ||pcBr?rows.length:Math.min(rows.length,10);
     if(!rows.length)return '<div class="rxe">Eşleşen araç yok.</div>';
-    return '<div class="pctbl"><div class="pctr hd"><span>Marka</span><span>Model</span><span>Yıl</span></div>'+rows.slice(0,lim).map(function(r){return '<div class="pctr"><span class="pcbc"><i class="pcav">'+esc(r.brand.charAt(0).toUpperCase())+'</i><b>'+esc(r.brand)+'</b></span><span>'+esc(r.model)+'</span><span>'+esc(r.year||"—")+'</span></div>'}).join("")+'</div>'+
+    return '<div class="pctbl"><div class="pctr hd"><span>Marka</span><span>Model</span><span>Yıl</span></div>'+rows.slice(0,lim).map(function(r){return '<div class="pctr"><span class="pcbc"><i class="pcav" data-vlogo="'+esc(r.brand)+'">'+esc(r.brand.charAt(0).toUpperCase())+'</i><b>'+esc(r.brand)+'</b></span><span class="pcmd"><i class="pcvimg" data-vimg="'+esc(r.brand+"|"+r.model+"|"+(r.year||""))+'" aria-hidden="true"></i><b>'+esc(r.model)+'</b></span><span>'+esc(r.year||"—")+'</span></div>'}).join("")+'</div>'+
       (rows.length>lim?'<button type="button" class="pcmore" data-pcvall="1">Tüm '+rows.length+' aracı göster ›</button>':'');
   }
   function pcTechList(p){
