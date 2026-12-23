@@ -533,14 +533,14 @@
         var price=r.pr?'<div class="ynu-kpr"><span class="ynu-kl2">Satış fiyatı</span><b>'+tl(r.pr.v)+'</b></div>'+(r.mg!=null?'<span class="ynu-mgc'+(r.mg<0?' neg':r.mg<10?' lo':'')+'" title="Kâr marjı = (satış fiyatı − maliyet) ÷ satış fiyatı">Marj '+(r.mg<0?"−":"")+'%'+Math.abs(Math.round(r.mg))+'</span>':'')
           :'<div class="ynu-kpr"><span class="ynu-kl2">Satış fiyatı</span><span class="ynu-nop">Fiyat yok</span></div>';
         return gh+'<div class="ynu-kc" role="button" tabindex="0" data-prview="'+esc(r.p.id)+'" aria-label="'+esc((t.c+" "+t.n).trim())+' aç">'+
-          '<div class="ynu-kimg">'+tile(r.p.th,r.cat+" "+r.p.name,t.c||t.n)+(r.p.th?'<button type="button" class="zvmag" data-ynu="zoom" data-v="'+esc(r.p.id)+'" aria-label="'+esc(t.c||t.n)+' görselini büyüt" title="Görseli büyüt">🔍</button>':'')+'</div>'+
+          '<div class="ynu-kimg">'+tile(r.p.th||(window.pcDrawSrc?window.pcDrawSrc(r.p):""),r.cat+" "+r.p.name,t.c||t.n)+(r.p.th?'<button type="button" class="zvmag" data-ynu="zoom" data-v="'+esc(r.p.id)+'" aria-label="'+esc(t.c||t.n)+' görselini büyüt" title="Görseli büyüt">🔍</button>':'')+'</div>'+
           '<div class="ynu-khd"><div style="min-width:0"><div class="ynu-nm">'+(t.c?'<span>'+esc(t.c)+'</span>':'')+'<b>'+esc(t.n||"—")+'</b></div><div class="ynu-sb">'+esc(sub(r))+'</div></div>'+
           '<button type="button" class="ynu-inf" data-ynu="info" data-v="'+esc(r.p.id)+'" aria-label="'+esc(t.c||t.n)+' özeti" title="Özet">i</button><button type="button" class="ynu-ed" data-ynu="edit" data-v="'+esc(r.p.id)+'" aria-label="'+esc(t.c||t.n)+' düzenle" title="Düzenle">'+SV.edit+'</button></div>'+
           cost+'<div class="ynu-kft">'+price+'</div>'+(avTag(r)?'<div class="ynu-kav">'+avTag(r)+'</div>':'')+'</div>'}).join("")+'</div>';
     }else{
       h='<div class="ynu-hdr"><span></span><span>Ürün</span><span class="ynu-r c-cost">Maliyet <small class="ynu-hs">kalem kırılımı</small></span><span>Ortalamaya göre</span><span class="ynu-r c-pr">Satış fiyatı</span><span class="ynu-r c-mg">Marj</span><span></span></div>'+
         rows.map(function(r,ri){var t=prTitle(r.p);
-          return (grpOn?rzHead(list,ri):"")+'<div class="ynu-it" role="button" tabindex="0" data-prview="'+esc(r.p.id)+'" aria-label="'+esc((t.c+" "+t.n).trim())+' aç">'+tile(r.p.th,r.cat+" "+r.p.name,t.c||t.n)+
+          return (grpOn?rzHead(list,ri):"")+'<div class="ynu-it" role="button" tabindex="0" data-prview="'+esc(r.p.id)+'" aria-label="'+esc((t.c+" "+t.n).trim())+' aç">'+tile(r.p.th||(window.pcDrawSrc?window.pcDrawSrc(r.p):""),r.cat+" "+r.p.name,t.c||t.n)+
             '<div class="c-nm" style="min-width:0"><div class="ynu-nm">'+(t.c?'<span>'+esc(t.c)+'</span>':'')+'<b>'+esc(t.n||"—")+'</b></div><div class="ynu-sb">'+esc(sub(r))+'</div>'+
             '<div class="ynu-mob">'+(r.pr?"Fiyat "+tl(r.pr.v)+(r.mg!=null?" · marj "+(r.mg<0?"−":"")+"%"+Math.abs(Math.round(r.mg)):""):"Satış fiyatı yok")+'</div></div>'+
             '<div class="ynu-r c-cost">'+cost(r)+'</div>'+bar(r)+
@@ -633,7 +633,7 @@
         var comp='<div class="c-cmp"><b>'+int(p.parts.length)+'</b> kalem'+(b.nb?'<div class="ynu-lk'+(b.lk<b.nb?' no':'')+'"><i></i>'+b.lk+' / '+b.nb+' listeye bağlı</div>':'<div class="ynu-lk na">satın alınan yok</div>')+'</div>';
         var st='<div class="c-st">'+(ok?'<span class="ynu-stc ok">✓ Fiyatlar tam</span>':'<span class="ynu-stc wn">'+b.miss+' fiyat eksik</span>')+'</div>';
         var dist='<div class="c-dist">'+(b.tot>0?split(b)+splitLg(b):'<span class="ynu-sb">Hesaplanamadı</span>')+'</div>';
-        return '<div class="ynu-it" role="button" tabindex="0" data-prview="'+esc(p.id)+'" aria-label="'+esc((t.c+" "+t.n).trim())+' aç">'+tile(p.th,"",p.code||p.name,6)+
+        return '<div class="ynu-it" role="button" tabindex="0" data-prview="'+esc(p.id)+'" aria-label="'+esc((t.c+" "+t.n).trim())+' aç">'+tile(p.th||(window.pcDrawSrc?window.pcDrawSrc(p):""),"",p.code||p.name,6)+
           '<div class="c-nm" style="min-width:0"><div class="ynu-nm"><b>'+esc(p.code||p.name||"—")+'</b></div><div class="ynu-sb">'+esc(grp(p)||"—")+'</div></div>'+
           comp+st+dist+'<div class="ynu-r c-tot"><b>'+tl(b.tot)+'</b>'+(ok?'':'<small>eksik fiyatlar hariç</small>')+'</div></div>'}).join("");
     h+='<div class="ynu-foot"><span>'+(hasDov()?'<i class="ynu-lgd s-d"></i>Dövme · ':'')+'<i class="ynu-lgd s-h"></i>Hammadde (çelik/çubuk/sac) · <i class="ynu-lgd s-m"></i>Satın alınan (kaplama dahil) · <i class="ynu-lgd s-i"></i>İşçilik · <i class="ynu-lgd s-x"></i>Masraf · Toplam malzeme = dövme + hammadde + satın alınan</span>'+

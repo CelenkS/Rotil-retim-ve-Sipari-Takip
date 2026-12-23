@@ -7702,7 +7702,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     </section>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 23.12 12:12</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 23.12 12:16</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -23408,7 +23408,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   function prCardHtml(p){
     var parts=p.parts||[], st=pSteelTotal(parts), cs=prodCost(parts);
     return '<div class="fcard"><button type="button" class="fgo" data-prview="'+p.id+'">'+
-      (p.th?'<img class="prth" alt="" src="'+p.th+'">':'<div class="prth ph">'+esc(pTi(p).slice(0,3))+'</div>')+
+      (p.th?'<img class="prth" alt="" src="'+p.th+'">':(pcDrawSrc(p)?'<img class="prth" alt="Temsili çizim" src="'+pcDrawSrc(p)+'">':'<div class="prth ph">'+esc(pTi(p).slice(0,3))+'</div>'))+
       '<div class="ftx"><b>'+esc(pTi(p))+'</b><small>'+esc([pSubFirst(p),p.cust,prCatName(p.cat)].filter(function(x,i,ar){return x&&ar.indexOf(x)===i}).join(" · ")||"Bilgi girilmedi")+'</small>'+
       '<div class="stfchips">'+(pcIsFav(p.id)?'<span>★</span>':'')+zsStdChip(p,true)+(p.note?'<span class="pnc" title="Ürün notu var">📝 not</span>':'')+(parts.length?'<span>'+parts.length+' parça</span>':'<span class="no">Reçete yok</span>')+(st>0?'<span>'+gFmt(st)+' çelik</span>':'')+(cs>0?'<span class="cs">≈ '+pf(cs)+' ₺</span>':'')+'</div></div><span class="fchev">›</span></button></div>';
   }
@@ -23570,7 +23570,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   function prRecRowHtml(x){
     var p=x.p, b=x.b, ok=b.miss===0;
     return '<div class="fcard"><button type="button" class="fgo" data-prview="'+p.id+'">'+
-      (p.th?'<img class="prth" alt="" src="'+p.th+'">':'<div class="prth ph">'+esc(pTi(p).slice(0,3))+'</div>')+
+      (p.th?'<img class="prth" alt="" src="'+p.th+'">':(pcDrawSrc(p)?'<img class="prth" alt="Temsili çizim" src="'+pcDrawSrc(p)+'">':'<div class="prth ph">'+esc(pTi(p).slice(0,3))+'</div>'))+
       '<div class="ftx"><b>'+esc(pTi(p))+'</b><small>'+esc([pSubFirst(p),p.cust,prCatName(p.cat)].filter(function(y,i,ar){return y&&ar.indexOf(y)===i}).join(" · ")||"—")+'</small>'+
       '<div class="stfchips"><span>'+b.nb+' bileşen</span>'+(b.nb?'<span'+(b.lk<b.nb?' class="no"':'')+'>🔗 '+b.lk+'/'+b.nb+'</span>':'')+(ok?'<span class="ok">✓ fiyatlar tam</span>':'<span class="wn">⚠ '+b.miss+' fiyat eksik</span>')+'</div></div>'+
       '<div class="prrt"><b>'+pmon(b.tot)+' ₺</b><small>Bil. '+pmon(b.mat)+'</small><small>İşç. '+pmon(b.isc)+'</small></div></button></div>';
@@ -24899,6 +24899,54 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     var o=pcOems(p); if(!o.length)return '<div class="rxe">OEM numarası girilmemiş.<small>OEM numaralarını bana at, işleyeyim ya da ✏️ Düzenle › Diğer bilgiler’e yaz.</small></div>';
     return '<div class="pcoems">'+o.map(function(x,i){return '<div class="pcoem"><div><b>'+esc(x.no)+'</b>'+(x.br?'<small>'+esc(x.br)+'</small>':'')+'</div><a class="pccp" href="https://www.google.com/search?tbm=isch&amp;q='+encodeURIComponent(x.no)+'" target="_blank" rel="noopener noreferrer" title="Bu OEM ile internette görsel ara" aria-label="'+esc(x.no)+' görsellerde ara" style="text-decoration:none;display:grid;place-items:center">🔎</a><button type="button" class="pccp" data-pcoem="'+i+'" aria-label="'+esc(x.no)+' kopyala">⧉</button></div>'}).join("")+'</div><div class="note" style="margin:8px 0 0">🔎 ile o OEM numarasının internetteki görselleri yeni sekmede açılır; sadece numara aranır. Fotoğraflar başka firmalara ait; karşılaştırma için bakılır, ürün fotoğrafı olarak kullanılmaz.</div>';
   }
+  /* Fotoğrafı olmayan ürünler için ürünün kendi verisinden (kategori, toplam boy, diş) temsili teknik çizim. Fotoğraf değildir; köşede "Temsili çizim" yazar. */
+  var pcDrawC={};
+  function pcDrawSvg(p){
+    if(typeof zsOn!=="function"||!zsOn())return "";
+    var cat=+p.cat, L=+p.len>0?+p.len:0, thr=String(p.thr||"").trim(), code=String(p.code||"");
+    var D='<defs><linearGradient id="ms" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef1f4"/><stop offset=".45" stop-color="#aab2bb"/><stop offset=".55" stop-color="#8d96a0"/><stop offset="1" stop-color="#5d656e"/></linearGradient>'+
+      '<linearGradient id="mv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5d656e"/><stop offset=".45" stop-color="#c9d0d6"/><stop offset=".6" stop-color="#9aa3ac"/><stop offset="1" stop-color="#4d555d"/></linearGradient>'+
+      '<radialGradient id="mb" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#f4f6f8"/><stop offset=".5" stop-color="#9aa3ac"/><stop offset="1" stop-color="#4a525a"/></radialGradient>'+
+      '<linearGradient id="rb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#15181b"/><stop offset=".4" stop-color="#3a4046"/><stop offset="1" stop-color="#101214"/></linearGradient>'+
+      '<pattern id="th" width="5" height="40" patternUnits="userSpaceOnUse"><rect width="5" height="40" fill="url(#mv)"/><path d="M0 0L5 40" stroke="#3d444b" stroke-width="1.1" opacity=".55"/></pattern>'+
+      '<pattern id="tv" width="40" height="5" patternUnits="userSpaceOnUse"><rect width="40" height="5" fill="url(#ms)"/><path d="M0 0L40 5" stroke="#3d444b" stroke-width="1.1" opacity=".55"/></pattern></defs>';
+    var g="", dim="";
+    function stud(x,y,up,len){ // ball stud: taper + thread + nut-less
+      var s=up?-1:1, t0=y+s*6, t1=y+s*(6+len*.45), t2=y+s*(6+len);
+      return '<path d="M'+(x-13)+' '+t0+'L'+(x-9)+' '+t1+'L'+(x+9)+' '+t1+'L'+(x+13)+' '+t0+'Z" fill="url(#mv)" stroke="#3d444b" stroke-width="1"/>'+
+        '<rect x="'+(x-8)+'" y="'+Math.min(t1,t2)+'" width="16" height="'+Math.abs(t2-t1)+'" fill="url(#th)" stroke="#3d444b" stroke-width="1"/>';
+    }
+    function boot(x,y,up,w){var s=up?-1:1; return '<path d="M'+(x-w)+' '+y+'C'+(x-w)+' '+(y+s*w*.9)+' '+(x-w*.35)+' '+(y+s*w*.95)+' '+(x-12)+' '+(y+s*w*.95)+'L'+(x+12)+' '+(y+s*w*.95)+'C'+(x+w*.35)+' '+(y+s*w*.95)+' '+(x+w)+' '+(y+s*w*.9)+' '+(x+w)+' '+y+'Z" fill="url(#rb)"/>'+
+      '<path d="M'+(x-w*.8)+' '+(y+s*w*.35)+'Q'+x+' '+(y+s*w*.5)+' '+(x+w*.8)+' '+(y+s*w*.35)+'M'+(x-w*.6)+' '+(y+s*w*.65)+'Q'+x+' '+(y+s*w*.78)+' '+(x+w*.6)+' '+(y+s*w*.65)+'" stroke="#55606a" stroke-width="1.4" fill="none"/>'}
+    function hdim(x1,x2,y,txt){return '<g stroke="#2f5d73" stroke-width="1.2" fill="#2f5d73"><path d="M'+x1+' '+(y-8)+'V'+(y+8)+'M'+x2+' '+(y-8)+'V'+(y+8)+'M'+x1+' '+y+'H'+x2+'"/><path d="M'+x1+' '+y+'l8 -4v8z M'+x2+' '+y+'l-8 -4v8z"/></g><rect x="'+((x1+x2)/2-34)+'" y="'+(y-10)+'" width="68" height="20" rx="10" fill="#fff"/><text x="'+((x1+x2)/2)+'" y="'+(y+5)+'" text-anchor="middle" font-size="14" font-weight="700" fill="#2f5d73">'+txt+'</text>'}
+    function lbl(x,y,txt,anc){return txt?'<text x="'+x+'" y="'+y+'" text-anchor="'+(anc||"middle")+'" font-size="13" font-weight="700" fill="#2f5d73">'+txt.replace(/[<&>"]/g,"")+'</text>':""}
+    var Ltxt=L?(L+" mm"):"";
+    if(cat===2){ // Rot başı
+      g+='<path d="M120 150 L300 136 L300 164 Z" fill="url(#ms)" stroke="#3d444b"/>'+
+        '<rect x="290" y="132" width="70" height="36" rx="4" fill="url(#ms)" stroke="#3d444b"/><path d="M300 132V168M350 132V168" stroke="#3d444b" opacity=".5"/>'+
+        '<circle cx="110" cy="150" r="42" fill="url(#mb)" stroke="#3d444b"/>'+boot(110,118,true,34)+stud(110,86,true,60);
+      dim=hdim(110,360,226,Ltxt||"Boy")+lbl(360,120,thr?("İç diş "+thr):"","end");
+    }else if(cat===1){ // Rotil
+      g+='<ellipse cx="200" cy="196" rx="86" ry="20" fill="url(#ms)" stroke="#3d444b"/><rect x="150" y="150" width="100" height="46" fill="url(#ms)" stroke="#3d444b"/><ellipse cx="200" cy="150" rx="50" ry="12" fill="url(#mb)" stroke="#3d444b"/>'+
+        '<circle cx="128" cy="198" r="7" fill="#fff" stroke="#3d444b"/><circle cx="272" cy="198" r="7" fill="#fff" stroke="#3d444b"/>'+boot(200,146,true,46)+stud(200,102,true,74);
+      dim=lbl(222,40,thr?thr:"","start")+(L?hdim(114,286,250,Ltxt):"");
+    }else if(cat===3){ // Rot mili
+      g+='<rect x="60" y="128" width="64" height="44" rx="10" fill="url(#ms)" stroke="#3d444b"/><path d="M80 128V172M104 128V172" stroke="#3d444b" opacity=".45"/>'+
+        '<circle cx="52" cy="150" r="20" fill="url(#mb)" stroke="#3d444b"/><rect x="24" y="143" width="20" height="14" fill="url(#ms)" stroke="#3d444b"/>'+
+        '<rect x="124" y="141" width="170" height="18" fill="url(#ms)" stroke="#3d444b"/><rect x="294" y="139" width="74" height="22" fill="url(#th)" stroke="#3d444b"/>';
+      dim=hdim(24,368,214,Ltxt||"Boy")+lbl(331,124,thr,"middle");
+    }else if(cat===0){ // Z-Rot
+      g+='<rect x="96" y="143" width="208" height="14" rx="7" fill="url(#ms)" stroke="#3d444b"/>'+
+        '<circle cx="90" cy="150" r="26" fill="url(#mb)" stroke="#3d444b"/><circle cx="310" cy="150" r="26" fill="url(#mb)" stroke="#3d444b"/>'+
+        boot(90,126,true,24)+stud(90,104,true,46)+boot(310,174,false,24)+stud(310,196,false,46);
+      dim=hdim(90,310,262,Ltxt||"Boy")+lbl(112,44,thr,"start");
+    }else return "";
+    var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" font-family="Outfit,Arial,sans-serif">'+D+'<rect width="400" height="300" fill="#fff"/>'+g+dim+
+      '<rect x="10" y="272" width="96" height="20" rx="10" fill="#eef3f5"/><text x="58" y="286" text-anchor="middle" font-size="11" font-weight="700" fill="#5b6b74">Temsili çizim</text></svg>';
+    return svg;
+  }
+  try{window.pcDrawSrc=function(p){return pcDrawSrc(p)}}catch(e){}
+  function pcDrawSrc(p){if(!p)return ""; var k=[p.cat,p.len,p.thr].join("|"); if(pcDrawC[k]===undefined){var s=pcDrawSvg(p); pcDrawC[k]=s?"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s):""} return pcDrawC[k]}
   /* Ürün kartındaki büyük görsel: küçük önizleme (th) yerine tam boy görsel (pimg/{id}) yüklenir, gelince değiştirilir; bellekte saklanır. */
   var pcFullC={}, pcFullAsk={};
   function pcFullGet(id){return pcFullC[id]||(IS_RZ&&typeof rzFull!=="undefined"&&rzFull[id])||""}
@@ -25040,7 +25088,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     var oems=pcOems(p), fav=pcIsFav(p.id), oi=pcOrdInfo(p), cost=pcCost(p), tot=pcOpTotal(p), G=pcVehGroups(p);
     var cat=IS_CV&&p.cv?p.cv.std:prCatName(p.cat);
     var chips='<span class="pcc d">'+esc(cat)+'</span>'+(IS_CV?'':(pcSecCount(p)?'<span class="pcc ok">✓ Reçeteli</span>':'<span class="pcc warn">Reçete yok</span>'))+zsStdChip(p,true);
-    var img=p.th?'<img alt="" data-pcfull="'+esc(p.id)+'" src="'+(pcFullGet(p.id)||p.th)+'">':(IS_CV&&p.cv?pcBoltSvg(p.cv).svg.replace(/<g class="pcdim">.*?<\/g>/g,''):'<span class="pcmono">'+esc(pTi(p).slice(0,3))+'</span>');
+    var img=p.th?'<img alt="" data-pcfull="'+esc(p.id)+'" src="'+(pcFullGet(p.id)||p.th)+'">':(IS_CV&&p.cv?pcBoltSvg(p.cv).svg.replace(/<g class="pcdim">.*?<\/g>/g,''):(pcDrawSrc(p)?'<img alt="Temsili çizim" src="'+pcDrawSrc(p)+'">':'<span class="pcmono">'+esc(pTi(p).slice(0,3))+'</span>'));
     var R=[];
     function kv(l,v,mut){R.push('<div class="pcdr"><span>'+l+'</span><b'+(mut?' class="mut"':'')+'>'+v+'</b></div>')}
     function dash(l,v){if(v!==""&&v!==null&&v!==undefined)kv(l,v); else kv(l,"—",true)}
@@ -25265,7 +25313,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     var chips=[prCatName(p.cat)||"", (p.parts&&p.parts.length)?"✓ Reçeteli":"Reçete yok", p.cust||""].filter(Boolean).map(function(x,i){return '<span class="'+(i===1?(p.parts&&p.parts.length?'ok':'wn'):'')+'">'+esc(x)+'</span>'}).join("");
     var det=[+p.nw>0?'⚖ '+kgF(+p.nw)+' kg':'', +p.len>0?nf.format(+p.len)+' mm':'', (p.tech&&p.tech.gm)||p.thr||''].filter(Boolean).join(" · ");
     el.className="opinfo";
-    el.innerHTML=(p.th?'<img class="oiimg" alt="" src="'+p.th+'">':'<span class="oiimg ph">'+esc(pTi(p).slice(0,3))+'</span>')+
+    el.innerHTML=(p.th?'<img class="oiimg" alt="" src="'+p.th+'">':pcDrawSrc(p)?'<img class="oiimg" alt="Temsili çizim" src="'+pcDrawSrc(p)+'">':'<span class="oiimg ph">'+esc(pTi(p).slice(0,3))+'</span>')+
       '<div class="oit"><b>'+esc(pTi(p))+'</b>'+(p.name&&p.code&&pTi(p)!==p.code?'<small>'+esc(p.code)+'</small>':(p.name&&!IS_RZ&&!IS_CV?'<small>'+esc(p.name)+'</small>':''))+'<div class="oichips">'+chips+'</div>'+(det?'<small>'+esc(det)+'</small>':'')+'</div>'+
       '<div class="oist"><div><small>'+(unit>0?'Adet fiyatı':'Reçete maliyeti')+'</small><b>'+((unit>0?unit:cost)>0?pmon(unit>0?unit:cost)+' ₺':'—')+'</b></div><div><small>İşlem süresi</small><b>'+(tot>0?opSecFmt(tot*60):'—')+'</b></div><div><small>Siparişte</small><b>'+(oi.n?nf.format(oi.q)+' adet':'—')+'</b></div></div>';
   }
@@ -25346,7 +25394,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     l.sort(function(a,b){return String(a.code||"").localeCompare(String(b.code||""),"tr")});
     var n=l.length; l=l.slice(0,(!IS_RZ&&!q)?12:60);
     box.innerHTML=l.length?l.map(function(p){var on=cur&&prKey(p.code)===cur;
-      return '<button type="button" class="fcard opk'+(on?' on':'')+'" data-opp="'+p.id+'">'+(p.th?'<img class="opimg" alt="" src="'+p.th+'">':'<span class="opimg">'+esc(pTi(p).slice(0,2))+'</span>')+'<span class="ftx"><b>'+esc(pTi(p))+'</b><small>'+esc([pSubFirst(p),p.cust].filter(function(x,i,ar){return x&&x!==pTi(p)&&ar.indexOf(x)===i}).join(" · "))+'</small></span>'+(on?'<span class="stfpill on">seçili</span>':'')+'</button>'}).join("")+(n>l.length?'<div class="note" style="margin:4px 0 0">'+(!IS_RZ&&!q?'Bu kategoriden ilk '+l.length+' ürün · hepsi için yukarıdan ara.':'İlk '+l.length+' ürün gösteriliyor, aramayı daralt.')+'</div>':'')
+      return '<button type="button" class="fcard opk'+(on?' on':'')+'" data-opp="'+p.id+'">'+(p.th?'<img class="opimg" alt="" src="'+p.th+'">':pcDrawSrc(p)?'<img class="opimg" alt="Temsili çizim" src="'+pcDrawSrc(p)+'">':'<span class="opimg">'+esc(pTi(p).slice(0,2))+'</span>')+'<span class="ftx"><b>'+esc(pTi(p))+'</b><small>'+esc([pSubFirst(p),p.cust].filter(function(x,i,ar){return x&&x!==pTi(p)&&ar.indexOf(x)===i}).join(" · "))+'</small></span>'+(on?'<span class="stfpill on">seçili</span>':'')+'</button>'}).join("")+(n>l.length?'<div class="note" style="margin:4px 0 0">'+(!IS_RZ&&!q?'Bu kategoriden ilk '+l.length+' ürün · hepsi için yukarıdan ara.':'İlk '+l.length+' ürün gösteriliyor, aramayı daralt.')+'</div>':'')
       :'<div class="empty" style="padding:10px">'+(products.length?'Bu kategoride '+(q?'eşleşen ':'')+'ürün yok.':'Henüz ürün yok.')+'</div>';
   }
   $("sheet").addEventListener("input",function(e){if(e.target&&(e.target.id==="opsq"||e.target.id==="ocode"))opRender()});
