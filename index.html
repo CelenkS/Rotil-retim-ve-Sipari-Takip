@@ -7702,7 +7702,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     </section>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 23.12 12:26</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 23.12 12:30</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -24783,8 +24783,8 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   /* Uyumlu araçlar: marka logosu ve araç fotoğrafı Wikipedia / Wikidata'dan, kullanıcının tarayıcısında çekilir; sonuç cihazda saklanır (bir kez sorulur). Bulunamazsa harf rozeti kalır, fotoğraf alanı gizlenir. Sunucuya yalnızca marka ve model adı gider. */
   var VI_TITLE={"MERCEDES":"Mercedes-Benz","MERCEDES BENZ":"Mercedes-Benz","MERCEDES-BENZ":"Mercedes-Benz","VW":"Volkswagen","VOLKSWAGEN":"Volkswagen","FORD":"Ford Motor Company","HYUNDAI":"Hyundai Motor Company","KIA":"Kia","MAN":"MAN Truck & Bus","DAF":"DAF Trucks","SCANIA":"Scania AB","VOLVO":"Volvo Cars","LAND ROVER":"Land Rover","MINI":"Mini (marque)","SKODA":"Škoda Auto","ŠKODA":"Škoda Auto","CITROEN":"Citroën","CITROËN":"Citroën","MITSUBISHI":"Mitsubishi Motors","ISUZU":"Isuzu Motors","TOFAS":"Tofaş","TOFAŞ":"Tofaş","BMC":"BMC (Turkey)","NISSAN":"Nissan","HONDA":"Honda","MAZDA":"Mazda","SUZUKI":"Suzuki","TOYOTA":"Toyota","RENAULT":"Renault","DACIA":"Dacia","PEUGEOT":"Peugeot","OPEL":"Opel","FIAT":"Fiat","ALFA ROMEO":"Alfa Romeo","LANCIA":"Lancia","JEEP":"Jeep","CHEVROLET":"Chevrolet","BMW":"BMW","AUDI":"Audi","SEAT":"SEAT","IVECO":"Iveco","SSANGYONG":"SsangYong Motor","DAEWOO":"Daewoo Motors","PROTON":"Proton Holdings","LADA":"Lada","CHERY":"Chery","GEELY":"Geely","TATA":"Tata Motors","OTOKAR":"Otokar","TEMSA":"Temsa","KARSAN":"Karsan","SUBARU":"Subaru","PORSCHE":"Porsche","JAGUAR":"Jaguar Cars","SMART":"Smart (marque)","SAAB":"Saab Automobile","ROVER":"Rover Company","CHRYSLER":"Chrysler","DODGE":"Dodge","CADILLAC":"Cadillac","LEXUS":"Lexus","INFINITI":"Infiniti"};
   var viMem={}, viQ=[], viRun=0;
-  function viGet(k){if(viMem[k]!==undefined)return viMem[k]; try{var v=localStorage.getItem("ud_vi3:"+k); if(v!==null){viMem[k]=v; return v}}catch(e){} return undefined}
-  function viSet(k,v){viMem[k]=v||""; try{localStorage.setItem("ud_vi3:"+k,v||"")}catch(e){}}
+  function viGet(k){if(viMem[k]!==undefined)return viMem[k]; try{var v=localStorage.getItem("ud_vi4:"+k); if(v!==null){viMem[k]=v; return v}}catch(e){} return undefined}
+  function viSet(k,v){viMem[k]=v||""; try{localStorage.setItem("ud_vi4:"+k,v||"")}catch(e){}}
   function viJson(u){return fetch(u,{credentials:"omit",referrerPolicy:"no-referrer"}).then(function(r){if(!r.ok)throw 0; return r.json()})}
   function viTitleOf(b){var k=String(b||"").trim().toUpperCase(); return VI_TITLE[k]||String(b||"").trim().toLowerCase().replace(/(^|[\s-])\S/g,function(c){return c.toUpperCase()})}
   function viLogo(brand){
@@ -24818,7 +24818,28 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     var qs=[]; if(cs[0])qs.push(base+" "+cs[0]); if(y0)qs.push(base+" "+y0); qs.push(base);
     return qs.reduce(function(pm,t){return pm.then(function(){var b=all.filter(function(p){return p.sc>=4})[0]; if(!b)return q(t)})},Promise.resolve()).then(function(){
       all.sort(function(a,b){return b.sc-a.sc}); var b=all[0];
-      if(y0)b=all.filter(function(p){return p.tv&&p.sc>=3})[0]; if(!b)return ""; return b.thumbnail.source});
+      if(!y0)return b?b.thumbnail.source:"";
+      var t=all.filter(function(p){return p.tv&&p.sc>=3})[0]; if(t)return t.thumbnail.source;
+      /* Nesiller çoğu zaman ana sayfanın bölümlerinde: "First generation (Typ 8L; 1996)". O bölümün ilk görseli alınır. */
+      var mains=all.filter(function(p){return !p.tv}).slice(0,2).map(function(p){return p.title});
+      return mains.reduce(function(pm,ti){return pm.then(function(u){return u||viSec(ti,cs,y0,y1)})},Promise.resolve(""))});
+  }
+  function viSec(title,cs,y0,y1){
+    return viJson("https://en.wikipedia.org/w/api.php?action=parse&format=json&origin=*&redirects=1&prop=text&page="+encodeURIComponent(title)).then(function(d){
+      var h=d&&d.parse&&d.parse.text&&d.parse.text["*"]; if(!h)return "";
+      var re=/<h2 id="([^"]+)"/g, m, hs=[]; while((m=re.exec(h)))hs.push({id:m[1],i:m.index});
+      for(var k=0;k<hs.length;k++){
+        var nm=" "+viNz(decodeURIComponent(hs[k].id.replace(/\.([0-9A-F]{2})/g,"%$1")).replace(/_/g," "))+" ";
+        var yy=(nm.match(/ (19|20)\d{2} /g)||[]).map(function(x){return +x.trim()});
+        var hit=cs.some(function(c){return nm.indexOf(" "+c+" ")>-1})||yy.some(function(y){return y>=y0-2&&y<=y0+1});
+        if(!hit)continue;
+        var seg=h.slice(hs[k].i,k+1<hs.length?hs[k+1].i:h.length), im, ri=/<img[^>]+>/g;
+        while((im=ri.exec(seg))){var tag=im[0], src=(tag.match(/src="([^"]+)"/)||[])[1]||"", w=+((tag.match(/width="(\d+)"/)||[])[1]||0);
+          if(!src||w<120||/\.svg/i.test(src))continue;
+          src=src.replace(/&amp;/g,"&").replace(/\?.*$/,"").replace(/\/\d+px-/,"/800px-"); if(src.indexOf("//")===0)src="https:"+src; return src}
+      }
+      return "";
+    }).catch(function(){return ""});
   }
   function viPump(){
     while(viRun<2&&viQ.length){var j=viQ.shift(); if(viGet(j.k)!==undefined){viPaint(j.k); continue} viRun++;
