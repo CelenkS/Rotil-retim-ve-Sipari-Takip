@@ -7670,7 +7670,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     </section>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 23.12 09:25</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 23.12 10:58</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -24156,10 +24156,60 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     });
     return {list:out,undo:undo,undoP:undoP};
   }
+  /* Z-Rot aşık çapı toplu değişimi (Ø20 → Ø18): malzeme çapı, ölçü yazısındaki Ø ve aşık gramajı (eklenecek boy tablosu) birlikte güncellenir; hammadde çaptan geldiği için kendiliğinden 18lik olur. Eski değerler parça içinde (zd) saklanır, Geri al ile dönülür. */
+  var ZD_FROM=20, ZD_TO=18;
+  function prZdPlan(){
+    var out=[], miss=[], undo=0;
+    products.forEach(function(pr){
+      if(+pr.cat!==0)return;
+      (pr.parts||[]).forEach(function(x,i){
+        if(x&&x.zd)undo++;
+        if(!x||x.k!=="made"||rtRawKind(x,0)!=="a"||pnum(x.d)!==ZD_FROM)return;
+        var y=prZdNew(x); if(!y.ek){miss.push({pr:pr,i:i}); return}
+        out.push({pr:pr,i:i,y:y,g0:pGram(x),g1:pGram(y)});
+      });
+    });
+    return {list:out,miss:miss,undo:undo};
+  }
+  function prZdNew(x){
+    var y=JSON.parse(JSON.stringify(x)), re=new RegExp("Ø\\s*"+ZD_FROM+"(?![\\d.,])","g");
+    y.d=String(ZD_TO); if(y.kal)y.kal=String(y.kal).replace(re,"Ø"+ZD_TO);
+    if(y.det&&pnum(y.det.md)===ZD_FROM)y.det.md=String(ZD_TO);
+    var ek=prEkAs(y); y.ek=ek?String(ek):""; delete y.wt; delete y.wa; delete y.ea;
+    return y;
+  }
+  function prZdHtml(){
+    if(!zsOn())return "";
+    var pl=prZdPlan(), byP={}; pl.list.forEach(function(x){byP[x.pr.id]=1});
+    var h='<div class="edsec" style="margin-top:0">Z-Rot aşık çapı: Ø'+ZD_FROM+' → Ø'+ZD_TO+'</div>';
+    h+='<div class="note" style="margin:0">Z-Rot ürünlerinde malzeme çapı Ø'+ZD_FROM+' olan aşıklar Ø'+ZD_TO+' olur. Ölçü yazısı (ör. 19K*64*Ø'+ZD_FROM+') ve gramaj (eklenecek boy tablosuna göre) birlikte güncellenir; hammaddesi de '+ZD_TO+'lik 1040 / 5140 Sıcak Çelik Mil olur. Küre ve net boy değişmez. Eski değerler saklanır, <b>Geri al</b> ile dönersin.</div>';
+    h+='<div class="stfsum" style="margin-top:0"><div><b>'+pl.list.length+'</b><small>Değişecek aşık</small></div><div><b>'+Object.keys(byP).length+'</b><small>Ürün</small></div><div><b>'+pl.miss.length+'</b><small>Tabloda yok</small></div></div>';
+    if(pl.list.length)h+='<div class="gcrows">'+pl.list.map(function(x){var q=x.pr.parts[x.i]; return '<div class="r" style="flex-wrap:wrap"><span style="flex:1;min-width:0"><b style="margin:0;font:800 13px var(--font-ui);color:var(--ink)">'+esc(x.pr.code)+' · '+esc(q.n||"Aşık")+'</b><br><small>'+esc((q.kal||"")+' → '+(x.y.kal||""))+' · net '+nf.format(pnum(q.l))+' + '+nf.format(pnum(x.y.ek))+' mm</small></span><b>'+gFmt(x.g0)+' → '+gFmt(x.g1)+'</b></div>'}).join("")+'</div>';
+    else h+='<div class="empty">Ø'+ZD_FROM+' çaplı Z-Rot aşığı yok.</div>';
+    if(pl.miss.length)h+='<div class="note" style="margin:0">'+pl.miss.length+' aşığın Ø'+ZD_TO+' karşılığı boy ekleme tablosunda yok (ya da küre çapı girilmemiş); bunlara dokunulmaz: '+esc(pl.miss.map(function(x){return x.pr.code}).filter(function(v,i,a){return a.indexOf(v)===i}).join(", "))+'</div>';
+    if(pl.list.length)h+='<div class="frow"><button type="button" class="btn" id="przdgo"'+(prEkBusy?' disabled':'')+'>'+pl.list.length+' aşığı Ø'+ZD_TO+' yap</button></div>';
+    if(pl.undo)h+='<div class="frow"><button type="button" class="btn ghost bad" id="przdundo"'+(prEkBusy?' disabled':'')+'>↩ Çap değişikliğini geri al ('+pl.undo+' parça)</button></div>';
+    return h+'<hr style="border:0;border-top:1px solid var(--line);margin:6px 0">';
+  }
+  document.addEventListener("click",function(e){
+    var t=e.target.closest&&e.target.closest("#przdgo,#przdundo"); if(!t||sheetMode!=="prek")return;
+    if(t.id==="przdgo"){
+      var pl=prZdPlan(), want={}; pl.list.forEach(function(x){(want[x.pr.id]=want[x.pr.id]||{})[x.i]=1});
+      prEkWrite(function(pr){var w=want[pr.id]; if(!w)return null; return (pr.parts||[]).map(function(x,i){if(!w[i])return x;
+        var y=prZdNew(x); y.zd={d:x.d===undefined?null:x.d,kal:x.kal===undefined?null:x.kal,ek:x.ek===undefined?null:x.ek,wt:x.wt===undefined?null:x.wt,wa:x.wa===undefined?null:x.wa,ea:x.ea===undefined?null:x.ea,md:x.det&&x.det.md!==undefined?x.det.md:null}; return y})},
+        function(n){return "Tamam: "+n+" Z-Rot ürününde aşık Ø"+ZD_TO+" yapıldı. Beğenmezsen Geri al."});
+    }else{
+      prEkWrite(function(pr){var ch=false, np=(pr.parts||[]).map(function(x){if(!x||!x.zd)return x; ch=true; var y=Object.assign({},x), b=x.zd; delete y.zd;
+        ["d","kal","ek","wt","wa","ea"].forEach(function(k){if(b[k]===null)delete y[k]; else y[k]=b[k]});
+        if(y.det){y.det=Object.assign({},y.det); if(b.md===null)delete y.det.md; else y.det.md=b.md} return y}); return ch?np:null},
+        function(n){return "Geri alındı: "+n+" ürün eski aşık çapına döndü."});
+    }
+  });
   function prEkHtml(){
     var pl=prEkPlan(), byP={}; pl.list.forEach(function(x){byP[x.pr.id]=1});
     var h='<div class="shead"><div><h2 id="sh-title">Aşık gramajı</h2><small>Boy ekleme tablosuna göre</small></div><button type="button" class="tpill" id="prekclose">Kapat</button></div><div class="form" style="gap:12px">';
     var ap=prAsPlan(), apP={}; ap.list.forEach(function(x){apP[x.pr.id]=1});
+    h+=prZdHtml();
     h+='<div class="note" style="margin:0"><b>Tüm aşıkları baştan hesapla.</b> Eklenecek boy, malzeme (mil) çapı × küre çapı tablosundan gelir (ör. Ø20 · 19K → +6,5 mm). Kesim boyu = net boy + eklenecek boy (testere payı eklenmez); gramaj = 3,14 ÷ 4 × çap² × kesim boyu × 7,85. Net boy ve çap değişmez; elle girilmiş kesim ağırlıkları silinip yeniden hesaplanır. Eski değerler saklanır, <b>Geri al</b> ile dönersin.</div>';
     h+='<div class="stfsum" style="margin-top:0"><div><b>'+ap.list.length+'</b><small>Değişecek aşık</small></div><div><b>'+Object.keys(apP).length+'</b><small>Ürün</small></div><div><b>'+ap.miss.length+'</b><small>Hesaplanamayan</small></div></div>';
     h+=ap.list.length?'<div class="gcrows">'+ap.list.map(function(x){var q=x.pr.parts[x.i]; return '<div class="r" style="flex-wrap:wrap"><span style="flex:1;min-width:0"><b style="margin:0;font:800 13px var(--font-ui);color:var(--ink)">'+esc(x.pr.code)+' · '+esc(q.n||"Aşık")+'</b><br><small>Ø'+nf.format(x.d)+' · '+nf.format(x.k)+'K · net '+nf.format(x.l)+' + '+nf.format(x.ek)+' = '+nf.format(x.l+x.ek)+' mm</small></span><b>'+gFmt(x.g0)+' → '+gFmt(x.g1)+'</b>'+(x.c0>0||x.c1>0?'<small style="width:100%;text-align:right">maliyet '+pf(x.c0)+' → '+pf(x.c1)+' ₺</small>':'')+'</div>'}).join("")+'</div>':'<div class="empty">Tablodan değişecek aşık yok.</div>';
