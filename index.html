@@ -2996,6 +2996,7 @@ button.doth{border:1px solid color-mix(in srgb,var(--c1) 26%,var(--line))}
 @media (min-width:1000px){.pcp{grid-template-columns:280px minmax(0,1fr) 250px;padding:20px;gap:22px}.pcpr{grid-column:auto}}
 .pcpi{border-radius:22px;aspect-ratio:1/1;display:grid;place-items:center;overflow:hidden;background:radial-gradient(90% 90% at 50% 40%,#fff,color-mix(in srgb,var(--divc1,#0f8b8d) 14%,var(--bg)));border:1px solid var(--line);max-height:320px}
 .pcpi img{width:100%;height:100%;object-fit:contain;padding:8px}
+.pcpi{position:relative}.pcpi>img{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none}
 .pcpi svg{width:94%;height:auto}
 .pcmono{font:800 34px var(--font-head);color:var(--ink2)}
 .pcpm{min-width:0;display:flex;flex-direction:column;gap:10px}
@@ -24358,6 +24359,8 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
         var d=r[Object.keys(r)[0]].data, O=T*4, N=O*O, h=Math.min(st,H-t[1])*4, w=Math.min(st,W-t[0])*4, im=ox.createImageData(w,h), q=im.data;
         for(var yy=0;yy<h;yy++)for(var xx=0;xx<w;xx++){var si=(yy+P*4)*O+(xx+P*4), di=(yy*w+xx)*4; q[di]=Math.max(0,Math.min(255,d[si]*255+.5)); q[di+1]=Math.max(0,Math.min(255,d[N+si]*255+.5)); q[di+2]=Math.max(0,Math.min(255,d[2*N+si]*255+.5)); q[di+3]=255}
         ox.putImageData(im,t[0]*4,t[1]*4)})})},Promise.resolve()).then(function(){
+      /* Doğal karışım: yapay zeka çıktısı %60, orijinalin yumuşak büyütülmüşü %40; plastik / yağlı boya görünümünü azaltır. */
+      var bl=document.createElement("canvas"); bl.width=o.width; bl.height=o.height; var bx=bl.getContext("2d"); bx.imageSmoothingEnabled=true; bx.imageSmoothingQuality="high"; bx.drawImage(img,0,0,bl.width,bl.height); bx.globalAlpha=.6; bx.drawImage(o,0,0); o=bl;
       var M=1400, s=Math.min(1,M/Math.max(o.width,o.height)); if(s<1){var f=document.createElement("canvas"); f.width=Math.round(o.width*s); f.height=Math.round(o.height*s); f.getContext("2d").drawImage(o,0,0,f.width,f.height); o=f}
       return o.toDataURL("image/jpeg",.88)});
   }
@@ -24366,9 +24369,9 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     A.run=true; A.stop=false; A.done=0; A.skip=0; A.pos=0; A.total=ids.length; A.last=[]; upxMsg="Yapay zeka modeli yükleniyor…"; renderSheet();
     upxModel().then(function(){upxMsg="";
       return ids.reduce(function(pm0,id){return pm0.then(function(){if(A.stop)return; var p=pm[id]; A.pos++; A.cur=p.code||"";
-        return db.doc("pimg/"+id).get().then(function(sn){var dd=sn.exists?sn.data():null; if(dd&&dd.upx){A.skip++; return}
-          var cur=dd&&dd.d||p.th; return upxImg(cur).then(function(img){if(Math.max(img.naturalWidth,img.naturalHeight)>500){A.skip++; return}
-            return upxUp(img).then(function(nw){return db.doc("pimg/"+id).set({d:nw,old:dd&&dd.d||"",upx:Date.now()}).then(function(){A.done++; try{pcFullC[id]=nw; if(typeof rzFull!=="undefined")rzFull[id]=nw}catch(x){} A.last.unshift({a:cur,b:nw,c:p.code||""}); A.last=A.last.slice(0,6)})})})
+        return db.doc("pimg/"+id).get().then(function(sn){var dd=sn.exists?sn.data():null; if(dd&&dd.upx&&dd.uv>=2){A.skip++; return}
+          var orig=dd&&dd.upx?(dd.old||p.th):(dd&&dd.d||p.th), shown=dd&&dd.d||p.th; return upxImg(orig).then(function(img){if(Math.max(img.naturalWidth,img.naturalHeight)>500){A.skip++; return}
+            return upxUp(img).then(function(nw){var cur=shown; return db.doc("pimg/"+id).set({d:nw,old:dd&&dd.upx?(dd.old||""):(dd&&dd.d||""),upx:Date.now(),uv:2}).then(function(){A.done++; try{pcFullC[id]=nw; if(typeof rzFull!=="undefined")rzFull[id]=nw}catch(x){} A.last.unshift({a:cur,b:nw,c:p.code||""}); A.last=A.last.slice(0,6)})})})
         }).catch(function(){A.skip++}).then(function(){if(sheetMode==="pupx"){var sc=$("sheet").scrollTop; renderSheet(); $("sheet").scrollTop=sc}})})},Promise.resolve())})
     .then(function(){A.run=false; upxMsg=A.stop?"Durduruldu. Tekrar başlatınca kaldığı yerden devam eder.":"Bitti: "+A.done+" görsel netleştirildi."; if(sheetMode==="pupx")renderSheet()})
     .catch(function(){A.run=false; upxMsg="Yapay zeka modeli yüklenemedi. İnternet bağlantısını kontrol edip tekrar dene."; if(sheetMode==="pupx")renderSheet()});
@@ -25061,7 +25064,14 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
         document.querySelectorAll('img[data-pcfull="'+id.replace(/"/g,"")+'"]').forEach(function(x){var t=new Image(); t.onload=function(){x.src=d}; t.src=d})}).catch(function(){})}catch(e){}
     });
   }
-  try{new MutationObserver(function(){if(document.querySelector("img[data-pcfull]:not([data-pcfd])"))pcFullLoad()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  try{new MutationObserver(function(){if(document.querySelector("img[data-pcfull]:not([data-pcfd])"))pcFullLoad(); if(document.querySelector("img[data-pclazy]:not([data-pclo])"))pcLazyScan()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  /* Listelerdeki küçük görseller: ekrana gelince büyük (netleştirilmiş) görsel pimg'den yüklenir; aynı anda en fazla 4 okuma. */
+  var pcLzQ=[], pcLzRun=0, pcLzIO=null;
+  function pcLzPump(){while(pcLzRun<4&&pcLzQ.length){var im=pcLzQ.shift(); if(!im.isConnected)continue; var id=im.getAttribute("data-pclazy"), have=pcFullGet(id); if(have){im.src=have; continue} if(pcFullAsk[id]===2||!db)continue; pcLzRun++;
+    (function(im,id){db.doc("pimg/"+id).get().then(function(sn){var d=sn.exists&&sn.data()&&sn.data().d; if(d){pcFullC[id]=d; document.querySelectorAll('img[data-pclazy="'+id.replace(/"/g,"")+'"]').forEach(function(x){x.src=d})} else pcFullAsk[id]=2}).catch(function(){}).then(function(){pcLzRun--; pcLzPump()})})(im,id)}}
+  function pcLazyScan(){document.querySelectorAll("img[data-pclazy]:not([data-pclo])").forEach(function(im){im.setAttribute("data-pclo","1"); var h=pcFullGet(im.getAttribute("data-pclazy")); if(h){im.src=h; return}
+    if(!pcLzIO){try{pcLzIO=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){pcLzIO.unobserve(e.target); pcLzQ.push(e.target); pcLzPump()}})},{rootMargin:"300px"})}catch(x){}}
+    if(pcLzIO)pcLzIO.observe(im)})}
   function pcAracBody(p){
     var G=pcVehGroups(p);
     if(!G.list.length)return '<div class="rxe">Kullanıldığı araçlar girilmemiş.<small>Araç listesini bana at, işleyeyim ya da ✏️ Düzenle › Diğer bilgiler’e yaz.</small></div>';
