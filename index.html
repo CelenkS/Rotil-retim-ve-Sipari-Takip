@@ -7434,6 +7434,16 @@ html:root:root:root:root:root:root .frk{display:flex!important;align-items:cente
 .cselp .cso:disabled{opacity:.38;cursor:not-allowed}
 .cselp .cse{padding:16px;text-align:center;color:#8a91a3;font:600 14px var(--font-ui,system-ui)}
 @media (max-width:640px){.cselp{left:10px!important;right:10px!important;top:auto!important;bottom:10px!important;max-width:none;width:auto!important;border-radius:26px;padding:16px}.cselp .csl{max-height:56vh}}
+.pcasg{margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(42,138,122,.07);border:1px solid rgba(42,138,122,.18)}
+.pcasg>small{display:block;font-weight:700;opacity:.75;margin-bottom:6px}
+.pcasgr{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid rgba(0,0,0,.06)}
+.pcasgr:first-of-type{border-top:0}
+.pcasgr span{display:flex;flex-direction:column;font-weight:600}
+.pcasgr span i{font-style:normal;font-size:.72em;font-weight:700;color:#2a8a7a;margin-left:4px}
+.pcasgr em{font-style:normal;font-size:.78em;opacity:.65;font-weight:500}
+.pcasgr b{white-space:nowrap}
+.pcasgr.on b{color:#2a8a7a}
+.pcasgd{font-size:.82em;opacity:.8;margin-top:4px}
 </style>
 <style id="odfull">
 #ecard .mc-bars{display:flex;align-items:flex-end;gap:3px;height:170px;padding:22px 0 0;overflow-x:auto}
@@ -7660,7 +7670,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     </section>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 23.12 09:18</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 23.12 09:25</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -13779,7 +13789,8 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   function rtRawRow(x){
     if(!zsOn())return ""; var r=rtRawOf(x,rtCtxCat(),""); if(!r)return "";
     if(r.k==="s")return '<small class="rvstk rvham">🧱 Hammadde: <b>'+esc(r.name)+'</b>'+rtMatStk(r.name)+'</small>';
-    return '<small class="rvstk rvham">🧱 Hammadde: '+RT_ASG.map(function(g){var n=rtRawName(r.dia,g[0]); return '<b>'+esc(n)+'</b>'+rtMatStk(n)}).join(' / ')+' · siparişte seçilir</small>';
+    var sg=rtStdG(rtCtxCat());
+    return '<small class="rvstk rvham">🧱 Hammadde: '+RT_ASG.map(function(g){var n=rtRawName(r.dia,g[0]); return '<b>'+esc(n)+'</b>'+rtMatStk(n)}).join(' / ')+' · siparişte seçilir'+(sg?' · maliyette standart: <b>'+sg+'</b>':'')+'</small>';
   }
   function zsDetForm(x){
     var d=x.det||{}, cur=String(d.db||"").replace(/\D/g,""), std=zsOn()&&!!zsItem("zs_asik"+cur), h='<div class="edsec" style="margin-top:0">Aşık detayı</div>';
@@ -22875,7 +22886,12 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   /* "buy" parça başka bir ürün kartına bağlanabilir (pid): fiyat boşsa o ürünün reçete maliyeti kullanılır (ör. rozet → tas / vida / pul kartı) */
   var _pbSrc=null,_pb={},_puD=0;
   function prodById(id){if(!id)return null; if(_pbSrc!==products){_pbSrc=products;_pb={};products.forEach(function(x){_pb[x.id]=x})} return _pb[id]||products.filter(function(x){return x.id===id})[0]||null}
-  function partUnit(p){var u=pnum(p.p); if(!u&&p.m&&p.k!=="made"){var m=matById(p.m); u=m?(+m.p||0):0} if(!u&&p.pid&&p.k==="buy"&&_puD<4){var lp=prodById(p.pid); if(lp){_puD++; try{u=prodCost(lp.parts)}finally{_puD--}}} return u}
+  /* Rotil bölümü aşık maliyeti: standart hammaddenin (Z-Rot → 1040, Rotil / Rot başı → 5140 Sıcak Çelik Mil) stoktaki kg fiyatı. rtCostG doluysa o kalite ile hesaplanır (ürün detayındaki karşılaştırma için). Hammadde fiyatı yoksa parçanın kendi kg fiyatı kullanılır. */
+  var rtCostG="", _rtPcSrc=null, _rtPc=null;
+  function rtStdG(cat){cat=+cat; return cat===0?"1040":(cat===1||cat===2)?"5140":""}
+  function rtPartCat(x){if(_rtPcSrc!==products){_rtPcSrc=products; _rtPc=typeof WeakMap!=="undefined"?new WeakMap():null; if(_rtPc)products.forEach(function(pp){(pp.parts||[]).forEach(function(y){if(y&&typeof y==="object")_rtPc.set(y,pp.cat)})})} var c=_rtPc?_rtPc.get(x):undefined; return c!==undefined?c:rtCtxCat()}
+  function rtAsikRaw(x,g){if(!zsOn()||!x||x.k!=="made")return null; var cat=rtPartCat(x); if(rtRawKind(x,cat)!=="a")return null; var d=rtRawDia(x); if(!d)return null; g=g||rtCostG||rtStdG(cat); if(!g)return null; var n=rtRawName(d,g), m=rawMatByName(materials,n); return {g:g,name:n,m:m,pr:m&&+m.p>0?+m.p:0}}
+  function partUnit(p){var ra=rtAsikRaw(p); if(ra&&ra.pr>0)return ra.pr; var u=pnum(p.p); if(!u&&p.m&&p.k!=="made"){var m=matById(p.m); u=m?(+m.p||0):0} if(!u&&p.pid&&p.k==="buy"&&_puD<4){var lp=prodById(p.pid); if(lp){_puD++; try{u=prodCost(lp.parts)}finally{_puD--}}} return u}
   function partCost(p){var q=pnum(p.q)||1; return p.k==="made"?pBrut(p)/1000*partUnit(p)*q:p.k==="coat"?pnum(p.wt)*partUnit(p)*q:partUnit(p)*q}
   function prodCost(parts){return (parts||[]).reduce(function(a,p){return a+partCost(p)},0)}
   function labGroup(p){if(p.lg)return p.lg; var n=fold(p.n||""); if(/iscilik|dis acma/.test(n))return "isc"; if(/dovme/.test(n))return "bil"; return "mas"}
@@ -24870,7 +24886,18 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     return '<div class="pcrr'+(c>0?'':' miss')+(edt?' edt':'')+(chg?' chg':'')+(smp?' smp':'')+'"'+(edt?' role="button" tabindex="0" data-prvr="'+idx+'"':'')+'><span class="n">'+n+'</span><div class="nm">'+(p.th&&p.th.length>50?'<img class="pcrth" alt="" src="'+p.th+'">':'')+'<b>'+(tag?'<span class="rv-tag">'+esc(tag)+'</span>':'')+esc(nm)+(p.k==="buy"&&p.m?'<span class="lk" title="Bileşen listesine bağlı">🔗</span>':'')+'</b><small class="sb'+(w?' w':'')+'">'+esc(w||sub)+'</small>'+(p.nt?'<small>'+esc(p.nt)+'</small>':'')+zsDetRow(p)+((p.k==="buy"&&lm)?(function(){var sk=+lm.stock||0, lw=(sk<=0)||(+lm.crit>0&&sk<=+lm.crit)||sk<q; return '<small class="rvstk'+(lw?' low':'')+'">📦 Stok: <b>'+nf.format(sk)+'</b> '+esc(lm.unit||"adet")+(lw?(sk<=0?' · stokta yok':' · az'):'')+'</small>'})():'')+((IS_RZ&&p.k==="made"&&idx!==undefined)?'<button type="button" class="prpnb" data-prpn="'+idx+'" aria-label="Parçanın adını değiştir">Ad ✎</button>':'')+'</div>'+
       '<span class="q">'+mq+'</span><span class="u">'+esc(un)+'</span><span class="up">'+up+'</span><div class="am">'+(chg&&oc!==c?'<span class="was">'+(oc>0?pf(oc)+' ₺':'—')+'</span>':'')+(c>0?pf(c)+' ₺':'—')+(edt?'<span class="ed">✎</span>':'')+'</div></div>';
   }
-  function pcCostCard(b){
+  /* aşıklı Rotil ürününde: standart, 1040 ve 5140 ile ayrı ayrı reçete maliyeti */
+  function rtAsgCostBox(parts,cat){
+    if(!zsOn())return ""; var sg=rtStdG(cat); if(!sg)return "";
+    var as=(parts||[]).map(function(x){return rtAsikRaw(x,sg)}).filter(Boolean); if(!as.length)return "";
+    var keep=rtCostG, out=RT_ASG.map(function(g){rtCostG=g[0]; var t=prBreak(parts).tot, miss=(parts||[]).map(function(x){return rtAsikRaw(x,g[0])}).filter(function(r){return r&&!(r.pr>0)}).map(function(r){return r.name}); return {g:g[0],t:t,miss:miss,pr:(parts||[]).map(function(x){return rtAsikRaw(x,g[0])}).filter(Boolean).map(function(r){return r.name+(r.pr>0?' · '+pf(r.pr)+' ₺/kg':' · fiyat yok')})}}); rtCostG=keep;
+    var d=out[1].t-out[0].t;
+    return '<div class="pcasg"><small>Aşık hammaddesine göre maliyet</small>'+out.map(function(o){var st=o.g===sg;
+        return '<div class="pcasgr'+(st?' on':'')+'"><span>'+o.g+' Sıcak Çelik Mil'+(st?' <i>standart</i>':'')+'<em>'+esc(o.pr.join(" · "))+'</em></span>'+(o.miss.length?'<b style="opacity:.5">fiyat yok</b>':'<b>'+pmon(o.t)+' ₺</b>')+'</div>'}).join("")+
+      (out[0].miss.length||out[1].miss.length?'':'<div class="pcasgd">5140 ile 1040 farkı: <b>'+(d>=0?'+':'−')+pmon(Math.abs(d))+' ₺</b> / adet</div>')+
+      (out.some(function(o){return o.miss.length})?'<div class="pcmiss">⚠ Fiyatı girilmemiş hammadde var. Fiyatı Stok › Hammadde kaydından girince maliyet hesaplanır.</div>':'')+'</div>';
+  }
+  function pcCostCard(b,parts,cat){
     /* kırılım: dövme (Rozet'te yok) · hammadde · satın alınan (kaplama dahil) · işçilik · masraf; toplam malzeme = dövme + hammadde + satın alınan */
     var T=b.tot||1, pc=function(v){return Math.round(v/T*100)}, buy=b.buy+b.coat, mat=b.bil+b.cel+buy;
     var S=[]; if(!IS_RZ)S.push(["#7a4b9c","Dövme",b.bil]); S.push(["#2a8a7a","Hammadde",b.cel],["#2f5fd8","Satın alınan bileşenler",buy],["#e8892b","İşçilik",b.isc]); if(b.mas>0)S.push(["#b5aea3","Masraf",b.mas]);
@@ -24878,7 +24905,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     return '<div class="pccost"><small>Reçete maliyeti</small><div class="pcctot">'+pmon(b.tot)+'<em>₺ / adet</em></div><div class="pcbar">'+S.map(function(x){return x[2]>0?'<i style="width:'+(x[2]/T*100)+'%;background:'+x[0]+'"></i>':''}).join("")+'</div>'+
       S.map(function(x){return row(x[0],x[1],x[2])}).join("")+
       '<div class="pcct2"><div><small>Toplam malzeme</small><b>'+pmon(mat)+' ₺</b><em>%'+pc(mat)+' · '+(IS_RZ?'hammadde + satın alınan':'dövme + hammadde + satın alınan')+'</em></div><div><small>Toplam işçilik</small><b>'+pmon(b.isc)+' ₺</b><em>%'+pc(b.isc)+'</em></div></div>'+
-      '<div class="pccg"><span>Toplam</span><b>'+pmon(b.tot)+' ₺</b></div>'+(b.miss?'<div class="pcmiss">⚠ '+b.miss+' satırın fiyatı girilmemiş — toplam eksik olabilir.</div>':'')+'</div>';
+      '<div class="pccg"><span>Toplam</span><b>'+pmon(b.tot)+' ₺</b></div>'+rtAsgCostBox(parts,cat)+(b.miss?'<div class="pcmiss">⚠ '+b.miss+' satırın fiyatı girilmemiş — toplam eksik olabilir.</div>':'')+'</div>';
   }
   function prViewHtml(){
     var p=products.filter(function(x){return x.id===prViewId})[0];
@@ -24896,7 +24923,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     var nt=[]; if(b.nb)nt.push(b.lk+"/"+b.nb+" satın alınan parça bileşen listesine bağlı"+(b.lk<b.nb?" (bağlı olmayanlar elle girilmiş fiyatla hesaplanır)":"")); nt.push("Bağlı bileşenlerin fiyatı güncellenince toplam da güncellenir."); nt.unshift("Bir satıra dokunup düzenleyebilirsin (✎)");
     h+='<div class="rv-note">'+esc(nt.join(" · "))+'</div>';
     var bar=dirty?'<div class="prvbar"><div class="t">Kaydedilmemiş değişiklik<small>Toplam '+pmon(b.tot)+' ₺ (kayıtlı: '+pmon(bo.tot)+' ₺)</small></div><button type="button" class="btn ghost" data-prvdiscard="1">Vazgeç</button><button type="button" class="btn" data-prvsave="1">Kaydet</button></div>':'';
-    return pcAssemble(p,top,h,pcCostCard(b),bar);
+    return pcAssemble(p,top,h,pcCostCard(b,parts,p.cat),bar);
   }
 
   /* ---------- Rozet: ürün bazlı üretim rotası şablonu (sipariş formu bunu otomatik doldurur) ---------- */
