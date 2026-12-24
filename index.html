@@ -7513,6 +7513,14 @@ html:root:root:root:root:root:root .frk{display:flex!important;align-items:cente
 #updnote{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99999;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:14px;background:#14303a;color:#fff;font:600 13.5px var(--font-ui,system-ui);box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:calc(100vw - 24px)}
 #updnote button{border:0;border-radius:10px;padding:7px 12px;font:700 13px var(--font-ui,system-ui);cursor:pointer;background:#fff;color:#14303a}
 #updnote #updx{background:transparent;color:#fff;padding:7px 8px}
+#updnote{flex-direction:column;align-items:stretch;width:min(560px,calc(100vw - 24px));max-height:min(70vh,560px);overflow:auto}
+#updnote .updh{display:flex;align-items:center;gap:10px}#updnote .updh span{flex:1}
+#updnote .updt{margin:8px 0 2px;font-size:12px;letter-spacing:.02em;opacity:.75}
+#updnote .updg{margin-top:8px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.08)}
+#updnote .updgh{display:flex;align-items:center;gap:8px}#updnote .updgh b{flex:1;font-size:13.5px}
+#updnote .updgo2{background:transparent;color:#9fd6e6;padding:4px 2px}#updnote .updgo2:hover{text-decoration:underline}
+#updnote ul{margin:6px 0 0;padding-left:18px;font-weight:500;font-size:13px;line-height:1.45}
+#updnote.min .updl{display:none}
 </style>
 <style id="odfull">
 #ecard .mc-bars{display:flex;align-items:flex-end;gap:3px;height:170px;padding:22px 0 0;overflow-x:auto}
@@ -7739,7 +7747,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     </section>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 24.12 10:37</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 24.12 12:58</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -33643,6 +33651,31 @@ function plzAutoReset(){
 </script>
 
 <script>
+function updLoad(){return fetch("yenilikler.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
+function updEsc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+// Yeni sürüm notu: "fresh"=true ise sürüm indi, yenileme bekliyor; false ise yenilendi, yenilikler gösteriliyor.
+function updNote(fresh,data){
+  var old=document.getElementById("updnote"); if(old)old.remove();
+  var b=document.createElement("div"); b.id="updnote"; b.setAttribute("role","status");
+  var head=fresh?'<span>Yeni sürüm hazır. İşini bitirince <b>F5</b> ile yenile.</span><button type="button" id="updgo">Şimdi yenile</button>':'<span>Yeni sürüm yüklendi.</span>';
+  b.innerHTML='<div class="updh">'+head+'<button type="button" id="updx" aria-label="Kapat">✕</button></div><div class="updl" id="updl"></div>';
+  document.body.appendChild(b);
+  function fill(d){
+    var el=document.getElementById("updl"); if(!el||!d||!d.maddeler||!d.maddeler.length)return;
+    var grp=[], map={};
+    d.maddeler.forEach(function(m){var g=m.bolum||"Genel"; if(!map[g]){map[g]={ad:g,git:m.git||"",ls:[]}; grp.push(map[g])} map[g].ls.push(m.yazi)});
+    el.innerHTML='<div class="updt">Bu sürümde neler var'+(d.tarih?' · '+updEsc(d.tarih):'')+'</div>'+grp.map(function(g){
+      return '<div class="updg"><div class="updgh"><b>'+updEsc(g.ad)+'</b>'+(g.git?'<button type="button" class="updgo2" data-updnav="'+updEsc(g.git)+'">Bölüme git ›</button>':'')+'</div><ul>'+g.ls.map(function(t){return '<li>'+updEsc(t)+'</li>'}).join("")+'</ul></div>';
+    }).join("");
+  }
+  if(data)fill(data); else updLoad().then(fill);
+  b.addEventListener("click",function(e){
+    var t=e.target.closest("button"); if(!t)return;
+    if(t.id==="updgo")location.reload();
+    else if(t.id==="updx")b.remove();
+    else if(t.dataset.updnav){try{window.UDY.act.navGo(t.dataset.updnav)}catch(x){} b.classList.add("min")}
+  });
+}
 if("serviceWorker" in navigator){
   window.addEventListener("load", function(){
     navigator.serviceWorker.register("sw.js").then(function(reg){
@@ -33654,10 +33687,13 @@ if("serviceWorker" in navigator){
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(!had){had=true; return}
         if(shown)return; shown=true;
-        var b=document.createElement("div"); b.id="updnote"; b.setAttribute("role","status");
-        b.innerHTML='<span>Yeni sürüm hazır. İşini bitirince <b>F5</b> ile yenile.</span><button type="button" id="updgo">Şimdi yenile</button><button type="button" id="updx" aria-label="Kapat">✕</button>';
-        document.body.appendChild(b);
-        b.addEventListener("click",function(e){if(e.target.id==="updgo")location.reload(); else if(e.target.id==="updx")b.remove()});
+        updNote(true);
+      });
+      // Yeni sürüm yüklendikten sonra (yenileme yapılınca) o sürümün yenilikleri bir kez gösterilir.
+      updLoad().then(function(d){
+        if(!d||!d.surum)return; var k="ud_news_seen", seen=""; try{seen=localStorage.getItem(k)||""}catch(e){}
+        if(!seen){try{localStorage.setItem(k,d.surum)}catch(e){} return} // ilk kurulumda gösterme
+        if(seen!==d.surum){try{localStorage.setItem(k,d.surum)}catch(e){} updNote(false,d)}
       });
     }).catch(function(){});
   });
