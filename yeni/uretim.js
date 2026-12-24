@@ -345,9 +345,9 @@
       wks.push({w:w,rng:rng,pd:pd,on:on,fut:fut});
       var mainV=val(km,w.a,w.cv), subV=km==="c"?(w.a?nf(w.a):""):(w.cv?kisa(w.cv)+" ₺":""), subS=subV;
       var z=(w.a||w.cv)?'':' z';
-      cells+=w.wk&&!fut?'<button type="button" class="wt'+(on?' on':'')+z+'" data-ywk="'+esc(w.wk)+'" title="'+esc(tl)+'" aria-label="'+esc(tl)+'"><b>'+esc(mainV)+'</b>'+(subV?'<small>'+esc(subV)+'</small>':'')+'</button>'
+      cells+=w.wk&&!fut?'<button type="button" class="wt'+(on?' on':'')+z+'" data-ywk="'+esc(w.wk)+'" title="'+esc(tl)+'" aria-label="'+esc(tl)+'"><b>'+esc(mainV)+(km==="c"&&mainV!=="–"?' ₺':'')+'</b>'+(subV?'<small>'+esc(subV)+'</small>':'')+'</button>'
         :'<span class="wt f" aria-hidden="true"></span>';
-      strip+=w.wk&&!fut?'<button type="button" class="wb'+(on?' on':'')+z+'" data-ywk="'+esc(w.wk)+'" aria-label="'+esc(tl)+'"><small>'+esc(from+(to!==from?"–"+to:""))+'</small><b>'+esc(mainV)+'</b><i>'+esc(subS||"–")+'</i></button>'
+      strip+=w.wk&&!fut?'<button type="button" class="wb'+(on?' on':'')+z+'" data-ywk="'+esc(w.wk)+'" aria-label="'+esc(tl)+'"><small>'+esc(from+(to!==from?"–"+to:""))+'</small><b>'+esc(mainV)+(km==="c"&&mainV!=="–"?' ₺':'')+'</b><i>'+esc(subS||"–")+'</i></button>'
         :'<span class="wb f" aria-hidden="true"><small>'+esc(from+(to!==from?"–"+to:""))+'</small></span>';
     }
     for(var i=0;i<off;i++)cells+='<span class="c o" aria-hidden="true"></span>';
@@ -357,7 +357,7 @@
       var lv=(has&&v&&mx)?Math.max(1,Math.min(5,Math.ceil(Math.sqrt(v/mx)*5))):0, sel=d.iso===S.sel&&S.mode==="gun", inW=S.mode==="hafta"&&S.isos.indexOf(d.iso)>-1;
       var lbl=dayLbl(d.iso)+(we?" (hafta sonu)":"")+(d.iso===S.today?", bugün":"")+": "+(fut?"henüz gelmedi":nf(d.a)+" adet, "+money(d.c)+" ₺");
       var vv=has?val(km,d.a,d.c):"";
-      cells+='<button type="button" class="c'+(lv?' lv'+lv:'')+(fut?' f':(!has?' e':''))+(we?' we':'')+(sel?' s':'')+(inW?' w':'')+(d.iso===S.today?' td':'')+'" data-yday="'+d.iso+'" title="'+esc(lbl)+'" aria-label="'+esc(lbl)+'"'+(sel?' aria-current="date"':'')+(fut?' tabindex="-1" aria-disabled="true"':'')+'><span class="dn">'+n+'</span>'+(vv?'<span class="cv">'+esc(vv)+'</span>':'')+'</button>';
+      cells+='<button type="button" class="c'+(lv?' lv'+lv:'')+(fut?' f':(!has?' e':''))+(we?' we':'')+(sel?' s':'')+(inW?' w':'')+(d.iso===S.today?' td':'')+'" data-yday="'+d.iso+'" title="'+esc(lbl)+'" aria-label="'+esc(lbl)+'"'+(sel?' aria-current="date"':'')+(fut?' tabindex="-1" aria-disabled="true"':'')+'><span class="dn">'+n+'</span>'+(vv?'<span class="cv">'+esc(vv)+(km==="c"&&vv!=="–"?'<i class="tl">₺</i>':'')+'</span>':'')+'</button>';
       if(w===6||ix===S.days.length-1){for(var j=w+1;j<7;j++)cells+='<span class="c o" aria-hidden="true"></span>'; closeWk(wFrom,n); wFrom=0}
     });
     var gc=num(S.grand.c), wd=S.days.filter(function(d){return d.iso<=S.today&&(d.a||d.c)}).length;
@@ -368,7 +368,7 @@
       '<div class="cal">'+GK.map(function(x,i){return '<span class="h'+(i>=5?' we':'')+'">'+x+'</span>'}).join("")+'<span class="h hw">Hafta</span>'+cells+'</div>'+
       '<div class="wks" style="--n:'+Math.max(1,wks.length)+'" role="group" aria-label="Haftalar">'+strip+'</div>'+
       '<div class="legend"><span class="l1">'+sc+(mx?'<span>en çok <b>'+esc(km==="c"?kisa(mx)+" ₺":nf(mx))+'</b></span>':'')+'</span>'+
-        '<span class="l2"><span>'+(km==="c"?'Ciro ₺, B = bin, M = milyon':'Günlük adet')+'</span><span class="hwn">'+(km==="c"?'Hafta altı: adet':'Hafta altı: ciro')+'</span></span>'+
+        '<span class="l2"><span>'+(km==="c"?'B = bin, M = milyon':'Günlük adet')+'</span><span class="hwn">'+(km==="c"?'Hafta altı: adet':'Hafta altı: ciro')+'</span></span>'+
         '<span class="l3"><span><i class="k td"></i>bugün</span><span><i class="k s"></i>seçili</span><span><i class="k we"></i>hafta sonu</span><span><i class="k f"></i>gelecek</span></span></div>';
     // seçili hafta özeti (hafta kutusuna dokununca hafta görünümü açılır; burada kısa özet)
     var sw=null, swi=-1; wks.forEach(function(x,i){if(x.on){sw=x; swi=i}});
@@ -754,7 +754,7 @@
   P+' .yu-sum .cal .h{font-size:12px;color:#a9a49b;text-align:center;padding-bottom:2px}'+P+' .yu-sum .cal .h.we{color:#6b665f}'+P+' .yu-sum .cal .h.hw{text-align:right;padding-right:4px}',
   P+' .yu-sum .cal .c{position:relative;height:50px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#cfcac2;background:#24221f;padding:0 1px;overflow:hidden;font-variant-numeric:tabular-nums}',
   P+' .yu-sum .cal .c .dn{line-height:1;font-size:12px;opacity:.8}',
-  P+' .yu-sum .cal .c .cv{line-height:1.1;font-size:13px;font-weight:600;white-space:nowrap;letter-spacing:-.02em}',
+  P+' .yu-sum .cal .c .cv{line-height:1.1;font-size:13px;font-weight:600;white-space:nowrap;letter-spacing:-.02em}',P+' .yu-sum .cal .c .cv .tl{font-style:normal;font-size:.78em;font-weight:600;opacity:.75;margin-left:1px}',
   P+' .yu-sum .cal .c.o{background:none}',
   P+' .yu-sum .cal .c.e{background:none;border:1px solid #34312d;color:#6b665f}',
   P+' .yu-sum .cal .c.e.we{border-color:transparent;color:#5d5953}',
