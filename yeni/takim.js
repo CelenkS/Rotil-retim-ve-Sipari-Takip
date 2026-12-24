@@ -134,6 +134,18 @@
   P+' .tlsa .note{color:var(--y-ink2)!important;text-align:left!important}',
   P+' .tlchip{font-weight:500!important}',
   P+' .tlh{font-weight:600!important;font-family:inherit!important}',
+  /* sürükleyerek sıralama tutamağı (satırın sol kenarında), siparişte rozeti, grup ipucu */
+  P+' #tllist .tlrow .tlact button.tldrag{position:absolute;left:0;top:50%;transform:translateY(-50%);width:18px!important;height:44px;border:0!important;background:transparent!important;padding:0!important;color:#c2bcb2!important;border-radius:6px!important}',
+  P+' #tllist .tlrow:hover .tlact button.tldrag,'+P+' #tllist .tlrow .tlact button.tldrag:focus-visible{color:var(--y-ink2)!important}',
+  P+' #tllist .tlrow.tldragging{background:var(--y-card)!important;border:1px solid var(--y-line)!important;border-radius:14px!important;box-shadow:0 18px 40px -12px rgba(29,28,26,.35)!important}',
+  P+' #tllist .tldph{margin:0;border-radius:12px}',
+  P+' .tloo{background:#e7eefc;color:var(--y-blue)}',
+  P+' .tlkbh .st .o{background:#eef3fd;border-color:#c9d7f6}'+P+' .tlkbh .st .o b{color:var(--y-blue)}',
+  P+' #tllist .tlghint{border-bottom:1px solid var(--y-line);background:#eef6f0;color:var(--y-green)}',
+  P+' .tlsum.tlosum{grid-template-columns:repeat(4,minmax(0,1fr))!important}'+P+' .tlosum>div{padding:10px 14px!important}',
+  P+' .tlor{padding:10px 14px!important}'+P+' .tlgeldi{border-radius:12px}',
+  '@container ytl (max-width:719.98px){'+P+' #tllist .tlrow{padding-left:22px!important}'+P+' #tllist .tlrow .tlact button.tldrag{flex:0 0 auto!important;top:14px;transform:none;height:56px;width:18px!important}'+P+' #tllist .tlghint{border:1px solid var(--y-line);border-radius:16px;padding:12px 14px}}',
+  '@media (max-width:760px){'+P+' .tlsum.tlosum{grid-template-columns:repeat(2,minmax(0,1fr))!important}'+P+' .tlor{flex-wrap:wrap}'+P+' .tlor .tlgeldi,'+P+' .tlor .tlgok{width:100%;text-align:center}}',
   '@media (max-width:760px){'+P+' .tlkbh{margin:0 0 12px}'+P+' .tlkbh h1{font-size:26px}'+P+' .tlkbh p{display:none}'+P+' .tlkbh .st{width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}'+P+' .tlkbh .st>*{flex:none;padding:6px 10px}'+
     P+' .tlnav .stkdivs{width:100%!important;display:flex!important}'+P+' .tlnav .stkdivs button{flex:1 1 0!important;padding:0 6px!important}'+P+' .tltabs{flex:1 1 100%;overflow-x:auto;scrollbar-width:none}'+P+' .tltabs button{font-size:13px!important;padding:0 6px!important}'+
     P+' .tlkbar .search{flex:1 1 100%}'+P+' .tlkbar select{flex:1 1 calc(50% - 4px);min-width:0}'+P+' .tlkbar .sp{display:none}'+P+' .tlkbar .btn{flex:1 1 0;padding:0 8px!important}'+P+' .tlkbar .btn.ghost{flex:0 0 auto}'+P+' .tllow{flex:1 1 auto;justify-content:center}'+P+' .tltabs em{padding:1px 6px!important}}'
