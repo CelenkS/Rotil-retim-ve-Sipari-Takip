@@ -8297,7 +8297,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     </section>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 24.12 23:15</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 24.12 23:17</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -35107,16 +35107,19 @@ function plzAutoReset(){
 function updLoad(){return fetch("yenilikler.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
 function updEsc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 // Yeni sürüm notu: "fresh"=true ise sürüm indi, yenileme bekliyor; false ise yenilendi, yenilikler gösteriliyor.
-function updNote(fresh,data){
+function updVn(s){var m=/v(\d+)\s*$/.exec(String(s||""));return m?+m[1]:0}
+// Sadece görülmemiş sürümlerin maddeleri: her maddede "v" (sürüm no) var; son görülen sürümden yenileri gösterilir.
+function updNew(d,seen){if(!d||!d.maddeler)return []; var sv=updVn(seen); return d.maddeler.filter(function(m){return !sv||(+m.v||0)>sv})}
+function updNote(fresh,data,seen){
   var old=document.getElementById("updnote"); if(old)old.remove();
   var b=document.createElement("div"); b.id="updnote"; b.setAttribute("role","status");
   var head=fresh?'<span>Yeni sürüm hazır. İşini bitirince <b>F5</b> ile yenile.</span><button type="button" id="updgo">Şimdi yenile</button>':'<span>Yeni sürüm yüklendi.</span>';
   b.innerHTML='<div class="updh">'+head+'<button type="button" id="updx" aria-label="Kapat">✕</button></div><div class="updl" id="updl"></div>';
   document.body.appendChild(b);
   function fill(d){
-    var el=document.getElementById("updl"); if(!el||!d||!d.maddeler||!d.maddeler.length)return;
+    var el=document.getElementById("updl"); var ms=updNew(d,seen); if(!el||!ms.length)return;
     var grp=[], map={};
-    d.maddeler.forEach(function(m){var g=m.bolum||"Genel"; if(!map[g]){map[g]={ad:g,git:m.git||"",ls:[]}; grp.push(map[g])} map[g].ls.push(m.yazi)});
+    ms.forEach(function(m){var g=m.bolum||"Genel"; if(!map[g]){map[g]={ad:g,git:m.git||"",ls:[]}; grp.push(map[g])} map[g].ls.push(m.yazi)});
     el.innerHTML='<div class="updt">Bu sürümde neler var'+(d.tarih?' · '+updEsc(d.tarih):'')+'</div>'+grp.map(function(g){
       return '<div class="updg"><div class="updgh"><b>'+updEsc(g.ad)+'</b>'+(g.git?'<button type="button" class="updgo2" data-updnav="'+updEsc(g.git)+'">Bölüme git ›</button>':'')+'</div><ul>'+g.ls.map(function(t){return '<li>'+updEsc(t)+'</li>'}).join("")+'</ul></div>';
     }).join("");
@@ -35140,13 +35143,14 @@ if("serviceWorker" in navigator){
       navigator.serviceWorker.addEventListener("controllerchange",function(){
         if(!had){had=true; return}
         if(shown)return; shown=true;
-        updNote(true);
+        var sn=""; try{sn=localStorage.getItem("ud_news_seen")||""}catch(e){}
+        updNote(true,null,sn);
       });
       // Yeni sürüm yüklendikten sonra (yenileme yapılınca) o sürümün yenilikleri bir kez gösterilir.
       updLoad().then(function(d){
         if(!d||!d.surum)return; var k="ud_news_seen", seen=""; try{seen=localStorage.getItem(k)||""}catch(e){}
         if(!seen){try{localStorage.setItem(k,d.surum)}catch(e){} return} // ilk kurulumda gösterme
-        if(seen!==d.surum){try{localStorage.setItem(k,d.surum)}catch(e){} updNote(false,d)}
+        if(seen!==d.surum){try{localStorage.setItem(k,d.surum)}catch(e){} if(updNew(d,seen).length)updNote(false,d,seen)}
       });
     }).catch(function(){});
   });
