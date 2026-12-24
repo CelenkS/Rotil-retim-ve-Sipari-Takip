@@ -588,7 +588,7 @@
     $("ypl-mode").hidden=!md; [].forEach.call(D.querySelectorAll("#ypl [data-ymode]"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-ymode")===md)});
     $("ypl-tools").hidden=md==="kroki"; $("ypl-jadd").hidden=!(md==="bolum"&&S.scope==="day");
     if(md==="kroki"){
-      $("ypl-stf").innerHTML=""; $("ypl-stf").hidden=true; box.innerHTML=krokiHtml(); if(st.pk)pkRender(false); return;
+      $("ypl-stf").innerHTML=""; $("ypl-stf").hidden=true; box.innerHTML=krokiHtml(); if(YR())YR().mount(box); if(st.pk)pkRender(false); return;
     }
     if(S.ship){
       var L=listHtml(S.ship); stH=L.chips;
@@ -674,6 +674,9 @@
   P+' .yk-top .yx{min-width:0;flex:1 1 300px}'+P+' .yk-top h2{font-size:18px}'+P+' .yk-top p{color:var(--y-mut);font-size:13.5px;margin-top:4px;line-height:1.45}',
   P+' .yk-leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--y-mut);margin-top:10px}'+P+' .yk-leg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px}',
   P+' .yk-sec{margin-bottom:16px}',
+  P+' .yk-act{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}',
+  '@media (max-width:760px){'+P+' .yk-act{width:100%}'+P+' .yk-act .yp-cta{width:100%}}',
+  P+' .yk-yer .yp-ch{margin-bottom:12px}',
   P+' .yk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}',
   P+' .yk-m{display:flex;flex-direction:column;gap:8px;width:100%;min-height:120px;padding:12px 14px;border-radius:16px;border:1px solid var(--y-line);background:#fff;text-align:left;transition:border-color .2s,box-shadow .2s;position:relative}',
   P+' .yk-m:hover{border-color:var(--y-blue);box-shadow:0 0 0 3px #e6ecfb}',
@@ -725,6 +728,7 @@
 
   try{st.mode=sessionStorage.getItem("ud_yplan_mod")==="kroki"?"kroki":"bolum"}catch(e){st.mode="bolum"}
   st.ed=""; st.pk=null;
+  D.addEventListener("yk-yer-hazir",function(){try{var pl=$("plans"); if(st.mode==="kroki"&&$("ypl-body")&&pl&&!pl.hidden)render()}catch(e){}});   /* yerleşim yardımcısı (kroki.js) sonradan yüklendiyse */
   function U2(){return window.UDY||{fn:{},act:{}}}
   function ufn(n){var f=U2().fn&&U2().fn[n]; return typeof f==="function"?f:null}
   function secList(){var u=U2(); return (u.sections||[]).filter(function(s){return s&&s.id})}
@@ -818,10 +822,11 @@
     var sc=bScope(), k=bKey(sc), B=boardData(sc,k), dayK=sc==="week"?(U2().fn.selected?U2().fn.selected():k):k, un=[];
     var h='<section class="yp-card yk-top"><div class="yx"><h2>Makine planı · '+esc(dLabel(sc,k))+'</h2><p>Bölüm planında makineye atanan işler burada makinelerinin üstünde görünür. Bir makineye dokunup ona doğrudan iş ekleyebilir, adedi değiştirebilirsin; krokiyi açıp yerleşim üstünden de planlayabilirsin.</p>'+
       '<div class="yk-leg"><span><i style="background:#2e7a47"></i>planlı</span><span><i style="background:#d3cec5"></i>plan yok</span><span><i style="background:#d6452c"></i>arızalı</span></div></div>'+
-      '<button type="button" class="yp-cta" data-yfloor="">'+I.map+'Krokiyi aç</button></section>';
+      '<div class="yk-act">'+(YR()?YR().toggle(YR().view(),"Bölüme göre"):'')+'<button type="button" class="yp-cta" data-yfloor="">'+I.map+'Krokiyi aç</button></div></section>';
     B.forEach(function(b){b.jobs.forEach(function(j){if(!j.mid)un.push({b:b,j:j})})});
     if(un.length)h+='<section class="yp-card yp-pad yk-un"><div class="yp-ch"><h2 class="yt">Makine atanmamış işler</h2><span class="ym">'+un.length+' iş bölüm planında bekliyor — makine seç, krokiye geçsin</span></div>'+
       '<div class="yk-ul">'+un.map(function(x){return '<div class="yk-ui"><div style="display:flex;align-items:center;gap:6px;color:var(--y-mut);font-size:12.5px;margin:10px 6px 0"><i style="width:8px;height:8px;border-radius:50%;background:'+esc(secColor(x.b.s))+'"></i>'+esc(x.b.s.name)+'</div>'+jobHtml(x.b.s.id,x.j,x.b.macs)+'</div>'}).join("")+'</div></section>';
+    if(YR()&&YR().view()==="yer"){var yh=yerHtml(B); if(yh)return h+yh}
     var any=false;
     B.forEach(function(b){
       if(!b.macs.length)return; any=true;
@@ -835,6 +840,47 @@
     });
     if(!any)h+='<div class="yp-card yp-empty">Bu bölümde tanımlı makine yok. Krokiyi açıp makine ekleyebilirsin.</div>';
     return h;
+  }
+  /* Yerleşim görünümü: makineler krokideki gerçek yerlerinde (UDY.floor: col/row/cs/rs, makine ↔ kutu: UDY.floorMachine).
+     Kutuya dokunmak kart görünümündeki gibi makinenin planını açar (data-ymach). Krokide yeri olmayan makineler altta listelenir. */
+  function YR(){return window.__ykYer||null}
+  function macCard(m,by){
+    var js=by[m.id]||[], f=isFault(m), tq=0; js.forEach(function(j){tq+=j.q});
+    return '<button type="button" class="yk-m'+(f?" yflt":js.length?" yon":"")+'" data-ymach="'+esc(m.id)+'" title="'+esc((m.name||"")+" — dokun, bu makineye plan gir")+'"><span class="yh"><i></i><b>'+esc(m.name||macName(m.id))+'</b>'+(js.length?'<em>'+fmt(tq)+' adet</em>':f?'<em>arızalı</em>':'')+'</span>'+
+      (js.length?js.map(function(j){var fin=j.q>0&&j.done>=j.q; return '<span class="yk-j'+(fin?" yfin":"")+'"><span>'+esc(oName(j.o))+'</span><b>'+fmt(j.done)+' / '+fmt(j.q)+'</b></span>'}).join(""):'<span class="yk-free">Plan yok</span>')+
+      '<span class="yk-go">'+(js.length?"Planı aç ›":"Plan ekle ›")+'</span></button>';
+  }
+  function yerHtml(B){
+    var u=U2(), F=[], fm=typeof u.floorMachine==="function"?u.floorMachine:null;
+    try{F=u.floor||[]}catch(e){}
+    if(!F.length||!fm)return "";
+    var by={}, seen={}, all=[];
+    B.forEach(function(b){b.jobs.forEach(function(j){if(j.mid)(by[j.mid]=by[j.mid]||[]).push(j)}); b.macs.forEach(function(m){if(!seen[m.id]){seen[m.id]=1; all.push(m)}})});
+    var used={}, nOn=0, nBad=0, nM=0;
+    var cells=F.map(function(sl){
+      var m=null; try{m=fm(sl.label)}catch(e){}
+      var c={label:sl.label,col:sl.col,row:sl.row,cs:sl.cs||1,rs:sl.rs||1};
+      if(!m){c.html='<div class="yy-t is-none"><span class="yy-tb" role="img" aria-label="'+esc(sl.label+": makine tanımlı değil")+'"><span class="yy-th"><i aria-hidden="true"></i><b class="yy-tn">'+esc(sl.label)+'</b></span><span class="yy-ts">Makine tanımlı değil</span></span></div>'; return c}
+      used[m.id]=1; nM++;
+      var js=by[m.id]||[], f=isFault(m), tq=0, td=0; js.forEach(function(j){tq+=j.q; td+=Math.min(j.done,j.q||j.done)});
+      if(f)nBad++; else if(js.length)nOn++;
+      var pc=tq>0?Math.min(100,Math.round(td/tq*100)):0, nm=m.name||macName(m.id);
+      var h='<div class="yy-t '+(f?"is-bad":js.length?"is-ok":"is-idle")+(tq>0&&pc>=100?" is-fin":"")+'"><button type="button" class="yy-tb" data-ymach="'+esc(m.id)+'" title="'+esc(nm+" — dokun, bu makineye plan gir")+'" aria-label="'+esc(nm+(f?", arızalı":"")+(js.length?", "+js.length+" iş, "+fmt(td)+" / "+fmt(tq):", plan yok"))+'">'+
+        '<span class="yy-th"><i aria-hidden="true"></i><b class="yy-tn">'+esc(nm)+'</b></span>';
+      if(js.length){
+        h+='<span class="yy-tc"><b>'+esc(oName(js[0].o))+'</b>'+(js.length>1?'<small>+'+(js.length-1)+' iş</small>':'')+'</span>'+
+          '<span class="yy-tq"><span><b>'+fmt(td)+'</b> / '+fmt(tq)+'</span><span>%'+pc+'</span></span><span class="yy-br" aria-hidden="true"><i style="width:'+pc+'%"></i></span>';
+      }else{
+        h+=(f?'<span class="yy-ts is-r">Arızalı</span>':'<span class="yy-ts">Plan yok</span>')+'<span class="yy-go">Plan ekle ›</span>';
+      }
+      c.html=h+'</button></div>'; return c;
+    });
+    var rest=all.filter(function(m){return !used[m.id]});
+    return '<section class="yp-card yp-pad yk-sec yk-yer"><div class="yp-ch"><h2 class="yt">Fabrika yerleşimi</h2><span class="ym">'+nM+' makine krokide · '+nOn+' planlı'+(nBad?' · '+nBad+' arızalı':'')+'</span></div>'+
+      YR().html(cells,{id:"plan",title:"RTL-CVT-RZT CNC Bölümü",sub:"Makineler fabrikadaki yerlerinde · dokun, plan ekle",
+        foot:'<div class="yy-leg" aria-hidden="true"><span><i style="background:#2e9a5a"></i>Planlı</span><span><i style="border:1.5px dashed #aaa49b"></i>Plan yok</span><span><i style="background:#d6452c"></i>Arızalı</span><span>Kesik çizgili alanlar: bölgeler</span></div>'})+
+      (rest.length?'<div class="yy-tray"><h4>Krokide yeri olmayan makineler</h4><p>'+rest.length+' makinenin krokide kutusu yok; buradan planlayabilirsin.</p><div class="yk-grid">'+rest.map(function(m){return macCard(m,by)}).join("")+'</div></div>':'')+
+      '</section>';
   }
   /* ---------- iş ekle penceresi ---------- */
   function pkCands(sid){
@@ -898,7 +944,7 @@
     try{U2().act.planPut(sid,sc,k,function(arr){if(!arr[i])return arr; return fn(arr,i)},stat)}catch(er){}
   }
   function bClick(t){
-    var c=t.closest("[data-ymode],[data-yjadd],[data-yjed],[data-yjx],[data-yjsave],[data-yjdel],[data-yfloor],[data-ymach],[data-ypko],[data-ypks],[data-ypkx],[data-ypksave]");
+    var c=t.closest("[data-ymode],[data-yjadd],[data-yjed],[data-yjx],[data-yjsave],[data-yjdel],[data-yk-gor],[data-yfloor],[data-ymach],[data-ypko],[data-ypks],[data-ypkx],[data-ypksave]");
     if(!c)return false;
     if(c.hasAttribute("data-ymode")){st.mode=c.getAttribute("data-ymode"); st.ed=""; try{sessionStorage.setItem("ud_yplan_mod",st.mode)}catch(e){} render(); return true}
     if(c.hasAttribute("data-yjadd")){pkOpen(c.getAttribute("data-yjadd")); return true}
@@ -909,6 +955,7 @@
       st.ed="";
       if(q2>0)jobPut(ky,function(arr,i){var e=arr[i]; e.q=q2; if(n2)e.n=n2; else delete e.n; if(ta)e.a=ta; else delete e.a; if(tb)e.b=tb; else delete e.b; if(ev!==null){if(ev)e.eid=ev; else delete e.eid} return arr}); else render(); return true}
     if(c.hasAttribute("data-yjdel")){var kd=c.getAttribute("data-yjdel"); st.ed=""; jobPut(kd,function(arr,i){arr.splice(i,1); return arr}); return true}
+    if(c.hasAttribute("data-yk-gor")){if(YR()){YR().setView(c.getAttribute("data-yk-gor")); render(); var nb=D.querySelector('#ypl [data-yk-gor="'+c.getAttribute("data-yk-gor")+'"]'); if(nb)try{nb.focus({preventScroll:true})}catch(e){}} return true}
     if(c.hasAttribute("data-yfloor")){try{U2().act.openFloor(U2().fn.selected?U2().fn.selected():"")}catch(e){} return true}
     if(c.hasAttribute("data-ymach")){try{U2().act.openFloor(U2().fn.selected?U2().fn.selected():"",c.getAttribute("data-ymach"))}catch(e){} return true}
     if(c.hasAttribute("data-ypks")){st.pk.sid=c.getAttribute("data-ypks"); st.pk.oid=""; st.pk.mid=""; pkRender(false); return true}
