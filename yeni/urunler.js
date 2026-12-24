@@ -102,6 +102,7 @@
     return '<span class="ynu-ph ynu-tx" aria-hidden="true">'+esc(String(ini||"?").replace(/[^0-9A-Za-zÇĞİÖŞÜçğıöşü]/g,"").slice(0,2).toUpperCase()||"?")+'</span>';
   }
   var SV={
+    x:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
     plus:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
     srch:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
     edit:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>',
@@ -172,6 +173,8 @@
   P+' .ynu-fld input::placeholder{color:var(--y-mut);opacity:1}',
   P+' .ynu-fld input::-webkit-search-cancel-button{display:none}',
   P+' .ynu-fld .ynu-cnt{color:var(--y-mut);font-size:13px;white-space:nowrap}',
+  P+' .ynu-fld .ynu-qx{flex:none;display:grid;place-items:center;width:36px;height:36px;margin:0 -6px 0 -4px;border-radius:10px;color:var(--y-mut);background:transparent;border:0;padding:0;cursor:pointer}',
+  P+' .ynu-fld .ynu-qx[hidden]{display:none}'+P+' .ynu-fld .ynu-qx:hover{color:var(--y-ink);background:var(--y-soft)}'+P+' .ynu-fld .ynu-qx:focus-visible{outline:2px solid #bfb8ad!important;outline-offset:0}',
   P+' .ynu-seg{display:flex;background:#e6e3dd;border-radius:14px;padding:4px}',
   P+' .ynu-seg button{padding:0 14px;min-height:38px;border-radius:10px;color:var(--y-ink2);white-space:nowrap}',
   P+' .ynu-seg button[aria-pressed="true"]{background:var(--y-ink);color:#fff}',
@@ -372,11 +375,14 @@
       el.innerHTML='<div class="ynu-head"><div class="ynu-hx"><div class="ynu-h1">Ürünlerim</div><div class="ynu-sub" id="ynu-sub"></div><div class="ynu-tabs" role="group" aria-label="Ürünler ve bileşenler" id="ynu-tabs"></div></div><div class="ynu-acts" id="ynu-acts"></div></div>'+
         '<div class="ynu-mk" role="group" aria-label="Kategoriler" id="ynu-mk"></div>'+
         '<div class="ynu-lay" id="ynu-lay"><aside class="ynu-card ynu-cats" id="ynu-cats" aria-label="Kategoriler"></aside><div style="min-width:0">'+
-        '<div class="ynu-tools" id="ynu-tools"><label class="ynu-fld">'+SV.srch+'<input type="search" id="ynu-q" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Ara"><span class="ynu-cnt" id="ynu-cnt"></span></label><div class="ynu-seg" role="group" aria-label="Görünüm" id="ynu-vw"></div><button type="button" class="ynu-b2" id="ynu-sort"></button></div>'+
+        '<div class="ynu-tools" id="ynu-tools"><label class="ynu-fld">'+SV.srch+'<input type="search" id="ynu-q" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Ara"><button type="button" class="ynu-qx" id="ynu-qx" aria-label="Aramayı temizle" title="Aramayı temizle" hidden>'+SV.x+'</button><span class="ynu-cnt" id="ynu-cnt"></span></label><div class="ynu-seg" role="group" aria-label="Görünüm" id="ynu-vw"></div><button type="button" class="ynu-b2" id="ynu-sort"></button></div>'+
         '<section class="ynu-card ynu-sum" id="ynu-sum"></section><section class="ynu-card ynu-lst" id="ynu-lst"></section>'+
         '</div></div><div class="ynu-bot"><div class="ynu-note" id="ynu-note"></div></div>';
       pr.insertBefore(el,pr.firstChild);
-      $("ynu-q").addEventListener("input",function(){var s=$("prsearch"); if(!s)return; s.value=this.value; shown=60; try{s.dispatchEvent(new Event("input",{bubbles:true}))}catch(e){} schedule()});
+      $("ynu-q").addEventListener("input",function(){qxSync(); var s=$("prsearch"); if(!s)return; s.value=this.value; shown=60; try{s.dispatchEvent(new Event("input",{bubbles:true}))}catch(e){} schedule()});
+      /* arama temizle (✕) ve Esc: yazıyı siler, filtreyi yeniden çalıştırır, odak aramada kalır */
+      $("ynu-qx").addEventListener("click",function(e){e.preventDefault(); e.stopPropagation(); qClear()});
+      $("ynu-q").addEventListener("keydown",function(e){if(e.key==="Escape"&&this.value){e.preventDefault(); e.stopPropagation(); qClear()}});
       el.addEventListener("click",onClick);
       el.addEventListener("keydown",function(e){
         if(e.key==="Escape"&&menuOpen){menuOpen=false; paintActs(); var m=$("ynu-more"); if(m)m.focus(); return}
@@ -386,6 +392,8 @@
     }
     return el;
   }
+  function qxSync(){var i=$("ynu-q"), x=$("ynu-qx"); if(i&&x)x.hidden=!i.value}
+  function qClear(){var i=$("ynu-q"); if(!i)return; i.value=""; try{i.dispatchEvent(new Event("input",{bubbles:true}))}catch(e){} qxSync(); try{i.focus({preventScroll:true})}catch(e){i.focus()}}
   function ensureBack(on){
     var pr=$("prods"), b=$("ynuback");
     if(!on){if(b)b.remove(); return}
@@ -479,6 +487,7 @@
       return !qq||tok([p.code,p.name,p.cust,p.oem,p.veh,p.raf].join(" "),qq)});
     return {all:all,list:list,cat:on?on.l:"Hepsi",k:k};
   }
+  function klc(p){try{return window.prKlChips?window.prKlChips(p):""}catch(e){return ""}}
   function avg(a){return a.length?a.reduce(function(s,x){return s+x},0)/a.length:0}
   function prTitle(p){var rz=window.__DIV==="rozet"; return rz?{c:"",n:p.name||p.code||"—"}:{c:p.code||"—",n:p.name||""}}
 
@@ -534,14 +543,14 @@
           :'<div class="ynu-kpr"><span class="ynu-kl2">Satış fiyatı</span><span class="ynu-nop">Fiyat yok</span></div>';
         return gh+'<div class="ynu-kc" role="button" tabindex="0" data-prview="'+esc(r.p.id)+'" aria-label="'+esc((t.c+" "+t.n).trim())+' aç">'+
           '<div class="ynu-kimg">'+tile(r.p.th||(window.pcDrawSrc?window.pcDrawSrc(r.p):""),r.cat+" "+r.p.name,t.c||t.n,0,r.p.th?r.p.id:"")+(r.p.th?'<button type="button" class="zvmag" data-ynu="zoom" data-v="'+esc(r.p.id)+'" aria-label="'+esc(t.c||t.n)+' görselini büyüt" title="Görseli büyüt">🔍</button>':'')+'</div>'+
-          '<div class="ynu-khd"><div style="min-width:0"><div class="ynu-nm">'+(t.c?'<span>'+esc(t.c)+'</span>':'')+'<b>'+esc(t.n||"—")+'</b></div><div class="ynu-sb">'+esc(sub(r))+'</div></div>'+
+          '<div class="ynu-khd"><div style="min-width:0"><div class="ynu-nm">'+(t.c?'<span>'+esc(t.c)+'</span>':'')+'<b>'+esc(t.n||"—")+'</b></div><div class="ynu-sb">'+esc(sub(r))+'</div>'+klc(r.p)+'</div>'+
           '<button type="button" class="ynu-inf" data-ynu="info" data-v="'+esc(r.p.id)+'" aria-label="'+esc(t.c||t.n)+' özeti" title="Özet">i</button><button type="button" class="ynu-ed" data-ynu="edit" data-v="'+esc(r.p.id)+'" aria-label="'+esc(t.c||t.n)+' düzenle" title="Düzenle">'+SV.edit+'</button></div>'+
           cost+'<div class="ynu-kft">'+price+'</div>'+(avTag(r)?'<div class="ynu-kav">'+avTag(r)+'</div>':'')+'</div>'}).join("")+'</div>';
     }else{
       h='<div class="ynu-hdr"><span></span><span>Ürün</span><span class="ynu-r c-cost">Maliyet <small class="ynu-hs">kalem kırılımı</small></span><span>Ortalamaya göre</span><span class="ynu-r c-pr">Satış fiyatı</span><span class="ynu-r c-mg">Marj</span><span></span></div>'+
         rows.map(function(r,ri){var t=prTitle(r.p);
           return (grpOn?rzHead(list,ri):"")+'<div class="ynu-it" role="button" tabindex="0" data-prview="'+esc(r.p.id)+'" aria-label="'+esc((t.c+" "+t.n).trim())+' aç">'+tile(r.p.th||(window.pcDrawSrc?window.pcDrawSrc(r.p):""),r.cat+" "+r.p.name,t.c||t.n,0,r.p.th?r.p.id:"")+
-            '<div class="c-nm" style="min-width:0"><div class="ynu-nm">'+(t.c?'<span>'+esc(t.c)+'</span>':'')+'<b>'+esc(t.n||"—")+'</b></div><div class="ynu-sb">'+esc(sub(r))+'</div>'+
+            '<div class="c-nm" style="min-width:0"><div class="ynu-nm">'+(t.c?'<span>'+esc(t.c)+'</span>':'')+'<b>'+esc(t.n||"—")+'</b></div><div class="ynu-sb">'+esc(sub(r))+'</div>'+klc(r.p)+
             '<div class="ynu-mob">'+(r.pr?"Fiyat "+tl(r.pr.v)+(r.mg!=null?" · marj "+(r.mg<0?"−":"")+"%"+Math.abs(Math.round(r.mg)):""):"Satış fiyatı yok")+'</div></div>'+
             '<div class="ynu-r c-cost">'+cost(r)+'</div>'+bar(r)+
             '<div class="ynu-r c-pr">'+price(r)+'</div>'+
@@ -690,7 +699,7 @@
       /* arama + görünüm + sıralama */
       var qi=$("ynu-q"), os=$("prsearch");
       qi.placeholder=tab==="comp"?"Ad, kategori veya tedarikçi ara":"Kod, ad veya müşteri ara";
-      if(os&&D.activeElement!==qi&&qi.value!==os.value)qi.value=os.value;
+      if(os&&D.activeElement!==qi&&qi.value!==os.value)qi.value=os.value; qxSync();
       var vs=[["liste","Liste"],["kart","Kart"]]; if(tab==="prod"&&hasVitrin())vs.push(["vitrin","Vitrin"]);
       $("ynu-vw").hidden=m==="rc";
       if(!vs.some(function(x){return x[0]===view})&&m!=="vit")view="liste";
