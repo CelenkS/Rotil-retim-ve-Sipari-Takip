@@ -8439,7 +8439,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     </section>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 24.12 23:40</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 24.12 23:46</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -12925,7 +12925,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
   function stagesRowHtml(o,hiSec){
     var vis=SORD.filter(function(i){return shownStage(o,i)});
     var n=vis.length, cols=n<=4?n:(n<=6?3:4);
-    return '<div class="nlst" style="grid-template-columns:repeat('+Math.max(cols,1)+',1fr)">'+vis.map(function(i){
+    return '<div class="nlst" style="grid-template-columns:repeat('+Math.max(cols,1)+',minmax(0,1fr))">'+vis.map(function(i){
       var sg=STAGES[i], on=(o.st||[])[i], so=SECTIONS.filter(function(z){return z.id===sg.sec})[0];
       if(!on)return '<div class="nlsc off"><div class="nll">'+sg.short+'</div><div class="nlv">—</div></div>';
       var nd=o.qty*muOf(o,i), dn=doneOf(o.id,sg.sec).q, fin=nd>0&&(dn>=nd||stClosed(o,i)), pc=nd?Math.min(100,Math.round(dn/nd*100)):0;
@@ -12967,7 +12967,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
   function stagesAggHtml(os,hiSec){
     var vis=SORD.filter(function(i){return os.some(function(o){return shownStage(o,i)})});
     var n=vis.length, cols=n<=4?n:(n<=6?3:4);
-    return '<div class="nlst" style="grid-template-columns:repeat('+Math.max(cols,1)+',1fr)">'+vis.map(function(i){
+    return '<div class="nlst" style="grid-template-columns:repeat('+Math.max(cols,1)+',minmax(0,1fr))">'+vis.map(function(i){
       var sg=STAGES[i], rel=os.filter(function(o){return (o.st||[])[i]});
       if(!rel.length)return '<div class="nlsc off"><div class="nll">'+sg.short+'</div><div class="nlv">—</div></div>';
       var nd=0, dn=0; rel.forEach(function(o){var x=o.qty*muOf(o,i); nd+=x; dn+=Math.min(doneOf(o.id,sg.sec).q,x)});
@@ -13265,7 +13265,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
       '<div class="ocust">'+esc(o.cust||"Müşteri yok")+' · '+esc(ORDER_CATS[o.cat]||"")+(IS_RZ&&o.nm&&!o.nmt?' · <b class="onmtx">✍ isim yok</b>':'')+'</div>'+(o.hold?holdProgLine(o):'')+chipsHtml(o)+(IS_RZ&&!o.nm?'<div class="onone">✍ Üzerinde yazı yok</div>':'')+'</div></div>'+
       (tot?'<div class="oamt"><small>'+(o.shipped?'Gönderilen tutar':'Sipariş tutarı')+'</small><span>'+money(tot)+' ₺</span></div>':'')+
       ((o.od||o.dd)?'<div class="odates">'+(o.od?'<span>Sipariş '+fmtD(o.od)+'</span>':'')+dueChip(o,x.c||o.shipped)+'</div>':'')+
-      '<div class="stages" style="grid-template-columns:repeat('+(function(n){return n<=4?n:(n<=6?3:4)})(STAGES.filter(function(sg,i){return shownStage(o,i)}).length)+',1fr)">'+
+      '<div class="stages" style="grid-template-columns:repeat('+(function(n){return n<=4?n:(n<=6?3:4)})(STAGES.filter(function(sg,i){return shownStage(o,i)}).length)+',minmax(0,1fr))">'+
       SORD.map(function(i){
         var sg=STAGES[i];
         if(!shownStage(o,i))return '';
@@ -30576,7 +30576,7 @@ function plzAutoReset(){
   function shipOrder(e){return e.oid?(orders.filter(function(x){return x.id===e.oid})[0]||null):null}
   function shipStagesHtml(o){
     var n=STAGES.filter(function(sg,i){return shownStage(o,i)}).length; if(!n)return "";
-    return '<div class="ocard shstg"><div class="stages" style="grid-template-columns:repeat('+(n<=4?n:(n<=6?3:4))+',1fr)">'+
+    return '<div class="ocard shstg"><div class="stages" style="grid-template-columns:repeat('+(n<=4?n:(n<=6?3:4))+',minmax(0,1fr))">'+
     SORD.map(function(i){
       var sg=STAGES[i]; if(!shownStage(o,i))return '';
       var on=(o.st||[])[i], nd=o.qty*muOf(o,i), d=on?doneOf(o.id,sg.sec).q:0, pc=nd?Math.round(d/nd*100):0, so=SECTIONS.filter(function(z){return z.id===sg.sec})[0];
@@ -35737,6 +35737,11 @@ html:root:root:root:root:root:root:root:root:root:root:root:root #ov[data-vv]>#s
   #updnote{bottom:calc(env(safe-area-inset-bottom,0px) + 92px)!important}
   .pctoast{bottom:calc(env(safe-area-inset-bottom,0px) + 92px)!important}
 }
+/* telefonda aşama kutuları kartın dışına taşmasın (uzun sayılar alt satıra iner) */
+.stages>.stg,.nlst>*{min-width:0;max-width:100%;overflow:hidden}
+.nlst>* *{overflow-wrap:anywhere}
+.stages>.stg .sp,.stages>.stg .sp b,.stages>.stg .sp small{overflow-wrap:anywhere;min-width:0}
+.stages>.stg .sp small{white-space:normal}
 </style>
 <script>
 /* Telefon düzeni: tam ekran pencere üst kenarı çentiğin altına girerse payı ver (bkz. #telduzen) */
