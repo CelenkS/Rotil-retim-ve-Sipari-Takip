@@ -85,7 +85,7 @@
   '#fin .gp-row:last-of-type{border-bottom:0}',
   '#fin .gp-row input[type=checkbox],.gp-ov input[type=checkbox]{width:18px;height:18px;accent-color:var(--gp,'+VI+');margin:0}',
   '#fin .gp-who{display:flex;align-items:center;gap:10px;min-width:0}',
-  '#fin .gp-av{flex:0 0 auto;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font:800 13px var(--font-ui);color:#fff;background:#8892A6}',
+  '#fin.finplan>.hero,#fin.finplan>.ohero{display:none!important}','#fin.finplan{display:block!important;max-width:none!important}','#fin.finplan>*{grid-column:1/-1!important;max-width:none!important;width:auto!important}','#fin .gp-av.ph{padding:0;overflow:hidden;background:var(--line)}','#fin .gp-av.ph img{width:100%;height:100%;object-fit:cover;display:block}','#fin .gp-av{flex:0 0 auto;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font:800 13px var(--font-ui);color:#fff;background:#8892A6}',
   '#fin .gp-av.hy{background:transparent;border:1.5px dashed var(--gp);color:var(--gp)}',
   '#fin .gp-ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:18px;background:color-mix(in srgb,var(--c,#8892A6) 18%,transparent)}',
   '#fin .gp-nm{min-width:0;flex:1}',
@@ -106,7 +106,7 @@
   '#fin .gp-x:hover{color:var(--gp);border-color:var(--gpl)}',
   '#fin .gp-x.rm:hover{color:var(--bad,#c0392b)}',
   '#fin .gp-empty{padding:18px 12px;text-align:center;font:600 13px var(--font-ui);color:var(--ink2);border-radius:14px;background:var(--soft)}',
-  '#fin .gp-sub{display:flex;justify-content:space-between;gap:10px;padding-top:10px;margin-top:4px;border-top:2px solid var(--line);font:800 14px var(--font-num);color:var(--ink)}',
+  '#fin .gp-dtw{overflow-x:auto}','#fin .gp-dt{width:100%;border-collapse:collapse;font:600 13px var(--font-ui);color:var(--ink)}','#fin .gp-dt th{font:700 11px var(--font-ui);color:var(--ink2);text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}','#fin .gp-dt th:first-child,#fin .gp-dt td:first-child{text-align:left}','#fin .gp-dt td{text-align:right;padding:9px 8px;border-bottom:1px solid var(--line);font-family:var(--font-num);white-space:nowrap}','#fin .gp-dt td:first-child{font-family:var(--font-ui);white-space:normal}','#fin .gp-dt td small{display:block;font:600 11px var(--font-ui);color:var(--ink2)}','#fin .gp-dt .hm{color:var(--ink2)}','#fin .gp-dt .u{color:#C0392B}','#fin .gp-dt .d{color:#1E8449}','#fin .gp-dt tfoot td{border-bottom:0;border-top:2px solid var(--line);font-weight:800}','@media(max-width:600px){#fin .gp-dt .hm{display:none}#fin .gp-dt td,#fin .gp-dt th{padding:8px 5px;font-size:12px}}','#fin .gp-sub{display:flex;justify-content:space-between;gap:10px;padding-top:10px;margin-top:4px;border-top:2px solid var(--line);font:800 14px var(--font-num);color:var(--ink)}',
   '#fin .gp-sub small{font:700 12px var(--font-ui);color:var(--ink2)}',
   '#fin .gp-mes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:end}',
   '#fin .gp-mes label span{display:block;font:700 10.5px var(--font-ui);color:var(--ink2);letter-spacing:.04em;margin-bottom:3px}',
@@ -311,7 +311,7 @@
   function staffRow(k,em){
     var r=realOfRow(k), e=k.e&&k.e!=="@el"?em[k.e]:null, hy=!k.e, nm=e?e.name:k.ad, diff=r&&(Math.abs((+k.n||0)-r.n)>=1||Math.abs((+k.s||0)-r.s)>=1);
     var gone=k.e&&k.e!=="@el"&&!e;
-    var who='<div class="gp-who"><span class="gp-av'+(hy?' hy':'')+'"'+(e?' style="background:'+avCol(e)+'"':'')+'>'+(hy?'✦':k.e==="@el"?'✍':esc(A.initial(nm)))+'</span><div class="gp-nm">'+
+    var who='<div class="gp-who"><span class="gp-av'+(hy?' hy':'')+(e&&e.photo?' ph':'')+'"'+(e&&!e.photo?' style="background:'+avCol(e)+'"':'')+'>'+(hy?'✦':k.e==="@el"?'✍':(e&&e.photo?'<img src="'+esc(e.photo)+'" alt="">':esc(A.initial(nm))))+'</span><div class="gp-nm">'+
       (hy?'<input type="text" data-gp-k="ad" data-gp-r="'+k.r+'" value="'+esc(k.ad)+'" placeholder="İsim ya da görev (ör. Yeni CNC operatörü)" aria-label="Hayali kişinin adı"><input type="text" data-gp-k="rol" data-gp-r="'+k.r+'" value="'+esc(k.rol)+'" placeholder="Not (isteğe bağlı)" aria-label="Not">'
          :'<b>'+esc(nm||"İsimsiz")+'</b><span class="h" data-gp-hint="'+k.r+'">'+(gone?'eleman kaydı silinmiş · ':'')+staffHint(k)+'</span>')+'</div></div>';
     return '<div class="gp-row" data-gp-row="'+k.r+'"><span class="c"><input type="checkbox" data-gp-sel="'+k.r+'"'+(sel[k.r]?' checked':'')+' aria-label="Seç"></span>'+who+
@@ -356,6 +356,7 @@
       '<div class="gp-note"><b>Sadece plan:</b> buradaki hiçbir tutar gerçek maaşlara, giderlere, toplamlara ya da geçmişe yazılmaz. Gerçek veriden sadece kopya alınır.</div>'+
       (localMode?'<div class="gp-warn">Veritabanına bağlanılamadı: bu plan şimdilik sadece bu cihazda (tarayıcıda) saklanıyor, diğer cihazlara geçmez.</div>':'')+'</div>';
     h+='<div class="gp-card" id="gp-sum">'+sumHtml(p)+'</div>';
+    if(p.kisi.length)h+='<div class="gp-card" id="gp-dept">'+deptHtml(p)+'</div>';
     /* kişiler */
     var nsel=p.kisi.filter(function(k){return sel[k.r]}).length;
     h+='<div class="gp-card"><div class="gp-sh"><h3>Kişiler<small>'+p.kisi.length+' kişi</small></h3><div class="gp-acts"><button type="button" class="gp-b pri" data-gp-act="pick">👥 Elemanlardan seç</button><button type="button" class="gp-b" data-gp-act="hypo">✦ Hayali kişi ekle</button></div></div>';
@@ -381,9 +382,26 @@
     return h+'</div>';
   }
   function paintStatus(){var e=D.getElementById("gp-st"); if(e)e.textContent=status}
+  function deptHtml(p){ /* bölüm bazında maaş özeti: plan vs gerçek (sadece okunur hesap) */
+    var em=empMap(), g={}, ord=[];
+    p.kisi.forEach(function(k){
+      var e=k.e&&k.e!=="@el"?em[k.e]:null, d=!k.e?"Hayali kişiler":k.e==="@el"?"Elle ek maaş/sigorta":(e&&e.dept)||"Bölümsüz";
+      if(!g[d]){g[d]={c:0,n:0,s:0,rn:0,rs:0}; ord.push(d)}
+      var r=realOfRow(k)||{n:0,s:0}, x=g[d]; if(k.e!=="@el")x.c++; x.n+=+k.n||0; x.s+=+k.s||0; x.rn+=+r.n||0; x.rs+=+r.s||0;
+    });
+    if(!ord.length)return '';
+    ord.sort(function(a,b){return (g[b].n+g[b].s)-(g[a].n+g[a].s)});
+    var T={c:0,n:0,s:0,rn:0,rs:0};
+    var rows=ord.map(function(d){var x=g[d]; T.c+=x.c; T.n+=x.n; T.s+=x.s; T.rn+=x.rn; T.rs+=x.rs;
+      var pt=x.n+x.s, rt=x.rn+x.rs, dd=pt-rt, k=Math.abs(dd)<1?"z":dd>0?"u":"d";
+      return '<tr><td><b>'+esc(d)+'</b>'+(x.c?'<small>'+x.c+' kişi</small>':'')+'</td><td>'+money(x.n)+'</td><td>'+money(x.s)+'</td><td><b>'+money(pt)+'</b></td><td class="hm">'+money(rt)+'</td><td class="'+k+'">'+(k==="z"?"—":(dd>0?"+":"−")+money(Math.abs(dd)))+'</td></tr>'});
+    var pt=T.n+T.s, rt=T.rn+T.rs, dd=pt-rt, k=Math.abs(dd)<1?"z":dd>0?"u":"d";
+    return '<div class="gp-sh"><h3>Bölümlere göre maaş<small>plan · gerçek</small></h3></div><div class="gp-dtw"><table class="gp-dt"><thead><tr><th>Bölüm</th><th>Net maaş</th><th>Sigorta</th><th>Plan toplam</th><th class="hm">Gerçek</th><th>Fark</th></tr></thead><tbody>'+rows.join("")+
+      '</tbody><tfoot><tr><td><b>Toplam</b><small>'+T.c+' kişi</small></td><td>'+money(T.n)+'</td><td>'+money(T.s)+'</td><td><b>'+money(pt)+'</b></td><td class="hm">'+money(rt)+'</td><td class="'+k+'">'+(k==="z"?"—":(dd>0?"+":"−")+money(Math.abs(dd)))+'</td></tr></tfoot></table></div>';
+  }
   function paintLive(){ /* yazarken: sadece toplamlar ve satır ipuçları (odak kaybolmasın) */
     var p=cur(); if(!p)return;
-    var s=D.getElementById("gp-sum"); if(s)s.innerHTML=sumHtml(p);
+    var s=D.getElementById("gp-sum"); if(s)s.innerHTML=sumHtml(p); var dp=D.getElementById("gp-dept"); if(dp)dp.innerHTML=deptHtml(p);
     var pc=calc(p), kt=D.getElementById("gp-kt"), gt=D.getElementById("gp-gt"), me=D.getElementById("gp-me");
     if(kt)kt.textContent=money(pc.n+pc.s)+" ₺"; if(gt)gt.textContent=money(pc.man)+" ₺"; if(me)me.textContent="= "+money(pc.me)+" ₺";
     p.kisi.forEach(function(k){var h=D.querySelector('[data-gp-hint="'+k.r+'"]'); if(h&&k.e)h.innerHTML=(k.e!=="@el"&&!empMap()[k.e]?'eleman kaydı silinmiş · ':'')+staffHint(k); revState(k.r,(function(){var r=realOfRow(k); return r&&(Math.abs(k.n-r.n)>=1||Math.abs(k.s-r.s)>=1)})())});
