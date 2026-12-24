@@ -7712,6 +7712,170 @@ html:root:root:root #ecard .ec-mj small{display:block;font-size:13px;color:var(-
 html:root:root:root #ecard .ec-mj .msjob{font-size:15px;padding:7px 14px;font-weight:800}
 html:root:root:root #ecard .ec-mj.none span{font-size:14px;color:var(--tx3)}
 html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
+/* ===== Eleman ve makine: yeni kartlar (eleman .ek, makine .mk, tür .mt) ===== */
+html:root:root:root:root #staff{--sk-ok:var(--good,#2e7a47);--sk-bad:var(--bad,#d6452c);--sk-line:var(--line,#e2ded8);--sk-soft:var(--soft,#f3f1ed);--sk-card:var(--surface,#fbfaf8);--sk-ink:var(--ink,#1d1c1a);--sk-mut:var(--ink2,#6b6862)}
+html:root:root:root:root #staff .stfhead .stfsum>div.sk{gap:2px;padding:12px 16px;min-height:88px}
+html:root:root:root:root #staff .stfsum .sk small{font:600 12px/1.2 var(--font-ui);color:var(--sk-mut);letter-spacing:0;text-transform:none}
+html:root:root:root:root #staff .stfsum .sk b{font:700 30px/1.05 var(--font-num);letter-spacing:-.02em;color:var(--sk-ink)}
+html:root:root:root:root #staff .stfsum .sk b i{font:600 15px var(--font-num);font-style:normal;color:var(--sk-mut);margin-left:4px}
+html:root:root:root:root #staff .stfsum .sk b.ok{color:var(--sk-ok)}
+html:root:root:root:root #staff .stfsum .sk b.bad,html:root:root:root:root #staff .stfsum .sk .bad{color:var(--sk-bad)}
+html:root:root:root:root #staff .stfsum .sk em{font:500 12px/1.3 var(--font-ui);font-style:normal;color:var(--sk-mut)}
+html:root:root:root:root #staff .ek-pct.g{color:#1FA064!important}html:root:root:root:root #staff .ek-pct.y{color:#B98F00!important}html:root:root:root:root #staff .ek-pct.o{color:#E07A12!important}html:root:root:root:root #staff .ek-pct.r{color:#D6453A!important}html:root:root:root:root #staff .ek-pct.n{color:var(--sk-mut)!important}
+/* puantaj günleri açıklaması */
+html:root:root:root:root #staff #stpum .pugun{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:18px;background:var(--sk-card);border:1px solid var(--sk-line)}
+html:root:root:root:root #staff #stpum .pugh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+html:root:root:root:root #staff #stpum .pugh b{font:700 14px var(--font-ui)}
+html:root:root:root:root #staff #stpum .pugh small{font:500 12.5px var(--font-ui);color:var(--sk-mut)}
+html:root:root:root:root #staff #stpum .pugbar{display:flex;height:8px;border-radius:99px;overflow:hidden;gap:2px;background:var(--sk-soft)}
+html:root:root:root:root #staff #stpum .pugbar i{display:block;height:100%}
+html:root:root:root:root #staff #stpum .pugun .pukpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+html:root:root:root:root #staff #stpum .pugun .pukpi>div{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:12px;background:var(--sk-soft);border:0;min-width:0}
+html:root:root:root:root #staff #stpum .pugun .pukpi>div b{font:700 18px/1 var(--font-num)}
+html:root:root:root:root #staff #stpum .pugun .pukpi>div small{display:flex;flex-direction:column;font:600 12.5px/1.2 var(--font-ui);color:var(--sk-ink);min-width:0}
+html:root:root:root:root #staff #stpum .pugun .pukpi>div small em{font:500 11.5px/1.25 var(--font-ui);font-style:normal;color:var(--sk-mut)}
+/* bölüm başlığı */
+html:root:root:root:root #staff #stflist .fsec.ek-sec{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:18px 2px 2px;text-transform:none;letter-spacing:0;font:500 12.5px var(--font-ui);color:var(--sk-mut)}
+html:root:root:root:root #staff #stflist .fsec.ek-sec>b{font:700 16px var(--font-head);color:var(--sk-ink);margin-right:2px}
+html:root:root:root:root #staff #stflist .fsec.ek-sec span{display:inline-flex;align-items:center;gap:5px}
+html:root:root:root:root #staff #stflist .fsec.ek-sec .bad{color:var(--sk-bad);font-weight:600}
+html:root:root:root:root #staff #stflist .fsec.ek-sec+*{margin-top:0}
+/* eleman kartı */
+html:root:root:root:root #staff #stflist.stf-emp,html:root:root:root:root #staff #stflist.stf-mac{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px;align-items:stretch}
+html:root:root:root:root #staff #stflist.stf-mac .fsec,html:root:root:root:root #staff #stflist.stf-emp .fsec,html:root:root:root:root #staff #stflist>.empty{grid-column:1/-1}
+html:root:root:root:root #staff .ek,html:root:root:root:root #staff .mk{position:relative;display:flex;min-width:0;background:var(--sk-card);border:1px solid var(--sk-line);border-radius:20px;overflow:hidden;transition:border-color .15s,box-shadow .15s}
+html:root:root:root:root #staff .ek::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:var(--c);opacity:.85}
+html:root:root:root:root #staff .ek:hover,html:root:root:root:root #staff .mk:hover{border-color:color-mix(in srgb,var(--sk-ink) 22%,var(--sk-line));box-shadow:0 6px 18px rgba(29,28,26,.07)}
+html:root:root:root:root #staff :is(.ek-go,.mk-go){all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;width:100%;min-width:0;padding:16px 16px 14px;cursor:pointer;font-family:var(--font-ui);color:var(--sk-ink);text-align:left}
+html:root:root:root:root #staff :is(.ek-go,.mk-go):focus-visible{outline:2px solid #2f5fd8;outline-offset:-2px;border-radius:20px}
+html:root:root:root:root #staff .ek-top,html:root:root:root:root #staff .mk-top{display:flex;align-items:center;gap:14px;min-width:0;padding-right:36px}
+html:root:root:root:root #staff .ek-av{position:relative;flex:none;width:64px;height:64px;border-radius:20px;display:flex;align-items:center;justify-content:center;font:700 20px var(--font-head);color:#fff;background:linear-gradient(145deg,var(--c),color-mix(in srgb,var(--c) 60%,#000))}
+html:root:root:root:root #staff .ek-av img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+html:root:root:root:root #staff .ek-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--sk-mut);flex:none}
+html:root:root:root:root #staff .ek-av .ek-dot{position:absolute;right:-3px;bottom:-3px;width:16px;height:16px;border:3px solid var(--sk-card)}
+html:root:root:root:root #staff .ek-dot.work{background:#1FA064}html:root:root:root:root #staff .ek-dot.izin{background:#3FBFB5}html:root:root:root:root #staff .ek-dot.rapor{background:#5B8DEF}html:root:root:root:root #staff .ek-dot.yok{background:#D6453A}html:root:root:root:root #staff .ek-dot.tatil{background:#8C97AD}
+html:root:root:root:root #staff .ek-id,html:root:root:root:root #staff .mk-id{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+html:root:root:root:root #staff .ek-id b,html:root:root:root:root #staff .mk-id b{font:700 17px/1.2 var(--font-head);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:none}
+html:root:root:root:root #staff .ek-id small,html:root:root:root:root #staff .mk-id small{font:500 13px/1.3 var(--font-ui);color:var(--sk-mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html:root:root:root:root #staff .ek-meta{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:2px;min-height:20px}
+html:root:root:root:root #staff .ek-st{display:inline-flex;align-items:center;gap:5px;font:600 12px var(--font-ui);color:#1FA064}
+html:root:root:root:root #staff .ek-st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+html:root:root:root:root #staff .ek-st.izin{color:#2A9C93}html:root:root:root:root #staff .ek-st.rapor{color:#3F6FD8}html:root:root:root:root #staff .ek-st.yok{color:#D6453A}html:root:root:root:root #staff .ek-st.tatil{color:var(--sk-mut)}
+html:root:root:root:root #staff .ek-ten{display:inline-flex;align-items:center;gap:4px;font:500 12px var(--font-ui);color:var(--sk-mut)}
+html:root:root:root:root #staff .ek-tags,html:root:root:root:root #staff .mk-caps{display:flex;flex-wrap:nowrap;gap:5px;min-width:0;overflow:hidden;min-height:24px}
+html:root:root:root:root #staff .ek-tags span,html:root:root:root:root #staff .mk-caps span{flex:0 1 auto;min-width:0;max-width:48%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:600 11.5px/1 var(--font-ui);padding:6px 9px;border-radius:99px;background:var(--sk-soft);color:var(--sk-ink);text-transform:none}
+html:root:root:root:root #staff .ek-tags .ek-nat{flex:none;background:color-mix(in srgb,#2f5fd8 10%,transparent);color:#2f5fd8}
+html:root:root:root:root #staff .ek-tags .ek-nat.fo{background:color-mix(in srgb,#e8892b 16%,transparent);color:#b8661a}
+html:root:root:root:root #staff :is(.ek-tags,.mk-caps) .ek-more{flex:none;background:transparent;box-shadow:inset 0 0 0 1px var(--sk-line);color:var(--sk-mut)}
+html:root:root:root:root #staff .mk-caps span:not(.ek-more){background:color-mix(in srgb,var(--cc) 14%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cc) 40%,transparent)}
+html:root:root:root:root #staff .ek-now{display:flex;align-items:center;gap:6px;font:500 12.5px var(--font-ui);color:var(--sk-ink);min-width:0;min-height:18px}
+html:root:root:root:root #staff .ek-now span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html:root:root:root:root #staff .ek-now.mute{color:var(--sk-mut)}
+html:root:root:root:root #staff .ek-pu{display:flex;flex-direction:column;gap:8px;margin:auto -16px -14px;padding:12px 16px 14px;background:var(--sk-soft);border-top:1px solid var(--sk-line)}
+html:root:root:root:root #staff .ek-pur{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;min-height:38px}
+html:root:root:root:root #staff .ek-puh{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:8px;align-items:baseline}
+html:root:root:root:root #staff .ek-puh small{grid-column:1/-1;font:600 11.5px var(--font-ui);color:var(--sk-mut)}
+html:root:root:root:root #staff .ek-puh b{font:700 22px/1.1 var(--font-num)}
+html:root:root:root:root #staff .ek-puh em{font:500 12px var(--font-ui);font-style:normal;color:var(--sk-mut)}
+html:root:root:root:root #staff .ek-puh.none em{grid-column:1/-1;font-size:13px;margin-top:4px}
+html:root:root:root:root #staff .ek-cnt{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+html:root:root:root:root #staff .ek-cnt i{font:700 12px/22px var(--font-num);font-style:normal;min-width:22px;height:22px;padding:0 5px;text-align:center;border-radius:7px;color:#fff;background:var(--pc)}
+html:root:root:root:root #staff .ek-cnt small{font:500 12px var(--font-ui);color:var(--sk-mut);margin-left:4px;width:100%;text-align:right}
+html:root:root:root:root #staff .ek-strip{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;height:14px}
+html:root:root:root:root #staff .ek-strip i{display:block;border-radius:3px;background:color-mix(in srgb,var(--sk-ink) 9%,transparent)}
+html:root:root:root:root #staff .ek-strip i.we{background:transparent;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sk-ink) 7%,transparent)}
+html:root:root:root:root #staff .ek-strip i.fu{background:transparent;box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--sk-ink) 10%,transparent)}
+html:root:root:root:root #staff .ek-strip i.g{background:#1FA064}html:root:root:root:root #staff .ek-strip i.y{background:#E3B100}html:root:root:root:root #staff .ek-strip i.o{background:#F0861F}html:root:root:root:root #staff .ek-strip i.r{background:#D6453A}
+html:root:root:root:root #staff .ek-strip i.inc{background:repeating-linear-gradient(135deg,#bdb8af 0 2px,transparent 2px 4px)}
+html:root:root:root:root #staff .ek-strip i.td{box-shadow:0 0 0 2px var(--sk-card),0 0 0 3px var(--sk-ink)}
+html:root:root:root:root #staff .ek-ed{all:unset;box-sizing:border-box;position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--sk-mut);cursor:pointer}
+html:root:root:root:root #staff .ek-ed:hover{background:var(--sk-soft);color:var(--sk-ink)}
+html:root:root:root:root #staff .ek-ed:focus-visible{outline:2px solid #2f5fd8}
+/* makine: arıza uyarıları + tür kartları */
+html:root:root:root:root #staff #stftypes{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+html:root:root:root:root #staff #stftypes[hidden]{display:none}
+html:root:root:root:root #staff .mk-alerts{display:flex;flex-direction:column;gap:8px}
+html:root:root:root:root #staff .mk-al{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:12px 16px;min-height:56px;border-radius:16px;cursor:pointer;background:color-mix(in srgb,var(--sk-bad) 8%,var(--sk-card));border:1px solid color-mix(in srgb,var(--sk-bad) 35%,transparent);color:var(--sk-bad);font-family:var(--font-ui)}
+html:root:root:root:root #staff .mk-alt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+html:root:root:root:root #staff .mk-alt b{font:700 14.5px var(--font-ui)}
+html:root:root:root:root #staff .mk-alt small{font:500 13px/1.3 var(--font-ui);color:var(--sk-ink)}
+html:root:root:root:root #staff .mk-als{display:flex;flex-direction:column;align-items:flex-end;font:700 13px var(--font-ui);white-space:nowrap}
+html:root:root:root:root #staff .mk-als small{font:500 11.5px var(--font-ui);color:var(--sk-mut)}
+html:root:root:root:root #staff .mt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+html:root:root:root:root #staff .mt{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:12px 14px;min-height:92px;border-radius:16px;cursor:pointer;background:var(--sk-card);border:1px solid var(--sk-line);font-family:var(--font-ui);color:var(--sk-ink);min-width:0}
+html:root:root:root:root #staff .mt:hover{border-color:color-mix(in srgb,var(--sk-ink) 25%,var(--sk-line))}
+html:root:root:root:root #staff .mt[aria-pressed="true"]{border-color:var(--sk-ink);box-shadow:inset 0 0 0 1px var(--sk-ink)}
+html:root:root:root:root #staff .mt:focus-visible{outline:2px solid #2f5fd8}
+html:root:root:root:root #staff .mt-h{display:flex;align-items:center;gap:10px;min-width:0}
+html:root:root:root:root #staff .mt-h b{flex:1;min-width:0;font:700 14px/1.2 var(--font-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html:root:root:root:root #staff .mt-ic,html:root:root:root:root #staff .mk-ic{flex:none;width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font:700 12.5px var(--font-ui);letter-spacing:.02em;background:var(--sk-soft);color:var(--sk-ink);box-shadow:inset 0 0 0 1px var(--sk-line)}
+html:root:root:root:root #staff .mt-n{font:700 22px/1 var(--font-num)}
+html:root:root:root:root #staff .mt-dots{display:flex;flex-wrap:wrap;gap:3px}
+html:root:root:root:root #staff .mt-dots i{width:9px;height:9px;border-radius:3px;background:color-mix(in srgb,var(--sk-ok) 45%,transparent)}
+html:root:root:root:root #staff .mt-dots i.job{background:var(--sk-ok)}
+html:root:root:root:root #staff .mt-dots i.bad{background:var(--sk-bad)}
+html:root:root:root:root #staff .mt-s{display:flex;flex-wrap:wrap;gap:3px 10px;font:500 12px var(--font-ui);color:var(--sk-mut)}
+html:root:root:root:root #staff .mt-s em{font-style:normal;display:inline-flex;align-items:center;gap:3px}
+html:root:root:root:root #staff .mt-s em.ok{color:var(--sk-ok);font-weight:600}html:root:root:root:root #staff .mt-s em.bad{color:var(--sk-bad);font-weight:600}
+/* makine filtreleri: gruplu, satır kayar (uçta solma) */
+html:root:root:root:root #staff .stffwrap .stffilt.mgrp{display:flex;flex-direction:column;align-items:stretch;gap:6px;overflow:visible;padding:2px 0}
+html:root:root:root:root #staff .stffilt.mgrp .mgrow{display:flex;align-items:center;gap:6px;min-width:0}
+html:root:root:root:root #staff .stffilt.mgrp .mgch{display:flex;flex-wrap:wrap;gap:6px;min-width:0;flex:1}
+/* makine kartı */
+html:root:root:root:root #staff .mk.bad{border-color:color-mix(in srgb,var(--sk-bad) 40%,var(--sk-line))}
+html:root:root:root:root #staff .mk-ic{width:56px;height:56px;border-radius:16px;font-size:16px}
+html:root:root:root:root #staff .mk-ic.ph{background:none;box-shadow:none}
+html:root:root:root:root #staff .mk-ic img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+html:root:root:root:root #staff .mk.bad .mk-ic:not(.ph){background:color-mix(in srgb,var(--sk-bad) 12%,var(--sk-card));color:var(--sk-bad);box-shadow:none}
+html:root:root:root:root #staff .mk-st{flex:none;align-self:flex-start;margin-top:3px!important;display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:99px;font:600 11.5px var(--font-ui);background:color-mix(in srgb,var(--sk-ok) 12%,transparent);color:var(--sk-ok);margin-top:2px}
+html:root:root:root:root #staff .mk-st::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+html:root:root:root:root #staff .mk-st.idle{background:var(--sk-soft);color:var(--sk-mut)}
+html:root:root:root:root #staff .mk-st.bad{background:color-mix(in srgb,var(--sk-bad) 12%,transparent);color:var(--sk-bad)}
+html:root:root:root:root #staff .mk-top{padding-right:40px}
+html:root:root:root:root #staff .mk-st.idle{background:color-mix(in srgb,var(--sk-ok) 7%,transparent);color:color-mix(in srgb,var(--sk-ok) 70%,var(--sk-mut))}
+html:root:root:root:root #staff .mk-row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:8px}
+html:root:root:root:root #staff .mk-job,html:root:root:root:root #staff .mk-ops{display:flex;align-items:center;gap:9px;min-width:0;padding:8px 10px;border-radius:12px;background:var(--sk-soft)}
+html:root:root:root:root #staff .mk-job>span:last-child,html:root:root:root:root #staff .mk-ops>span:last-child{display:flex;flex-direction:column;min-width:0;font:600 13px/1.25 var(--font-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html:root:root:root:root #staff .mk-job small,html:root:root:root:root #staff .mk-ops small{font:500 11px var(--font-ui);color:var(--sk-mut)}
+html:root:root:root:root #staff .mk-job b{font:700 13.5px var(--font-ui);overflow:hidden;text-overflow:ellipsis}
+html:root:root:root:root #staff .mk-job em{font:500 11.5px var(--font-ui);font-style:normal;color:var(--sk-mut);overflow:hidden;text-overflow:ellipsis}
+html:root:root:root:root #staff .mk-job img,html:root:root:root:root #staff .mk-jph{flex:none;width:36px;height:36px;border-radius:9px;object-fit:cover;background:var(--sk-card);display:flex;align-items:center;justify-content:center;font:700 13px var(--font-ui);color:var(--sk-mut)}
+html:root:root:root:root #staff .mk-job.mute b{color:var(--sk-mut);font-weight:500}
+html:root:root:root:root #staff .mk-ops.mute{color:var(--sk-mut)}
+html:root:root:root:root #staff .mk-avs{display:flex;flex:none}
+html:root:root:root:root #staff .mk-av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 10px var(--font-ui);color:#fff;background:var(--c);border:2px solid var(--sk-soft);margin-left:-8px;overflow:hidden}
+html:root:root:root:root #staff .mk-av:first-child{margin-left:0}
+html:root:root:root:root #staff .mk-av img{width:100%;height:100%;object-fit:cover}
+html:root:root:root:root #staff .mk-flt{display:flex;align-items:flex-start;gap:8px;padding:9px 11px;border-radius:12px;background:color-mix(in srgb,var(--sk-bad) 9%,transparent);color:var(--sk-bad)}
+html:root:root:root:root #staff .mk-flt>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+html:root:root:root:root #staff .mk-flt b{font:600 13px/1.3 var(--font-ui)}
+html:root:root:root:root #staff .mk-flt small{font:500 11.5px var(--font-ui);color:var(--sk-mut)}
+html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);color:var(--sk-mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media (max-width:640px){
+  html:root:root:root:root #staff #stflist.stf-emp,html:root:root:root:root #staff #stflist.stf-mac{grid-template-columns:minmax(0,1fr)}
+  html:root:root:root:root #staff .stfhead .stfsum{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  html:root:root:root:root #staff .stfhead .stfsum>div.sk{padding:10px 12px;min-height:84px;justify-content:flex-start}
+  html:root:root:root:root #staff .stfhead .stfsum>div.sk:nth-child(3){grid-column:1/-1;min-height:0}
+  html:root:root:root:root #staff .stfsum .sk b{font-size:24px}
+  html:root:root:root:root #staff .stfsum .sk small{font-size:11.5px}
+  html:root:root:root:root #staff .stfsum .sk em{font-size:11px}
+  html:root:root:root:root #staff #stpum .pugun .pukpi{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html:root:root:root:root #staff .mt-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html:root:root:root:root #staff .mt{padding:10px 11px;min-height:0}
+  html:root:root:root:root #staff .mt-ic{width:28px;height:28px;font-size:11px}
+  html:root:root:root:root #staff .mt-h{align-items:flex-start}
+  html:root:root:root:root #staff .mt-h b{white-space:normal;overflow-wrap:anywhere;font-size:13px;padding-top:5px}
+  html:root:root:root:root #staff .mk-row{grid-template-columns:minmax(0,1fr)}
+  html:root:root:root:root #staff .ek-av{width:60px;height:60px}
+  html:root:root:root:root #staff .stffilt.mgrp .mgrow{align-items:flex-start}
+  html:root:root:root:root #staff .stffilt.mgrp .mgrow .stfsl{width:52px;padding-top:14px}
+  html:root:root:root:root #staff .stffilt.mgrp .mgch{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);padding-right:24px}
+  html:root:root:root:root #staff .stffilt.mgrp .mgch::-webkit-scrollbar{display:none}
+  html:root:root:root:root #staff .stffilt.mgrp .mgch button{flex:none;min-height:40px}
+  html:root:root:root:root #staff .mk-al{padding:10px 12px}
+  html:root:root:root:root #staff :is(.otabs button,.tpill,.tbtn,.pcbtn){min-height:40px}
+  html:root:root:root:root #staff .mk-als{font-size:12px}
+}
 </style>
 <link rel="stylesheet" href="tema-ka.css"><link rel="stylesheet" href="tema-kb.css"><link rel="stylesheet" href="tema-kc.css">
 </head>
@@ -21166,27 +21330,60 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   function stfGrpName(e){var sb=subOf(e.sub); return (sb?sb.g:e.dept)||""}
   function stfColor(e){var i=stfGrpIdx(e); return i<0?"#8C97AD":STF_COLS[i%STF_COLS.length]}
   function stfInit(n){var w=String(n||"?").trim().split(/\s+/); return ((w[0]||"?").charAt(0)+(w.length>1?w[w.length-1].charAt(0):"")).toLocaleUpperCase("tr")}
-  function empPuBox(S,mk){
-    var a=mk.split("-"), ml=AY[+a[1]-1];
-    if(!S.n&&!S.inc)return '<span class="epu none"><small class="epl">'+ml+' · puantaj yok</small></span>';
-    return '<span class="epu"><small class="epl">'+ml+' · '+(S.n+S.inc)+' gün'+(S.inc?' ('+S.inc+' eksik)':'')+'</small><span class="epr"><span class="epc">'+
-      ['g','y','o','r'].map(function(k){return '<i class="'+(S[k]?'':'z')+'" style="--pc:'+PU_COL[k]+'" title="'+PU_LBL[k]+' gün">'+S[k]+'</i>'}).join("")+'</span>'+
-      (S.pct===null?'<span class="pup n">—</span>':puPill(puColor(S.pct),S.pct))+'</span></span>';
+  /* ---- Eleman kartı (liste): fotoğraf, bugünkü durum, etiketler (+N), aylık puantaj şeridi ---- */
+  var STF_TD={normal:["work","Çalışıyor"],yogun:["work","Çalışıyor · mesai"],hsm:["work","Hafta sonu mesaisi"],izin:["izin","İzinli"],rapor:["rapor","Raporlu"],gelmedi:["yok","Gelmedi"],hst:["tatil","Tatil"],resmi:["tatil","Resmi tatil"]};
+  var PU_RNG={g:"≥ %100",y:"%80–99",o:"%70–79",r:"< %70"};
+  /* bugün: mesai kaydı (izinli/gelmedi…) + bugünkü puantajdaki makine ve ürün. Sadece içinde bulunulan ay yüklüyken bilinir. */
+  function stfToday(e){
+    var t=isoToday(), o={k:"",l:"",mac:"",code:""};
+    if(msYm===t.slice(0,7)){var r=(msDocs[e.id]||{})[t.slice(8)], s=r&&STF_TD[r.s]; if(s){o.k=s[0]; o.l=s[1]}}
+    if(puDocsMk===t.slice(0,7)){
+      var rows=[]; try{rows=puRowsOf(e.id,t)}catch(x){}
+      if(rows.length){
+        if(!o.k){o.k="work"; o.l="Çalışıyor"}
+        var r0=rows.filter(function(x){return x.mac})[0]||rows[0]; o.mac=r0.mac?machineNameOf(r0.mac).replace(/^[^-]*- /,""):""; o.code=r0.code||"";
+      }
+    }
+    return o;
+  }
+  function stfStrip(S,mk){
+    var t=isoToday();
+    return '<span class="ek-strip" aria-hidden="true">'+puDaysOf(mk).map(function(iso){
+      var A=S.days[iso], wd=new Date(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8)).getDay();
+      var c=A?(A.c||"inc"):((wd===0||wd===6)?"we":(iso>t?"fu":"no"));
+      return '<i class="'+c+(iso===t?' td':'')+'" title="'+(+iso.slice(8))+' '+AY[+iso.slice(5,7)-1]+(A?(A.c?' · '+puPctTxt(A.pct):' · eksik veri'):'')+'"></i>';
+    }).join("")+'</span>';
   }
   function empRowHtml(e){
-    var sb0=subOf(e.sub), dr=[sb0?subLabel(sb0):e.dept,e.role].filter(Boolean).join(" · ");
+    var sb0=subOf(e.sub), dr=[e.role,sb0?sb0.n:"",stfGrpName(e)].filter(Boolean), seen={};
+    dr=dr.filter(function(x){var k=fold(x); if(seen[k])return false; seen[k]=1; return true}).join(" · ");
     var chips=(e.secs||[]).map(secNameOf).concat((e.machines||[]).map(machineNameOf).filter(Boolean));
-    var pf=empPerf[e.id], pfHtml="";
-    if(pf){
-      var ok=pf.mins>=SHIFT_MIN;
-      pfHtml='<span class="stfpill'+(ok?' on':'')+'" style="margin-top:6px;display:inline-block">Bugün '+nf.format(Math.round(pf.mins))+' dk · %'+Math.round(pf.mins/SHIFT_MIN*100)+'</span>';
-    }
-    var S=stpuStats[e.id]||puEmpMonth(e.id,stpuMk);
-    return '<div class="fcard ecard" style="--c:'+stfColor(e)+'"><button type="button" class="fgo" data-empdet="'+e.id+'"><div class="fav">'+stfAvIn(e)+'</div>'+
-      '<div class="ftx"><b>'+esc(e.name)+'</b><small>'+esc(dr||"Bölüm atanmadı")+'</small>'+
-      ((e.nat||chips.length)?'<div class="stfchips">'+(e.nat?'<span class="stfnat'+(EMP_NATS.indexOf(e.nat)>0||e.nat!=="Türk"?' fo':'')+'">'+esc(e.nat)+'</span>':'')+chips.slice(0,3).map(function(c){return '<span>'+esc(c)+'</span>'}).join("")+(chips.length>3?'<span>+'+(chips.length-3)+'</span>':'')+'</div>':'')+pfHtml+'</div>'+
-      empPuBox(S,stpuMk)+
-      '<span class="fchev">›</span></button><button type="button" class="fedit" data-empedit="'+e.id+'" aria-label="Düzenle">✎</button></div>';
+    var td=stfToday(e), ten=ecTenure(e.hire), S=stpuStats[e.id]||puEmpMonth(e.id,stpuMk), mk=stpuMk, ml=AY[+mk.split("-")[1]-1];
+    var fo=e.nat&&e.nat!=="Türk", pf=empPerf[e.id];
+    var tags=(e.nat?'<span class="ek-nat'+(fo?' fo':'')+'">'+esc(e.nat)+'</span>':'')+chips.slice(0,2).map(function(c){return '<span>'+esc(c)+'</span>'}).join("")+
+      (chips.length>2?'<span class="ek-more" title="'+esc(chips.slice(2).join(", "))+'">+'+(chips.length-2)+'</span>':'');
+    var line2=td.mac||td.code?'<span class="ek-now">'+ecI("mac",13)+'<span>Bugün '+esc([td.mac,td.code].filter(Boolean).join(" · "))+'</span></span>':
+      (chips.length?'':'<span class="ek-now mute">Makine / bölüm atanmamış</span>');
+    var pc=S.pct===null?"":puColor(S.pct), has=S.n||S.inc;
+    var puh=has?'<span class="ek-puh"><small>'+ml+' puantajı</small><b class="ek-pct '+(pc||"n")+'" title="Ay ortalaması: yapılan adet ÷ hedef adet">'+(S.pct===null?"—":puPctTxt(S.pct))+'</b><em>hedefe oran</em></span>'+
+      '<span class="ek-cnt">'+['g','y','o','r'].map(function(k){return S[k]?'<i style="--pc:'+PU_COL[k]+'" title="'+PU_LBL[k]+' gün: '+PU_RNG[k]+'">'+S[k]+'</i>':''}).join("")+'<small>'+(S.n+S.inc)+' gün'+(S.inc?' · '+S.inc+' eksik':'')+'</small></span>':
+      '<span class="ek-puh none"><small>'+ml+' puantajı</small><em>Bu ay puantaj kaydı yok</em></span>';
+    return '<div class="ek" style="--c:'+stfColor(e)+'"><button type="button" class="ek-go" data-empdet="'+e.id+'">'+
+      '<span class="ek-top"><span class="ek-av">'+stfAvIn(e)+(td.k?'<i class="ek-dot '+td.k+'" title="Bugün: '+esc(td.l)+'"></i>':'')+'</span>'+
+      '<span class="ek-id"><b>'+esc(e.name)+'</b><small>'+esc(dr||"Bölüm atanmadı")+'</small>'+
+      '<span class="ek-meta">'+(td.k?'<span class="ek-st '+td.k+'">'+esc(td.l)+'</span>':'')+(ten?'<span class="ek-ten" title="İşe giriş: '+esc(ecDateTxt(e.hire))+'">'+ecI("cal",12)+esc(ten)+'</span>':'')+
+      (pf?'<span class="ek-ten">⚡ '+nf.format(Math.round(pf.mins))+' dk · %'+Math.round(pf.mins/SHIFT_MIN*100)+'</span>':'')+'</span></span></span>'+
+      '<span class="ek-tags">'+tags+'</span>'+line2+
+      '<span class="ek-pu">'+'<span class="ek-pur">'+puh+'</span>'+stfStrip(S,mk)+'</span>'+
+      '</button><button type="button" class="ek-ed" data-empedit="'+e.id+'" aria-label="Düzenle">'+ecI("pen",15)+'</button></div>';
+  }
+  /* bölüm başlığı: kişi sayısı, bugün gelen, ay ortalaması */
+  function stfSecHead(title,list){
+    var T=0,Q=0,here=0,known=0;
+    list.forEach(function(e){var S=stpuStats[e.id]; if(S){T+=S.T; Q+=S.Q} var td=stfToday(e); if(td.k){known++; if(td.k==="work")here++}});
+    var p=T>0?Q/T*100:null;
+    return '<div class="fsec ek-sec"><b>'+esc(title)+'</b><span>'+list.length+' kişi</span>'+(known?'<span><i class="ek-dot work"></i>Bugün '+here+' çalışıyor</span>':'')+
+      (p!==null?'<span title="Bölümün bu ayki puantaj ortalaması">Ort. <b class="ek-pct '+puColor(p)+'">'+puPctTxt(p)+'</b></span>':'')+'</div>';
   }
   function msHrs(m){m=Math.round(m||0); var h=Math.floor(m/60), r=m%60; return (h||!r?h+" sa":"")+(r?(h?" ":"")+r+" dk":"")}
   var MS_SHORT={izin:"İzin",rapor:"Rapor",gelmedi:"Yok",hst:"Tatil",resmi:"Tatil"};
@@ -21229,12 +21426,24 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     }
     return h+'<button type="button" class="btn ghost" data-edms="1" style="width:100%;margin-top:10px">Mesai sayfasında aç ›</button></div>';
   }
+  /* üst göstergeler: eleman, bugün (mesai/puantaj kaydından), ayın puantaj ortalaması */
+  function stfEmpKpis(none){
+    var mk=stpuMk, ml=AY[+mk.split("-")[1]-1], T=0,Q=0,nP=0, c={work:0,izin:0,rapor:0,yok:0,tatil:0}, known=0;
+    employees.forEach(function(e){var S=stpuStats[e.id]; if(S&&S.T>0){T+=S.T; Q+=S.Q; nP++} var td=stfToday(e); if(td.k){known++; c[td.k]++}});
+    var p=T>0?Q/T*100:null, pc=p===null?"":puColor(p);
+    var h='<div class="sk"><small>Eleman</small><b>'+employees.length+'</b><em>'+EMP_DEPTS.length+' bölüm grubu'+(none?' · <span class="bad">'+none+' bölümsüz</span>':'')+'</em></div>';
+    h+='<div class="sk"><small>Bugün çalışan</small><b>'+(known?c.work:'—')+(known?'<i>/ '+employees.length+'</i>':'')+'</b><em>'+(known?[c.izin+c.rapor?(c.izin+c.rapor)+' izinli/raporlu':'',c.yok?'<span class="bad">'+c.yok+' gelmedi</span>':'',(!c.izin&&!c.rapor&&!c.yok)?'devamsızlık yok':''].filter(Boolean).join(' · '):'bugün için kayıt yok')+'</em></div>';
+    h+='<div class="sk" title="Puantajı olan elemanların yaptığı toplam adetin hedef adete oranı"><small>'+ml+' puantaj ortalaması</small><b class="ek-pct '+(pc||"n")+'">'+(p===null?'—':puPctTxt(p))+'</b><em>'+(p===null?'puantaj kaydı yok':nP+' kişi · yapılan ÷ hedef')+'</em></div>';
+    return h;
+  }
   function stpuBarHtml(){
     var a=stpuMk.split("-"), tot={g:0,y:0,o:0,r:0}, ready=!!(puProd[stpuMk]&&puDocsMk===stpuMk);
     employees.forEach(function(e){var S=stpuStats[e.id]; if(S)["g","y","o","r"].forEach(function(k){tot[k]+=S[k]})});
-    var cur=isoToday().slice(0,7);
+    var cur=isoToday().slice(0,7), sum=tot.g+tot.y+tot.o+tot.r;
     return '<div class="pudate"><button type="button" class="pcbtn" data-stpum="-1" aria-label="Önceki ay">‹</button><b class="pumon">'+AY[+a[1]-1]+' '+a[0]+'</b><button type="button" class="pcbtn" data-stpum="1" aria-label="Sonraki ay">›</button>'+(stpuMk!==cur?'<button type="button" class="pcbtn" data-stpum="0">Bu ay</button>':'')+'<span class="grow"></span>'+(ready?'':'<span class="stpuld">Yükleniyor…</span>')+'<select class="fin stpusel" id="stpusel" aria-label="Sırala"><option value="name"'+(stpuSort==="name"?' selected':'')+'>A–Z sırala</option><option value="hi"'+(stpuSort==="hi"?' selected':'')+'>Puantaj % yüksek önce</option><option value="lo"'+(stpuSort==="lo"?' selected':'')+'>Puantaj % düşük önce</option></select></div>'+
-      '<div class="pukpi">'+['g','y','o','r'].map(function(k){return '<div style="--pc:'+PU_COL[k]+'"><i></i><b>'+tot[k]+'</b><small>'+PU_LBL[k]+' gün</small></div>'}).join("")+'</div>';
+      '<div class="pugun"><div class="pugh"><b>Puantaj günleri</b><small>Her gün, o gün yapılan adetin hedef adete oranına göre renklenir.</small></div>'+
+      (sum?'<div class="pugbar" role="img" aria-label="Gün renkleri dağılımı">'+['g','y','o','r'].map(function(k){return tot[k]?'<i style="width:'+(tot[k]/sum*100)+'%;background:'+PU_COL[k]+'"></i>':''}).join("")+'</div>':'')+
+      '<div class="pukpi">'+['g','y','o','r'].map(function(k){return '<div style="--pc:'+PU_COL[k]+'" title="'+PU_LBL[k]+' gün: '+PU_RNG[k]+'"><i></i><b>'+tot[k]+'</b><small>'+PU_LBL[k]+' gün<em>'+PU_RNG[k]+'</em></small></div>'}).join("")+'</div></div>';
   }
   function stpuSet(mk){
     stpuMk=mk; stDay=""; edMsDay=""; msYm=mk; watchMesai(); puWatch(); puLoadProd(mk); renderStaff();
@@ -21629,16 +21838,39 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   function macFault(m){return m&&m.st==="ariza"}
   function macTypeOf(m){var t=String(m.tp||"").trim(); if(!t)t=String(m.name||"").replace(/[\s\-_.]*\d+\s*$/,"").trim()||String(m.name||"Diğer").trim()||"Diğer"; return t.toLocaleUpperCase("tr")}
   function macTypeKey(m){return fold(macTypeOf(m))}
-  function macRowHtml(m){
-    var secs=(m.secs||[]), sc=SECTIONS.filter(function(x){return x.id===secs[0]})[0], col=sc?sc.h1:"#8C97AD", bad=macFault(m);
-    var ops=employees.filter(function(x){return (x.machines||[]).indexOf(m.id)>-1}).length;
-    var meta=[[m.brand,m.model].filter(Boolean).join(" "),ops?ops+" operatör":"",m.job&&m.job.code?"İş: "+m.job.code:""].filter(Boolean).join(" · ");
-    var sub=bad&&m.faultNote?'<small style="color:var(--bad);font-weight:800;white-space:normal">⚠ '+esc(m.faultNote)+'</small>':'<small>'+esc(meta||secs.map(secNameOf).join(" + ")||"Bölüm atanmadı")+'</small>';
-    var nt=(!bad||!m.faultNote)&&m.note?'<small style="white-space:normal">📝 '+esc(m.note)+'</small>':'';
-    return '<div class="fcard'+(bad?' mbad':'')+'"><button type="button" class="fgo" data-mcard="'+m.id+'"><div class="fic" style="--c:'+(bad?"#E36B6B":col)+'">'+(mcPhoto(m)?'<img alt="" src="'+mcPhoto(m)+'" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">':(bad?"⚠️":"⚙️"))+'</div>'+
-      '<div class="ftx"><b>'+esc(macLabel(m))+'</b>'+sub+nt+macCapChips(m)+'</div>'+
-      '<span class="stfpill '+(bad?'bad':'on')+'">'+(bad?"Arızalı":"Çalışıyor")+'</span><span class="fchev">›</span></button>'+
-      '<button type="button" class="fedit" data-macedit="'+m.id+'" aria-label="Düzenle">✎</button></div>';
+  /* bugün: hangi makinede kim çalıştı (puantaj + üretim girişleri) ve ne üretildi */
+  function stfMacToday(){
+    var t=isoToday(), ops={}, prod={}, put=function(mid,eid){if(!mid||!eid)return; var a=ops[mid]||(ops[mid]=[]); if(a.indexOf(eid)<0)a.push(eid)};
+    if(puDocsMk===t.slice(0,7))employees.forEach(function(e){var rows=[]; try{rows=puRowsOf(e.id,t)}catch(x){} rows.forEach(function(r){put(r.mac,e.id)})});
+    var P=puProd[t.slice(0,7)];
+    if(P)Object.keys(P).forEach(function(dv){Object.keys(P[dv]||{}).forEach(function(sid){((P[dv][sid]||{})[t]||[]).forEach(function(l){if(l&&l.m)put(l.m,l.e)})})});
+    machinesList.forEach(function(m){var pl=macProdOn(m.id,[t]); if(pl.length)prod[m.id]=pl});
+    return {ops:ops,prod:prod};
+  }
+  function stfMiniAv(e){return '<span class="mk-av" style="--c:'+stfColor(e)+'" title="'+esc(e.name)+'">'+stfAvIn(e)+'</span>'}
+  function macRowHtml(m,MT){
+    MT=MT||{ops:{},prod:{}};
+    var bad=macFault(m), ph=mcPhoto(m), tp=macTypeOf(m), secs=(m.secs||[]).map(secNameOf);
+    var asg=employees.filter(function(x){return (x.machines||[]).indexOf(m.id)>-1});
+    var tdIds=MT.ops[m.id]||[], tdE=tdIds.map(function(id){return employees.filter(function(x){return x.id===id})[0]}).filter(Boolean);
+    var job=m.job&&m.job.code?m.job:null, pl=MT.prod[m.id]||[], code=job?job.code:(pl[0]&&pl[0].code)||"", img="";
+    try{img=job?jobThumb(job):""}catch(x){} if(!img&&code){try{img=codeThumb(code)||""}catch(x){}}
+    var stc=bad?"bad":(code?"job":"idle"), stl=bad?"Arızalı":"Çalışıyor";
+    var F=[]; try{F=mcFaults(m).filter(function(x){return x.res})}catch(x){}
+    var sub=[[m.brand,m.model].filter(Boolean).join(" "),macDeptsOf(m).join(" + "),secs.join(" + ")].filter(Boolean).join(" · ");
+    var opsH=tdE.length?'<span class="mk-ops"><span class="mk-avs">'+tdE.slice(0,3).map(stfMiniAv).join("")+'</span><span><small>Bugün</small>'+esc(tdE.map(function(e){return String(e.name).split(" ")[0]}).slice(0,2).join(", "))+(tdE.length>2?' +'+(tdE.length-2):'')+'</span></span>':
+      (asg.length?'<span class="mk-ops"><span class="mk-avs">'+asg.slice(0,3).map(stfMiniAv).join("")+'</span><span><small>Atanan</small>'+asg.length+' operatör</span></span>':'<span class="mk-ops mute"><span><small>Operatör</small>atanmamış</span></span>');
+    var jobH=code?'<span class="mk-job">'+(img?'<img alt="" src="'+img+'">':'<span class="mk-jph">'+esc(code.charAt(0))+'</span>')+'<span><small>'+(job?'Şu anki iş':'Bugün üretilen')+'</small><b>'+esc(code)+'</b>'+(job&&job.cust?'<em>'+esc(job.cust)+'</em>':(pl[0]?'<em>'+nf.format(pl[0].q)+' adet</em>':''))+'</span></span>':
+      '<span class="mk-job mute"><span><small>İş</small><b>'+(bad?'—':'İş atanmamış')+'</b></span></span>';
+    var flt=bad?'<span class="mk-flt">'+ecI("warn",14)+'<span><b>'+esc((m.faultNote||"").trim()||"Arıza notu girilmemiş")+'</b>'+(m.faultTs?'<small>'+esc(mcDur(Date.now()-m.faultTs))+' önce başladı</small>':'')+'</span></span>':
+      (m.note?'<span class="mk-note">📝 '+esc(m.note)+'</span>':(F.length&&+F[0].res>0?'<span class="mk-note">Son arıza '+new Date(+F[0].res).getDate()+' '+AY[new Date(+F[0].res).getMonth()].slice(0,3)+' çözüldü</span>':''));
+    var caps=macCapsOf(m);
+    return '<div class="mk'+(bad?' bad':'')+'"><button type="button" class="mk-go" data-mcard="'+m.id+'">'+
+      '<span class="mk-top"><span class="mk-ic'+(ph?' ph':'')+'">'+(ph?'<img alt="" src="'+ph+'">':esc(tp.replace(/[^A-Za-zÇĞİÖŞÜçğıöşü]/g,"").slice(0,2)||"M"))+'</span>'+
+      '<span class="mk-id"><b>'+esc(m.name||"Makine")+'</b><small>'+esc(sub||"Bölüm atanmadı")+'</small><span class="mk-st '+stc+'">'+stl+(code||bad?'':' · iş yok')+'</span></span></span>'+
+      '<span class="mk-row">'+jobH+opsH+'</span>'+flt+
+      (caps.length?'<span class="mk-caps">'+caps.slice(0,3).map(function(c){return '<span style="--cc:'+c.c+'">'+esc(c.n)+'</span>'}).join("")+(caps.length>3?'<span class="ek-more" title="'+esc(caps.slice(3).map(function(c){return c.n}).join(", "))+'">+'+(caps.length-3)+'</span>':'')+'</span>':'')+
+      '</button><button type="button" class="ek-ed" data-macedit="'+m.id+'" aria-label="Düzenle">'+ecI("pen",15)+'</button></div>';
   }
   function empDetSheetHtml(){
     var e=employees.filter(function(x){return x.id===empDetId})[0];
@@ -22550,7 +22782,8 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
   var stfDelArm=false;
   function renderStaff(){
     $("stfcount").textContent=employees.length;
-    $("stflist").className=stfTab==="emp"?"stf-emp":"";
+    $("stflist").className=stfTab==="emp"?"stf-emp":(stfTab==="mac"?"stf-mac":"");
+    $("stffilt").classList.toggle("mgrp",stfTab==="mac");
     $("stfTabEmp").setAttribute("aria-pressed",stfTab==="emp");
     $("stfTabMac").setAttribute("aria-pressed",stfTab==="mac");
     $("stfTabFloor").setAttribute("aria-pressed",stfTab==="floor"); $("stfTabMs").setAttribute("aria-pressed",stfTab==="mesai"); $("msnav").hidden=stfTab!=="mesai";
@@ -22564,7 +22797,8 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     var q=fold(stfQ.trim());
     if(stfTab==="emp"){
       var none=employees.filter(function(e){return !stfGrpName(e)}).length;
-      $("stfsum").innerHTML='<div><b>'+employees.length+'</b><small>Eleman</small></div><div><b>'+EMP_DEPTS.length+'</b><small>Bölüm grubu</small></div><div><b>'+none+'</b><small>Bölümü yok</small></div>';
+      stpuStats={}; employees.forEach(function(e){stpuStats[e.id]=puEmpMonth(e.id,stpuMk)});
+      $("stfsum").innerHTML=stfEmpKpis(none);
       var fl=[{k:"",l:"Hepsi",n:employees.length}].concat(EMP_DEPTS.map(function(g){return {k:g,l:g,n:employees.filter(function(e){return stfGrpName(e)===g}).length}}));
       if(none)fl.push({k:"__none",l:"Bölümü yok",n:none});
       if(fl.every(function(x){return x.k!==stfGrp}))stfGrp="";
@@ -22593,7 +22827,6 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
         var sb=subOf(e.sub);
         return fold([e.name,e.role,g,sb?sb.n:"",e.nat].join(" ")).indexOf(q)>-1;
       });
-      stpuStats={}; employees.forEach(function(e){stpuStats[e.id]=puEmpMonth(e.id,stpuMk)});
       if(stpuSort!=="name")list.sort(function(a,b){
         var pa=stpuStats[a.id].pct, pb=stpuStats[b.id].pct;
         if(pa===null&&pb===null)return 0; if(pa===null)return 1; if(pb===null)return -1;
@@ -22607,11 +22840,11 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
         var gh="", order=EMP_DEPTS.slice().concat([""]);
         order.forEach(function(g){
           var it=list.filter(function(e){return stfGrpName(e)===g}); if(!it.length)return;
-          gh+='<div class="fsec">'+esc(g||"Bölümü yok")+' · '+it.length+'</div>'+it.map(empRowHtml).join("");
+          gh+=stfSecHead(g||"Bölümü yok",it)+it.map(empRowHtml).join("");
         });
         // EMP_DEPTS'te olmayan eski grup adları
         var rest=list.filter(function(e){var g=stfGrpName(e); return g&&EMP_DEPTS.indexOf(g)<0});
-        if(rest.length)gh+='<div class="fsec">Diğer · '+rest.length+'</div>'+rest.map(empRowHtml).join("");
+        if(rest.length)gh+=stfSecHead("Diğer",rest)+rest.map(empRowHtml).join("");
         $("stflist").innerHTML=gh;
       }
     }else if(stfTab==="mesai"){
@@ -22619,23 +22852,38 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     }else if(stfTab==="floor"){
       $("stffilt").innerHTML=""; renderFloor();
     }else{
-      var nbad=machinesList.filter(macFault).length, nok=machinesList.length-nbad;
-      $("stfsum").innerHTML='<div><b>'+machinesList.length+'</b><small>Makine</small></div><div><b style="color:#2FA66E">'+nok+'</b><small>Çalışıyor</small></div><div><b style="color:'+(nbad?'#E35050':'inherit')+'">'+nbad+'</b><small>Arızalı</small></div>';
+      var nbad=machinesList.filter(macFault).length, nok=machinesList.length-nbad, MT=stfMacToday();
+      var nJob=machinesList.filter(function(m){return !macFault(m)&&(m.job&&m.job.code||MT.prod[m.id])}).length;
+      var fl0=machinesList.filter(macFault).sort(function(a,b){return (a.faultTs||Date.now())-(b.faultTs||Date.now())});
+      $("stfsum").innerHTML='<div class="sk"><small>Makine</small><b>'+machinesList.length+'</b><em>'+Object.keys(MT.ops).length+' makinede bugün operatör kaydı</em></div>'+
+        '<div class="sk"><small>Çalışıyor</small><b class="ok">'+nok+'</b><em>'+nJob+' makinede iş var · '+Math.max(0,nok-nJob)+' boşta</em></div>'+
+        '<div class="sk"><small>Arızalı</small><b class="'+(nbad?'bad':'')+'">'+nbad+'</b><em>'+(nbad?(fl0[0].faultTs?'en eskisi '+mcDur(Date.now()-fl0[0].faultTs)+' önce':'arıza açık'):'arızalı makine yok')+'</em></div>';
       // makine bölümleri (türler): CNC, TRANSFER, D.PRES… — addan ya da "Makine türü" alanından
       var tmap={}, torder=[];
       machinesList.forEach(function(m){var k=macTypeKey(m); if(!tmap[k]){tmap[k]={k:k,n:macTypeOf(m),all:[]};torder.push(k)} tmap[k].all.push(m)});
       torder.sort(function(a,b){return tmap[b].all.length-tmap[a].all.length||tmap[a].n.localeCompare(tmap[b].n,"tr")});
       if(stfMF.indexOf("tp:")===0&&!tmap[stfMF.slice(3)])stfMF="";
-      $("stftypes").innerHTML=machinesList.length?torder.map(function(k){
-        var t=tmap[k], bad=t.all.filter(macFault).length, ok=t.all.length-bad;
-        return '<button type="button" class="mtype" data-mtype="'+esc(k)+'" aria-pressed="'+(stfMF==="tp:"+k)+'"><div class="mn"><b>'+esc(t.n)+'</b><span>'+t.all.length+'</span></div>'+
-          '<div class="ms"><i style="color:#2FA66E">'+ok+' çalışıyor</i><i style="color:'+(bad?'#E35050':'var(--ink2)')+'">'+bad+' arızalı</i></div>'+
-          '<div class="mb"><u style="width:'+Math.round(ok/t.all.length*100)+'%"></u></div></button>';
-      }).join(""):"";
+      var alert=fl0.length?'<div class="mk-alerts">'+fl0.map(function(m){
+        return '<button type="button" class="mk-al" data-mcard="'+m.id+'">'+ecI("warn",18)+'<span class="mk-alt"><b>'+esc(m.name||"Makine")+' arızalı</b><small>'+esc((m.faultNote||"").trim()||"Arıza notu girilmemiş")+'</small></span><span class="mk-als">'+(m.faultTs?esc(mcDur(Date.now()-m.faultTs))+' önce<small>'+esc(mcTs(m.faultTs))+'</small>':'başlangıç bilinmiyor')+'</span></button>';
+      }).join("")+'</div>':'';
+      $("stftypes").innerHTML=machinesList.length?alert+'<div class="mt-grid">'+torder.map(function(k){
+        var t=tmap[k], bad=t.all.filter(macFault).length, ok=t.all.length-bad, ops={}, jobs=0;
+        t.all.forEach(function(m){(MT.ops[m.id]||[]).forEach(function(id){ops[id]=1}); if(!macFault(m)&&(m.job&&m.job.code||MT.prod[m.id]))jobs++});
+        var no=Object.keys(ops).length;
+        return '<button type="button" class="mt" data-mtype="'+esc(k)+'" aria-pressed="'+(stfMF==="tp:"+k)+'" title="'+esc(t.n)+': '+ok+' çalışıyor, '+bad+' arızalı">'+
+          '<span class="mt-h"><span class="mt-ic">'+esc(t.n.replace(/[^A-Za-zÇĞİÖŞÜçğıöşü]/g,"").slice(0,2)||"M")+'</span><b>'+esc(t.n)+'</b><span class="mt-n">'+t.all.length+'</span></span>'+
+          '<span class="mt-dots" title="Koyu yeşil: işte · açık yeşil: çalışır, iş yok · kırmızı: arızalı">'+t.all.map(function(m){return '<i class="'+(macFault(m)?'bad':((m.job&&m.job.code)||MT.prod[m.id]?'job':''))+'"></i>'}).join("")+'</span>'+
+          '<span class="mt-s">'+(bad?'<em class="bad">'+bad+' arızalı</em>':'<em class="ok">Hepsi çalışıyor</em>')+(jobs?'<em>'+jobs+' işte</em>':'')+(no?'<em>'+ecI("user",11)+no+' operatör</em>':'')+'</span></button>';
+      }).join("")+'</div>':"";
       var secsUsed=SECTIONS.filter(function(x){return machinesList.some(function(m){return (m.secs||[]).indexOf(x.id)>-1})});
-      var mf=[{k:"",l:"Hepsi",n:machinesList.length},{k:"__ok",l:"Çalışıyor",n:nok},{k:"__bad",l:"Arızalı",n:nbad}].concat(MAC_DEPTS.map(function(d){return {k:"dp:"+d,l:d,n:machinesList.filter(function(m){return macDeptsOf(m).indexOf(d)>-1}).length}})).concat(MAC_CAPS.map(function(c){return {k:"cap:"+c.id,l:c.n,n:machinesList.filter(function(m){return (m.caps||[]).indexOf(c.id)>-1}).length}})).concat(secsUsed.map(function(x){return {k:x.id,l:x.name}}));
-      if(stfMF.indexOf("tp:")!==0&&mf.every(function(x){return x.k!==stfMF}))stfMF="";
-      $("stffilt").innerHTML=stfFiltHtml(mf,stfMF,"data-smf");
+      var grp=[["Durum",[{k:"",l:"Hepsi",n:machinesList.length},{k:"__ok",l:"Çalışıyor",n:nok},{k:"__bad",l:"Arızalı",n:nbad}]],
+        ["Bölüm",MAC_DEPTS.map(function(d){return {k:"dp:"+d,l:d,n:machinesList.filter(function(m){return macDeptsOf(m).indexOf(d)>-1}).length}}).filter(function(x){return x.n})],
+        ["Ürün",MAC_CAPS.map(function(c){return {k:"cap:"+c.id,l:c.n,n:machinesList.filter(function(m){return (m.caps||[]).indexOf(c.id)>-1}).length}}).filter(function(x){return x.n})],
+        ["İşlem",secsUsed.map(function(x){return {k:x.id,l:x.name,n:machinesList.filter(function(m){return (m.secs||[]).indexOf(x.id)>-1}).length}})]];
+      var allK=[]; grp.forEach(function(g){g[1].forEach(function(x){allK.push(x.k)})});
+      if(stfMF.indexOf("tp:")!==0&&allK.indexOf(stfMF)<0)stfMF="";
+      $("stffilt").innerHTML=grp.filter(function(g){return g[1].length}).map(function(g){return '<div class="mgrow"><span class="stfsl">'+g[0]+'</span><div class="mgch">'+stfFiltHtml(g[1],stfMF,"data-smf")+'</div></div>'}).join("")+
+        (stfMF.indexOf("tp:")===0?'<div class="mgrow"><span class="stfsl">Tür</span><div class="mgch">'+stfFiltHtml([{k:stfMF,l:tmap[stfMF.slice(3)].n+" ✕"}],stfMF,"data-smf").replace('data-smf="'+esc(stfMF)+'"','data-smf=""')+'</div></div>':'');
       var ml=machinesList.filter(function(m){
         if(stfMF==="__ok"&&macFault(m))return false;
         if(stfMF==="__bad"&&!macFault(m))return false;
@@ -22649,8 +22897,8 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
       var html="";
       torder.forEach(function(k){
         var it=ml.filter(function(m){return macTypeKey(m)===k}); if(!it.length)return;
-        var bd=it.filter(macFault).length;
-        html+='<div class="fsec">'+esc(tmap[k].n)+' · '+it.length+' makine'+(bd?' · <span style="color:#E35050">'+bd+' arızalı</span>':'')+'</div>'+it.map(macRowHtml).join("");
+        var bd=it.filter(macFault).length, jb=it.filter(function(m){return !macFault(m)&&(m.job&&m.job.code||MT.prod[m.id])}).length;
+        html+='<div class="fsec ek-sec"><b>'+esc(tmap[k].n)+'</b><span>'+it.length+' makine</span>'+(jb?'<span>'+jb+' işte</span>':'')+(bd?'<span class="bad">'+bd+' arızalı</span>':'')+'</div>'+it.map(function(m){return macRowHtml(m,MT)}).join("");
       });
       $("stflist").innerHTML=html||(machinesList.length?'<div class="empty">Eşleşen makine yok.</div>':'<div class="empty">Henüz makine tanımlı değil.<br>“+ Yeni makine” ile ilkini ekle.</div>');
     }
@@ -27890,6 +28138,7 @@ function plzAutoReset(){
   });
   $("stfsearch").addEventListener("input",function(e){stfQ=e.target.value; renderStaff()});
   $("stftypes").addEventListener("click",function(e){
+    var al=e.target.closest("[data-mcard]"); if(al){mcOpenCard(al.dataset.mcard); return}
     var b=e.target.closest("[data-mtype]"); if(!b)return;
     var k="tp:"+b.dataset.mtype; stfMF=(stfMF===k)?"":k; renderStaff();
   });
