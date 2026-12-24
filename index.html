@@ -32638,13 +32638,13 @@ function plzAutoReset(){
     var oc={};
     // Rozet Polisaj: preslerin arkasında, doğu duvar ile pres duvarı arasındaki bölüm (kuzeyden güneye dizilir)
     var pol=[], pi=0; for(var pk=0;pk<8;pk++)pol.push({x:-18+pk*2.3,z:-16.3,rot:0});
-    // Presler: kuzey duvarına dayalı OVALAMA, onun altında doğu duvar boyunca D.PRES 1..n sıralı ve aralıklı; hepsinin önü salona bakar
-    var pr=list.filter(function(m){return fabType(m)==="pres"&&!(grid[fabSlotLabel(m)]&&/EKSANTR|ŞAHMERDAN|SAHMERDAN|FR[İI]KS/.test(fabSlotLabel(m)))}).sort(function(a,b){
-      var A=/OVALAMA/i.test(a.name||"")?-1:(+(String(a.name||"").match(/(\d+)/)||[0,99])[1]), B=/OVALAMA/i.test(b.name||"")?-1:(+(String(b.name||"").match(/(\d+)/)||[0,99])[1]); return (A-B)||String(a.name||"").localeCompare(String(b.name||""),"tr")}), ppos={}, pzL=-14.2;
-    var ov0=pr.filter(function(m){return /OVALAMA/i.test(m.name||"")})[0], pcol=pr.filter(function(m){return m!==ov0});
-    if(ov0)ppos[ov0.id]={x:KX0,z:pzL,rot:0};
-    var pz0=ov0?-13.6:-18.5, pz1=-.4, pstep=pcol.length>1?(pz1-pz0)/(pcol.length-1):0;
-    pcol.forEach(function(m,i){ppos[m.id]={x:pz0+i*pstep,z:pzL,rot:0}});
+    // Presler: D.PRES 1..n, ŞAHMERDAN ve FRİKSİYON tek sıra hâlinde doğu duvara dayalı, eşit aralıklı; hepsinin önü salona bakar.
+    // Sıra krokideki satır sırasıdır (kutusu olmayan presler sonda, numarasına göre). OVALAMA bir Cıvata işi: pres sırasına girmez, Preshane ek alanına gider.
+    function prKey(m){var b=grid[fabSlotLabel(m)]; return b?b.row:100+(+(String(m.name||"").match(/(\d+)/)||[0,99])[1])}
+    var pr=list.filter(function(m){return fabType(m)==="pres"&&!/OVALAMA/i.test(m.name||"")}).sort(function(a,b){
+      return (prKey(a)-prKey(b))||String(a.name||"").localeCompare(String(b.name||""),"tr")}), ppos={}, pzL=-14.2;
+    var pz0=-18.5, pz1=-.4, pstep=pr.length>1?(pz1-pz0)/(pr.length-1):0;
+    pr.forEach(function(m,i){ppos[m.id]={x:pz0+i*pstep,z:pzL,rot:0}});
     list.forEach(function(m){
       if(ppos[m.id]){var q=ppos[m.id]; out[m.id]={x:q.x,z:q.z,rot:q.rot,sc:.66}; return}
       var b=grid[fabSlotLabel(m)];
