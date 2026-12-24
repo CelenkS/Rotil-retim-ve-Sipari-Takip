@@ -16,7 +16,7 @@
   var HP='html:root:root:root:root:root:root:root:root[data-yeni="b"]';
   var P=HP+' #yu', A=HP+' #app.yu-on';
   var LSK="yu_uretim_klasik";
-  var st={classic:false,chip:null,panel:null,pidx:null,q:"",n:"",pick:null,op:null,open:{},arm:null,sug:false,lastRoot:null,calK:"c",calOpen:false};
+  var st={classic:false,chip:null,panel:null,pidx:null,q:"",n:"",pick:null,op:null,open:{},arm:null,sug:false,lastRoot:null,calK:"c",calOpen:false,turOpen:{},turAll:{},turPer:null};
   try{st.calK=localStorage.getItem("ud_yu_calk")==="a"?"a":"c"; st.calOpen=localStorage.getItem("ud_yu_calo")==="1"}catch(e){}
   try{st.classic=localStorage.getItem(LSK)==="1"}catch(e){}
   var root=null, dyn=null, rq=0, busy=0;
@@ -194,24 +194,52 @@
     function pName(p){if(cv&&p.cv&&p.cv.std)return String(p.cv.std); return (p.cat!=null&&K.p[+p.cat])||(p.cat==null&&K.p[0])||""}
     (u.products||[]).forEach(function(p){var k=fold(p.code), n=pName(p); if(k&&n&&byCode[k]===undefined)byCode[k]=n});
     (u.orders||[]).forEach(function(o){var k=fold(o.code); if(k&&byCode[k]===undefined&&o.cat!=null&&K.o[+o.cat])byCode[k]=K.o[+o.cat]});
-    function add(n,q,r){var g=map[n]; if(!g){g=map[n]={n:n,q:0,r:0}; out.push(g)} g.q+=q; g.r+=r; tq+=q; tr+=r}
+    function add(n,q,r,pk,pv){var g=map[n]; if(!g){g=map[n]={n:n,q:0,r:0,ps:[],pm:{}}; out.push(g)} g.q+=q; g.r+=r; tq+=q; tr+=r;
+      if(pk){var x=g.pm[pk]; if(!x){x=g.pm[pk]=pv; x.q=0; x.r=0; x.os=[]; x.free=false; g.ps.push(x)} x.q+=q; x.r+=r;
+        if(!pv.m){if(pv.o){if(x.os.indexOf(pv.o)<0)x.os.push(pv.o)}else x.free=true}}}
     isos.forEach(function(iso){
       var dv=D[iso]||[], rv=Rv[iso]||[], nC=cols?cols.length:Math.max(dv.length,rv.length);
-      for(var i=0;i<nC;i++){var q=+dv[i]||0, r=+rv[i]||0; if(q||r)add((cols&&byF[fold(cols[i])])||"Diğer",q,r)}
+      for(var i=0;i<nC;i++){var q=+dv[i]||0, r=+rv[i]||0; if(q||r)add((cols&&byF[fold(cols[i])])||"Diğer",q,r,"m:",{m:1,c:"",o:null})}
       lines(iso).forEach(function(l){
         var o=l.o?ordById(l.o):null, pk=cv?byCode[fold(l.c)]:null;
         var n=pk||(o&&o.cat!=null&&K.o[+o.cat])||byCode[fold(l.c)]||(cols&&l.k>=0&&byF[fold(cols[l.k])])||"Diğer";
-        add(n,lqA(l),(+l.q||0)*(+l.p||0));
+        add(n,lqA(l),(+l.q||0)*(+l.p||0),"c:"+fold(l.c),{c:l.c||"",o:o});
       });
     });
     K.main.forEach(function(n){if(!map[n])add(n,0,0)});
     function rk(n){var i=K.main.indexOf(n); return i>-1?i:n==="Diğer"?99:50}
     out.sort(function(a,b){return (rk(a.n)-rk(b.n))||(b.r-a.r)||(b.q-a.q)});
+    out.forEach(function(g){delete g.pm});
     return {items:out,q:tq,r:tr};
   }
   window.__yuTur=function(isos){return turBreak(isos)};   // salt-okunur; tutarlılık testi için
+  /* tür satırına dokununca: o dönemde yapılan ürünler (kod bazında; elle girilen kategori değerleri tek satır) */
+  var TUR_N=8;
+  function turPsHtml(x,id,km){
+    var F=U().fn, all=!!st.turAll[x.n], ps=x.ps.slice().sort(km==="a"?function(a,b){return (b.q-a.q)||(b.r-a.r)}:function(a,b){return (b.r-a.r)||(b.q-a.q)});
+    var sh=all?ps:ps.slice(0,TUR_N), more=ps.length-sh.length;
+    return '<div class="tps" id="'+id+'" role="list" aria-label="'+esc(x.n+" ürünleri")+'">'+sh.map(function(p){
+        var th="", nm="", ttl=p.m?"Elle girilen":p.c||"Kodsuz satır";
+        if(!p.m){th=(p.o&&p.o.th)||""; if(!th)try{th=(F.codeThumb&&F.codeThumb(p.c))||""}catch(e){} if(!th)th=thumbOf(p.o,p.c);
+          var pn=prodOf(p.c); nm=(pn&&(pn.name||pn.ad))||""}
+        else nm="kategori toplamı, ürün kodu yok";
+        return '<div class="tp" role="listitem" data-q="'+p.q+'" data-r="'+p.r+'">'+
+          '<span class="pi" aria-hidden="true">'+(th?'<img alt="" loading="lazy" src="'+esc(th)+'">':'')+'</span>'+
+          '<span class="pn"><b>'+esc(ttl)+'</b>'+(nm&&nm!==ttl?'<small>'+esc(nm)+'</small>':'')+'</span>'+
+          '<span class="pq">'+(p.q?'<b>'+nf(p.q)+'</b> adet':'–')+'</span>'+
+          '<span class="pr" title="'+esc(money(p.r)+" ₺")+'">'+(p.r?'<b>'+nf(p.r)+'</b> ₺':'–')+'</span>'+(p.m?'':ordChips(p))+'</div>';
+      }).join("")+
+      (more>0?'<button type="button" class="tmore" data-yturall="'+esc(x.n)+'" aria-label="'+esc(x.n+": "+more+" ürün daha göster")+'">+'+more+' daha</button>':'')+'</div>';
+  }
+  /* ürünün bağlı olduğu siparişler (dokununca sipariş ayrıntısı açılır); siparişe bağlı olmayan üretim "siparişsiz" */
+  function ordChips(p){var os=p.os||[], sh=os.slice(0,3);
+    return '<span class="pos">'+sh.map(function(o){var t=(o.cust||"Müşteri yok")+(o.no?" · "+o.no:"");
+        return '<button type="button" class="poc" data-yo="'+esc(o.id)+'" aria-label="'+esc("Sipariş: "+(p.c||"")+", "+t+", ayrıntıyı aç")+'">'+esc(t)+'</button>'}).join("")+
+      (os.length>3?'<span class="pox">+'+(os.length-3)+' sipariş</span>':'')+(p.free||!os.length?'<span class="pox">siparişsiz</span>':'')+'</span>';
+  }
   function turHtml(isos,lbl,km,clr){
     var T=turBreak(isos), base=km==="a"?T.q:T.r;
+    var per=(U().sec&&U().sec.id)+"|"+lbl+"|"+isos[0]+"|"+isos[isos.length-1]; if(st.turPer!==per){st.turPer=per; st.turOpen={}; st.turAll={}}
     return '<div class="tur" role="group" aria-label="'+esc(lbl+", türlere göre")+'"><div class="th"><span><b>'+esc(lbl)+'</b> · türlere göre</span>'+
         (clr?'<button type="button" class="tclr" data-ytclr="1" aria-label="'+esc("Seçimi kaldır, "+clr+" ayının tamamını göster")+'">× '+esc(clr)+' tamamı</button>':'')+'</div>'+
       '<div class="ts"><span><b>'+nf(T.q)+'</b> adet</span><span><b>'+nf(T.r)+'</b> ₺</span><small>çubuk: '+(km==="a"?'adet':'ciro')+' payı</small></div>'+
@@ -219,11 +247,15 @@
       '<ul>'+T.items.map(function(x,ix){
         var v=km==="a"?x.q:x.r, pc=base>0?v/base*100:0, z=!(x.q||x.r), c=x.n==="Diğer"?"#8d887f":(TUR_COL[fold(x.n)]||TUR_PAL[ix%TUR_PAL.length]);
         var al=x.n+": "+(z?"üretim yok":nf(x.q)+" adet, "+money(x.r)+" ₺, "+(km==="a"?"adet":"ciro")+" payı yüzde "+Math.round(pc));
-        return '<li class="'+(z?'z':'')+'" style="--tc:'+c+'" aria-label="'+esc(al)+'"><span class="nm"><i aria-hidden="true"></i>'+esc(x.n)+'</span>'+
+        var ex=!z&&x.ps.length>0, op=ex&&!!st.turOpen[x.n], id="yu-tp-"+ix;
+        return '<li class="'+(z?'z':'')+(op?' on':'')+'" style="--tc:'+c+'"'+(ex?'':' aria-label="'+esc(al)+'"')+'>'+
+          (ex?'<button type="button" class="tb" data-ytur="'+esc(x.n)+'" data-q="'+x.q+'" data-r="'+x.r+'" data-np="'+x.ps.length+'" aria-expanded="'+op+'" aria-controls="'+id+'" aria-label="'+esc(al+", ürünleri "+(op?"gizle":"göster"))+'">':'<div class="tb">')+
+          '<span class="nm"><i aria-hidden="true"></i>'+esc(x.n)+(ex?'<em class="cv" aria-hidden="true"></em>':'')+'</span>'+
           '<span class="q" aria-hidden="true">'+(x.q?'<b>'+nf(x.q)+'</b> adet':'–')+'</span>'+
           '<span class="r" aria-hidden="true" title="'+esc(money(x.r)+" ₺")+'">'+(x.r?'<b>'+nf(x.r)+'</b> ₺':'–')+'</span>'+
           '<span class="p" aria-hidden="true">'+(z?'':(pc>0&&pc<0.5?'<%1':'%'+nf(pc)))+'</span>'+
-          '<span class="bar" aria-hidden="true"><i style="width:'+(pc>0?Math.max(1.5,pc).toFixed(1):0)+'%"></i></span></li>';
+          '<span class="bar" aria-hidden="true"><i style="width:'+(pc>0?Math.max(1.5,pc).toFixed(1):0)+'%"></i></span>'+(ex?'</button>':'</div>')+
+          (op?turPsHtml(x,id,km):'')+'</li>';
       }).join("")+'</ul></div>';
   }
 
@@ -575,8 +607,11 @@
     root.innerHTML=headHtml(S)+'<div class="yu-grid"><aside class="yu-sum" aria-label="Özet">'+sumHtml(S)+'</aside><section class="yu-main">'+bodyHtml(S)+'</section></div>'+
       '<button type="button" class="yu-fab" data-px="#addItem">'+IC.plus+'Üretim gir</button>'+panelBar();
     busy=0;
+    fitSum();
     if(st.keep)restoreKeep();
   }
+  /* özet kartı ekrana tamamen sığıyorsa yapışkan; sığmıyorsa sayfayla akar (iç kaydırma / kesilme yok) */
+  function fitSum(){var s=root&&root.querySelector(".yu-sum"); if(!s)return; var top=84, fit=s.offsetHeight+top+16<=window.innerHeight; if(s.classList.contains("stk")!==fit)s.classList.toggle("stk",fit)}
 
   /* ---------- eylemler (hepsi uygulamanın mevcut kontrolleri üzerinden) ---------- */
   function clk(sel){var el=typeof sel==="string"?document.querySelector(sel):sel; if(el){el.click(); return true} return false}
@@ -670,6 +705,8 @@
     if(d.ycalo){st.calOpen=!st.calOpen; try{localStorage.setItem("ud_yu_calo",st.calOpen?"1":"0")}catch(x){} render(); return}
     if(d.yday){if(d.yday>U().today)return; st.turPick=true; keepAt(t,'[data-yday="'+d.yday+'"]'); clickRow(d.yday); return}
     if(d.ywk){st.turPick=true; keepAt(t,'[data-ywk="'+d.ywk+'"]'); clk('#rows tr.week[data-wk="'+d.ywk+'"]'); return}
+    if(d.ytur!==undefined){st.turOpen[d.ytur]=!st.turOpen[d.ytur]; keepAt(t,'[data-ytur="'+cssq(d.ytur)+'"]'); render(); return}
+    if(d.yturall!==undefined){st.turAll[d.yturall]=true; keepAt(t,'[data-ytur="'+cssq(d.yturall)+'"]'); render(); return}
     if(d.ytclr){st.turPick=false; keepAt(t,'.tur'); clk("#rows tr.grand"); return}
     if(d.yo){try{U().act.openOrder(d.yo)}catch(x){} return}
     if(d.ye){st.open[d.ye]=!(t.getAttribute("aria-expanded")==="true"); if(!st.open[d.ye])st.arm=null; render(); return}
@@ -778,7 +815,9 @@
   /* ızgara */
   P+' .yu-grid{display:grid;grid-template-columns:360px minmax(0,1fr);gap:22px;align-items:start}',
   /* sol özet */
-  P+' .yu-sum{background:var(--y-ink);color:#f4f2ee;border-radius:24px;padding:22px;position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto;scrollbar-width:thin;scrollbar-color:#4b4843 transparent}',
+  P+' .yu-sum{background:var(--y-ink);color:#f4f2ee;border-radius:24px;padding:22px}',
+  /* kendi iç kaydırması yok: kart sayfayla akar; yalnız ekrana tamamen sığıyorsa yapışkan (fitSum) */
+  '@media (min-width:701px){'+P+' .yu-sum.stk{position:sticky;top:84px}}',
   P+' .yu-sum .lb{color:#a9a49b;font-size:13px}',
   P+' .yu-sum .two{display:grid;grid-template-columns:auto 1fr;margin:8px 0 6px}',
   P+' .yu-sum .two > div{min-width:0}'+P+' .yu-sum .two > div + div{padding-left:18px;margin-left:18px;border-left:1px solid #3a3733}',
@@ -888,7 +927,26 @@
   P+' .yu-sum .tur .ts{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-top:3px;font-size:12.5px;color:#a9a49b}'+P+' .yu-sum .tur .ts small{margin-left:auto;font-size:11.5px;color:#8d887f}',
   P+' .yu-sum .tur ul{list-style:none;margin:6px 0 0;padding:0}',
   P+' .yu-sum .tur .te{margin:8px 0 6px;font-size:12.5px;color:#8d887f}',
-  P+' .yu-sum .tur li{display:grid;grid-template-columns:minmax(0,1fr) auto auto 38px;align-items:baseline;column-gap:12px;row-gap:5px;padding:7px 0 8px;border-bottom:1px solid #3a3733;font-size:12.5px;color:#a9a49b;font-variant-numeric:tabular-nums}',
+  P+' .yu-sum .tur li{display:block;border-bottom:1px solid #3a3733;font-size:12.5px;color:#a9a49b;font-variant-numeric:tabular-nums}',
+  P+' .yu-sum .tur .tb{display:grid;grid-template-columns:minmax(0,1fr) auto auto 38px;align-items:baseline;column-gap:12px;row-gap:5px;width:100%;padding:7px 0 8px;text-align:left;color:inherit;font-variant-numeric:tabular-nums}',
+  P+' .yu-sum .tur button.tb{cursor:pointer;border-radius:4px}'+P+' .yu-sum .tur button.tb:hover{background:#2a2825;box-shadow:0 0 0 6px #2a2825}',
+  P+' .yu-sum .tur button.tb:focus-visible{outline:2px solid #f4f2ee;outline-offset:4px}'+P+' .yu-sum .tur .tmore:focus-visible{outline:2px solid #f4f2ee;outline-offset:1px}',
+  P+' .yu-sum .tur .cv{display:inline-block;flex:none;width:6px;height:6px;margin-left:2px;border-right:1.5px solid #8d887f;border-bottom:1.5px solid #8d887f;transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s}',
+  P+' .yu-sum .tur li.on .cv{transform:rotate(-135deg) translate(-1px,-1px)}',
+  P+' .yu-sum .tur .tps{display:block;margin:0 0 8px;padding:4px 0 2px 16px;border-left:2px solid var(--tc)}',
+  P+' .yu-sum .tur .tp{display:grid;grid-template-columns:30px minmax(0,1fr) auto auto;align-items:center;column-gap:10px;padding:5px 0;border-bottom:1px solid #2f2c29}',
+  P+' .yu-sum .tur .tp:last-child{border-bottom:0}',
+  P+' .yu-sum .tur .pi{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#2a2825;overflow:hidden}',
+  P+' .yu-sum .tur .pi img{display:block;width:100%;height:100%;object-fit:contain;background:#f3f1ed}',
+  P+' .yu-sum .tur .pn{display:flex;flex-direction:column;min-width:0}',
+  P+' .yu-sum .tur .pn b{font-weight:500;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+  P+' .yu-sum .tur .pn small{font-size:11.5px;color:#8d887f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+  P+' .yu-sum .tur .pq,'+P+' .yu-sum .tur .pr{text-align:right;white-space:nowrap;font-size:12px}',
+  P+' .yu-sum .tur .pos{grid-column:2 / -1;display:flex;flex-wrap:wrap;gap:4px;margin-top:3px;min-width:0}',
+  P+' .yu-sum .tur .poc,'+P+' .yu-sum .tur .pox{display:inline-flex;align-items:center;min-height:24px;max-width:100%;padding:0 8px;border-radius:999px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+  P+' .yu-sum .tur .poc{display:inline-block;line-height:24px;background:#2f2c29;color:#e9e6e0;border:1px solid #4b4843;cursor:pointer}'+P+' .yu-sum .tur .poc:hover{background:#3a3733;color:#fff}'+P+' .yu-sum .tur .poc:focus-visible{outline:2px solid #f4f2ee;outline-offset:1px}',
+  P+' .yu-sum .tur .pox{color:#8d887f;border:1px dashed #4b4843}',
+  P+' .yu-sum .tur .tmore{min-height:36px;padding:0 10px;margin:2px 0 0 -10px;border-radius:10px;font-size:12.5px;color:#cfcac2;text-decoration:underline;text-underline-offset:3px}'+P+' .yu-sum .tur .tmore:hover{color:#f4f2ee;background:#2a2825}',
   P+' .yu-sum .tur li:last-child{border-bottom:0}',
   P+' .yu-sum .tur .nm{display:flex;align-items:center;gap:8px;min-width:0;font-size:13.5px;color:#f4f2ee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
   P+' .yu-sum .tur .nm i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--tc)}',
@@ -1183,6 +1241,7 @@
   function start(){
     if(!window.UDY||!$("app")){setTimeout(start,150); return}
     inject(); UDY.on("render",schedule); schedule();
+    window.addEventListener("resize",function(){if(on()&&!st.classic)fitSum()});
     try{new MutationObserver(schedule).observe(R,{attributes:true,attributeFilter:["data-yeni"]})}catch(e){}
     try{new MutationObserver(function(ms){
       if(busy)return;
