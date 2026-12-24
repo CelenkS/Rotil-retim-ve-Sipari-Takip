@@ -8310,7 +8310,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     </section>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 24.12 23:29</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 24.12 23:36</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -14894,7 +14894,16 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
   function ordGoOk(id){return !!id&&orders.some(function(o){return o.id===id})}
   function ordThumb(o){var th=o.th||""; if(!th){try{th=codeThumb(o.code)||""}catch(e){}}
     return th?'<img class="satoth" alt="" loading="lazy" src="'+esc(th)+'">':'<span class="satoth ph" aria-hidden="true">'+esc(String(o.code||"").replace(/[^A-Za-z0-9]/g,"").slice(0,3)||"?")+'</span>'}
-  document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-ordgo]"); if(!t)return; var id=t.getAttribute("data-ordgo"); if(!ordGoOk(id))return; e.preventDefault(); e.stopPropagation(); openOrderDetail(id)},true);
+  /* Başka bölümün siparişi (ör. Rotil'deyken Rozet siparişi): görseli o bölümün ürün kartlarından gelir; tıklanınca o bölüme geçilir ve sipariş açılır */
+  function ordOtherDv(dv){return !!dv&&dv!==window.__DIV}
+  function ordThumbDv(o,dv){if(!ordOtherDv(dv))return ordThumb(o); var C=satDv[dv]; if(!C||!C.orders)return ordThumb(o); try{return satWith(dv,C,function(){return ordThumb(o)})}catch(e){return ordThumb(o)}}
+  function ordFindDv(id,dv){var L=ordOtherDv(dv)?((satDv[dv]||{}).orders||[]):orders; for(var i=0;i<L.length;i++)if(L[i].id===id)return L[i]; return null}
+  document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-ordgo]"); if(!t)return; var id=t.getAttribute("data-ordgo"), dv=t.getAttribute("data-ordgodv")||"";
+    if(ordOtherDv(dv)){e.preventDefault(); e.stopPropagation(); try{sessionStorage.setItem("ud_open_order",dv+"|"+id)}catch(x){} window.divSwitchTo(dv); return}
+    if(!ordGoOk(id))return; e.preventDefault(); e.stopPropagation(); openOrderDetail(id)},true);
+  // Bölüm değiştirince bekleyen siparişi aç (siparişler yüklenince)
+  (function(){var k=""; try{k=sessionStorage.getItem("ud_open_order")||""}catch(e){} if(!k)return; var p=k.split("|"); if(p[0]!==window.__DIV)return; try{sessionStorage.removeItem("ud_open_order")}catch(e){}
+    var n=0, tm=setInterval(function(){n++; if(ordGoOk(p[1])){clearInterval(tm); setTimeout(function(){try{openOrderDetail(p[1])}catch(e){}},300)} else if(n>60)clearInterval(tm)},500)})();
   function needOrdHtml(e,unit){
     if(!e||!e.ords.length)return '';
     var u=esc(unit||"adet"), l=e.ords.slice().sort(function(a,b){return b.q-a.q}), cap=stkNAll?l.length:6;
@@ -15416,17 +15425,18 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
   function ordStInfo(o){if(!o)return null; try{if(o.shipped)return ["ok","Gönderildi"]; if(isComplete(o))return ["rdy","Hazır"]; var any=STAGES.some(function(sg,i){return (o.st||[])[i]&&doneOf(o.id,sg.sec).q>0}); return any?["wip","Üretimde"]:["","Bekliyor"]}catch(e){return null}}
   function ordStChip(o){var s=ordStInfo(o); return s?'<i class="ordst'+(s[0]?' '+s[0]:'')+'">'+s[1]+'</i>':''}
   function ordLate(o){if(!o||!o.dd||o.shipped)return false; try{if(isComplete(o))return false}catch(e){} var t=new Date(), iso=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0"); return o.dd<iso}
-  function ordVar(o,t){var a=[], c=(typeof ORDER_CATS!=="undefined"&&o.cat!=null)?ORDER_CATS[o.cat]:""; if(c)a.push(c); if(o.code&&o.code!==t)a.push(o.code); if(o.kp&&o.kp!==KP_NONE)a.push(o.kp); return a}
-  function poSrcOrd(x){if(!x||!x.oid||(x.dv&&x.dv!==window.__DIV))return null; for(var i=0;i<orders.length;i++)if(orders[i].id===x.oid)return orders[i]; return null}
+  function ordCatsOf(dv){return dv==="rozet"?["Çelik rozet","DKP rozet","Alm rozet","Bileşen siparişi"]:dv==="civata"?["Cıvata"]:dv==="rotil"?["Z-Rot","Rotil","Rot başı","Rot mili","Yağlı Burç","Z-Rot Gövde"]:(typeof ORDER_CATS!=="undefined"?ORDER_CATS:[])}
+  function ordVar(o,t,dv){var a=[], c=o.cat!=null?ordCatsOf(dv||window.__DIV)[o.cat]:""; if(c)a.push(c); if(o.code&&o.code!==t)a.push(o.code); if(o.kp&&o.kp!==KP_NONE)a.push(o.kp); return a}
+  function poSrcOrd(x){if(!x||!x.oid)return null; if(ordOtherDv(x.dv)&&!(satDv[x.dv]&&satDv[x.dv].orders)){try{if(!satDvBusy[x.dv])satLoadDiv(x.dv).then(function(){try{if(poCur)poRender()}catch(e){}})}catch(e){} return null} return ordFindDv(x.oid,x.dv)}
   var poSrcOpen={};
   function poSrcListHtml(sr,u,i){
     var a=(sr&&sr.s)||[]; if(!a.length)return ""; var cap=3, op=!!poSrcOpen[i]&&a.length>cap;
-    var rows=a.map(function(x,j){var o=poSrcOrd(x), go=!!o&&ordGoOk(o.id), t=o?((typeof oTi==="function"?oTi(o):o.code)||o.code||"—"):(x.code||"—");
-      var th=ordThumb(o||{code:x.code}), cust=(o&&o.cust)||x.cust||"Müşteri", vr=o?ordVar(o,t):[];
+    var rows=a.map(function(x,j){var o=poSrcOrd(x), oth=ordOtherDv(x.dv), go=!!o&&(oth||ordGoOk(o.id)), t=o?((typeof oTi==="function"?oTi(o):o.code)||o.code||"—"):(x.code||"—");
+      var th=ordThumbDv(o||{code:x.code},x.dv), cust=(o&&o.cust)||x.cust||"Müşteri", vr=o?ordVar(o,t,x.dv):[];
       var sub='<span class="pc">'+esc(cust)+'</span>'+(vr.length?' · '+esc(vr.join(" · ")):'')+(o&&o.dd?' · <span class="'+(ordLate(o)?'late':'')+'">termin '+purDateTxt(o.dd)+'</span>':'')+(o&&o.qty?' · '+nf.format(o.qty)+' adet':'');
-      var inner=th+'<span class="pt"><b>'+esc(t)+(o?ordStChip(o):'')+'</b><small>'+sub+'</small></span><span class="pq">'+(x.q?nf.format(x.q):'—')+' <i>'+esc(u)+'</i></span>';
+      var inner=th+'<span class="pt"><b>'+esc(t)+(o&&!oth?ordStChip(o):'')+(oth?satDvTag(x.dv):'')+'</b><small>'+sub+'</small></span><span class="pq">'+(x.q?nf.format(x.q):'—')+' <i>'+esc(u)+'</i></span>';
       var cls='poso'+(j>=cap?' x':'');
-      return go?'<button type="button" class="'+cls+' go" data-ordgo="'+esc(o.id)+'" aria-label="'+esc(t+" · "+cust)+' siparişini aç">'+inner+'<em class="satchv" aria-hidden="true">›</em></button>':'<div class="'+cls+'" title="Bu sipariş şu an açık değil ya da başka bölümde">'+inner+'</div>'}).join("");
+      return go?'<button type="button" class="'+cls+' go" data-ordgo="'+esc(o.id)+'"'+(oth?' data-ordgodv="'+esc(x.dv)+'"':'')+' aria-label="'+esc(t+" · "+cust)+' siparişini aç'+(oth?' ('+esc(satDivName(x.dv))+' bölümüne geçer)':'')+'">'+inner+'<em class="satchv" aria-hidden="true">›</em></button>':'<div class="'+cls+'" title="Bu sipariş şu an açık değil ya da başka bölümde">'+inner+'</div>'}).join("");
     return '<div class="posl nocap'+(op?' open':'')+'"><div class="poslh"><span>Hangi siparişler için</span><i class="stkun">'+a.length+'</i>'+(sr.g?'<i class="sattg x" title="Bu talepte kayıt yok; açık siparişlerden tahmin edildi">tahmini</i>':'')+'</div>'+rows+
       (a.length>cap?'<button type="button" class="poslm" data-posrcm="'+i+'" aria-expanded="'+op+'">'+(op?'Daha az göster':'+'+(a.length-cap)+' sipariş daha')+'</button>':'')+'</div>';
   }
@@ -16439,9 +16449,9 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     }).join(""):'<div class="satempty">Bu kalem için kayıtlı tedarikçi yok. Aşağıdan ekle; bir kez eklediğin tedarikçi bu kalemde hep görünür.</div>';
     var used={}; r.sp.forEach(function(x){used[x.s.id]=1});
     var opts=sups.filter(function(s){return !used[s.id]}).map(function(s){return '<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>'}).join("");
-    var ords=r.e.ords.slice().sort(function(a,b){return b.q-a.q}).map(function(x){var o=x.o, t=(typeof oTi==="function"?oTi(o):o.code)||o.code||"—", go=ordGoOk(o.id), th=ordThumb(o), here=x.dv===window.__DIV||!x.dv, vr=ordVar(o,t);
+    var ords=r.e.ords.slice().sort(function(a,b){return b.q-a.q}).map(function(x){var o=x.o, t=(typeof oTi==="function"?oTi(o):o.code)||o.code||"—", here=x.dv===window.__DIV||!x.dv, go=here?ordGoOk(o.id):!!o.id, th=ordThumbDv(o,x.dv), vr=ordVar(o,t,x.dv);
       var inner=th+'<div><b>'+esc(t)+(r.dv==="all"&&r.dvs.length>1?satDvTag(x.dv):'')+(satNew[o.id]&&x.dv===window.__DIV?' <i class="sattg nw">Yeni</i>':'')+(here?ordStChip(o):'')+'</b>'+(vr.length?'<small class="nocap satvr">'+esc(vr.join(" · "))+'</small>':'')+'<small class="nocap">'+esc([o.cust||"",x.parts.join(", ")].filter(Boolean).join(" · "))+(o.dd?' · '+(here&&ordLate(o)?'<strong class="late">termin '+purDateTxt(o.dd)+'</strong>':'termin '+purDateTxt(o.dd)):'')+(o.qty?' · '+nf.format(o.qty)+' adet':'')+'</small></div><span>'+satN(x.q)+' <i>'+u+'</i></span>';
-      return go?'<button type="button" class="satord satgo" data-ordgo="'+esc(o.id)+'" aria-label="'+esc(t)+' siparişini aç">'+inner+'<em class="satchv" aria-hidden="true">›</em></button>':'<div class="satord satth">'+inner+'</div>'}).join("");
+      return go?'<button type="button" class="satord satgo" data-ordgo="'+esc(o.id)+'"'+(here?'':' data-ordgodv="'+esc(x.dv)+'"')+' aria-label="'+esc(t)+' siparişini aç'+(here?'':' ('+esc(satDivName(x.dv))+' bölümüne geçer)')+'">'+inner+'<em class="satchv" aria-hidden="true">›</em></button>':'<div class="satord satth">'+inner+'</div>'}).join("");
     var dvBox=(r.dv==="all"&&r.dvs.length>1)?'<div class="satbox"><h4>Bölümlere göre <span>'+r.dvs.length+' bölüm</span></h4>'+r.dvs.map(function(x){var st=0; r.mats.forEach(function(m){if(m._div===x)st+=Math.max(0,+m.stock||0)}); return '<div class="satord"><div><b>'+satDvTag(x)+'</b><small class="nocap">'+r.bd[x].ords.length+' sipariş · bölüm stoğu '+satN(st)+' '+u+'</small></div><span>'+satN(r.bd[x].need)+' <i>'+u+'</i></span></div>'}).join("")+'</div>':'';
     var buyLbl=r.dv!=="all"?'Alınacak miktar ('+esc(satDivName(r.dv))+')':'Alınacak miktar';
     return '<div class="satdet">'+
