@@ -7343,7 +7343,7 @@ html:root:root:root[data-ui="celsan"] .ost.late b{color:#fff!important}
 /* ---- Sipariş formu (yeni / düzenle): tam ekran ---- */
 #ov.ovf{align-items:stretch;justify-content:stretch;padding:0;background:var(--surface,#fff)}
 #ov.ovf #sheet.ofull{width:100vw!important;max-width:none!important;height:100dvh!important;max-height:none!important;border-radius:0!important;border:0!important;box-shadow:none!important;margin:0!important;animation:none!important;
-  padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,calc((100vw - 1040px)/2)) calc(24px + env(safe-area-inset-bottom,0px))!important;gap:14px}
+  padding:calc(14px + var(--sat,env(safe-area-inset-top,0px))) max(16px,calc((100vw - 1040px)/2)) calc(24px + env(safe-area-inset-bottom,0px))!important;gap:14px}
 @media (min-width:900px){#ov.ovf #sheet.ofull{font-size:1.03em}}
 
 
@@ -34146,6 +34146,92 @@ html:root:root:root[data-ui="celsan"][data-gmode="light"][data-csc="sakin"] #app
   function up(e){delete ptr[e.pointerId]; var k=Object.keys(ptr); if(k.length<2)pinch=null; if(k.length===1){last=ptr[k[0]]} else if(!k.length){last=null; S.classList.remove("drag")}}
   S.addEventListener("pointerup",up); S.addEventListener("pointercancel",up);
   window.addEventListener("resize",function(){if(img){var r=s/fit; var W=S.clientWidth,H=S.clientHeight; fit=Math.min(W/nw,H/nh)*0.94; s=fit*r; paint()}});
+})();
+</script>
+<!-- ===== Telefon düzeni: çentik/durum çubuğu, kapatma düğmeleri, yana kayma, kaydırma kilidi (yalnız düzen; masaüstü görünümü değişmez) ===== -->
+<style id="telduzen">
+/* Tam ekran açılan pencereler (sipariş detayı, ürün kartı, kroki…) durum çubuğunun altına girmesin:
+   JS, pencerenin üst kenarı çentik payının üstünde kalınca #sheet'e data-ust ve --sh-ust verir.
+   Şeffaf üst kenarlık kaymaz (kaydırma alanının dışında), pencerenin kendi zemin rengi altında görünür. */
+html:root:root:root:root:root:root:root:root:root:root:root:root #ov>#sheet[data-ust]{border-top:var(--sh-ust,0px) solid transparent!important;--sat:0px}
+/* Açılan pencere kendi içinde kayar; uzun içerik (ör. Yeni ürün) taşarsa arka katman kaydırılabilsin, kaydırma alttaki sayfaya geçmesin */
+html:root:root:root:root:root:root:root:root:root:root:root:root #ov{overflow-y:auto;overscroll-behavior:contain}
+html:root:root:root:root:root:root:root:root:root:root:root:root #sheet{overscroll-behavior:contain}
+/* klavye açıkken (JS data-vv verir) pencere görünen alana otursun */
+html:root:root:root:root:root:root:root:root:root:root:root:root #ov[data-vv]{top:var(--vv-t,0px)!important;bottom:auto!important;height:var(--vv-h,100%)!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root #ov[data-vv]>#sheet{max-height:100%!important}
+@media (max-width:760px),(pointer:coarse) and (max-width:1100px){
+  /* yana kayma olmasın: taşan bir öğe tüm sayfayı yana kaydırıp yakınlaştırmasın */
+  html,body{overflow-x:clip}
+  /* pencere açıkken alttaki sayfa kaymasın */
+  html:has(#ov:not([hidden])),html:has(#ov:not([hidden])) body{overflow:hidden!important}
+  /* Sipariş sekmeleri (Açık/Geciken/…/Arşiv/Stok işleri) ekrana sığmıyor: kendi içinde yana kaysın */
+  html:root:root:root:root:root:root:root:root:root:root .otabs{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap!important;max-width:100%}
+  html:root:root:root:root:root:root:root:root:root:root .otabs::-webkit-scrollbar{display:none}
+  html:root:root:root:root:root:root:root:root:root:root .otabs>button{flex:none!important;white-space:nowrap}
+  /* Pencere başlıkları (başlık + kapat) kaydırınca yukarıda kaybolmasın */
+  html:root:root:root:root:root:root:root:root:root:root #sheet>.shead:first-child,html:root:root:root:root:root:root:root:root:root:root #sheet>.odx:first-child>.odx-top:first-child{position:sticky;z-index:6;top:calc(-1*var(--sh-pt,16px));margin-top:calc(-1*var(--sh-pt,16px));margin-left:calc(-1*var(--sh-pl,16px));margin-right:calc(-1*var(--sh-pr,16px));padding-top:var(--sh-pt,16px);padding-left:var(--sh-pl,16px);padding-right:var(--sh-pr,16px);padding-bottom:8px;margin-bottom:-8px;background:var(--sh-bg,var(--surface))}
+  /* Sipariş detayı alt eylem çubuğu ekranın altına otursun (altında boşluk/kayan içerik kalmasın); düğme yazıları sığsın */
+  html:root:root:root:root:root:root:root:root:root:root #sheet .odx-bar2{bottom:calc(-1*var(--sh-pb,0px))}
+  /* Yeni ürün penceresi: kendisi kayan tam ekran olsun (yoksa altı görünmüyordu) */
+  html:root:root:root:root:root:root:root:root:root:root:root:root #ov[data-sm="prstart"] #sheet:has(.kbs){height:100%!important;min-height:0!important;max-height:100%!important;margin:0!important}
+  html:root:root:root:root:root:root:root:root:root:root #sheet .kbs>.kb-top{position:sticky;top:0;z-index:6}
+  /* Kapat / geri düğmeleri: en az 44×44 dokunma alanı (görünüm aynı, görünmez dokunma payı) */
+  html:root:root:root:root:root:root:root:root:root:root :is(#odclose,#updx,#prcancel,#prstclose,#prvclose,.shfs-x,.fm-back,.ec-ib,.tbtn[id$="back"],.hback,#dvClose,#ofcancel,#catcancel,#techback,#plback2,#sdone:not(.yk-close)){position:relative}
+  html:root:root:root:root:root:root:root:root:root:root :is(#odclose,#updx,#prcancel,#prstclose,#prvclose,.shfs-x,.fm-back,.ec-ib,.tbtn[id$="back"],.hback,#dvClose,#ofcancel,#catcancel,#techback,#plback2,#sdone:not(.yk-close))::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,46px);height:max(100%,46px);transform:translate(-50%,-50%);background:transparent;pointer-events:auto}
+}
+@media (max-width:520px){
+  /* Sipariş detayı eylem düğmeleri dar ekranda 3+2 dizilsin, yazılar kesilmesin */
+  html:root:root:root:root:root:root:root:root:root:root #sheet .odx-bar2 .frow{flex-wrap:wrap}
+  html:root:root:root:root:root:root:root:root:root:root #sheet .odx-bar2 .frow .btn{flex:1 1 calc(33.33% - 6px);height:auto;min-height:44px;padding:6px}
+}
+@media (max-width:760px),(pointer:coarse) and (max-width:1100px){
+  /* Menü/arama penceresi: arama kutusu daralabilsin, Kapat düğmesi ekranın sağından taşmasın */
+  html:root:root:root:root:root:root:root:root:root:root #cslaunch .cslsearch{min-width:0}
+  /* Alttaki bildirimler menü çubuğunun ve ev çizgisinin üstünde dursun */
+  #updnote{bottom:calc(env(safe-area-inset-bottom,0px) + 92px)!important}
+  .pctoast{bottom:calc(env(safe-area-inset-bottom,0px) + 92px)!important}
+}
+</style>
+<script>
+/* Telefon düzeni: tam ekran pencere üst kenarı çentiğin altına girerse payı ver (bkz. #telduzen) */
+(function(){
+  var ov=document.getElementById("ov"), sh=document.getElementById("sheet"); if(!ov||!sh||!window.MutationObserver)return;
+  var pr=document.createElement("div"); pr.setAttribute("aria-hidden","true");
+  pr.style.cssText="position:fixed;left:0;top:0;width:0;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none";
+  document.body.appendChild(pr);
+  var raf=0;
+  function fit(){
+    raf=0;
+    if(ov.hidden){if(sh.hasAttribute("data-ust")){sh.removeAttribute("data-ust"); sh.style.removeProperty("--sh-ust")} return}
+    var sat=pr.getBoundingClientRect().height||0, need=sat-sh.offsetTop;   // offsetTop: açılış animasyonundaki transform'u saymaz
+    if(sat>0&&need>0.5){var v=Math.ceil(need)+"px"; if(sh.style.getPropertyValue("--sh-ust")!==v)sh.style.setProperty("--sh-ust",v); if(!sh.hasAttribute("data-ust"))sh.setAttribute("data-ust","")}
+    else if(sh.hasAttribute("data-ust")){sh.removeAttribute("data-ust"); sh.style.removeProperty("--sh-ust")}
+    // yapışkan başlık, pencerenin kendi iç boşluğu ve zemin rengiyle hizalansın
+    var cs=getComputedStyle(sh), bg=cs.backgroundColor;
+    if(!bg||/rgba\(0, 0, 0, 0\)|transparent/.test(bg))bg="";
+    [["--sh-pt",cs.paddingTop],["--sh-pb",cs.paddingBottom],["--sh-pl",cs.paddingLeft],["--sh-pr",cs.paddingRight],["--sh-bg",bg]].forEach(function(k){if(!k[1])sh.style.removeProperty(k[0]); else if(sh.style.getPropertyValue(k[0])!==k[1])sh.style.setProperty(k[0],k[1])});
+  }
+  function later(){if(!raf)raf=requestAnimationFrame(fit)}
+  new MutationObserver(later).observe(ov,{attributes:true,attributeFilter:["hidden","data-sm","class"]});
+  new MutationObserver(later).observe(sh,{childList:true,attributes:true,attributeFilter:["class"]});
+  window.addEventListener("resize",later); window.addEventListener("orientationchange",later);
+  later();
+  /* Klavye açılınca (iOS/Android) görünen alan küçülür: açık pencereyi görünen alana oturt,
+     böylece pencere yukarı itilip kaymaz, alttaki Kaydet/Vazgeç klavyenin üstünde kalır */
+  var vv=window.visualViewport, coarse=window.matchMedia&&matchMedia("(pointer:coarse)");
+  if(vv&&coarse){
+    var vraf=0;
+    function vfit(){
+      vraf=0;
+      var on=coarse.matches&&!ov.hidden&&Math.abs((vv.scale||1)-1)<0.01&&(vv.height<window.innerHeight-1||vv.offsetTop>0.5);
+      if(on){ov.style.setProperty("--vv-t",vv.offsetTop+"px"); ov.style.setProperty("--vv-h",vv.height+"px"); if(!ov.hasAttribute("data-vv"))ov.setAttribute("data-vv","")}
+      else if(ov.hasAttribute("data-vv")){ov.removeAttribute("data-vv"); ov.style.removeProperty("--vv-t"); ov.style.removeProperty("--vv-h")}
+    }
+    function vlater(){if(!vraf)vraf=requestAnimationFrame(vfit)}
+    vv.addEventListener("resize",vlater); vv.addEventListener("scroll",vlater);
+    new MutationObserver(vlater).observe(ov,{attributes:true,attributeFilter:["hidden"]});
+  }
 })();
 </script>
 </body>
