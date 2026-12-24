@@ -222,7 +222,7 @@
 
   /* ---------- satır çipleri: saat (başlangıç–bitiş), operatör, makine ---------- */
   function wkX(a,b){try{return U().fn.wkNetX(a,b)}catch(e){return null}}
-  function durTxt(a,b){var n=wkX(a,b); if(!n)return ""; var m=n.gross, h=Math.floor(m/60), r=m%60; return (h?h+" sa":"")+(h&&r?" ":"")+(r||!h?r+" dk":"")}
+  function durTxt(a,b){var n=wkX(a,b); if(!n)return ""; var m=n.net, h=Math.floor(m/60), r=m%60; return (h?h+" sa":"")+(h&&r?" ":"")+(r||!h?r+" dk":"")}
   function secEmps(){var u=U(), es=[]; try{es=u.fn.empsInSec(u.sec.id)}catch(e){} return es||[]}
   function secMacs(){var u=U(), ms=[]; try{ms=u.fn.machinesInSec(u.sec.id)}catch(e){} return (ms&&ms.length)?ms:(u.machines||[])}
   function macName(id){var u=U(), m=(u.machines||[]).filter(function(x){return x.id===id})[0]; if(!m)return ""; try{return u.fn.macLabel(m)}catch(e){return m.name||""}}
@@ -267,7 +267,7 @@
     if(!d.a&&!d.b)return 'Saat girilmedi';
     if(!d.a||!d.b)return (d.a?'Bitiş':'Başlangıç')+' saatini de gir';
     var n=wkX(d.a,d.b); if(!n)return '<b class="er">⚠ Bitiş, başlangıçla aynı olamaz</b>';
-    return 'Süre <b>'+esc(durTxt(d.a,d.b))+'</b>'+(n.br?' · net '+esc(U().fn.wkFmt(n.net)):'')+(n.nd?' · <b class="nd">⚠ bitiş başlangıçtan önce: ertesi gün sayıldı</b>':'');
+    return 'Net süre <b>'+esc(durTxt(d.a,d.b))+'</b>'+(n.br?' · mola −'+n.br+' dk düşüldü':'')+(n.nd?' · <b class="nd">⚠ bitiş başlangıçtan önce: ertesi gün sayıldı</b>':'');
   }
   function cxRefresh(){var d=st.chip&&st.chip.d; if(!d)return; var el=$("yu-cxi"); if(el)el.innerHTML=cxInfo(d); var sv=root.querySelector('.yu-lr .cx .sv'); if(sv)sv.disabled=cxBad(d)}
   function cxSave(){
