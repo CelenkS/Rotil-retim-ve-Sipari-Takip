@@ -8288,7 +8288,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     <div class="obig"><span class="obl">Bu ayın toplam gideri</span><b id="fintotal">0 ₺</b><span class="obs" id="finsub"></span></div>
   </section>
   <div id="finwarn" class="impnote err" style="margin-top:10px" hidden>⚠ Gizlilik katmanı (Firebase kuralları ya da şifreleme) henüz kurulmadı. O zamana kadar buraya maaş gibi gizli bilgi girme.</div>
-  <div class="otabs" role="group" aria-label="Bölüm"><button type="button" id="finTabG" aria-pressed="true">Giderler</button><button type="button" id="finTabM" aria-pressed="false">Maaşlar</button></div>
+  <div class="otabs" role="group" aria-label="Bölüm"><button type="button" id="finTabG" aria-pressed="true">Giderler</button><button type="button" id="finTabM" aria-pressed="false">Maaşlar</button><button type="button" id="finTabP" aria-pressed="false" title="Hayali gider planı · gerçek giderleri etkilemez">Plan</button></div>
   <section class="finwrap"><div id="fincontent"></div><div class="status" id="finstatus" style="margin-top:8px"></div></section>
 </div>
 <div class="wrap" id="calc" hidden style="--hero1:#7B5CC4;--hero2:#3E2B73">
@@ -20884,6 +20884,12 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     $("finmonlbl").textContent=finMonLabel(finMonth);
     $("finwarn").hidden=FIN_RULES_OK;
     $("finTabG").setAttribute("aria-pressed",finTab==="gider"); $("finTabM").setAttribute("aria-pressed",finTab==="maas");
+    if($("finTabP"))$("finTabP").setAttribute("aria-pressed",finTab==="plan");
+    if(finTab==="plan"){ /* Gider planı (hayali, yeni/giderplan.js): gerçek maaş/gider verisine YAZMAZ, sadece kopyalayarak okur */
+      try{finMesaiWatch(finMonth)}catch(e){}
+      if(window.FinPlan)window.FinPlan.render($("fincontent")); else{$("fincontent").innerHTML='<div class="empty">Plan yükleniyor…</div>'; finPlanLoad()}
+      paintFinTotals(); return;
+    }
     try{finMesaiWatch(finMonth)}catch(e){}
     var t=finTotals(finMonth), g=(finDocs[finMonth]||{}).gider||{}, pg=(finDocs[finShift(finMonth,-1)]||{}).gider||{}, h="";
     if(finTab==="gider"){
@@ -20946,6 +20952,21 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     }
     $("fincontent").innerHTML=h; paintFinTotals();
   }
+  /* ---- Gider planı köprüsü (yeni/giderplan.js): SALT-OKUNUR. Plan kayıtları ayrı yerde durur: fin_ay/giderplan/plans/{id}
+     (alt koleksiyon; fin_ay koleksiyon okuması, finDocs, toplamlar, geçmiş, yedek ve asistan bunu GÖRMEZ). Buradan gerçek veriye yazılamaz. ---- */
+  function finPlanLoad(){if(window.__finPlanJs)return; window.__finPlanJs=1; var sc=document.createElement("script"); sc.src="yeni/giderplan.js"; sc.async=true; document.body.appendChild(sc)}
+  window.__finPlanApi={
+    get employees(){return employees.map(function(e){return {id:e.id,name:e.name||"",role:e.role||"",dept:e.dept||"",sub:e.sub||""}})},
+    get depts(){return EMP_DEPTS.slice()}, get month(){return finMonth||finNowKey()}, get onPlan(){return finTab==="plan"&&!$("fin").hidden},
+    monLabel:function(mk){return finMonLabel(mk)},
+    maas:function(eid,mk){var m=finMaasOf(eid,mk); return {n:m.n,s:m.s}},
+    totals:function(mk){var t=finTotals(mk); return {n:t.n,s:t.s,man:t.man,mn:t.mn,ms:t.ms,me:t.me,total:t.total}},
+    mesai:function(mk){var m=finMesai(mk); return {min:m.min,who:m.who,rate:m.rate,amt:m.amt,loaded:m.loaded}},
+    gider:function(mk){var g=(finDocs[mk]||{}).gider||{}, o={}; FIN_ITEMS.concat([["maasEl"],["sigEl"]]).forEach(function(it){o[it[0]]=+g[it[0]]||0}); return o},
+    items:FIN_ITEMS.map(function(it){return [it[0],it[1]]}), col:Object.assign({},FIN_COL), icon:Object.assign({},FIN_ICON),
+    money:money, esc:esc, initial:finInitial, moneyStr:finMoneyStr, moneyParse:finMoneyParse,
+    owner:function(){return finOwner()}, db:function(){return db}, rerender:function(){if(!$("fin").hidden)renderFin()}
+  };
   // ---- Listeden toplu ekle (isim + net maaş [+ sigorta]); veri koda gömülmez, dosyadan/yapıştırmadan okunur ----
   // Excel satırlarından "isim;net;sigorta" metni üretir. Başlık satırı varsa sütunları adından bulur; yoksa 1. sütun isim, sonraki sayılar net/sigorta.
   function finImpRowsToText(rows){
@@ -28073,6 +28094,7 @@ function plzAutoReset(){
   });
   $("finTabG").addEventListener("click",function(){finTab="gider";renderFin()});
   $("finTabM").addEventListener("click",function(){finTab="maas";renderFin()});
+  $("finTabP").addEventListener("click",function(){finTab="plan";renderFin()});
   $("fincontent").addEventListener("change",function(e){
     var el=e.target; if(!el||el.tagName!=="INPUT")return;
     var v=finMoneyParse(el.value);
