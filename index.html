@@ -7703,7 +7703,7 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     </section>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 23.12 15:29</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 24.12 09:58</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -12190,13 +12190,13 @@ html:root:root:root #ecard .ec-mj .ec-mn{font-size:15px;margin:0}
     if(q&&typeof products!=="undefined")products.forEach(function(p){if(p.code&&p.name)pn[String(p.code).toLowerCase()]=p.name});
     var all=lst.length, f=lst.filter(function(x){
       if(!q)return true;
-      var hay=[x.o.code,x.o.cust,pn[String(x.o.code||"").toLowerCase()]||""].join(" ");
+      var hay=[x.o.code,x.o.cust,pn[String(x.o.code||"").toLowerCase()]||"",x.o.nmt||""].join(" ");
       var t=q.split(/\s+/).filter(Boolean), h=fold(hay); return t.every(function(w){return h.indexOf(w)>-1});
     });
     var byCode=function(a,b){return (a.o.code||"").localeCompare(b.o.code||"","tr",{numeric:true})};
     var notst=f.filter(function(x){return x.dn<=0}).sort(byCode), started=f.filter(function(x){return x.dn>0}).sort(function(a,b){return (b.dn-a.dn)||byCode(a,b)});
     var item=function(x){return nliHtml(x.o,secId,catIdx,op)};
-    return '<div class="needlist"><input class="search" id="needq" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Ürün kodu veya müşteri ara…" value="'+esc(needQ)+'" style="margin-bottom:8px">'+
+    return '<div class="needlist"><input class="search" id="needq" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Ürün kodu, müşteri veya üstündeki yazı…" value="'+esc(needQ)+'" style="margin-bottom:8px">'+
       (all?('<div class="nlhead">'+(q?f.length+' / ':'')+all+' sipariş · '+lst.filter(function(x){return x.dn>0}).length+' tanesinde üretim var</div>'+
         (notst.length?'<div class="nlsep">Henüz başlanmayan ('+notst.length+')</div>'+notst.map(item).join(""):"")+
         (started.length?'<div class="nlsep">Üretimi olan ('+started.length+')</div>'+started.map(item).join(""):"")+
