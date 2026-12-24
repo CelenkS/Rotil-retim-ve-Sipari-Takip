@@ -17,7 +17,8 @@ getter'lar uygulamanın canlı değişkenlerini kopyalamadan döndürür. Setter
 | `plans`, `pmPlans` | açık bölüm planı `{day,week,month}` · `"sid|AY"` → plan |
 | `progress`, `monthTotals`, `dayTotals`, `targets` | `"sid|AY"` anahtarlı: sipariş bazlı üretim (pm) · ay toplamı · gün gün `{iso:{a,r}}` · hedefler `{da,dr,wa,wr,ma,mr}` |
 | `loadState` | `{full,homeOk,fail[],busy}` |
-| `secDays`, `secRev`, `secLines`, `secTargets` | açık bölümün ay verisi (günlük adet, ciro, satırlar, hedef) |
+| `secDays`, `secRev`, `secLines`, `secTargets`, `secCols` | açık bölümün ay verisi (günlük adet, ciro, satırlar, hedef) · `secCols` = bölümün kategori sütunları (COLS; `secDays[iso][i]` / `secRev[iso][i]` bu sıradadır) |
+| `orderCats`, `prCats` | bölümün (Rotil/Rozet/Cıvata) sipariş kategorileri (`o.cat` sırası) · ürün kartı kategorileri (`p.cat` sırası, Ürünlerim ile aynı) |
 | `machines`, `employees`, `notes` | makineler (`st==="ariza"` arıza), elemanlar (operatörler, `machines` atamaları), notlar |
 | `mesai` | `{tot (dakika), who, ym}` |
 | `dash` | ana sayfa paneli durumu `{tg,day,mon,data}` (`data` = son hesaplanan özet) |
