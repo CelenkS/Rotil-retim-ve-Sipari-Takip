@@ -186,12 +186,13 @@
     var split=g.qo||g.qk;
     var h='<article class="yu-card'+(zero?' is-zero':'')+'" data-yk="'+esc(g.k)+'">'+
       '<div class="yu-top">'+
-        '<div class="pic">'+(th?'<img alt="" src="'+esc(th)+'">':partSVG(o?o.cat:g.cat))+'</div>'+
-        '<div class="tt"><div class="t1"><b>'+esc(title)+'</b>'+(nm&&nm!==title?'<span>'+esc(nm)+'</span>':'')+'</div>'+
+        (o?'<button type="button" class="pic" data-yo="'+esc(o.id)+'" aria-label="'+esc(title)+' siparişini aç">':'<div class="pic">')+(th?'<img alt="" src="'+esc(th)+'">':partSVG(o?o.cat:g.cat))+(o?'</button>':'</div>')+
+        '<div class="tt"><div class="t1">'+(o?'<button type="button" class="ttl" data-yo="'+esc(o.id)+'"><b>'+esc(title)+'</b></button>':'<b>'+esc(title)+'</b>')+(nm&&nm!==title?'<span>'+esc(nm)+'</span>':'')+'</div>'+
           '<div class="ss">'+(o?'<button type="button" class="lnk" data-yo="'+esc(o.id)+'">'+sub+'</button>':'<span>'+sub+'</span>')+dueTag(o,a)+'</div></div>'+
         '<div class="today"><div class="v">'+nf(g.q)+'<small>'+per+'</small></div>'+
           '<div class="s">'+(split?'Ön <b>'+nf(g.qo)+'</b>, kanal <b>'+nf(g.qk)+'</b>, ':'')+money(g.rev)+' ₺</div>'+
           (S.mode==="gun"?'<button type="button" class="edt" data-ye="'+esc(g.k)+'" aria-expanded="'+opn+'">'+(opn?'Kapat':'Düzenle')+'</button>':'')+
+          (o?'<button type="button" class="edt" data-yo="'+esc(o.id)+'">Siparişi aç ›</button>':'')+
         '</div>'+
       '</div>';
     if(a&&a.steps.length)h+=sayHtml(o,a)+stepsHtml(a);
@@ -760,6 +761,7 @@
   P+' .yu-top .today .s{color:var(--y-mut);font-size:13px;margin-top:4px;white-space:nowrap}'+P+' .yu-top .today .s b{color:var(--y-ink)}',
   P+' .yu-top .edt{margin-top:2px;min-height:36px;padding:0 2px;color:var(--y-blue);font-size:13px}',
   P+' .yu-top .edt:hover{text-decoration:underline}',
+  P+' .yu-top button.pic{border:0;padding:0;cursor:pointer}'+P+' .yu-top .ttl{all:unset;cursor:pointer}'+P+' .yu-top .ttl:hover b{color:var(--y-blue)}'+P+' .yu-top .ttl:focus-visible,'+P+' .yu-top button.pic:focus-visible{outline:2px solid var(--y-blue);outline-offset:2px}'+P+' .yu-top .today .edt{display:block;margin-left:auto}',
   P+' .yu-say{margin:16px 0 14px;padding:10px 14px;background:var(--y-soft);border-radius:12px;color:var(--y-ink2);font-size:13.5px;display:flex;gap:6px 18px;flex-wrap:wrap}',
   P+' .yu-say b{color:var(--y-ink)}'+P+' .yu-say .dg,'+P+' .yu-say .dg b{color:var(--y-red)}',
   /* rota */
