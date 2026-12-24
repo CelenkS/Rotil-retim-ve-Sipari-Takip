@@ -114,7 +114,7 @@
   P+' .tlmch button[aria-pressed=true]{background:var(--y-ink)!important;color:#fff!important;border-color:var(--y-ink)!important}',
   P+' .tltg{margin-top:5px}'+P+' .tlmt,'+P+' .tlsh,'+P+' .tlgp{font-family:inherit;font-weight:600;font-size:11px}',
   P+' #tllist .tlgrp{margin:0;border:0;border-top:1px solid var(--y-line);border-radius:0;background:transparent}',
-  P+' #tllist .tlgrp.low .tlgh{box-shadow:inset 3px 0 0 var(--y-red)}',
+  P+' #tllist .tlgrp.low .tlghw{box-shadow:inset 3px 0 0 var(--y-red)}',
   P+' #tllist .tlgh{padding:14px 18px}'+P+' #tllist .tlgh:hover{background:var(--y-soft)}',
   P+' .tlgt .tlpc2,'+P+' .tlgt .tlpc2 b{font-size:12px!important;font-weight:500!important}',
   P+' .tlgi{width:56px;height:48px}'+P+' .tlgt b{font-weight:600;font-family:inherit}'+P+' .tlgc{color:var(--y-blue)}',
