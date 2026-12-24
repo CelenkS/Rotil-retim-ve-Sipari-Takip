@@ -1,4 +1,5 @@
 // Puantaj: elemanın günlük toplam çalışma süresi (saat aralıklarının birleşimi, molalar bir kez düşülür)
+// + mesai ayrımı: satırın 18:30 sonrası (gece yarısını geçen kısım dahil) mesai puantajına gider, normal toplama girmez
 // Çalıştır: node testler/puantaj-sure.test.cjs
 // Uydurma veri kullanır; index.html içindeki işlevleri olduğu gibi çekip dener.
 const fs=require('fs'), path=require('path'), vm=require('vm'), assert=require('assert');
@@ -11,8 +12,8 @@ function grab(name){
 }
 const wk=html.match(/var WK=\{[^\n]*?\};/)[0];
 const ctx={}; vm.createContext(ctx);
-vm.runInContext(wk+'\n'+['wkMin','wkNet','wkNetX','wkSpan','wkBrIn','wkUnion','wkHMx','wkFmt'].map(grab).join('\n')+'\nthis.U=wkUnion;this.X=wkNetX;this.F=wkFmt;this.H=wkHMx;',ctx);
-const {U,X,F,H}=ctx;
+vm.runInContext(wk+'\n'+['wkMin','wkNet','wkNetX','wkSpan','wkBrIn','wkUnion','wkHMx','wkFmt','puSplit','puSplitRows'].map(grab).join('\n')+'\nthis.U=wkUnion;this.X=wkNetX;this.F=wkFmt;this.H=wkHMx;this.S=puSplitRows;',ctx);
+const {U,X,F,H,S}=ctx;
 const R=(a,b)=>({a,b});
 let n=0; const t=(ad,f)=>{f(); n++; console.log('✓',ad)};
 
@@ -55,5 +56,42 @@ t('saati eksik / geçersiz satırlar süreye girmez, "none" listesine düşer',(
 t('üç makine: ikisi paralel, biri öğleden sonra ayrı',()=>{
   const u=U([R('08:30','12:00'),R('08:30','12:00'),R('13:30','18:30')]);
   assert.strictEqual(u.blocks.length,2); assert.strictEqual(u.blocks[0].items.length,2); assert.strictEqual(u.net,490); assert.strictEqual(u.sum,690);
+});
+
+/* ---- mesai ayrımı ---- */
+const RQ=(id,a,b,q)=>({id,a,b,q});
+t('gece satırı 20:00–04:00 tamamen mesai: normal toplama girmez, mesai toplamında 8 sa',()=>{
+  const s=S([RQ('n1','08:30','18:30',500),RQ('g1','20:00','04:00',210)]);
+  assert.strictEqual(s.n.length,1); assert.strictEqual(s.n[0].id,'n1'); assert.strictEqual(U(s.n).net,550);
+  assert.strictEqual(s.m.length,1); assert.strictEqual(s.m[0].id,'g1'); assert.strictEqual(U(s.m).net,480); assert.strictEqual(s.m[0].q,210);
+});
+t('18:30 ve sonrası başlayan satır (18:30–22:00) mesai, 18:30 biten satır normal',()=>{
+  const s=S([RQ('a','13:30','18:30',100),RQ('b','18:30','22:00',190)]);
+  assert.strictEqual(s.n.map(r=>r.id).join(),['a'].join()); assert.strictEqual(s.m.map(r=>r.id).join(),['b'].join());
+  assert.strictEqual(U(s.m).net,210);
+});
+t('taşan satır 17:00–20:00 bölünür: 17:00–18:30 normal, 18:30–20:00 mesai, adet orantılı',()=>{
+  const s=S([RQ('x','17:00','20:00',200)]);
+  assert.strictEqual(s.n[0].a,'17:00'); assert.strictEqual(s.n[0].b,'18:30'); assert.strictEqual(s.m[0].a,'18:30'); assert.strictEqual(s.m[0].b,'20:00');
+  assert.strictEqual(U(s.n).net,90); assert.strictEqual(U(s.m).net,90);
+  assert.strictEqual(s.n[0].q+s.m[0].q,200); assert.strictEqual(s.n[0].q,100);
+  assert.strictEqual(s.n[0]._pt,'n'); assert.strictEqual(s.m[0]._pt,'m'); assert.strictEqual(s.m[0]._b0,'20:00');
+});
+t('16:00–02:00 gece yarısını geçen satır: 16:10 molası normal kısımdan düşer, mesai 7 sa 30 dk',()=>{
+  const s=S([RQ('y','16:00','02:00',300)]);
+  assert.strictEqual(U(s.n).net,140); assert.strictEqual(U(s.m).net,450);
+  assert.strictEqual(s.n[0].q,Math.round(300*140/590)); assert.strictEqual(s.n[0].q+s.m[0].q,300);
+});
+t('mesai molası yalnızca içine düşerse düşülür (20:00–11:00 → ertesi sabah 10:30–10:40)',()=>{
+  const s=S([RQ('z','20:00','11:00',1)]); assert.strictEqual(U(s.m).br,10); assert.strictEqual(U(s.m).net,900-10);
+});
+t('saatsiz ve 08:30 öncesi başlayan satırlar normal tarafta kalır; adet boşsa boş kalır',()=>{
+  const s=S([RQ('s','','',5),RQ('e','07:30','12:00',90),RQ('b','17:00','19:00','')]);
+  assert.strictEqual(s.n.map(r=>r.id).join(),['s','e','b'].join()); assert.strictEqual(s.m.map(r=>r.id).join(),['b'].join());
+  assert.strictEqual(s.n[2].q,''); assert.strictEqual(s.m[0].q,'');
+});
+t('normal toplam + mesai toplamı = tüm satırların birleşimi (gün içi + gece)',()=>{
+  const rows=[RQ('a','08:30','18:30',1),RQ('b','17:00','20:00',1),RQ('c','20:00','04:00',1)], s=S(rows);
+  assert.strictEqual(U(s.n).net+U(s.m).net,U(rows).net);
 });
 console.log('\n'+n+' test geçti');

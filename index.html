@@ -5428,6 +5428,36 @@ button.pvk.on b{color:#0F4C5C}
 .pvcd.inc{background:transparent;box-shadow:inset 0 0 0 1.5px var(--ink2)}
 .pvcal.big .pvcd,.pvcal.big .pvcx{height:46px;border-radius:10px}
 .pvcal.big .pvcd i{font-size:10px;opacity:.85}.pvcal.big .pvcd b{font:800 14px var(--font-num);margin-top:2px}
+/* mesai puantajı */
+#pu .pvou{font:500 15px var(--font-ui);color:var(--ink2);margin-left:-4px;align-self:flex-end;padding-bottom:8px}
+#pu .phcmp b{color:var(--ink);font-weight:600}
+#pu .pvobs{display:flex;flex-direction:column;gap:7px}
+#pu .pvob{display:grid;grid-template-columns:minmax(90px,170px) 1fr auto;align-items:center;gap:10px;font:500 13px var(--font-ui);color:var(--ink)}
+#pu .pvobn2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#pu .pvobt{height:10px;border-radius:99px;background:var(--soft);overflow:hidden}
+#pu .pvobt i{display:block;height:100%;border-radius:99px;background:#D9822B}
+#pu .pvob b{font:600 13px var(--font-num);white-space:nowrap}
+#pu .pvobs small{font:500 12px var(--font-ui);color:var(--ink2)}
+#pu .pvobn{font:500 13px/1.5 var(--font-ui);color:var(--ink2);padding:10px 12px;border-radius:12px;background:var(--soft)}
+#pu .pvotl{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;margin-top:2px;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,#D9822B 14%,var(--surface));color:#9a520f;font:600 12.5px var(--font-ui)}
+#pu .pvotl::before{content:"";width:8px;height:8px;border-radius:50%;background:#D9822B}
+#pu .pvotl:hover{background:color-mix(in srgb,#D9822B 22%,var(--surface))}
+#pu .pvotl:focus-visible,#pu .pvotc:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#pu .pvotc{border:0;cursor:pointer}
+#pu .pvmsx{font:600 11px var(--font-ui)!important;color:#9a520f;background:color-mix(in srgb,#D9822B 12%,var(--surface));padding:1px 7px;border-radius:99px}
+#pu .pvtr .c-nt .pvmsx{display:inline-block;margin-right:4px}
+#pu .pvotk .pvch{cursor:default}
+#pu .pvohr{background:color-mix(in srgb,#D9822B 12%,var(--surface));color:#9a520f}
+#pu .pvocal .pvcd.ot{background:#D9822B;color:#fff;cursor:pointer}
+#pu .pvocal .pvcd.ot:hover{filter:brightness(1.07)}
+#pu .pvocal span.pvcd{cursor:default}
+#pu .pvomore{display:block;padding:0 4px;font:500 12px var(--font-ui);color:var(--ink2)}
+#pu .pvoe{border-color:color-mix(in srgb,#D9822B 45%,var(--line))}
+#pu .pvoe .pvei{background:color-mix(in srgb,#D9822B 12%,var(--surface))}
+@media (max-width:720px){
+  #pu .pvob{grid-template-columns:minmax(70px,110px) 1fr auto;gap:8px}
+  #pu .pvou{padding-bottom:6px}
+}
 @media (max-width:720px){
   .pvtools .pvvw{flex:1 1 100%}.pvvw button{flex:1}
   #pu .pvleg .pvlegh{display:none}
@@ -9087,6 +9117,23 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     B.forEach(function(b){b.gross=b.y-b.x; b.br=wkBrIn(b.x,b.y); b.net=b.gross-b.br; b.nd=b.y>1440; out.net+=b.net; out.gross+=b.gross; out.br+=b.br});
     out.par=out.sum-out.net>0.5; return out;
   }
+  /* Mesai ayrımı (normal mesai 08:30–18:30 = WK.a–WK.b):
+     satırın 18:30'dan (WK.b) sonraki kısmı — gece yarısını geçen kısım dahil — MESAİDİR, normal puantaja katılmaz.
+     18:30'dan önceki kısmı normal puantajda kalır (08:30 öncesi erken başlangıç değişmeden normal sayılır).
+     İkiye bölünen satırda adet, iki kısma net dakikaya (molalar düşülmüş) göre orantılı ve tam sayı olarak bölünür.
+     Saati olmayan / geçersiz satır normal tarafta kalır. Dönüş: {n:normal satır|null, m:mesai satırı|null}; bölünmeyen satır kendisi döner. */
+  function puSplit(r){
+    var s=r&&r.a&&r.b?wkSpan(r.a,r.b):null, E=WK.b;
+    if(!s||s[1]<=E)return {n:r,m:null};
+    if(s[0]>=E)return {n:null,m:r};
+    var nN=(E-s[0])-wkBrIn(s[0],E), nM=(s[1]-E)-wkBrIn(E,s[1]), tot=nN+nM, sh=tot>0?nN/tot:(E-s[0])/(s[1]-s[0]);
+    var q=(r.q===""||r.q==null||isNaN(+r.q))?null:+r.q, qN=q===null?null:Math.round(q*sh);
+    return {
+      n:Object.assign({},r,{b:wkHMx(E),q:q===null?r.q:qN,_pt:"n",_a0:r.a,_b0:r.b}),
+      m:Object.assign({},r,{a:wkHMx(E),q:q===null?r.q:q-qN,_pt:"m",_a0:r.a,_b0:r.b})
+    };
+  }
+  function puSplitRows(rows){var o={n:[],m:[]}; (rows||[]).forEach(function(r){var p=puSplit(r); if(p.n)o.n.push(p.n); if(p.m)o.m.push(p.m)}); return o}
   function wkHMx(m){m=((m%1440)+1440)%1440; return (m<600?"0":"")+Math.floor(m/60)+":"+(m%60<10?"0":"")+(m%60)}
   function wkFmt(m){m=Math.round(m); if(!(m>0))return "0 dk"; var h=Math.floor(m/60), r=m%60; return (h?h+" sa":"")+(h&&r?" ":"")+(r?r+" dk":"")}
   function wkSa(dk){dk=+dk; if(!(dk>0))return ""; var v=60/dk; v=v>=10?Math.round(v):Math.round(v*10)/10; return ' <span class="nocap">· saatte '+String(v).replace(".",",")+' adet</span>'}
@@ -20706,7 +20753,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     return v>0?v:0;
   }
   function puColor(p){return p>=100?"g":p>=80?"y":p>=70?"o":"r"}
-  function puActiveMk(){try{if(ecOpen)return stpuMk}catch(e){} try{if(!$("ov").hidden&&sheetMode==="empdet")return stpuMk}catch(e){} var sf=$("staff"); if(sf&&!sf.hidden)return stpuMk; return puTab==="day"?puDate.slice(0,7):puMonth}
+  function puActiveMk(){try{if(ecOpen)return stpuMk}catch(e){} try{if(!$("ov").hidden&&sheetMode==="empdet")return stpuMk}catch(e){} var sf=$("staff"); if(sf&&!sf.hidden)return stpuMk; return (puTab==="day"||(puTab==="ot"&&puOtV==="day"))?puDate.slice(0,7):puMonth}
   function puWatch(){
     var mk=puActiveMk(), d=puDb(); if(!d)return;
     if(puUn&&puUnMk===mk)return;
@@ -20776,6 +20823,9 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     man.forEach(function(r){if(r.ov)ov[r.ov]=1});
     return man.map(function(r){return Object.assign({},r,{emp:emp,iso:iso})}).concat(puAuto(emp,iso).filter(function(r){return !ov[r.key]}));
   }
+  // Puantaj sayfası: normal (18:30'a kadar) ve mesai (18:30 sonrası / gece) satırları ayrı
+  function puRowsN(emp,iso){return puSplitRows(puRowsOf(emp,iso)).n}
+  function puRowsM(emp,iso){return puSplitRows(puRowsOf(emp,iso)).m}
   function puRowDk(r){return +r.dk>0?+r.dk:puOpStd(r.div,r.code,r.sec,r.sd)}
   function puCalc(r){
     var n=(r.a&&r.b)?wkNetX(r.a,r.b):null, net=n?n.net:0, dk=puRowDk(r), q=(r.q===""||r.q==null||isNaN(+r.q))?null:+r.q;
@@ -20896,7 +20946,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
   function pvMs(eid,iso){try{if(msWatchYm!==iso.slice(0,7))return null; var r=(msDocs[eid]||{})[iso.slice(8)], st=r&&MS_BY[r.s]; return st&&st.abs?st:null}catch(e){return null}}
   function pvMsWatch(mk){try{if(msYm!==mk||msWatchYm===mk)return; watchMesai(); setTimeout(function(){if(!$("pu").hidden&&$("ov").hidden&&puTab==="day")puRender()},900)}catch(e){}}
   function pvDayAvg(iso){
-    var T=0,Q=0,n=0; employees.forEach(function(e){var A=puAgg(puRowsOf(e.id,iso)); if(A.c){T+=A.tgt; Q+=A.q; n++}});
+    var T=0,Q=0,n=0; employees.forEach(function(e){var A=puAgg(puRowsN(e.id,iso)); if(A.c){T+=A.tgt; Q+=A.q; n++}});
     return n&&T>0?{pct:Q/T*100,n:n}:null;
   }
   /* kıyas: önceki dolu gün + son 7 dolu günün ortalaması (aynı ay içindeki veriden) */
@@ -20907,7 +20957,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
   }
   function pvEmpPrev(id,iso){
     var mk=iso.slice(0,7), d=iso;
-    for(var i=0;i<31;i++){d=pvAddDays(d,-1); if(d.slice(0,7)!==mk)return null; var A=puAgg(puRowsOf(id,d)); if(A.c)return {iso:d,pct:A.pct}}
+    for(var i=0;i<31;i++){d=pvAddDays(d,-1); if(d.slice(0,7)!==mk)return null; var A=puAgg(puRowsN(id,d)); if(A.c)return {iso:d,pct:A.pct}}
     return null;
   }
   function pvDelta(cur,ref){
@@ -20925,7 +20975,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     var bar=tot?['g','y','o','r'].map(function(c){var w=cnt[c]/tot*100; return cnt[c]?'<i style="flex:'+cnt[c]+' 1 0;background:'+PU_COL[c]+'" title="'+PU_LBL[c]+' '+cnt[c]+'">'+(w>=9?'<b>'+cnt[c]+'</b>':'')+'</i>':''}).join(""):'<i class="none"></i>';
     var who=tot?tot+' kişi ölçüldü'+(cnt.n?' · '+cnt.n+' kişide '+(day?'giriş yok':'veri yok'):''):(day?'Bu gün için ölçülen eleman yok':'Bu ay için ölçülen eleman yok');
     return '<header class="phd"><div class="phd1"><div class="phdt"><button type="button" class="phdb" data-puback="1">‹ Bölümler</button><h2>Puantaj</h2><small class="nocap">Eleman performansı · hedef / yapılan</small></div>'+
-      '<div class="phds"><div class="phseg" role="group" aria-label="Görünüm"><button type="button" data-putab="day" aria-pressed="'+day+'">Günlük</button><button type="button" data-putab="month" aria-pressed="'+!day+'">Aylık özet</button></div>'+
+      '<div class="phds">'+pvSeg()+
       '<button type="button" class="phdi'+(puLoading?' ld':'')+'" id="purefresh" aria-label="'+(puLoading?'Yükleniyor':'Yenile')+'" title="'+(puLoading?'Yükleniyor…':'Yenile')+'">↻</button></div></div>'+
       '<div class="phdn"><div class="phnav"><button type="button" class="phnb" data-'+k+'="-1" aria-label="Önceki">‹</button>'+
         (day?'<label class="phdl" title="Tarih seç"><span class="phcal" aria-hidden="true"></span><b class="pvlbl"><span class="phlong">'+esc(lbl)+'</span><span class="phshort">'+esc(pvShortDay(puDate))+'</span></b><input class="phdate" type="date" id="pudate" value="'+esc(puDate)+'" aria-label="Tarih seç"></label>':'<span class="phdl"><span class="phcal" aria-hidden="true"></span><b class="pvlbl">'+esc(lbl)+'</b></span>')+
@@ -20985,7 +21035,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     var tm=opt.ownTime&&r.a&&r.b?'<small class="pvmt2">'+esc(r.a)+'–'+esc(r.b)+(c.nd?' (ertesi gün)':'')+(c.net?' · net '+wkFmt(c.net):'')+'</small>':'';
     return '<div class="pvml '+(c.c||"n")+'" data-purow="'+esc(r.id)+'" data-puemp="'+esc(r.emp)+'" role="button" tabindex="0" title="'+(r.auto?'Saat / süre ekle':'Düzenle')+'">'+
       '<span class="pvmn2"><b>'+(nm?'⚙ '+esc(nm):'<span class="puwarn">makine yok</span>')+'</b>'+(opt.prod?'<span class="pvmpr">'+pvOrdBtn(r)+'</span>':'')+tm+
-        ((r.auto||r.ov||why||r.nt)?'<span class="pvmtag">'+(r.auto?'<em class="pua">üretimden</em>':'')+(r.ov?'<em class="pua man">üretimle eşleşti</em>':'')+(why?'<em class="puwarn">'+why+'</em>':'')+(r.nt?'<em class="pvnt">📝 '+esc(r.nt)+'</em>':'')+'</span>':'')+'</span>'+
+        ((r.auto||r.ov||why||r.nt||r._pt)?'<span class="pvmtag">'+(r.auto?'<em class="pua">üretimden</em>':'')+(r.ov?'<em class="pua man">üretimle eşleşti</em>':'')+(r._pt?'<em class="pvmsx nocap" title="Satırın tamamı '+esc(r._a0)+'–'+esc(r._b0)+' · adet saate göre bölündü">'+(r._pt==="n"?'18:30 sonrası mesaide':'18:30 öncesi normal puantajda')+'</em>':'')+(why?'<em class="puwarn">'+why+'</em>':'')+(r.nt?'<em class="pvnt">📝 '+esc(r.nt)+'</em>':'')+'</span>':'')+'</span>'+
       '<span class="pvmv2"><small>Hedef</small><b>'+(c.tgt>0?pvN(c.tgt):'—')+'</b></span><span class="pvmv2"><small>Yapılan</small><b>'+(c.q===null?'—':nf.format(c.q))+'</b></span>'+
       puPill(c.c,c.pct)+'<span class="pvme2">'+(r.auto?'saat/süre ekle':'düzenle')+' ›</span></div>';
   }
@@ -21023,10 +21073,10 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
         parTxt+(open?'':pvTags(rows,par&&par.full))+'</div>'+
       (open?'<div class="pvcb">'+pvBody(rows,U)+'<div class="pubtn"><button type="button" class="btn" data-puadd="'+e.id+'">+ Satır ekle</button><button type="button" class="btn ghost" data-pumemp="'+e.id+'">Ay detayı</button><button type="button" class="btn ghost" data-puempdet="'+e.id+'">📅 Eleman kartı</button></div></div>':'')+'</div>';
   }
-  function pvNoneItem(e,iso){
+  function pvNoneItem(e,iso,ot){
     var ms=pvMs(e.id,iso);
     return '<div class="pvni"><button type="button" class="pvnin" data-pumemp="'+e.id+'"><span class="fav" style="--c:'+stfColor(e)+'">'+stfAvIn(e)+'</span><span class="ftx"><b>'+esc(e.name)+'</b><small>'+esc(pvDeptTxt(e)||"Bölüm atanmadı")+'</small></span></button>'+
-      (ms?'<span class="pvmst" style="--c:'+ms.c+'">'+esc(ms.n)+'</span>':'')+'<button type="button" class="pvadd" data-puadd="'+e.id+'" aria-label="'+esc(e.name)+' için satır ekle">+ Satır</button></div>';
+      (ms?'<span class="pvmst" style="--c:'+ms.c+'">'+esc(ms.n)+'</span>':'')+(ot?'<button type="button" class="pvmst pvotc nocap" data-putab="ot" style="--c:'+PU_OT+'" title="Bu gün yalnızca mesai satırı var">Mesai '+esc(wkFmt(ot))+' ›</button>':'')+'<button type="button" class="pvadd" data-puadd="'+e.id+'" aria-label="'+esc(e.name)+' için satır ekle">+ Satır</button></div>';
   }
   function pvCards(list,info,iso,cnt,cmp){
     var withD=list.filter(function(e){return info[e.id].rows.length}), none=list.filter(function(e){return !info[e.id].rows.length});
@@ -21039,7 +21089,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     if(none.length){
       var open=puNoneOpen||!anyAll||puBand==="n"||!withD.length, nms=none.filter(function(e){return pvMs(e.id,iso)}).length;
       h+='<section class="pvnone'+(open?' open':'')+'"><button type="button" class="pvnh" data-punone="1" aria-expanded="'+open+'"><b>Giriş yok</b><span class="pvnc">'+none.length+'</span><small class="nocap">'+(nms?nms+' kişi izinli / raporlu · ':'')+(open?'gizlemek için dokun':'listeyi açmak için dokun')+'</small><i class="puchev">›</i></button>'+
-        (open?'<div class="pvnl">'+none.map(function(e){return pvNoneItem(e,iso)}).join("")+'</div>':'')+'</section>';
+        (open?'<div class="pvnl">'+none.map(function(e){return pvNoneItem(e,iso,info[e.id].ot)}).join("")+'</div>':'')+'</section>';
     }
     if(!list.length)h+='<div class="poempty">Eşleşen eleman yok.</div>';
     return h;
@@ -21064,7 +21114,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
           '<span class="c-pr">'+(th?'<img alt="" src="'+th+'">':'')+'<b>'+esc(cvTi(r.code,r.div||window.__DIV)||r.code||"—")+'</b>'+(r.auto?'<small class="pua">üretimden</small>':'')+'</span>'+
           '<span class="c-hr" data-l="Saat">'+(r.a&&r.b?esc(r.a)+'–'+esc(r.b)+(c.nd?' <small class="nocap">(ertesi gün)</small>':'')+(c.net?'<small>net '+wkFmt(c.net)+'</small>':'')+(TP[i]?'<small class="pvtpar nocap" title="Aynı saatlerde '+TP[i]+' makineye bakıyor; günlük süre bir kez sayılır">‖ '+TP[i]+' makine paralel</small>':''):'<span class="puwarn">—</span>')+'</span>'+
           '<span class="c-tg" data-l="Hedef">'+(c.tgt>0?pvN(c.tgt):'—')+'</span><span class="c-q" data-l="Yapılan"><b>'+(c.q===null?'—':nf.format(c.q))+'</b></span>'+
-          '<span class="c-pc">'+puPill(c.c,c.pct)+'</span><span class="c-nt">'+(r.nt?esc(r.nt):'')+(why?'<span class="puwarn">'+why+'</span>':'')+'</span>'+(i?'<span class="c-ac"></span>':add)+'</div>';
+          '<span class="c-pc">'+puPill(c.c,c.pct)+'</span><span class="c-nt">'+(r.nt?esc(r.nt):'')+(r._pt==="n"?'<span class="pvmsx nocap">18:30 sonrası mesaide</span>':'')+(why?'<span class="puwarn">'+why+'</span>':'')+'</span>'+(i?'<span class="c-ac"></span>':add)+'</div>';
       }).join("")+'</div>';
     }).join("");
     return '<div class="pvtbl" role="table" aria-label="Günlük puantaj tablosu">'+hd+body+'</div><div class="pvnote nocap">Satıra dokun: düzenle · + : o elemana yeni satır · üretimden gelen satıra saat/süre ekleyince puantaj satırı olur</div>';
@@ -21072,12 +21122,13 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
   function puDayHtml(){
     var iso=puDate, info={}, cnt={g:0,y:0,o:0,r:0,n:0,ms:0}, T=0, Q=0;
     pvMsWatch(iso.slice(0,7));
-    employees.forEach(function(e){var rows=puRowsOf(e.id,iso), A=puAgg(rows); info[e.id]={rows:rows,A:A}; if(A.c){cnt[A.c]++; T+=A.tgt; Q+=A.q} else {cnt.n++; if(!rows.length&&pvMs(e.id,iso))cnt.ms++}});
+    var otN=0, otM=0; employees.forEach(function(e){var S=puSplitRows(puRowsOf(e.id,iso)), rows=S.n, A=puAgg(rows); info[e.id]={rows:rows,A:A,ot:S.m.length?wkUnion(S.m).net:0}; if(S.m.length){otN++; otM+=info[e.id].ot} if(A.c){cnt[A.c]++; T+=A.tgt; Q+=A.q} else {cnt.n++; if(!rows.length&&pvMs(e.id,iso))cnt.ms++}});
     var list=puEmps().filter(function(e){var A=info[e.id].A; if(!puBand)return true; return puBand==="n"?!A.c:A.c===puBand});
     if(puOnly)list=list.filter(function(e){return info[e.id].rows.length});
     var avg=T>0?Q/T*100:null, cmp=pvCmp(iso), sub=[];
     if(cmp.prev)sub.push('<span class="nocap">Önceki gün '+puPctTxt(cmp.prev.pct)+'</span>'+(avg!==null?pvDelta(avg,cmp.prev.pct):''));
     if(cmp.wk!==null&&cmp.wn>1)sub.push('<span class="nocap">Son '+cmp.wn+' gün ort. '+puPctTxt(cmp.wk)+'</span>'+(avg!==null?pvDelta(avg,cmp.wk):''));
+    if(otN)sub.push('<button type="button" class="pvotl nocap" data-putab="ot">Mesai: '+otN+' kişi · '+wkFmt(otM)+' ›</button>');
     var body=!employees.length?'<div class="poempty">Henüz eleman tanımlı değil.</div>':(puView==="table"?pvTable(list,info,iso):pvCards(list,info,iso,cnt,cmp));
     return pvHead(cnt,avg,sub.map(function(x){return '<span>'+x+'</span>'}).join(""))+pvTools("")+body;
   }
@@ -21087,7 +21138,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
   function pvEmpStat(e,mk,days,wds){
     var s={e:e,g:0,y:0,o:0,r:0,inc:0,T:0,Q:0,H:0,days:{}};
     days.forEach(function(iso){
-      var rows=puRowsOf(e.id,iso); if(!rows.length)return;
+      var rows=puRowsN(e.id,iso); if(!rows.length)return;
       var A=puAgg(rows); A.h=pvHrs(rows); s.days[iso]=A; s.H+=A.h;
       if(A.c){s[A.c]++; s.T+=A.tgt; s.Q+=A.q} else s.inc++;
     });
@@ -21177,7 +21228,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     var mk=puTab==="day"?puDate.slice(0,7):puMonth, s=pvEmpStat(e,mk,puDaysOf(mk),pvWorkDays(mk)), a=mk.split("-");
     var P={}, M={};
     Object.keys(s.days).forEach(function(iso){
-      puRowsOf(e.id,iso).forEach(function(r){
+      puRowsN(e.id,iso).forEach(function(r){
         var c=puCalc(r), k=r.code||"—", p=P[k]||(P[k]={r:r,q:0,t:0,n:0,d:{}}); if(c.pct!==null){p.q+=c.q; p.t+=c.tgt} p.n++; p.d[iso]=1;
         var mn=r.mac?machineNameOf(r.mac):""; if(mn){var m=M[mn]||(M[mn]={d:{}}); m.d[iso]=1}
       });
@@ -21197,6 +21248,118 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
       (!s.worked?'<div class="poempty">Bu ay için puantaj yok.</div>':'')+
       '<div class="pvdf"><button type="button" class="btn" data-puempdet="'+e.id+'">Eleman kartında aç ›</button><button type="button" class="btn ghost" data-pumemp="">Kapat</button></div></section>';
   }
+  /* ===== Mesai puantajı: 18:30 sonrası / gece yarısını geçen satırlar (puSplit) — normal puantajdan ayrı ===== */
+  var PU_OT="#D9822B", puOtV="day", puOtNoneOpen=false;
+  function pvSeg(){
+    var t=puTab;
+    return '<div class="phseg" role="group" aria-label="Görünüm"><button type="button" data-putab="day" aria-pressed="'+(t==="day")+'">Günlük</button><button type="button" data-putab="month" aria-pressed="'+(t==="month")+'">Aylık özet</button><button type="button" data-putab="ot" aria-pressed="'+(t==="ot")+'">Mesai</button></div>';
+  }
+  function pvOtHr(m){var v=Math.round((m||0)/6)/10; return String(v).replace(".",",")}
+  /* bir elemanın bir aydaki mesaisi: gün gün süre (birleşim), hedef / yapılan, ürün ve makine özeti */
+  function pvOtStat(e,mk){
+    var s={e:e,H:0,T:0,Q:0,n:0,rows:0,days:{},P:{},M:{}};
+    puDaysOf(mk).forEach(function(iso){
+      var M=puRowsM(e.id,iso); if(!M.length)return;
+      var U=wkUnion(M), A=puAgg(M); A.h=U.net; A.list=M; s.days[iso]=A; s.H+=U.net; s.T+=A.tgt; s.Q+=A.q; s.n++; s.rows+=M.length;
+      M.forEach(function(r){
+        var c=puCalc(r), k=(r.div||"")+"|"+(r.code||"—"), p=s.P[k]||(s.P[k]={r:r,q:0,t:0,d:{}}); if(c.pct!==null){p.q+=c.q; p.t+=c.tgt} p.d[iso]=1;
+        var mn=r.mac?machineNameOf(r.mac):""; if(mn){var m=s.M[mn]||(s.M[mn]={d:{}}); m.d[iso]=1}
+      });
+    });
+    s.pct=s.T>0?s.Q/s.T*100:null; s.c=s.pct===null?"":puColor(s.pct); return s;
+  }
+  function pvOtHead(day,tot,sub,bars){
+    var a=(day?puDate:puMonth+"-01").split("-"), lbl=day?puDayName(puDate):AY[+a[1]-1]+" "+a[0], k=day?"pudt":"pumt";
+    var isNow=day?puDate===isoToday():puMonth===isoToday().slice(0,7), ac=tot.pct===null?"":puColor(tot.pct);
+    return '<header class="phd"><div class="phd1"><div class="phdt"><button type="button" class="phdb" data-puback="1">‹ Bölümler</button><h2>Mesai puantajı</h2><small class="nocap">18:30 sonrası ve gece çalışması · normal puantaja katılmaz</small></div>'+
+      '<div class="phds">'+pvSeg()+'<button type="button" class="phdi'+(puLoading?' ld':'')+'" id="purefresh" aria-label="'+(puLoading?'Yükleniyor':'Yenile')+'" title="'+(puLoading?'Yükleniyor…':'Yenile')+'">↻</button></div></div>'+
+      '<div class="phdn"><div class="phnav"><button type="button" class="phnb" data-'+k+'="-1" aria-label="Önceki">‹</button>'+
+        (day?'<label class="phdl" title="Tarih seç"><span class="phcal" aria-hidden="true"></span><b class="pvlbl"><span class="phlong">'+esc(lbl)+'</span><span class="phshort">'+esc(pvShortDay(puDate))+'</span></b><input class="phdate" type="date" id="pudate" value="'+esc(puDate)+'" aria-label="Tarih seç"></label>':'<span class="phdl"><span class="phcal" aria-hidden="true"></span><b class="pvlbl">'+esc(lbl)+'</b></span>')+
+        '<button type="button" class="phnb" data-'+k+'="1" aria-label="Sonraki">›</button></div>'+
+        '<button type="button" class="phnow" data-'+k+'="0"'+(isNow?' aria-current="date"':'')+'>'+(day?'Bugün':'Bu ay')+'</button></div>'+
+      '<section class="phdc pvoc"><div class="phda"><small>'+(day?'Gün mesaisi':'Ay mesaisi')+'</small><div class="phdv"><b>'+(tot.H?pvOtHr(tot.H):'0')+'</b><span class="pvou nocap">saat</span>'+(ac?'<span class="phband" style="--pc:'+PU_COL[ac]+'" title="Mesai satırlarının hedefe göre ortalaması">'+puPctTxt(tot.pct)+' · '+PU_LBL[ac]+'</span>':'')+'</div>'+
+        '<div class="phcmp">'+sub+'</div></div>'+
+        '<div class="phdd"><div class="phdh"><b>Kişi başı mesai</b><small class="nocap">'+(tot.who?tot.who+' kişi':'kimse mesai yapmadı')+'</small></div>'+(bars||'<div class="pvobn nocap">'+(day?'Bu gün':'Bu ay')+' 18:30 sonrasına taşan ya da gece yapılan çalışma yok.</div>')+'</div></section></header>';
+  }
+  function pvOtBars(list){
+    var mx=0; list.forEach(function(x){if(x.h>mx)mx=x.h});
+    var top=list.slice().sort(function(p,q){return q.h-p.h}).slice(0,6);
+    return top.length?'<div class="pvobs">'+top.map(function(x){return '<div class="pvob"><span class="pvobn2">'+esc(x.e.name)+'</span><span class="pvobt"><i style="width:'+(mx?Math.max(4,x.h/mx*100):0)+'%"></i></span><b>'+esc(wkFmt(x.h))+'</b></div>'}).join("")+(list.length>6?'<small class="nocap">+'+(list.length-6)+' kişi daha</small>':'')+'</div>':'';
+  }
+  /* mesaisi olmayanlar: açık mesajlı liste */
+  function pvOtNone(none,day){
+    if(!none.length)return '';
+    var open=puOtNoneOpen;
+    return '<section class="pvnone'+(open?' open':'')+'"><button type="button" class="pvnh" data-puotnone="1" aria-expanded="'+open+'"><b>Mesaisi yok</b><span class="pvnc">'+none.length+'</span><small class="nocap">'+(open?'gizlemek için dokun':'listeyi açmak için dokun')+'</small><i class="puchev">›</i></button>'+
+      (open?'<div class="pvnl">'+none.map(function(e){return '<div class="pvni"><span class="pvnin" style="cursor:default"><span class="fav" style="--c:'+stfColor(e)+'">'+stfAvIn(e)+'</span><span class="ftx"><b>'+esc(e.name)+'</b><small class="nocap">'+(day?'Bu gün 18:30 sonrası çalışması yok':'Bu ay 18:30 sonrası çalışması yok')+'</small></span></span></div>'}).join("")+'</div>':'')+'</section>';
+  }
+  function pvOtEmpty(day,last){
+    return '<section class="pvempty pvoe"><div class="pvei" aria-hidden="true">🌙</div><div class="pvet"><b>'+(day?(puDate===isoToday()?'Bugün':'Bu gün')+' mesai yok':'Bu ay mesai yok')+'</b><p class="nocap">18:30’dan sonra ya da gece yarısını geçen saatlerle girilen satırlar burada ayrı tutulur. Normal puantajın gün ortalamasına, renklerine ve “eksik” durumuna katılmaz. 18:30’a kadarki kısmı normal puantajda kalır.</p>'+
+      (last?'<div class="pvea"><button type="button" class="btn" data-puogo="'+last+'">Son mesai günü: '+esc(pvShort(last))+' ›</button></div>':'')+'</div></section>';
+  }
+  function pvOtCard(e,M,mon){
+    var U=wkUnion(M), A=puAgg(M), w=A.tgt>0?Math.min(100,A.q/A.tgt*100):0;
+    return '<div class="pvcard pvotk '+(A.c||"n")+' open" data-pue="'+e.id+'"><div class="pvch"><span class="fav" style="--c:'+stfColor(e)+'">'+stfAvIn(e)+'</span>'+
+      '<span class="ftx"><b>'+esc(e.name)+'</b><small>'+esc(pvDeptTxt(e)||"Bölüm atanmadı")+'</small></span>'+pvRing(A.c,A.pct)+'</div>'+
+      '<div class="pvcs"><div class="pvnum"><b>'+esc(wkFmt(U.net))+'</b><span class="nocap">mesai</span><em class="pvhr pvohr nocap" title="Bu ayın toplam mesaisi">Bu ay '+esc(wkFmt(mon.H))+' · '+mon.n+' gün</em></div>'+
+        '<div class="pvbar"><i style="width:'+w+'%"></i></div><div class="pvmeta"><span class="nocap">'+(A.n?'Yapılan <b>'+pvN(A.q)+'</b> / hedef '+pvN(A.tgt)+' adet':'Hedef hesaplanamadı')+'</span>'+(A.inc?'<span class="puwarn">'+A.inc+' satırda eksik bilgi</span>':'')+'</div></div>'+
+      '<div class="pvcb">'+pvBody(M,U)+'</div></div>';
+  }
+  function pvOtCal(s,mk){
+    var days=puDaysOf(mk), lead=(pvWdOf(days[0])+6)%7, t=isoToday(), h='';
+    for(var i=0;i<lead;i++)h+='<span class="pvcx"></span>';
+    days.forEach(function(iso){
+      var A=s.days[iso], w=pvWdOf(iso), we=(w===0||w===6)?' we':'', fut=iso>t?' fut':'', td=iso===t?' td':'';
+      var tip=esc(s.e.name)+' · '+pvShort(iso)+(A?' · mesai '+wkFmt(A.h)+(A.c?' · '+puPctTxt(A.pct):''):' · mesai yok');
+      h+=A?'<button type="button" class="pvcd ot'+we+td+'" data-puogo="'+iso+'" title="'+tip+'"><i>'+(+iso.slice(8))+'</i><b>'+pvOtHr(A.h)+'</b></button>':'<span class="pvcd'+we+fut+td+'" title="'+tip+'"><i>'+(+iso.slice(8))+'</i></span>';
+    });
+    return '<div class="pvcal big pvocal"><div class="pvcw">'+PV_WDM.map(function(x){return '<span>'+x+'</span>'}).join("")+'</div><div class="pvcg">'+h+'</div></div>';
+  }
+  function pvOtMCard(s,mk){
+    var prods=Object.keys(s.P).map(function(k){return s.P[k]}).sort(function(x,y){return y.q-x.q});
+    var macs=Object.keys(s.M).sort(function(x,y){return Object.keys(s.M[y].d).length-Object.keys(s.M[x].d).length});
+    var pr=prods.slice(0,3).map(function(p){var th=""; try{th=p.r.code?ecProdImg(p.r):""}catch(x){} var pc=p.t>0?p.q/p.t*100:null; return '<div class="pvdpi">'+(th?'<img alt="" src="'+th+'">':'<span class="ph">'+esc(String(p.r.code||"?").charAt(0))+'</span>')+'<span class="ftx"><b>'+esc(cvTi(p.r.code,p.r.div||window.__DIV)||p.r.code||"—")+'</b><small class="nocap">'+Object.keys(p.d).length+' gün · '+pvN(p.q)+' / '+pvN(p.t)+' adet</small></span>'+puPill(pc===null?"":puColor(pc),pc)+'</div>'}).join("");
+    return '<div class="pvcard pvotk '+(s.c||"n")+' open" data-pue="'+s.e.id+'"><div class="pvch"><span class="fav" style="--c:'+stfColor(s.e)+'">'+stfAvIn(s.e)+'</span>'+
+      '<span class="ftx"><b>'+esc(s.e.name)+'</b><small>'+esc(pvDeptTxt(s.e)||"Bölüm atanmadı")+'</small></span>'+pvRing(s.c,s.pct)+'</div>'+
+      '<div class="pvcs"><div class="pvnum"><b>'+esc(wkFmt(s.H))+'</b><span class="nocap">ay toplamı</span><em class="pvhr pvohr nocap">'+s.n+' gün · '+s.rows+' satır</em></div>'+
+        '<div class="pvmeta"><span class="nocap">'+(s.T>0?'Yapılan <b>'+pvN(s.Q)+'</b> / hedef '+pvN(s.T)+' adet':'Hedef hesaplanamadı')+'</span></div></div>'+
+      '<div class="pvcb">'+pvOtCal(s,mk)+(pr?'<div class="pvdp">'+pr+(prods.length>3?'<small class="pvomore nocap">+'+(prods.length-3)+' ürün daha</small>':'')+'</div>':'')+
+        (macs.length?'<div class="pvtags">'+macs.slice(0,6).map(function(n){return '<span class="pvtg m">⚙ '+esc(n)+' · '+Object.keys(s.M[n].d).length+' gün</span>'}).join("")+'</div>':'')+'</div></div>';
+  }
+  function puOtHtml(){
+    var day=puOtV==="day", mk=day?puDate.slice(0,7):puMonth, list=puEmps(), all={}, tot={H:0,T:0,Q:0,who:0,rows:0};
+    employees.forEach(function(e){all[e.id]=pvOtStat(e,mk)});
+    var vw='<div class="pvvw" role="group" aria-label="Mesai görünümü"><button type="button" data-puotv="day" aria-pressed="'+day+'">Gün</button><button type="button" data-puotv="month" aria-pressed="'+!day+'">Ay</button></div>';
+    var mon={H:0,who:0}; employees.forEach(function(e){var s=all[e.id]; if(s.n){mon.H+=s.H; mon.who++}});
+    var body="", bars=[], sub=[], last=null;
+    if(day){
+      var iso=puDate, withM=[], none=[];
+      employees.forEach(function(e){var A=all[e.id].days[iso]; if(A){tot.H+=A.h; tot.T+=A.tgt; tot.Q+=A.q; tot.who++; tot.rows+=A.list.length; bars.push({e:e,h:A.h})}});
+      list.forEach(function(e){if(all[e.id].days[iso])withM.push(e); else none.push(e)});
+      employees.forEach(function(e){Object.keys(all[e.id].days).forEach(function(d){if(d<iso&&(!last||d>last))last=d})});
+      if(tot.who)sub.push('<span class="nocap">'+tot.who+' kişi · '+tot.rows+' satır</span>');
+      sub.push('<span class="nocap">'+AY[+mk.slice(5,7)-1]+' toplamı <b>'+esc(wkFmt(mon.H))+'</b>'+(mon.who?' · '+mon.who+' kişi':'')+'</span>');
+      if(!tot.who)body+=pvOtEmpty(true,last);
+      if(withM.length)body+='<div class="pvgrid">'+withM.map(function(e){return pvOtCard(e,all[e.id].days[iso].list,all[e.id])}).join("")+'</div>';
+      else if(tot.who)body+='<div class="poempty">Eşleşen eleman yok.</div>';
+      body+=pvOtNone(none,true);
+    }else{
+      var withS=[], noneS=[];
+      employees.forEach(function(e){var s=all[e.id]; if(s.n){tot.H+=s.H; tot.T+=s.T; tot.Q+=s.Q; tot.who++; tot.rows+=s.rows; bars.push({e:e,h:s.H})}});
+      list.forEach(function(e){if(all[e.id].n)withS.push(all[e.id]); else noneS.push(e)});
+      withS.sort(function(x,y){return y.H-x.H||String(x.e.name).localeCompare(String(y.e.name),"tr")});
+      var dset={}; employees.forEach(function(e){Object.keys(all[e.id].days).forEach(function(d){dset[d]=1})});
+      if(tot.who)sub.push('<span class="nocap">'+tot.who+' kişi · '+Object.keys(dset).length+' gün · '+tot.rows+' satır</span>');
+      if(tot.who)sub.push('<span class="nocap">Kişi başı ort. <b>'+esc(wkFmt(tot.H/tot.who))+'</b></span>');
+      if(!tot.who)body+=pvOtEmpty(false,null);
+      if(withS.length)body+='<div class="pvgrid">'+withS.map(function(s){return pvOtMCard(s,mk)}).join("")+'</div>';
+      else if(tot.who)body+='<div class="poempty">Eşleşen eleman yok.</div>';
+      body+=pvOtNone(noneS,false);
+    }
+    tot.pct=tot.T>0?tot.Q/tot.T*100:null;
+    return pvOtHead(day,tot,sub.map(function(x){return '<span>'+x+'</span>'}).join(""),pvOtBars(bars))+pvTools(vw)+body+
+      '<div class="pvnote nocap">Mesai = satırın 18:30 sonrası (gece yarısını geçen kısım dahil). Mola yalnızca mesai saatinin içine düşerse düşülür. Satıra dokun: düzenle</div>';
+  }
   function pvHostClick(e){
     var t=e.target.closest&&e.target.closest("[data-pumemp],[data-pugo],[data-puempdet]"); if(!t)return; var d=t.dataset;
     if(d.pugo){puDate=d.pugo; puTab="day"; puBand=""; puMEmp=""; if(d.puemp)puOpen[d.puemp]=true; puWatch(); puRender(); puLoadProd(puDate.slice(0,7)); window.scrollTo(0,0); return}
@@ -21209,7 +21372,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     var n=employees.filter(function(e){return puRowsOf(e.id,isoToday()).length}).length;
     $("pucount").textContent=n; $("puobs").textContent="bugün verisi olan eleman · "+employees.length+" eleman";
     var ms=body.querySelector(".pvmw"), sx=ms?ms.scrollLeft:0, dt=body.querySelector(".pvdet"), dsy=dt?dt.scrollTop:0, hadDet=!!dt;
-    body.innerHTML=(puTab==="day"?puDayHtml():puMonthHtml());
+    body.innerHTML=(puTab==="day"?puDayHtml():puTab==="ot"?puOtHtml():puMonthHtml());
     var host=$("pvdethost"); if(!host&&puMEmp){host=document.createElement("div"); host.id="pvdethost"; document.body.appendChild(host); host.addEventListener("click",pvHostClick)}
     if(host){var dh=puMEmp?pvDetailHtml():''; dt=host.querySelector(".pvdet"); dsy=dt?dt.scrollTop:0; hadDet=!!dt; host.innerHTML=dh}
     var ms2=body.querySelector(".pvmw"); if(ms2&&sx)ms2.scrollLeft=sx;
@@ -21325,11 +21488,14 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
   });
   $("pu").addEventListener("click",function(e){if(e.target&&e.target.id==="pudate"&&e.target.showPicker){try{e.target.showPicker()}catch(x){}}});
   $("pu").addEventListener("click",function(e){
-    var t=e.target.closest&&e.target.closest("[data-putab],[data-pudt],[data-pumt],[data-pugrp],[data-puonly],[data-puop],[data-puadd],[data-purow],[data-pusum],[data-pugo],[data-puback],[data-puempdet],[data-puband],[data-puview],[data-punone],[data-pumemp],#purefresh"); if(!t||!$("pu").contains(t))return;
+    var t=e.target.closest&&e.target.closest("[data-putab],[data-pudt],[data-pumt],[data-pugrp],[data-puonly],[data-puop],[data-puadd],[data-purow],[data-pusum],[data-pugo],[data-puback],[data-puempdet],[data-puband],[data-puview],[data-punone],[data-pumemp],[data-puotv],[data-puogo],[data-puotnone],#purefresh"); if(!t||!$("pu").contains(t))return;
     var d=t.dataset;
     if(d.puband!==undefined){puBand=(d.puband&&puBand!==d.puband)?d.puband:""; puRender(); return}
     if(d.puview){puView=d.puview==="table"?"table":"card"; try{localStorage.setItem("ud_pu_view",puView)}catch(x){} puRender(); return}
     if(d.punone){puNoneOpen=!puNoneOpen; puRender(); return}
+    if(d.puotnone){puOtNoneOpen=!puOtNoneOpen; puRender(); return}
+    if(d.puotv){puOtV=d.puotv==="month"?"month":"day"; if(puOtV==="month")puMonth=puDate.slice(0,7); puWatch(); puRender(); puLoadProd(puActiveMk()); return}
+    if(d.puogo){puDate=d.puogo; puTab="ot"; puOtV="day"; puWatch(); puRender(); puLoadProd(puDate.slice(0,7)); window.scrollTo(0,0); return}
     if(d.pumemp!==undefined){puMEmp=d.pumemp||""; puRender(); return}
     if(d.putab){if(puTab!==d.putab)puBand=""; puTab=d.putab; puWatch(); puRender(); puLoadProd(puActiveMk()); return}
     if(d.pudt!==undefined){if(d.pudt==="0")puDate=isoToday(); else puShiftDate(+d.pudt); puWatch(); puRender(); puLoadProd(puDate.slice(0,7)); return}
