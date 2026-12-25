@@ -223,18 +223,19 @@
         if(!p.m){th=(p.o&&p.o.th)||""; if(!th)try{th=(F.codeThumb&&F.codeThumb(p.c))||""}catch(e){} if(!th)th=thumbOf(p.o,p.c);
           var pn=prodOf(p.c); nm=(pn&&(pn.name||pn.ad))||""}
         else nm="kategori toplamı, ürün kodu yok";
-        return '<div class="tp" role="listitem" data-q="'+p.q+'" data-r="'+p.r+'">'+
+        var o1=!p.m&&(p.os||[])[0], go=o1&&o1.id?' data-yo="'+esc(o1.id)+'" title="Siparişi aç"':'';
+        return '<div class="tp'+(go?' go':'')+'" role="listitem" data-q="'+p.q+'" data-r="'+p.r+'"><span class="tpa"'+go+'>'+
           '<span class="pi" aria-hidden="true">'+(th?'<img alt="" loading="lazy" src="'+esc(th)+'">':'')+'</span>'+
           '<span class="pn"><b>'+esc(ttl)+'</b>'+(nm&&nm!==ttl?'<small>'+esc(nm)+'</small>':'')+'</span>'+
           '<span class="pq">'+(p.q?'<b>'+nf(p.q)+'</b> adet':'–')+'</span>'+
-          '<span class="pr" title="'+esc(money(p.r)+" ₺")+'">'+(p.r?'<b>'+nf(p.r)+'</b> ₺':'–')+'</span>'+(p.m?'':ordChips(p))+'</div>';
+          '<span class="pr" title="'+esc(money(p.r)+" ₺")+'">'+(p.r?'<b>'+nf(p.r)+'</b> ₺':'–')+'</span></span>'+(p.m?'':ordChips(p))+'</div>';
       }).join("")+
       (more>0?'<button type="button" class="tmore" data-yturall="'+esc(x.n)+'" aria-label="'+esc(x.n+": "+more+" ürün daha göster")+'">+'+more+' daha</button>':'')+'</div>';
   }
   /* ürünün bağlı olduğu siparişler (dokununca sipariş ayrıntısı açılır); siparişe bağlı olmayan üretim "siparişsiz" */
   function ordChips(p){var os=p.os||[], sh=os.slice(0,3);
     return '<span class="pos">'+sh.map(function(o){var t=(o.cust||"Müşteri yok")+(o.no?" · "+o.no:"");
-        return '<button type="button" class="poc" data-yo="'+esc(o.id)+'" aria-label="'+esc("Sipariş: "+(p.c||"")+", "+t+", ayrıntıyı aç")+'">'+esc(t)+'</button>'}).join("")+
+        return '<button type="button" class="poc" data-yo="'+esc(o.id)+'" aria-label="'+esc("Sipariş: "+(p.c||"")+", "+t+", ayrıntıyı aç")+'">'+esc(t)+' <i aria-hidden="true">›</i></button>'}).join("")+
       (os.length>3?'<span class="pox">+'+(os.length-3)+' sipariş</span>':'')+(p.free||!os.length?'<span class="pox">siparişsiz</span>':'')+'</span>';
   }
   function turHtml(isos,lbl,km,clr){
@@ -694,7 +695,7 @@
     try{window.scrollTo({top:k.y,behavior:"instant"})}catch(x){window.scrollTo(0,k.y)}
     var el=root&&[].filter.call(root.querySelectorAll(".yu-sum "+k.sel),function(x){return x.offsetParent})[0]; if(el){if(!el.hasAttribute("tabindex")&&el.tagName!=="BUTTON"){el.setAttribute("tabindex","-1"); el.style.setProperty("outline","none","important")} if(document.activeElement!==el)try{el.focus({preventScroll:true})}catch(x){}}}
   function click(e){
-    var t=e.target.closest("button,[data-yclose]"); if(!t||!root.contains(t))return;
+    var t=e.target.closest("button,[data-yclose],[data-yo]"); if(!t||!root.contains(t))return;
     var d=t.dataset;
     if(d.yclose){closePanel(); return}
     if(d.px){if(/^#p(Gun|Hafta|Ay)$/.test(d.px))st.turPick=true; if(d.px==="#addItem"&&st.panel)closePanel(true); clk(d.px); return}
@@ -944,6 +945,7 @@
   P+' .yu-sum .tur .pq,'+P+' .yu-sum .tur .pr{text-align:right;white-space:nowrap;font-size:12px}',
   P+' .yu-sum .tur .pos{grid-column:2 / -1;display:flex;flex-wrap:wrap;gap:4px;margin-top:3px;min-width:0}',
   P+' .yu-sum .tur .poc,'+P+' .yu-sum .tur .pox{display:inline-flex;align-items:center;min-height:24px;max-width:100%;padding:0 8px;border-radius:999px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+  P+' .yu-sum .tur .tpa{display:contents}'+P+' .yu-sum .tur .tp.go .tpa>*{cursor:pointer}'+P+' .yu-sum .tur .tp.go:hover{background:rgba(255,255,255,.04)}'+P+' .yu-sum .tur .poc i{font-style:normal;opacity:.7;margin-left:2px}',
   P+' .yu-sum .tur .poc{display:inline-block;line-height:24px;background:#2f2c29;color:#e9e6e0;border:1px solid #4b4843;cursor:pointer}'+P+' .yu-sum .tur .poc:hover{background:#3a3733;color:#fff}'+P+' .yu-sum .tur .poc:focus-visible{outline:2px solid #f4f2ee;outline-offset:1px}',
   P+' .yu-sum .tur .pox{color:#8d887f;border:1px dashed #4b4843}',
   P+' .yu-sum .tur .tmore{min-height:36px;padding:0 10px;margin:2px 0 0 -10px;border-radius:10px;font-size:12.5px;color:#cfcac2;text-decoration:underline;text-underline-offset:3px}'+P+' .yu-sum .tur .tmore:hover{color:#f4f2ee;background:#2a2825}',
