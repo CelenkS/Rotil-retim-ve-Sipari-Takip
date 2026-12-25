@@ -646,7 +646,7 @@
     var L=[].slice.call(files||[]); S.imp.err="";
     return L.reduce(function(pr,f){return pr.then(function(){
       var isX=/\.xlsx$/i.test(f.name), isJ=/\.json$/i.test(f.name);
-      return (isX?f.arrayBuffer().then(xlsxRows):f.text().then(function(t){return isJ||/^\s*[\[{]/.test(t)?jsonRows(t):csvRows(t)})).then(function(rows){var r=toRecs(rows); if(!r.length)throw new Error("boş"); impAddGroup(f.name.replace(/\.[^.]+$/,"").replace(/^[0-9a-f]{6,}-/i,"").replace(/_/g," "),r)}).catch(function(e){S.imp.err=(S.imp.err?S.imp.err+" · ":"")+f.name+": okunamadı ("+(e&&e.message||e)+")"});
+      return (isX?f.arrayBuffer().then(xlsxRows):f.text().then(function(t){return isJ||/^\s*[\[{]/.test(t)?jsonRows(t):csvRows(t)})).then(function(rows){var h0=(rows[0]||[]).map(function(x){return fold(String(x||""))}); if(h0.some(function(x){return /firma.?sayisi|kaynakli.?sayisi/.test(x)}))throw new Error("bu dosya il özeti, firma listesi değil; firmalar.csv dosyasını seç"); var r=toRecs(rows); if(!r.length)throw new Error("boş"); if(r.every(function(x){return /^[\d.,\s]+$/.test(String(x.name||""))}))throw new Error("firma adı sütunu bulunamadı, adlar sayı gibi görünüyor"); impAddGroup(f.name.replace(/\.[^.]+$/,"").replace(/^[0-9a-f]{6,}-/i,"").replace(/_/g," "),r)}).catch(function(e){S.imp.err=(S.imp.err?S.imp.err+" · ":"")+f.name+": okunamadı ("+(e&&e.message||e)+")"});
     })},Promise.resolve()).then(paint);
   }
   function impGo(){
