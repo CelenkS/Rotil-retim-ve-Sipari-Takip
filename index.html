@@ -20287,7 +20287,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
   /* ---------- Asistan (sadece sahip): Claude ile soru-cevap, sesli okuma, sabah raporu, toplantılar ----------
      Anahtar sadece bu cihazın localStorage'ında durur (as_key); koda ya da Firestore'a yazılmaz. Toplantılar: "asst_top" (ortak db). */
   var AS={msgs:[],ui:[],busy:false,speak:true,listening:false,rec:null,key:"",model:"claude-sonnet-5-5",fast:"claude-haiku-5-5",bvoice:"",rate:1,xvl:[],bud:{b:15,u:0,n:0},mode:"fast",use:{i:0,o:0,usd:0},hour:7,sett:false,mt:[],unM:null,built:false,chats:[],cur:{id:""},listOpen:false,sp:null,delArm:"",noWeb:false,stat:"",xkey:"",xvoice:"DYkrAHD8iwork3YSUBbs",xmodel:"eleven_multilingual_v2",audio:null,spkN:0,pend:[],cfListen:false,hed:{},ct:null,ctAt:0};
-  var AS_COL={orders:1,products:1,materials:1,matmoves:1,machines:1,employees:1,purorders:1,plists:1,suppliers:1,purchases:1,expenses:1,mesai:1,activity:1,puantaj:1,cstock:1,salesorders:1,slcustomers:1,tools:1,toolmoves:1,usernotes:1,asst_top:1,ck:1,ckaday:1,ckroz:1,fin_ay:1};
+  var AS_COL={orders:1,products:1,materials:1,matmoves:1,machines:1,employees:1,purorders:1,plists:1,suppliers:1,purchases:1,expenses:1,mesai:1,activity:1,puantaj:1,cstock:1,salesorders:1,slcustomers:1,firms:1,tools:1,toolmoves:1,usernotes:1,asst_top:1,ck:1,ckaday:1,ckroz:1,fin_ay:1};
   function asOn(){return typeof finOwner==="function"&&finOwner()}
   function asStorOk(){try{localStorage.setItem("as_t","1"); var r=localStorage.getItem("as_t")==="1"; localStorage.removeItem("as_t"); return r}catch(e){return false}}
   function asImport(){
@@ -20388,7 +20388,12 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
       var d=dbDiv(div); if(!d)return;
       jobs.push(d.collection("suppliers").get().then(function(sn){return sn.docs.map(function(x){var v=x.data(); return {ad:v.name||"",kisi:v.contact||"",telefon:v.phone||"",e_posta:v.email||"",tur:"tedarikçi",bolum:names[div]||div}})}).catch(function(){return []}));
     });
-    var rd=dbDiv("rotil"); if(rd)jobs.push(rd.collection("slcustomers").get().then(function(sn){return sn.docs.map(function(x){var v=x.data(); return {ad:v.name||"",kisi:v.contact||"",telefon:v.phone||"",e_posta:v.email||"",tur:"müşteri",bolum:""}})}).catch(function(){return []}));
+    var rd=dbDiv("rotil");
+    /* Firmalar (CRM) kartları: firma başına her kişi ayrı satır (kişi yoksa firmanın kendisi) */
+    if(rd)jobs.push(rd.collection("firms").get().then(function(sn){var out=[]; sn.docs.forEach(function(x){var v=x.data()||{}, ad=v.short||v.name||"", cs=Array.isArray(v.contacts)?v.contacts:[], tr=v.stage==="aday"||v.stage==="iletisim"||v.stage==="teklif"?"aday müşteri":"müşteri";
+      if(!cs.length)out.push({ad:ad,kisi:v.contact||"",telefon:v.phone||"",e_posta:v.email||"",tur:tr,bolum:""});
+      cs.forEach(function(c){out.push({ad:ad,kisi:c.name||"",telefon:[c.mobile,c.phone].filter(Boolean).join(" / "),e_posta:c.email||"",tur:tr,bolum:""})})}); return out}).catch(function(){return []}));
+    if(rd)jobs.push(rd.collection("slcustomers").get().then(function(sn){return sn.docs.map(function(x){var v=x.data(); return {ad:v.name||"",kisi:v.contact||"",telefon:v.phone||"",e_posta:v.email||"",tur:"müşteri",bolum:""}})}).catch(function(){return []}));
     return Promise.all(jobs).then(function(a){var all=[].concat.apply([],a).filter(function(x){return x.ad}); AS.ct=all; AS.ctAt=Date.now(); return all});
   }
   function asRehber(a){
