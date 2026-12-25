@@ -2672,6 +2672,33 @@ button.doth{border:1px solid color-mix(in srgb,var(--c1) 26%,var(--line))}
 .tlelo small,.tlelsel small{font-size:12px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tlelo.on{border-color:#2f5fd8;background:#eef3fd}.tlelo i{font-style:normal;color:var(--ink2);font-size:18px}
 .tlelsel{cursor:default;background:#eef3fd;border-color:#c9d7f6}.tlelsel.miss{background:#fdf3f0;border-color:#f0c9bf;padding-left:12px}
+/* çoklu elmas: takım formundaki liste, kartlardaki çipler, elmas değiştir ekranı */
+.tlel.lo{background:#fdecea;color:#b3261e;border-color:#f3c2bd}.tlel em{font-style:normal;font-weight:800;margin-left:2px}
+.tlels{display:flex;flex-direction:column;gap:6px}
+.tlelr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 8px 6px 6px;border-radius:12px;border:1px solid #c9d7f6;background:#eef3fd;min-width:0}
+.tlelr.lo{background:#fdf3f0;border-color:#f0c9bf}.tlelr.miss{background:#fdf3f0;border-color:#f0c9bf;padding-left:12px}
+.tlelh{display:flex;align-items:center;gap:10px;flex:1 1 220px;min-width:0}
+.tlelh .tlth{flex:none;width:40px!important;height:34px!important;border-radius:8px!important;margin:0}
+.tlelh span{flex:1;min-width:0;display:flex;flex-direction:column}.tlelh b{font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.tlelh small{font-size:12px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tlelh small i{font-style:normal;font-weight:700;color:#b3261e}
+.tlelc{display:flex;align-items:center;gap:6px;flex:1 1 250px;min-width:0}
+.tlelq{display:inline-flex;align-items:center;flex:none;border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden}
+.tlelq button{width:32px;height:34px;border:0;background:transparent;font:700 16px var(--font-ui);color:var(--ink);cursor:pointer;padding:0}
+.tlelq input{width:42px;height:34px;border:0;border-left:1px solid var(--line);border-right:1px solid var(--line);text-align:center;font:700 14px var(--font-num);color:var(--ink);background:transparent;padding:0;min-width:0}
+.tlelq em{font-style:normal;font:600 11px var(--font-ui);color:var(--ink2);padding:0 6px 0 0}
+.tlelc .tlelpos{flex:1 1 90px;min-width:0;height:36px;font-size:13px}
+.tlelc .tpill{flex:none}
+.tlelsum{font:600 12px var(--font-ui);color:var(--ink2)}.tlelsum b{color:var(--ink)}
+.tlell .tlelo small,.tldel .tlelo small,.tlelh small{white-space:normal;overflow-wrap:anywhere}
+.tlelo b em.tlelad{font-style:normal;font-weight:700;font-size:12px;color:#2f5fd8;margin-left:6px}.tlelo.lo{background:#fdf3f0;border-color:#f0c9bf}
+.tlelo .ad{flex:none;font:700 11.5px var(--font-ui);color:#2f5fd8;white-space:nowrap}.tlelo.on .ad{color:#b3261e}
+.tlecr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 8px 6px 6px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+.tlecr.on{border-color:#2f5fd8;background:#eef3fd}.tlecr.lo.on{border-color:#e0a59a;background:#fdf3f0}
+.tlecr .tlecc{display:flex;align-items:center;gap:10px;flex:1 1 220px;min-width:0;border:0;background:transparent;padding:0;font:inherit;text-align:left;cursor:pointer;color:var(--ink);text-transform:none}
+.tlecr .tlecc .ck{flex:none;width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line);background:var(--surface);display:flex;align-items:center;justify-content:center;font:800 12px var(--font-ui);color:#fff}
+.tlecr .tlecc .tlth{flex:none;width:40px!important;height:34px!important;border-radius:8px!important;margin:0}
+.tlecr.on .tlecc .ck{background:#2f5fd8;border-color:#2f5fd8}
+.tlecr.off .tlelq{opacity:.45}
 .tltdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
 .tltdt{display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:12px;border:1px solid var(--line);background:#fff;cursor:zoom-in;font:inherit;text-transform:none;min-width:0}
 .tltdt img,.tltdt .pdf{width:100%;aspect-ratio:4/3;object-fit:contain;border-radius:8px;background:#f6f5f2;display:flex;align-items:center;justify-content:center;font:700 15px var(--font-ui);color:#b3413a}
@@ -16881,8 +16908,8 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     try{
       var info=tlCalc();
       tools.forEach(function(t){
-        var I=info[t.id]; if(!I||!tlIsLow(I))return;
-        var crit=+t.crit, tgt=Math.max(crit*2,crit+1), gk="t:"+t._div+":"+t.id, bd={}; bd[t._div]={need:tgt,ords:[],m:null};
+        var I=info[t.id], N=tlNeedOf(I); if(!N)return;
+        var tgt=N.tgt, gk="t:"+t._div+":"+t.id, bd={}; bd[t._div]={need:tgt,ords:[],m:null};
         list.push({k:gk,fn:fold(t.name||""),name:t.name||"Takım",unit:"adet",kind:"tool",tool:t,ti:I,bd:bd,mats:[],dvs:[t._div]}); lk[gk]=[];
       });
     }catch(e){}
@@ -32493,6 +32520,19 @@ function plzAutoReset(){
       I.effSt=(I.lifeN&&tg>0)?(I.ratio>=0.7?"ok":"low"):"";
       I.val=Math.max(0,I.stock)*(+t.price||0);
     });
+    /* Bağlı elmaslar × adet: takımın elmas maliyeti / parça, elmas stoğunun kaç değişime yettiği, eksik uyarısı; elmasta bağlı takımların bir değişimlik ihtiyacı (req) */
+    Object.keys(info).forEach(function(id){var I=info[id]; I.els=[]; I.elCpp=0; I.elLow=0; I.elSets=-1; I.elN=0; I.req=0; I.users=0});
+    Object.keys(info).forEach(function(id){
+      var I=info[id]; if(I.t.kind==="e")return;
+      tlElLinks(I.t).forEach(function(l){
+        var e=tlElRec(l), J=e?info[e.id]:null, lo=!!J&&(tlIsLow(J)||J.stock<l.q);
+        I.els.push({id:l.id,div:l.div,q:l.q,pos:l.pos,e:e,J:J,lo:lo});
+        if(!J)return;
+        J.req+=l.q; J.users++; I.elN+=l.q; I.elCpp+=l.q*J.cpp; if(lo)I.elLow++;
+        var st=Math.floor(Math.max(0,J.stock)/l.q); I.elSets=I.elSets<0?st:Math.min(I.elSets,st);
+      });
+    });
+    Object.keys(info).forEach(function(id){var I=info[id]; I.cppAll=I.cpp+I.elCpp; I.short=I.t.kind==="e"&&I.req>0&&I.stock<I.req});
     return info;
   }
   function tlIsLow(I){return +I.t.crit>0&&I.stock<=+I.t.crit}
@@ -32611,17 +32651,63 @@ function plzAutoReset(){
     var id=cls==="tlgrp"?row.dataset.tlgk:row.dataset.tld; tlDragSave(row.parentNode,cls); tlRenderList();
     var nh=document.querySelector(cls==="tlgrp"?'#tllist [data-tlgdrag="'+id+'"]':'#tllist [data-tldrag="'+id+'"]'); if(nh)nh.focus();
   }
-  /* ---- Bağlı elmas: tools/{id}.eid (+ ediv: elmasın bölümü). Sadece Takım türünde. ---- */
-  function tlElOf(t){if(!t||!t.eid)return null; return tools.filter(function(x){return x.id===t.eid&&x.kind==="e"&&(!t.ediv||x._div===t.ediv)})[0]||null}
-  function tlElUsers(e){return tools.filter(function(x){return x.kind!=="e"&&x.eid===e.id&&(!x.ediv||x.ediv===e._div)})}
-  function tlElChip(t){var e=t.kind==="e"?null:tlElOf(t); return e?'<button type="button" class="tlel nocap" data-tlgo="'+e.id+'" title="Bağlı elmas">◆ '+esc(e.name||"Elmas")+'</button>':''}
+  /* ---- Bağlı elmaslar (çoklu): tools/{id}.els=[{id,div,q,pos}] — her elmasın takımdaki adedi (q, en az 1) ve isteğe bağlı konumu (köşe, üst…).
+     Eski tek alan eid/ediv tek kalemlik liste olarak okunur; kaydederken ilk elmasla eid/ediv de yazılır (eski sürümler bozulmasın).
+     Eski bir sürüm eid'i değiştirdiyse (els[0] ile uyuşmuyorsa) onun seçimi ilk kaleme uygulanır. Sadece Takım türünde. ---- */
+  function tlElLinks(t){
+    if(!t||t.kind==="e")return [];
+    var a, ei=String(t.eid||"");
+    if(Array.isArray(t.els)){
+      a=t.els.filter(function(x){return x&&x.id}).slice(); var f=a[0];
+      if(ei!==(f?String(f.id):"")){if(ei)a[0]={id:ei,div:t.ediv||"",q:f?f.q:1,pos:f?f.pos:""}; else a.shift()}
+    }else a=ei?[{id:ei,div:t.ediv||"",q:1}]:[];
+    var seen={}, o=[];
+    a.forEach(function(x){var k=String(x.div||"")+":"+x.id; if(seen[k])return; seen[k]=1; o.push({id:String(x.id),div:String(x.div||""),q:Math.max(1,Math.round(+x.q||1)),pos:String(x.pos||"").trim().slice(0,40)})});
+    return o;
+  }
+  function tlElRec(l){return l?tools.filter(function(x){return x.id===l.id&&x.kind==="e"&&(!l.div||x._div===l.div)})[0]||null:null}
+  function tlElsOf(t){return tlElLinks(t).map(function(l){return Object.assign({e:tlElRec(l)},l)})}
+  function tlElOf(t){var a=tlElsOf(t).filter(function(x){return x.e}); return a.length?a[0].e:null}
+  function tlElUses(e){var o=[]; tools.forEach(function(x){if(x.kind==="e")return; tlElLinks(x).forEach(function(l){if(l.id===e.id&&(!l.div||l.div===e._div))o.push({t:x,q:l.q,pos:l.pos})})}); return o}
+  function tlElUsers(e){return tlElUses(e).map(function(u){return u.t})}
+  function tlElTxt(x){return (x.e?(x.e.name||"Elmas"):"Silinmiş elmas")+" ×"+x.q+(x.pos?" ("+x.pos+")":"")}
+  function tlElChip(t,I){
+    if(t.kind==="e")return '';
+    var a=(I&&I.els)?I.els:tlElsOf(t);
+    return a.filter(function(x){return x.e}).map(function(x){var J=x.J, lo=!!x.lo; return '<button type="button" class="tlel nocap'+(lo?' lo':'')+'" data-tlgo="'+x.e.id+'" title="Bağlı elmas · takımda '+x.q+' adet'+(x.pos?' · '+esc(x.pos):'')+(J?' · stokta '+nf.format(J.stock):'')+(lo?' · stok az':'')+'">◆ '+esc(x.e.name||"Elmas")+'<em>×'+x.q+'</em></button>'}).join("");
+  }
+  /* elmasın stok / kritik özeti (seçici ve listede) */
+  function tlElStTxt(J,q){if(!J)return ""; var lo=tlIsLow(J)||(q>0&&J.stock<q); return ' · stokta '+nf.format(J.stock)+(+J.t.crit>0?' / kritik '+nf.format(+J.t.crit):'')+(lo?' <i>· '+(tlIsLow(J)?'kritik':'yetersiz')+'</i>':'')}
   function tlElCands(d){return tools.filter(function(x){return x.kind==="e"&&x.id!==d.id})}
-  function tlElPick(d){
-    var all=tlElCands(d), q=fold((d.elQ||"").trim());
+  function tlElPick(d,info){
+    var all=tlElCands(d), q=fold((d.elQ||"").trim()); info=info||tlCalc();
     if(!all.length)return '<div class="note tlfhelp nocap" style="margin:0;text-align:left">Henüz kayıtlı elmas yok — önce “◆ Elmas” ile elmas ekle.</div>';
-    var l=all.filter(function(x){return !q||fold((x.name||"")+" "+(x.code||"")+" "+(x.sk||"")+" "+(x.cat||"")).indexOf(q)>-1}).sort(function(a,b){return (a.name||"").localeCompare(b.name||"","tr")}), mx=q?12:6;
+    var has=function(x){return (d.els||[]).some(function(l){return l.id===x.id&&(!l.div||l.div===x._div)})};
+    var l=all.filter(function(x){return !q||fold((x.name||"")+" "+(x.code||"")+" "+(x.sk||"")+" "+(x.cat||"")).indexOf(q)>-1}).sort(function(a,b){return (has(a)-has(b))||(a.name||"").localeCompare(b.name||"","tr")}), mx=q?12:6;
     if(!l.length)return '<div class="note tlfhelp nocap" style="margin:0;text-align:left">Aramayla eşleşen elmas yok.</div>';
-    return l.slice(0,mx).map(function(x){var on=x.id===d.eid&&(!d.ediv||x._div===d.ediv); return '<button type="button" class="tlelo'+(on?' on':'')+'" data-tlfel="'+x._div+':'+x.id+'" aria-pressed="'+on+'">'+tlThumb(x)+'<span><b class="nocap">'+esc(x.name||"Elmas")+'</b><small class="nocap">'+esc([x.sk,x.code,x.cat].filter(Boolean).join(" · ")||"—")+(x._div!==(d.div||window.__DIV)?' · '+esc(divInfo(x._div).name):'')+'</small></span></button>'}).join("")+(l.length>mx?'<div class="note tlfhelp nocap" style="margin:2px 0 0;text-align:left">'+(l.length-mx)+' elmas daha var — aramayı daralt.</div>':'');
+    return l.slice(0,mx).map(function(x){var on=has(x), J=info[x.id]; return '<button type="button" class="tlelo'+(on?' on':'')+'" data-tlfel="'+x._div+':'+x.id+'" aria-pressed="'+on+'">'+tlThumb(x)+'<span><b class="nocap">'+esc(x.name||"Elmas")+'</b><small class="nocap">'+esc([x.sk,x.code,x.cat].filter(Boolean).join(" · ")||"—")+(x._div!==(d.div||window.__DIV)?' · '+esc(divInfo(x._div).name):'')+tlElStTxt(J,0)+'</small></span><em class="ad">'+(on?'✓ Ekli · kaldır':'＋ Ekle')+'</em></button>'}).join("")+(l.length>mx?'<div class="note tlfhelp nocap" style="margin:2px 0 0;text-align:left">'+(l.length-mx)+' elmas daha var — aramayı daralt.</div>':'');
+  }
+  /* takım formu: bağlı elmas listesi (adet −/+ , konum, kaldır) */
+  function tlElForm(d,info){
+    var L=d.els||[], tot=0; L.forEach(function(l){tot+=Math.max(1,+l.q||1)});
+    var rows=L.map(function(l,i){
+      var e=tlElRec(l), J=e?info[e.id]:null, lo=!!J&&(tlIsLow(J)||J.stock<l.q);
+      if(!e)return '<div class="tlelr miss" data-tlelr="'+i+'"><div class="tlelh"><span><b>Bağlı elmas bulunamadı</b><small>Silinmiş olabilir</small></span></div><div class="tlelc"><span style="flex:1"></span><button type="button" class="tpill" data-tlfelrm="'+i+'">Kaldır</button></div></div>';
+      return '<div class="tlelr'+(lo?' lo':'')+'" data-tlelr="'+i+'"><div class="tlelh">'+tlThumb(e)+'<span><b class="nocap">'+esc(e.name||"Elmas")+'</b><small class="nocap">'+esc([e.sk,e.code].filter(Boolean).join(" · ")||"—")+tlElStTxt(J,l.q)+'</small></span></div>'+
+        '<div class="tlelc"><span class="tlelq"><button type="button" data-tlfelqb="'+i+':-1" aria-label="Adedi azalt">−</button><input id="tlf-eln'+i+'" data-tlfeln="'+i+'" type="text" inputmode="numeric" autocomplete="off" value="'+l.q+'" aria-label="'+esc(e.name||"Elmas")+' takımda kaç adet"><button type="button" data-tlfelqb="'+i+':1" aria-label="Adedi artır">+</button><em>adet</em></span>'+
+        '<input class="fin tlelpos" id="tlf-elp'+i+'" data-tlfelp="'+i+'" autocomplete="off" maxlength="40" placeholder="Konum (ör. köşe, üst)" value="'+esc(l.pos||"")+'" aria-label="Konum / not"><button type="button" class="tpill" data-tlfelrm="'+i+'">Kaldır</button></div></div>';
+    }).join("");
+    return '<div class="tlelf"><label class="fl" for="tlf-elq">Bağlı elmaslar<span id="tlelcnt">'+(L.length?' ('+L.length+' çeşit · takımda toplam '+tot+' adet)':'')+'</span></label>'+
+      (L.length?'<div class="tlels" id="tlels">'+rows+'</div>':'')+
+      '<input class="fin" id="tlf-elq" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="'+(L.length?'Başka elmas ekle — ad veya kod ara…':'Elmas adı veya kodu ara…')+'" value="'+esc(d.elQ||"")+'"><div class="tlell" id="tlell">'+tlElPick(d,info)+'</div>'+
+      '<div class="note tlfhelp nocap" style="margin:0;text-align:left">Takım birden fazla elmasla çalışıyorsa hepsini ekle; her biri için takımda kaç tane olduğunu yaz. Stok uyarısı, parça başı maliyet ve sipariş önerisi bu adetlere göre hesaplanır.</div></div>';
+  }
+  function tlElKeep(){var d=tlDraft; if(!d||!d.els)return; d.els.forEach(function(l,i){var a=$("tlf-eln"+i), p=$("tlf-elp"+i); if(a){var n=Math.round(tlNumP(a.value)); l.q=n>0?n:1} if(p)l.pos=String(p.value||"").trim().slice(0,40)})}
+  /* sipariş önerisi: kritik stok VEYA (elmas) bağlı takımların bir değişimlik ihtiyacı (Σ adet) stoğu aşıyorsa — hedef: kritik×2 / kritik+bir değişim */
+  function tlNeedOf(I){
+    if(!I)return null; var crit=+I.t.crit||0, req=I.req||0, low=tlIsLow(I), sh=req>0&&I.stock<req;
+    if(!low&&!sh)return null;
+    return {tgt:Math.max(crit>0?Math.max(crit*2,crit+1):0,crit+req),low:low,short:sh,req:req};
   }
   /* ---- Teknik resim: tools/{id}.tds=[dosya id], tdm={id:{name,n}}. Dosyalar takımın bölümündeki "techimg" koleksiyonunda,
      ürün teknik resmiyle aynı biçimde (resim sıkıştırılır ≤1 MB; PDF "pdf_" önekli, ≤6 MB, parçalı). ---- */
@@ -32743,14 +32829,14 @@ function plzAutoReset(){
     var trk=t.trk!==false, pch=tlProdChips(t,3), mch=tlMacChips(I), tds=tlTdIds(t), oo=tlOnOrd(t);
     /* .kbx hücreleri yalnızca Yeni Sakin'de (tablo / kart düzeni) görünür; diğer görünümler eski kartı kullanır */
     return '<div class="tlrow'+(low?' low':'')+'" data-tld="'+t.id+'" role="button" tabindex="0">'+
-      '<div class="tlr1">'+tlThumb(t)+'<div class="tlt"><b>'+esc(t.name||"Takım")+(tlDiv==="all"?poDivTag(t._div):"")+'</b><small>'+tlSub(t,I)+'</small><span class="tltg nocap">'+tlMachTag(t)+tlShareTag(t)+(tlGrpName(t)&&tlTab!=="grp"?'<span class="tlgp">▤ '+esc(tlGrpName(t))+'</span>':'')+tlElChip(t)+(tds.length?'<button type="button" class="tltdc" data-tltdv="'+t.id+'" title="Teknik resmi aç">📐 Teknik resim'+(tds.length>1?' · '+tds.length:'')+'</button>':'')+tlBuyTag(t)+'</span></div>'+
+      '<div class="tlr1">'+tlThumb(t)+'<div class="tlt"><b>'+esc(t.name||"Takım")+(tlDiv==="all"?poDivTag(t._div):"")+'</b><small>'+tlSub(t,I)+'</small><span class="tltg nocap">'+tlMachTag(t)+tlShareTag(t)+(tlGrpName(t)&&tlTab!=="grp"?'<span class="tlgp">▤ '+esc(tlGrpName(t))+'</span>':'')+tlElChip(t,I)+(tds.length?'<button type="button" class="tltdc" data-tltdv="'+t.id+'" title="Teknik resmi aç">📐 Teknik resim'+(tds.length>1?' · '+tds.length:'')+'</button>':'')+tlBuyTag(t)+'</span></div>'+
       '<div class="tlstk'+(low?' low':'')+'"><b>'+nf.format(I.stock)+'</b><small>stokta</small></div></div>'+
       '<span class="tlx tlx-k kbx"><i class="tlkd'+(t.kind==="e"?' e':'')+'">'+(t.kind==="e"?'Elmas':'Takım')+'</i><small>'+esc(t.cat||"Diğer")+'</small></span>'+
-      '<span class="tlx tlx-s kbx" data-l="Stok / kritik"><b class="'+(low?'lo':'')+'">'+nf.format(I.stock)+'</b><em>/ '+(+t.crit>0?nf.format(+t.crit):'—')+'</em>'+(low?'<i class="tlbad">Kritik</i>':'')+(oo?'<i class="tloo">+'+nf.format(oo)+' siparişte</i>':'')+'</span>'+
+      '<span class="tlx tlx-s kbx" data-l="Stok / kritik"><b class="'+(low?'lo':'')+'">'+nf.format(I.stock)+'</b><em>/ '+(+t.crit>0?nf.format(+t.crit):'—')+'</em>'+(low?'<i class="tlbad">Kritik</i>':'')+(I.short&&!low?'<i class="tlbad">Takımlara yetmez</i>':'')+(I.elLow?'<i class="tlbad">◆ Elmas az</i>':'')+(oo?'<i class="tloo">+'+nf.format(oo)+' siparişte</i>':'')+'</span>'+
       '<span class="tlx tlx-m kbx" data-l="Takılı olduğu makine">'+(mch||'<em class="tlnil">'+(trk?'Takılı değil':'Sarf malzeme')+'</em>')+'</span>'+
       '<span class="tlx tlx-p kbx" data-l="Kullanıldığı ürünler"><button type="button" class="tlpbtn" data-tlprod="'+t.id+'" aria-label="Kullanıldığı ürünleri seç">'+(pch||'<em class="tlnil">+ Ürün seç</em>')+'</button></span>'+
       '<span class="tlx tlx-f kbx" data-l="Birim fiyat">'+(+t.price>0?'<b>'+pf(t.price)+' ₺</b>':'<em class="tlnil">—</em>')+'</span>'+
-      '<div class="tlmeta">'+(t.kind==="e"?'<span class="tlchip dm">◆ Elmas</span>':'')+(trk?'<span class="tlchip">⚙ Takılı <b>'+I.live.length+'</b></span>':'<span class="tlchip">Sarf · adet takibi</span>')+(t.loc?'<span class="tlchip">📍 '+esc(t.loc)+'</span>':'')+(t.holder?'<span class="tlchip">Kater: '+esc(t.holder)+'</span>':'')+(+t.crit>0?'<span class="tlchip'+(low?' bad':'')+'">Kritik '+nf.format(+t.crit)+'</span>':'')+(I.live.length&&+t.life>0?'<span class="tlchip'+(worst>=100?' bad':(worst>=80?' warn':''))+'">En yüksek ömür %'+worst+'</span>':'')+tlEffChip(I)+(low?'<span class="tlchip bad">⚠ Stok az</span>':'')+'</div>'+
+      '<div class="tlmeta">'+(t.kind==="e"?'<span class="tlchip dm">◆ Elmas</span>':'')+(trk?'<span class="tlchip">⚙ Takılı <b>'+I.live.length+'</b></span>':'<span class="tlchip">Sarf · adet takibi</span>')+(t.loc?'<span class="tlchip">📍 '+esc(t.loc)+'</span>':'')+(t.holder?'<span class="tlchip">Kater: '+esc(t.holder)+'</span>':'')+(+t.crit>0?'<span class="tlchip'+(low?' bad':'')+'">Kritik '+nf.format(+t.crit)+'</span>':'')+(I.live.length&&+t.life>0?'<span class="tlchip'+(worst>=100?' bad':(worst>=80?' warn':''))+'">En yüksek ömür %'+worst+'</span>':'')+tlEffChip(I)+(low?'<span class="tlchip bad">⚠ Stok az</span>':'')+(I.elN?'<span class="tlchip'+(I.elLow?' bad':'')+'">◆ '+I.elN+' elmas'+(I.elSets>=0?' · stok '+nf.format(I.elSets)+' değişime yeter':'')+(I.elLow?' · eksik':'')+'</span>':'')+(I.users?'<span class="tlchip'+(I.short?' bad':'')+'">⚙ '+I.users+' takımda · değişim başı '+nf.format(I.req)+' adet'+(I.short?' · yetmez':'')+'</span>':'')+'</div>'+
       '<div class="tlact"><button type="button" class="tldrag" data-tldrag="'+t.id+'" aria-label="Sırasını değiştir (sürükle ya da ↑ ↓)" title="Sürükleyerek sırala"><svg viewBox="0 0 12 18" aria-hidden="true"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></svg></button><button type="button" data-tlin="'+t.id+'">＋ Giriş</button><button type="button" data-tlmt="'+t.id+'">'+(trk?'⚙ Makineye tak':'➜ Tezgaha çıkış')+'</button><button type="button" class="tled kbx" data-tlpen="'+t.id+'" aria-label="Düzenle">✎</button></div></div>';
   }
   function tlInstRow(I,mt,withTool){
@@ -32758,13 +32844,15 @@ function plzAutoReset(){
     return '<div class="tlinst">'+(withTool?'<div class="tli1">'+tlThumb(t)+'<div class="tlt"><b>'+esc(t.name||"Takım")+'</b><small>'+esc(tlMacName(mt.mid))+ctag+' · '+(mt.d?fmtD(mt.d)+' tarihinden beri':'')+(who?' · '+esc(who):'')+'</small></div></div>':'<div class="tli1"><div class="tlt"><b>'+esc(tlMacName(mt.mid))+ctag+'</b><small>'+(mt.d?fmtD(mt.d)+' tarihinden beri':'')+(who?' · '+esc(who):'')+'</small></div></div>')+
       tlLifeBar(mt,t)+
       (mt._man?'<div class="tlnote">Otomatik '+nf.format(mt._auto)+' · elle '+(mt._man>0?'+':'')+nf.format(mt._man)+'</div>':'')+
-      '<div class="tlact"><button type="button" data-tluse="'+mt.id+'">± Adet düzelt</button><button type="button" class="end" data-tlend="'+mt.id+'">⏏ Çıkar'+(I.nc>1&&cr<I.nc?' / köşe çevir':'')+'</button></div></div>';
+      (I.els&&I.els.length?'<span class="tltg nocap">'+tlElChip(t,I)+'</span>':'')+
+      '<div class="tlact"><button type="button" data-tluse="'+mt.id+'">± Adet düzelt</button>'+(I.els&&I.els.some(function(x){return x.e})?'<button type="button" data-tlelc="'+t.id+'" data-mt="'+mt.id+'">◆ Elmas değiştir</button>':'')+'<button type="button" class="end" data-tlend="'+mt.id+'">⏏ Çıkar'+(I.nc>1&&cr<I.nc?' / köşe çevir':'')+'</button></div></div>';
   }
   function tlMoveText(m,info){
     var I=info[m.tid], n=I?(I.t.name||"Takım"):"(silinmiş takım)", who=[m.op,m.sh].filter(Boolean).join(" · "), w=who?" · "+who:"", q=+m.q||0;
     if(m.t==="in"&&q<0)return {i:"↺",c:"bad",t:n+" · giriş geri alındı −"+nf.format(-q)};
     if(m.t==="in")return {i:"＋",c:"in",t:n+" · giriş +"+nf.format(q)+(+m.p>0?" · "+pf(m.p)+" ₺":"")};
     if(m.t==="mount")return {i:m.nc?"◇":"⚙",c:"mt",t:n+" · "+tlMacName(m.mid)+(m.nc?" · "+(m.cr||"?")+". köşeye geçildi":" makinesine takıldı")+w};
+    if(m.t==="iss"&&m.tt){var TT=info[m.tt]; return {i:"◆",c:"mt",t:n+" · "+(TT?(TT.t.name||"Takım"):"(silinmiş takım)")+" takımına değiştirildi −"+nf.format(q)+(m.mid?" · "+tlMacName(m.mid):"")+(m.why?" · "+(TL_WHY[m.why]||m.why):"")+w}}
     if(m.t==="iss")return {i:"➜",c:"mt",t:n+" · "+tlMacName(m.mid)+" tezgahına çıkış −"+nf.format(q)+w};
     if(m.t==="end"){var mt=null; if(I)I.mounts.forEach(function(x){if(x.id===m.ref)mt=x}); var bad=TL_EARLY.indexOf(m.why)>-1; return {i:bad?"✕":(m.why==="bilendi"?"↻":(m.why==="cevir"?"◇":"⏏")),c:bad?"bad":"end",t:n+" · "+(mt?tlMacName(mt.mid)+" · ":"")+(TL_WHY[m.why]||"çıkarıldı")+(m.u!=null?" · "+nf.format(+m.u)+" parça":"")+w}}
     if(m.t==="use")return {i:"±",c:"us",t:n+" · adet düzeltme "+(q>0?"+":"")+nf.format(q)};
@@ -32777,10 +32865,10 @@ function plzAutoReset(){
   var TL_MVG={in:["in"],mt:["mount","iss"],end:["end"],oth:["ret","fire","sret","adj","use"]};
   function tlOrderRows(info){
     var rows=[]; Object.keys(info).forEach(function(id){
-      var I=info[id], t=I.t; if(!tlVis(t)||!tlIsLow(I))return;
-      var crit=+t.crit, tgt=Math.max(crit*2,crit+1), oo=0; try{oo=satToolOnOrd(t).q}catch(e){}
+      var I=info[id], t=I.t, N=tlNeedOf(I); if(!tlVis(t)||!N)return;
+      var tgt=N.tgt, oo=0; try{oo=satToolOnOrd(t).q}catch(e){}
       var need=Math.max(0,Math.ceil(tgt-I.stock-oo));
-      rows.push({I:I,need:need,oo:oo,cost:need*(+t.price||0)});
+      rows.push({I:I,need:need,oo:oo,cost:need*(+t.price||0),N:N});
     });
     rows.sort(function(a,b){return (a.I.stock-(+a.I.t.crit))-(b.I.stock-(+b.I.t.crit))});
     return rows;
@@ -32799,8 +32887,8 @@ function plzAutoReset(){
       rows.push(["Stok Kodu","Ürün Adı / Özelliği","Kategori","Köşe / Ağız Sayısı","Uyumlu Kater","Depo / Raf Konumu","Birim","Güncel Stok","Min. Stok","Birim Fiyat (₺)","Toplam Değer (₺)","Stok Durumu","Bölüm"]);
       list.forEach(function(t){var I=info[t.id]; rows.push([t.sk||"",t.name||"",t.cat||"",I.nc,t.holder||"",t.loc||"","Adet",I.stock,+t.crit>0?+t.crit:"",tlCsvN(t.price),tlCsvN(I.val),tlIsLow(I)?"KRİTİK":"Normal",divInfo(t._div).name])});
     }else{
-      rows.push(["Stok Kodu","Ürün Adı / Özelliği","Kategori","Köşe / Ağız Sayısı","Birim Fiyat (₺)","Köşe Başı Fiyat (₺)","Hedef Parça Ömrü (Köşe Başı)","Güncel Stok","Toplam Kullanım (Parça)","Gerçekleşen Ort. Ömür (Köşe Başı)","Parça Başı Maliyet (₺/Parça)","Mevcut Stok Değeri (₺)","Ömür Verimlilik Durumu","Bölüm"]);
-      list.forEach(function(t){var I=info[t.id]; rows.push([t.sk||"",t.name||"",t.cat||"",I.nc,tlCsvN(t.price),tlCsvN(I.cornerPrice,4),+t.life>0?+t.life:"",I.stock,I.used,I.lifeN?Math.round(I.avgLife):"",tlCsvN(I.cpp,4),tlCsvN(I.val),I.effSt==="ok"?"İDEAL ÖMÜR":(I.effSt==="low"?"ERKEN KIRILMA / DÜŞÜK ÖMÜR":(I.used>0?"HEDEF ÖMÜR YOK":"KULLANIM YOK")),divInfo(t._div).name])});
+      rows.push(["Stok Kodu","Ürün Adı / Özelliği","Kategori","Köşe / Ağız Sayısı","Birim Fiyat (₺)","Köşe Başı Fiyat (₺)","Hedef Parça Ömrü (Köşe Başı)","Güncel Stok","Toplam Kullanım (Parça)","Gerçekleşen Ort. Ömür (Köşe Başı)","Parça Başı Maliyet (₺/Parça)","Bağlı Elmaslar","Bağlı Elmas Maliyeti (₺/Parça)","Takım + Elmas (₺/Parça)","Mevcut Stok Değeri (₺)","Ömür Verimlilik Durumu","Bölüm"]);
+      list.forEach(function(t){var I=info[t.id]; rows.push([t.sk||"",t.name||"",t.cat||"",I.nc,tlCsvN(t.price),tlCsvN(I.cornerPrice,4),+t.life>0?+t.life:"",I.stock,I.used,I.lifeN?Math.round(I.avgLife):"",tlCsvN(I.cpp,4),(I.els||[]).map(tlElTxt).join("; "),I.elN?tlCsvN(I.elCpp,4):"",I.elN?tlCsvN(I.cppAll,4):"",tlCsvN(I.val),I.effSt==="ok"?"İDEAL ÖMÜR":(I.effSt==="low"?"ERKEN KIRILMA / DÜŞÜK ÖMÜR":(I.used>0?"HEDEF ÖMÜR YOK":"KULLANIM YOK")),divInfo(t._div).name])});
     }
     var text="﻿"+rows.map(function(r){return r.map(tlCsvCell).join(";")}).join("\r\n");
     var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([text],{type:"text/csv;charset=utf-8"})); a.download=(kind==="stok"?"takim-stok-listesi-":"takim-maliyet-analizi-")+todayIso+".csv"; document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(a.href); a.remove()},600);
@@ -32809,7 +32897,7 @@ function plzAutoReset(){
     var box=$("tllist"); if(!box)return;
     var info=tlCalc(), q=fold(tlQ.trim()), html="";
     if(tlTab==="list"||tlTab==="grp"||tlTab==="cnc"){
-      var l0=tlSortArr(tools.filter(function(t){var e=tlElOf(t); return tlVis(t)&&tlMacOk(t)&&(!tlKind||(tlKind==="e"?t.kind==="e":t.kind!=="e"))&&(!tlCat||(t.cat||"Diğer")===tlCat)&&(!tlLow||tlIsLow(info[t.id]))&&(!q||fold((t.name||"")+" "+(t.code||"")+" "+(t.cat||"")+" "+(t.sk||"")+" "+(t.holder||"")+" "+(t.loc||"")+" "+tlGrpName(t)+" "+(e?(e.name||"")+" "+(e.code||""):"")+" "+tlCodesEff(t).join(" ")).indexOf(q)>-1)}));
+      var l0=tlSortArr(tools.filter(function(t){var e=tlElsOf(t).filter(function(x){return x.e}).map(function(x){return (x.e.name||"")+" "+(x.e.code||"")}).join(" "); return tlVis(t)&&tlMacOk(t)&&(!tlKind||(tlKind==="e"?t.kind==="e":t.kind!=="e"))&&(!tlCat||(t.cat||"Diğer")===tlCat)&&(!tlLow||tlIsLow(info[t.id]))&&(!q||fold((t.name||"")+" "+(t.code||"")+" "+(t.cat||"")+" "+(t.sk||"")+" "+(t.holder||"")+" "+(t.loc||"")+" "+tlGrpName(t)+" "+e+" "+tlCodesEff(t).join(" ")).indexOf(q)>-1)}));
       /* Liste: grup dışı takımlar (arama yazılınca grup takımları da bulunur) · Transfer takımları: yalnızca grubu olanlar, grup grup */
       var GT=tlTab==="cnc"?"cnc":tlTab==="grp"?"tr":"", GN=GT==="cnc"?"CNC takımı":"transfer takımı";
       var l=GT?l0.filter(function(t){var k=tlGrpKey(t); return k&&tlGType(k)===GT}):(q?l0:l0.filter(function(t){return !tlGrpKey(t)}));
@@ -32830,7 +32918,7 @@ function plzAutoReset(){
         (mv.length?'<div class="tlmoves" style="margin-top:8px">'+mv.map(function(m){var x=tlMoveText(m,info); return '<div class="tlmv '+x.c+'"><span class="i">'+x.i+'</span><div><b>'+esc(x.t)+'</b><small>'+(m.d?fmtD(m.d):"")+(m.note?' · '+esc(m.note):'')+'</small></div></div>'}).join("")+'</div>':'<div class="empty">Bu filtrede hareket yok.</div>');
     }else if(tlTab==="order"){
       var or=tlOrderRows(info), tot=0; or.forEach(function(r){tot+=r.cost});
-      html=tlPoHtml(tlPoRows())+'<h3 class="tlh">Kritik stok · sipariş önerisi</h3>'+(or.length?'<div class="tlsa"><div class="note nocap" style="margin:0">Stoğu kritik seviyeye inen veya altında olan kalemler. Önerilen adet, stoğu kritik seviyenin 2 katına tamamlar. Bu kalemler Satın Alma › İhtiyaçlar’a kendiliğinden düşer.</div><button type="button" class="btn ghost" data-tlbuy="1">Satın almada aç ›</button></div><div class="tltab">'+or.map(function(r){var t=r.I.t; return '<div class="tlcr" data-tld="'+t.id+'" role="button" tabindex="0">'+tlThumb(t)+'<div class="tlt"><b>'+esc(t.name||"Takım")+'</b><small>'+esc([t.sk,t.code,t.cat].filter(Boolean).join(" · ")||"—")+' · stokta '+nf.format(r.I.stock)+' / kritik '+nf.format(+t.crit)+(r.oo?' · yolda '+nf.format(r.oo):'')+(t.loc?' · 📍 '+esc(t.loc):'')+'</small></div><div class="v"><b>'+(r.need?nf.format(r.need)+' adet':'Yolda')+'</b><small>'+(r.cost>0?'≈ '+money(r.cost)+' ₺':'önerilen')+'</small></div></div>'}).join("")+'</div>'+
+      html=tlPoHtml(tlPoRows())+'<h3 class="tlh">Kritik stok · sipariş önerisi</h3>'+(or.length?'<div class="tlsa"><div class="note nocap" style="margin:0">Stoğu kritik seviyeye inen veya altında olan kalemler. Önerilen adet, stoğu kritik seviyenin 2 katına tamamlar; elmaslarda bağlı takımların bir değişimi (takımdaki adet × takım) de hesaba katılır. Bu kalemler Satın Alma › İhtiyaçlar’a kendiliğinden düşer.</div><button type="button" class="btn ghost" data-tlbuy="1">Satın almada aç ›</button></div><div class="tltab">'+or.map(function(r){var t=r.I.t; return '<div class="tlcr" data-tld="'+t.id+'" role="button" tabindex="0">'+tlThumb(t)+'<div class="tlt"><b>'+esc(t.name||"Takım")+'</b><small>'+esc([t.sk,t.code,t.cat].filter(Boolean).join(" · ")||"—")+' · stokta '+nf.format(r.I.stock)+(+t.crit>0?' / kritik '+nf.format(+t.crit):'')+(r.N&&r.N.req?' · '+r.I.users+' takımda değişim başı '+nf.format(r.N.req)+' adet':'')+(r.oo?' · yolda '+nf.format(r.oo):'')+(t.loc?' · 📍 '+esc(t.loc):'')+'</small></div><div class="v"><b>'+(r.need?nf.format(r.need)+' adet':'Yolda')+'</b><small>'+(r.cost>0?'≈ '+money(r.cost)+' ₺':'önerilen')+'</small></div></div>'}).join("")+'</div>'+
         '<div class="frow" style="margin-top:10px"><button type="button" class="btn" data-tlcopy="1">📋 Sipariş listesini kopyala</button></div>'+(tot>0?'<div class="note" style="margin:6px 0 0">Tahmini toplam: <b>'+money(tot)+' ₺</b></div>':''):'<div class="empty">Kritik stokta kalem yok.<br>Takım kartında “Kritik stok” yazdıysan, stok o adede inince burada görünür.</div>');
     }else{var infoV={}; Object.keys(info).forEach(function(k){if(tlVis(info[k].t))infoV[k]=info[k]}); html=tlCostHtml(infoV)}
     box.innerHTML=html;
@@ -32844,11 +32932,11 @@ function plzAutoReset(){
     out.sort(function(a,b){return (a.g?(gOrd[a.g.k]!==undefined?gOrd[a.g.k]:1e9):-1)-(b.g?(gOrd[b.g.k]!==undefined?gOrd[b.g.k]:1e9):-1)||(a.g?a.g.name:"").localeCompare(b.g?b.g.name:"","tr",{numeric:true})});
     return out.map(function(x){
       if(x.t)return tlRow(info[x.t.id]);
-      var g=x.g, st=0, lo=0, ps={}, pl=[], dv={}, mc={}; g.l.forEach(function(t){var I=info[t.id]; st+=Math.max(0,I.stock); if(tlIsLow(I))lo++; tlProdList(t).forEach(function(p){if(!ps[p.id]){ps[p.id]=1; pl.push(p)}}); tlDivsOf(t).forEach(function(d){dv[d]=1}); tlMachOf(t).forEach(function(k){mc[k]=1})});
+      var g=x.g, st=0, lo=0, ps={}, pl=[], dv={}, mc={}, eN=0, eK={}, eLo={}; g.l.forEach(function(t){var I=info[t.id]; st+=Math.max(0,I.stock); if(tlIsLow(I))lo++; (I.els||[]).forEach(function(x){if(!x.J)return; eN+=x.q; eK[x.e.id]=1; if(x.lo)eLo[x.e.id]=1}); tlProdList(t).forEach(function(p){if(!ps[p.id]){ps[p.id]=1; pl.push(p)}}); tlDivsOf(t).forEach(function(d){dv[d]=1}); tlMachOf(t).forEach(function(k){mc[k]=1})});
       var op=!!q||tlGOpen[g.k]===true, gk=esc(g.k);
       return '<div class="tlgrp'+(op?' on':'')+(lo?' low':'')+'" data-tlgk="'+gk+'"><div class="tlghw">'+
         '<button type="button" class="tldrag tlgdrag" data-tlgdrag="'+gk+'" aria-label="'+esc(g.name)+' grubunun sırasını değiştir (sürükle ya da ↑ ↓)" title="Sürükleyerek sırala"><svg viewBox="0 0 12 18" aria-hidden="true"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></svg></button>'+
-        '<button type="button" class="tlgh" data-tlg="'+gk+'" aria-expanded="'+op+'"><span class="tlgi" aria-hidden="true">▤</span><span class="tlgt nocap"><b>'+esc(g.name)+'</b><small>'+g.l.length+' kalem · toplam stok '+nf.format(st)+(lo?' · <em>'+lo+' kritik</em>':'')+' · '+Object.keys(dv).map(function(d){return esc(divInfo(d).name)}).join(", ")+'</small><span class="tltg">'+["cnc","tr"].filter(function(k){return mc[k]}).map(function(k){return '<span class="tlmt '+k+'">'+(k==="tr"?"Transfer":"CNC")+'</span>'}).join("")+pl.slice(0,6).map(tlPChip).join("")+(pl.length>6?'<span class="tlpc2 more">+'+(pl.length-6)+'</span>':'')+'</span></span><span class="tlgc">'+(op?'Kapat ▴':'Tek tek gör ▾')+'</span></button>'+
+        '<button type="button" class="tlgh" data-tlg="'+gk+'" aria-expanded="'+op+'"><span class="tlgi" aria-hidden="true">▤</span><span class="tlgt nocap"><b>'+esc(g.name)+'</b><small>'+g.l.length+' kalem · toplam stok '+nf.format(st)+(lo?' · <em>'+lo+' kritik</em>':'')+(eN?' · ◆ '+eN+' elmas ('+Object.keys(eK).length+' çeşit)':'')+(Object.keys(eLo).length?' · <em>'+Object.keys(eLo).length+' elmas az</em>':'')+' · '+Object.keys(dv).map(function(d){return esc(divInfo(d).name)}).join(", ")+'</small><span class="tltg">'+["cnc","tr"].filter(function(k){return mc[k]}).map(function(k){return '<span class="tlmt '+k+'">'+(k==="tr"?"Transfer":"CNC")+'</span>'}).join("")+pl.slice(0,6).map(tlPChip).join("")+(pl.length>6?'<span class="tlpc2 more">+'+(pl.length-6)+'</span>':'')+'</span></span><span class="tlgc">'+(op?'Kapat ▴':'Tek tek gör ▾')+'</span></button>'+
         '<button type="button" class="tlgps nocap" data-tlgprod="'+gk+'" title="Seçtiğin ürünler gruptaki tüm takımlara eklenir">＋ Ürün Seç</button><button type="button" class="tlged nocap" data-tlged="'+gk+'" aria-label="'+esc(g.name)+' grubunu düzenle" title="Adını değiştir, takım ekle / çıkar, sil">✎ Düzenle</button></div>'+
         (op?'<div class="tlgin">'+g.l.map(function(t){return tlRow(info[t.id])}).join("")+'</div>':'')+'</div>';
     }).join("");
@@ -32867,19 +32955,21 @@ function plzAutoReset(){
           usedM+=cp; var mt=mById[m.ref], k=(mt&&mt.mid)||"?"; (mac[k]=mac[k]||{id:k,live:0,liveV:0,cost:0,early:0,ends:0}); mac[k].cost+=cp; mac[k].ends++; if(TL_EARLY.indexOf(m.why)>-1)mac[k].early++;
           var w=m.why||"bitti"; rsn[w]=rsn[w]||{n:0,v:0}; rsn[w].n++; rsn[w].v+=cp; rsnC++;
         }
-        if(m.t==="iss"){var v=(+m.q||0)*pr; usedM+=v; var k2=m.mid||"?"; (mac[k2]=mac[k2]||{id:k2,live:0,liveV:0,cost:0,early:0,ends:0}); mac[k2].cost+=v}
+        if(m.t==="iss"){var v=(+m.q||0)*pr; usedM+=v; var k2=m.mid||"?"; (mac[k2]=mac[k2]||{id:k2,live:0,liveV:0,cost:0,early:0,ends:0}); mac[k2].cost+=v; if(m.tt&&m.why){var w3=m.why; rsn[w3]=rsn[w3]||{n:0,v:0}; rsn[w3].n+=(+m.q||0); rsn[w3].v+=v; rsnC++}}
         if(m.t==="fire"){var v2=(+m.q||0)*pr; usedM+=v2; var w2=m.why||"kirildi"; rsn[w2]=rsn[w2]||{n:0,v:0}; rsn[w2].n+=(+m.q||0); rsn[w2].v+=v2; rsnC++}
       });
-      tlCodesEff(t).forEach(function(c){var k=String(c).toLowerCase().trim(); if(!k)return; (pc[k]=pc[k]||{code:c,tot:0,tl:[]}); if(I.cpp>0){pc[k].tot+=I.cpp; pc[k].tl.push(t.name+" "+pf(I.cpp)+" ₺")}else pc[k].tl.push(t.name+" (maliyet yok)")});
+      tlCodesEff(t).forEach(function(c){var k=String(c).toLowerCase().trim(); if(!k)return; (pc[k]=pc[k]||{code:c,tot:0,tl:[]}); if(I.cpp>0){pc[k].tot+=I.cpp; pc[k].tl.push(t.name+" "+pf(I.cpp)+" ₺")}else pc[k].tl.push(t.name+" (maliyet yok)");
+        /* takıma bağlı elmaslar × adet (elmas bu ürüne zaten kendi kartından bağlıysa iki kez sayılmaz) */
+        (I.els||[]).forEach(function(x){if(!x.J)return; var ec=tlCodesEff(x.e).map(function(z){return String(z).toLowerCase().trim()}); if(ec.indexOf(k)>-1)return; var v=x.q*x.J.cpp; if(v>0){pc[k].tot+=v; pc[k].tl.push(x.q+"× "+(x.e.name||"Elmas")+" "+pf(v)+" ₺")}else pc[k].tl.push(x.q+"× "+(x.e.name||"Elmas")+" (maliyet yok)")})});
     });
     var ps=Object.keys(pc).map(function(k){return pc[k]}).sort(function(a,b){return b.tot-a.tot});
     var upOf={}; orders.forEach(function(o){var k=(o.code||"").toLowerCase().trim(); if(+o.up>0&&!upOf[k])upOf[k]=+o.up});
-    var rows=Object.keys(info).map(function(k){return info[k]}).filter(function(I){return +I.t.price>0||I.scrap}).sort(function(a,b){return b.cpp-a.cpp});
+    var rows=Object.keys(info).map(function(k){return info[k]}).filter(function(I){return +I.t.price>0||I.scrap||I.elN}).sort(function(a,b){return b.cppAll-a.cppAll});
     var ms=Object.keys(mac).map(function(k){return mac[k]}).sort(function(a,b){return b.cost-a.cost});
     var rs=Object.keys(rsn).sort(function(a,b){return rsn[b].v-rsn[a].v});
     return '<div class="tlsum"><div><small>Stoktaki takım değeri</small><b>'+money(stockV)+' ₺</b></div><div><small>Makinedeki takım değeri</small><b>'+money(liveV)+' ₺</b></div><div><small>Bu ay alınan</small><b>'+money(buyM)+' ₺</b></div><div><small>Bu ay tüketilen (köşe, kırılan, çıkış)</small><b>'+money(usedM)+' ₺</b></div></div>'+
-      '<h3 class="tlh">Parça başı maliyet</h3><div class="note" style="margin:0 0 8px">Parça başı maliyet = fiyat ÷ köşe sayısı ÷ köşe ömrü. Gerçekleşen ortalama ömür (biten/kırılan köşelerden) varsa o, yoksa tanımladığın hedef ömür kullanılır. Gerçekleşen ömür hedefin %70’inin altındaysa “düşük ömür / erken kırılma” uyarısı çıkar.</div>'+
-      (rows.length?'<div class="tltab">'+rows.map(function(I){var t=I.t; return '<div class="tlcr"><div class="tlt"><b>'+esc(t.name)+'</b><small>'+(+t.price>0?pf(t.price)+' ₺':'fiyat yok')+(I.nc>1?' · köşe başı '+pf(I.cornerPrice)+' ₺ ('+I.nc+' köşe)':'')+' · hedef ömür '+(+t.life>0?nf.format(+t.life):'—')+' · gerçekleşen '+(I.lifeN?nf.format(Math.round(I.avgLife))+' ('+I.lifeN+' köşe)':'—')+(I.scrap?' · erken kırılan '+I.broke+'/'+I.scrap:'')+'</small>'+(I.effSt?'<div style="margin-top:4px">'+tlEffChip(I)+'</div>':'')+'</div><div class="v"><b>'+(I.cpp>0?pf(I.cpp):'—')+'</b><small>₺ / parça</small></div></div>'}).join("")+'</div>':'<div class="empty">Fiyat ve ömür girilmiş takım yok.</div>')+
+      '<h3 class="tlh">Parça başı maliyet</h3><div class="note" style="margin:0 0 8px">Parça başı maliyet = fiyat ÷ köşe sayısı ÷ köşe ömrü. Gerçekleşen ortalama ömür (biten/kırılan köşelerden) varsa o, yoksa tanımladığın hedef ömür kullanılır. Gerçekleşen ömür hedefin %70’inin altındaysa “düşük ömür / erken kırılma” uyarısı çıkar. Takıma bağlı elmaslar varsa her elmasın parça başı maliyeti × takımdaki adedi eklenir.</div>'+
+      (rows.length?'<div class="tltab">'+rows.map(function(I){var t=I.t; return '<div class="tlcr"><div class="tlt"><b>'+esc(t.name)+'</b><small>'+(+t.price>0?pf(t.price)+' ₺':'fiyat yok')+(I.nc>1?' · köşe başı '+pf(I.cornerPrice)+' ₺ ('+I.nc+' köşe)':'')+' · hedef ömür '+(+t.life>0?nf.format(+t.life):'—')+' · gerçekleşen '+(I.lifeN?nf.format(Math.round(I.avgLife))+' ('+I.lifeN+' köşe)':'—')+(I.scrap?' · erken kırılan '+I.broke+'/'+I.scrap:'')+(I.elN?' · takım '+(I.cpp>0?pf(I.cpp)+' ₺':'—')+' + elmas '+I.els.filter(function(x){return x.J}).map(function(x){return x.q+'× '+esc(x.e.name||"Elmas")+' '+(x.J.cpp>0?pf(x.q*x.J.cpp)+' ₺':'(maliyet yok)')}).join(' + '):'')+'</small>'+(I.effSt?'<div style="margin-top:4px">'+tlEffChip(I)+'</div>':'')+'</div><div class="v"><b>'+(I.cppAll>0?pf(I.cppAll):'—')+'</b><small>₺ / parça'+(I.elN?' · takım + elmas':'')+'</small></div></div>'}).join("")+'</div>':'<div class="empty">Fiyat ve ömür girilmiş takım yok.</div>')+
       '<h3 class="tlh">Tezgah bazında (bu ay)</h3><div class="note" style="margin:0 0 8px">Tezgahın bu ay tükettiği takım maliyeti, erken kırılan köşe sayısı ve şu an üzerinde takılı takımlar.</div>'+
       (ms.length?'<div class="tltab">'+ms.map(function(x){return '<div class="tlcr"><div class="tlt"><b>'+esc(x.id==="?"?"Makine belirtilmemiş":tlMacName(x.id))+'</b><small>'+x.live+' takılı ('+money(x.liveV)+' ₺) · bu ay '+x.ends+' köşe/takım bitti'+(x.early?' · <b>'+x.early+' erken kırılma</b>':'')+'</small></div><div class="v"><b>'+money(x.cost)+'</b><small>₺ tüketim</small></div></div>'}).join("")+'</div>':'<div class="empty">Henüz tezgah verisi yok.</div>')+
       '<h3 class="tlh">Çıkış / kırılma nedenleri (bu ay)</h3>'+
@@ -32935,17 +33025,23 @@ function plzAutoReset(){
       else h+=X.tags;
       var h0=h; h='';
       h+='<div class="tlhero">'+tlThumb(t)+'<div class="tlstats"><div class="'+(low?'low':'')+'"><b>'+nf.format(I.stock)+'</b><small>stokta</small></div><div><b>'+I.live.length+'</b><small>takılı</small></div><div><b>'+I.sharp+'</b><small>bilenen</small></div><div><b>'+I.scrap+'</b><small>biten/kırılan</small></div></div></div>';
-      h+='<div class="tlkv">'+(+t.price>0?'<div><small>Birim fiyat</small><b>'+pf(t.price)+' ₺</b></div>':'')+(+t.life>0?'<div><small>Tanımlı ömür</small><b>'+nf.format(+t.life)+' adet</b></div>':'')+(I.lifeN?'<div><small>Gerçekleşen ort. ömür</small><b>'+nf.format(Math.round(I.avgLife))+' adet</b></div>':'')+(I.cpp>0?'<div><small>Parça başı maliyet</small><b>'+pf(I.cpp)+' ₺</b></div>':'')+(+t.crit>0?'<div><small>Kritik stok</small><b>'+nf.format(+t.crit)+'</b></div>':'')+(I.nc>1?'<div><small>Köşe sayısı · köşe başı fiyat</small><b>'+I.nc+' · '+pf(I.cornerPrice)+' ₺</b></div>':'')+(t.loc?'<div><small>Depo / raf</small><b>'+esc(t.loc)+'</b></div>':'')+(t.holder?'<div><small>Uyumlu kater</small><b>'+esc(t.holder)+'</b></div>':'')+(I.val>0?'<div><small>Stok değeri</small><b>'+money(I.val)+' ₺</b></div>':'')+(I.effSt?'<div><small>Ömür verimliliği</small><b>'+(I.effSt==='ok'?'✅ İdeal':'⚠ Düşük')+' · %'+Math.round(I.ratio*100)+'</b></div>':'')+'</div>';
+      h+='<div class="tlkv">'+(+t.price>0?'<div><small>Birim fiyat</small><b>'+pf(t.price)+' ₺</b></div>':'')+(+t.life>0?'<div><small>Tanımlı ömür</small><b>'+nf.format(+t.life)+' adet</b></div>':'')+(I.lifeN?'<div><small>Gerçekleşen ort. ömür</small><b>'+nf.format(Math.round(I.avgLife))+' adet</b></div>':'')+(I.cpp>0?'<div><small>Parça başı maliyet</small><b>'+pf(I.cpp)+' ₺</b></div>':'')+(I.elCpp>0?'<div><small>Elmas maliyeti / parça</small><b>'+pf(I.elCpp)+' ₺</b></div><div><small>Takım + elmas / parça</small><b>'+pf(I.cppAll)+' ₺</b></div>':'')+(+t.crit>0?'<div><small>Kritik stok</small><b>'+nf.format(+t.crit)+'</b></div>':'')+(I.nc>1?'<div><small>Köşe sayısı · köşe başı fiyat</small><b>'+I.nc+' · '+pf(I.cornerPrice)+' ₺</b></div>':'')+(t.loc?'<div><small>Depo / raf</small><b>'+esc(t.loc)+'</b></div>':'')+(t.holder?'<div><small>Uyumlu kater</small><b>'+esc(t.holder)+'</b></div>':'')+(I.val>0?'<div><small>Stok değeri</small><b>'+money(I.val)+' ₺</b></div>':'')+(I.effSt?'<div><small>Ömür verimliliği</small><b>'+(I.effSt==='ok'?'✅ İdeal':'⚠ Düşük')+' · %'+Math.round(I.ratio*100)+'</b></div>':'')+'</div>';
       (function(){
-        var el=tlElOf(t), us=t.kind==="e"?tlElUsers(t):[], tds=tlTdIds(t), info2=info;
-        var lk=function(x){var J=info2[x.id]; return '<button type="button" class="tlelo" data-tlgo="'+x.id+'">'+tlThumb(x)+'<span><b class="nocap">'+esc(x.name||"")+'</b><small class="nocap">'+esc([x.sk,x.code].filter(Boolean).join(" · ")||"—")+(J?' · stokta '+nf.format(J.stock):'')+'</small></span><i aria-hidden="true">›</i></button>'};
-        if(t.kind!=="e")h+='<div class="tldel"><span class="fl">Bağlı elmas</span>'+(el?lk(el):'<div class="note nocap" style="margin:0;text-align:left">Bağlı elmas seçilmemiş. “✎ Düzenle” ile kayıtlı elmaslardan birini seçebilirsin.</div>')+'</div>';
-        else if(us.length)h+='<div class="tldel"><span class="fl">Bu elmasın bağlı olduğu takımlar ('+us.length+')</span>'+us.map(lk).join("")+'</div>';
+        var us=t.kind==="e"?tlElUses(t):[], tds=tlTdIds(t), info2=info;
+        var lk=function(x,q,pos,lo){var J=info2[x.id]; return '<button type="button" class="tlelo'+(lo?' lo':'')+'" data-tlgo="'+x.id+'">'+tlThumb(x)+'<span><b class="nocap">'+esc(x.name||"")+(q?'<em class="tlelad">×'+q+(pos?' · '+esc(pos):'')+'</em>':'')+'</b><small class="nocap">'+esc([x.sk,x.code].filter(Boolean).join(" · ")||"—")+(J?' · stokta '+nf.format(J.stock):'')+(J&&+J.t.crit>0?' / kritik '+nf.format(+J.t.crit):'')+(lo?' · ⚠ '+(tlIsLow(J)?'kritik':'yetersiz'):'')+'</small></span><i aria-hidden="true">›</i></button>'};
+        if(t.kind!=="e"){
+          var EL=I.els||[], ok=EL.filter(function(x){return x.e});
+          h+='<div class="tldel"><span class="fl">Bağlı elmaslar'+(EL.length?' ('+EL.length+')':'')+'</span>'+(EL.length?EL.map(function(x){return x.e?lk(x.e,x.q,x.pos,x.lo):'<div class="tlelsel miss"><span><b>Bağlı elmas bulunamadı</b><small>Silinmiş olabilir · takımda '+x.q+' adet</small></span></div>'}).join("")+
+            (ok.length?'<div class="tlelsum nocap">Takımda toplam <b>'+I.elN+'</b> elmas'+(I.elSets>=0?' · elmas stoğu <b>'+nf.format(I.elSets)+'</b> değişime yeter':'')+(I.elCpp>0?' · elmas maliyeti <b>'+pf(I.elCpp)+' ₺</b> / parça':'')+'</div><div class="frow" style="margin-top:2px"><button type="button" class="btn ghost" data-tlelc="'+t.id+'">◆ Elmas değiştir</button></div>':''):'<div class="note nocap" style="margin:0;text-align:left">Bağlı elmas seçilmemiş. “✎ Düzenle” ile kayıtlı elmaslardan bir ya da birkaçını, adetleriyle seçebilirsin.</div>')+'</div>';
+        }
+        else if(us.length)h+='<div class="tldel"><span class="fl">Bu elmasın bağlı olduğu takımlar ('+us.length+')</span>'+us.map(function(u){return lk(u.t,u.q,u.pos,false)}).join("")+'<div class="tlelsum nocap">Bir değişim için gereken: <b>'+nf.format(I.req)+'</b> adet (takımdaki adet × takım) · stokta <b>'+nf.format(I.stock)+'</b></div></div>';
         h+='<div class="tldtd"><span class="fl">Teknik resim'+(tds.length?' ('+tds.length+')':'')+'</span>'+(tds.length?'<div class="tltdg">'+tds.map(function(id,j){var nm=tlTdName(t,id,j); return '<button type="button" class="tltdt" data-tltdv="'+t.id+'" data-i="'+j+'" aria-label="'+esc(nm)+' — büyüt">'+(techIsPdf(id)?'<span class="pdf" aria-hidden="true">PDF</span>':'<img alt="" data-tltdimg="'+esc(id)+'" data-tdiv="'+esc(t._div||"")+'"'+(techCache[id]?' src="'+techCache[id]+'"':'')+'>')+'<em class="nocap">'+esc(nm)+'</em></button>'}).join("")+'</div>':'<div class="note nocap" style="margin:0;text-align:left">Teknik resim eklenmemiş. “✎ Düzenle” ile resim ya da PDF ekleyebilirsin.</div>')+'</div>';
         if(tds.length)setTimeout(tlTdFill,0);
       })();
       X.hero=h; h=''; X.buy=tlBuyHtml(t);
       if(low)h+='<div class="impnote err show" style="margin:0">⚠ Stok kritik seviyede ('+nf.format(I.stock)+' / kritik '+nf.format(+t.crit)+'). Yenisini almalısın.</div>';
+      if(I.short)h+='<div class="impnote err show" style="margin:0">⚠ Stok, bağlı takımların bir değişimine yetmiyor (stokta '+nf.format(I.stock)+' / gereken '+nf.format(I.req)+').</div>';
+      if(I.elLow)h+='<div class="impnote err show" style="margin:0">⚠ Bağlı elmas stoğu az: '+esc(I.els.filter(function(x){return x.lo}).map(function(x){return (x.e.name||"Elmas")+" (stokta "+nf.format(x.J.stock)+", takımda "+x.q+")"}).join(", "))+'.</div>';
       if(t._div!==window.__DIV)h+='<div class="note" style="margin:0"><b>'+esc(divInfo(t._div).name)+'</b> bölümünün kaydı — adet otomatik sayılmaz; “± Adet düzelt” ile elle gir.</div>';
       h+='<div class="frow tldact"><button type="button" class="btn" data-tlin="'+t.id+'">＋ Giriş</button><button type="button" class="btn ghost" data-tlmt="'+t.id+'">'+(t.trk===false?'➜ Tezgaha çıkış':'⚙ Makineye tak')+'</button><button type="button" class="btn ghost" data-tlmv="'+t.id+'">⋯ İade · fire · sayım</button></div>';
       h+='<div class="tldlive"><span class="fl">Makinede takılı ('+I.live.length+')</span>'+(I.live.length?I.live.map(function(mt){return tlInstRow(I,mt,false)}).join(""):'<div class="note" style="margin:4px 0 0">Şu an takılı değil.</div>')+'</div>';
@@ -32958,7 +33054,7 @@ function plzAutoReset(){
         '<div class="frow" style="margin-top:6px"><input class="fin" id="tlcadd" list="tlcl" autocomplete="off" autocapitalize="none" placeholder="Kartı olmayan ürün kodu yaz" style="flex:1"><button type="button" class="btn ghost" id="tlcaddb" style="flex:0 0 auto;padding:0 16px">Ekle</button></div><datalist id="tlcl">'+(function(){var s={},o=[]; orders.forEach(function(x){var c=(x.code||"").trim(); if(c&&!s[c.toLowerCase()]){s[c.toLowerCase()]=1;o.push(c)}}); return o.sort().slice(0,400).map(function(c){return '<option value="'+esc(c)+'">'}).join("")})()+'</datalist></div>';
       var rk=Object.keys(I.why).sort(function(a,b){return I.why[b]-I.why[a]});
       if(rk.length)h+='<div><span class="fl">Çıkış / değişim nedenleri</span><div class="chiprow">'+rk.map(function(k){return '<span class="tlchip'+(TL_EARLY.indexOf(k)>-1?' warn':'')+'">'+esc(TL_WHY[k]||k)+' <b>'+I.why[k]+'</b></span>'}).join("")+'</div></div>';
-      var hist=tmoves.filter(function(m){return m.tid===t.id}).slice().reverse().slice(0,30);
+      var hist=tmoves.filter(function(m){return m.tid===t.id||(t.kind!=="e"&&m.tt===t.id)}).slice().reverse().slice(0,30);
       h+='<div><span class="fl">Son hareketler</span>'+(hist.length?'<div class="tlmoves">'+hist.map(function(m){var x=tlMoveText(m,info); return '<div class="tlmv '+x.c+'"><span class="i">'+x.i+'</span><div><b>'+esc(x.t)+'</b><small>'+(m.d?fmtD(m.d):"")+(m.note?' · '+esc(m.note):'')+'</small></div></div>'}).join("")+'</div>':'<div class="note" style="margin:4px 0 0">Henüz hareket yok.</div>')+'</div>';
       if(t.note)h+='<div class="note" style="margin:0">'+esc(t.note)+'</div>';
       if(KB)return h0+'<div class="tldl">'+X.hero+X.left+'</div><div class="tldr">'+X.buy+h+'</div></div>';
@@ -32994,10 +33090,7 @@ function plzAutoReset(){
         '<div><span class="fl">Kullanıldığı makine türü</span><div class="chiprow">'+[["cnc","CNC"],["tr","Transfer"]].map(function(x){return '<button type="button" data-tlfmc="'+x[0]+'" aria-pressed="'+((d.mch||[]).indexOf(x[0])>-1)+'">'+x[1]+'</button>'}).join("")+'</div><div class="note tlfhelp nocap" style="margin:4px 0 0;text-align:left">İkisinde de kullanılıyorsa ikisini de seç.</div></div>'+
         '<div><label class="fl" for="tlf-grp">Grup / dosya (ürüne veya küreye özel, ör. 25 küre)</label><input class="fin" id="tlf-grp" list="tlgrpl" autocomplete="off" placeholder="'+esc(tlGrpGuess(d.name)||"ör. 25 küre")+'" value="'+esc(d.grp||"")+'"><datalist id="tlgrpl">'+(function(){var o={}, a=[]; var gg=tlGrpGuess(d.name); if(gg){o[fold(gg)]=1; a.push(gg)} tools.forEach(function(x){var g=String(x.grp||"").trim(); if(g&&!o[fold(g)]){o[fold(g)]=1; a.push(g)}}); return a.map(function(g){return '<option value="'+esc(g)+'">'}).join("")})()+'</datalist>'+(tlGrpGuess(d.name)&&!d.grp?'<button type="button" class="tpill nocap" data-tlfgrp="'+esc(tlGrpGuess(d.name))+'" style="margin-top:6px">Öneri: '+esc(tlGrpGuess(d.name))+'</button>':'')+'</div>'+
         '<div><span class="fl">Tür</span><div class="chiprow"><button type="button" data-tlfk="t" aria-pressed="'+(d.kind!=="e")+'">Takım</button><button type="button" data-tlfk="e" aria-pressed="'+(d.kind==="e")+'">◆ Elmas</button></div></div>'+
-        (d.kind!=="e"?(function(){var se=d.eid?tools.filter(function(x){return x.id===d.eid&&x.kind==="e"&&(!d.ediv||x._div===d.ediv)})[0]:null;
-          return '<div class="tlelf"><label class="fl" for="tlf-elq">Bağlı elmas (kayıtlı elmaslardan seç)</label>'+
-            (se?'<div class="tlelsel">'+tlThumb(se)+'<span><b class="nocap">'+esc(se.name||"Elmas")+'</b><small class="nocap">'+esc([se.sk,se.code,se.cat].filter(Boolean).join(" · ")||"—")+'</small></span><button type="button" class="tpill" data-tlfel="">Kaldır</button></div>':(d.eid?'<div class="tlelsel miss"><span><b>Bağlı elmas bulunamadı</b><small>Silinmiş olabilir</small></span><button type="button" class="tpill" data-tlfel="">Kaldır</button></div>':''))+
-            '<input class="fin" id="tlf-elq" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="'+(se?'Başka elmas ara…':'Elmas adı veya kodu ara…')+'" value="'+esc(d.elQ||"")+'"><div class="tlell" id="tlell">'+tlElPick(d)+'</div></div>'})():'')+
+        (d.kind!=="e"?tlElForm(d,info):'')+
         '<div><label class="fl" for="tlf-name">'+(d.kind==="e"?"Elmas adı":"Takım adı")+'</label><input class="fin" id="tlf-name" autocomplete="off" placeholder="'+(d.kind==="e"?"ör. Elmas uç 12 mm":"ör. 10 mm parmak freze")+'" value="'+esc(d.name)+'"></div>'+
         '<div class="dgrid"><div><label class="fl" for="tlf-code">Kod / ölçü</label><input class="fin" id="tlf-code" autocomplete="off" placeholder="ör. CNMG 120408" value="'+esc(d.code)+'"></div><div><label class="fl" for="tlf-cat">Kategori</label><input class="fin" id="tlf-cat" list="tlcatl" autocomplete="off" value="'+esc(d.cat)+'"><datalist id="tlcatl">'+cl.map(function(c){return '<option value="'+esc(c)+'">'}).join("")+'</datalist></div></div>'+
         '<div class="dgrid"><div><label class="fl" for="tlf-price">Birim fiyat (₺)</label><input class="fin" id="tlf-price" type="text" inputmode="decimal" placeholder="0" value="'+esc(d.price)+'"></div><div><label class="fl" for="tlf-life">Hedef ömür (köşe başı kaç parça)</label><input class="fin" id="tlf-life" type="text" inputmode="numeric" placeholder="ör. 2000" value="'+esc(d.life)+'"></div></div>'+
@@ -33032,6 +33125,20 @@ function plzAutoReset(){
       if(ord.indexOf(tlWhy)<0)tlWhy="bitti";
       return head(I.nc>1?"Takımı çıkar / köşe çevir":"Takımı çıkar",t.name+" · "+tlMacName(mt.mid)+(I.nc>1?" · köşe "+(mt.cr||1)+"/"+I.nc:""))+'<div class="form">'+tlLifeBar(mt,t)+'<div><span class="fl">Neden çıkarılıyor?</span><div class="chiprow">'+ord.map(function(k){return '<button type="button" data-tlwhy="'+k+'" aria-pressed="'+(tlWhy===k)+'">'+TL_WHY[k]+'</button>'}).join("")+'</div></div><div class="dgrid"><div><label class="fl" for="tle-u">Köşenin yaptığı toplam parça</label><input class="fin" id="tle-u" type="text" inputmode="numeric" value="'+(mt._used||0)+'"></div><div><label class="fl" for="tle-d">Tarih</label><input class="fin" id="tle-d" type="date" value="'+todayIso+'"></div></div>'+tlOpSh("tle",mt.op||"",mt.sh||"")+'<div class="note" style="margin:0">Adet otomatik hesaplandı, gerekirse düzelt. “Bilendi” seçersen takım stoğa geri döner.'+(I.nc>1?(last?' Bu son köşe: çevirecek köşe kalmadı.':' “Köşe çevrildi” seçersen aynı makinede '+((mt.cr||1)+1)+'. köşe otomatik başlar.'):'')+'</div><div class="frow"><button type="button" class="btn" id="tlesave">Kaydet</button><button type="button" class="btn ghost" id="tlback">Vazgeç</button></div><div class="note" id="tlfmsg" style="margin:0">'+esc(tlMsg)+'</div></div>';
     }
+    if(sheetMode==="tlelc"){
+      var EC=tlEC||{sel:{},v:{}}, mtc=null; if(EC.mt)I.mounts.forEach(function(x){if(x.id===EC.mt)mtc=x});
+      var ECL=(I.els||[]).filter(function(x){return x.e}), V=EC.v||{}, ecw=TL_WHY_ORD.filter(function(k){return k!=="cevir"&&k!=="bilendi"});
+      if(!ECL.length)return head("Elmas değiştir",t.name)+'<div class="empty">Bu takıma bağlı elmas yok. “✎ Düzenle” ile elmas ekle.</div>';
+      var tq=0; ECL.forEach(function(x){var S=EC.sel[x.div+":"+x.id]; if(S&&S.on)tq+=S.q});
+      return head("Elmas değiştir",t.name+(mtc?" · "+tlMacName(mtc.mid):""))+'<div class="form">'+
+        '<div class="note nocap" style="margin:0;text-align:left">Takımda değiştirdiğin elmasları işaretle ve kaç tane taktığını yaz. Adet elmasın stoğundan düşer, maliyeti seçtiğin makineye yazılır; Hareket’te “◆ … takımına değiştirildi” olarak görünür.</div>'+
+        '<div><span class="fl">Hangi elmaslar · kaç adet <span class="tlelsum" id="tlcsum">('+tq+' adet)</span></span><div class="tlels">'+ECL.map(function(x){var k=x.div+":"+x.id, S=EC.sel[k]||{on:false,q:x.q}, J=x.J; return '<div class="tlecr'+(S.on?' on':' off')+(x.lo?' lo':'')+'"><button type="button" class="tlecc" data-tlecs="'+esc(k)+'" aria-pressed="'+!!S.on+'"><span class="ck" aria-hidden="true">'+(S.on?'✓':'')+'</span>'+tlThumb(x.e)+'<span class="tlelh" style="flex:1"><span><b class="nocap">'+esc(x.e.name||"Elmas")+'</b><small class="nocap">takımda ×'+x.q+(x.pos?' · '+esc(x.pos):'')+tlElStTxt(J,S.q)+'</small></span></span></button><span class="tlelq"><button type="button" data-tlecqb="'+esc(k)+'|-1" aria-label="Azalt">−</button><input data-tlecq="'+esc(k)+'" id="tlc-q'+esc(x.id)+'" type="text" inputmode="numeric" autocomplete="off" value="'+(S.q||0)+'" aria-label="'+esc(x.e.name||"Elmas")+' kaç adet"><button type="button" data-tlecqb="'+esc(k)+'|1" aria-label="Artır">+</button><em>adet</em></span></div>'}).join("")+'</div></div>'+
+        '<div class="dgrid"><div><label class="fl" for="tlc-mac">Hangi makine</label><select class="fin" id="tlc-mac">'+tlMacOpts(V.mac!=null?V.mac:(mtc?mtc.mid:""))+'</select></div><div><label class="fl" for="tlc-d">Tarih</label><input class="fin" id="tlc-d" type="date" value="'+esc(V.d||todayIso)+'"></div></div>'+
+        '<div><span class="fl">Eski elmas neden değişti?</span><div class="chiprow">'+ecw.map(function(k){return '<button type="button" data-tlecw="'+k+'" aria-pressed="'+(EC.why===k)+'">'+TL_WHY[k]+'</button>'}).join("")+'</div></div>'+
+        tlOpSh("tlc",V.op!=null?V.op:(mtc&&mtc.op)||"",V.sh!=null?V.sh:(mtc&&mtc.sh)||"")+
+        '<div><label class="fl" for="tlc-n">Not</label><input class="fin" id="tlc-n" autocomplete="off" value="'+esc(V.n||"")+'"></div>'+
+        '<div class="frow"><button type="button" class="btn" id="tlcsave">Değişimi kaydet</button><button type="button" class="btn ghost" id="tlback">Vazgeç</button></div><div class="note" id="tlfmsg" style="margin:0">'+esc(tlMsg)+'</div></div>';
+    }
     if(sheetMode==="tluse"){
       if(!mt)return head("Adet düzelt",t.name)+'<div class="empty">Kayıt bulunamadı.</div>';
       return head("Adet ekle / düzelt",t.name+" · "+tlMacName(mt.mid))+'<div class="form">'+tlLifeBar(mt,t)+'<div><label class="fl" for="tlu-q">Eklenecek adet (eksi yazarsan düşer)</label><input class="fin" id="tlu-q" type="text" inputmode="numeric" placeholder="ör. 250 veya -100" autocomplete="off"></div><div><label class="fl" for="tlu-n">Not</label><input class="fin" id="tlu-n" autocomplete="off" placeholder="ör. makine kaydı girilmemişti"></div><div class="frow"><button type="button" class="btn" id="tlusave">Kaydet</button><button type="button" class="btn ghost" id="tlback">Vazgeç</button></div></div>';
@@ -33041,14 +33148,22 @@ function plzAutoReset(){
   function tlOpList(){return '<datalist id="tlopl">'+employees.map(function(e){return '<option value="'+esc(e.name||"")+'">'}).join("")+'</datalist>'}
   function tlShiftOpts(sel){return '<option value="">Vardiya…</option>'+TL_SHIFT.map(function(v){return '<option value="'+v+'"'+(sel===v?' selected':'')+'>'+v+'</option>'}).join("")}
   function tlOpSh(p,op,sh){return '<div class="dgrid"><div><label class="fl" for="'+p+'-op">Operatör</label><input class="fin" id="'+p+'-op" list="tlopl" autocomplete="off" placeholder="İsim" value="'+esc(op||"")+'"></div><div><label class="fl" for="'+p+'-sh">Vardiya</label><select class="fin" id="'+p+'-sh">'+tlShiftOpts(sh)+'</select></div></div>'+tlOpList()}
-  function tlFKeep(){if(!tlDraft)return; TL_FF.forEach(function(k){var el=$("tlf-"+k); if(el)tlDraft[k]=el.value}); var q=$("tlf-elq"); if(q)tlDraft.elQ=q.value}
+  function tlFKeep(){if(!tlDraft)return; TL_FF.forEach(function(k){var el=$("tlf-"+k); if(el)tlDraft[k]=el.value}); var q=$("tlf-elq"); if(q)tlDraft.elQ=q.value; tlElKeep()}
   function tlKeep(ids){var o={}; ids.forEach(function(i){var e=$(i); if(e)o[i]=e.value}); renderSheet(); Object.keys(o).forEach(function(i){var e=$(i); if(e)e.value=o[i]})}
   function tlGo(mode,id){tlMsg=""; tlDelArm=false; sheetMode=mode; if(id!==undefined)tlId=id; $("ov").hidden=false; renderSheet(); $("sheet").scrollTop=0}
   function tlBack(){if(tlFrom==="det"&&tlId&&tools.some(function(t){return t.id===tlId}))tlGo("tldet"); else{closeSheet(); tlRender()}}
   function tlAdd(doc){var tt=tools.filter(function(x){return x.id===doc.tid})[0], d=tdb(tt); if(!d)return Promise.reject(); doc.ts=Date.now(); return d.collection("toolmoves").add(doc)}
+  var tlEC=null;
+  function tlOpenEC(id,mtid){
+    var I=tlCalc()[id]; if(!I)return; tlEC={mt:mtid||"",sel:{},why:"bitti",v:{}};
+    (I.els||[]).forEach(function(x){if(x.e)tlEC.sel[x.div+":"+x.id]={on:true,q:x.q}});
+    if(!tlEC.mt&&I.live.length===1)tlEC.mt=I.live[0].id;
+    tlGo("tlelc",id);
+  }
+  function tlECKeep(){if(!tlEC)return; var v=tlEC.v; [["mac","tlc-mac"],["d","tlc-d"],["op","tlc-op"],["sh","tlc-sh"],["n","tlc-n"]].forEach(function(p){var el=$(p[1]); if(el)v[p[0]]=el.value}); [].forEach.call(document.querySelectorAll("#sheet [data-tlecq]"),function(el){var S=tlEC.sel[el.dataset.tlecq]; if(S){var n=Math.round(tlNumP(el.value)); S.q=n>0?n:0}})}
   function tlOpenForm(id,kind){
     var t=id?tools.filter(function(x){return x.id===id})[0]:null;
-    tlDraft={div:t?t._div:(tlDiv!=="all"?tlDiv:window.__DIV),kind:t?(t.kind==="e"?"e":"t"):(kind==="e"?"e":"t"),id:id||"",name:t?t.name||"":"",code:t?t.code||"":"",cat:t?t.cat||"":"",price:t&&+t.price>0?String(t.price):"",life:t&&+t.life>0?String(t.life):"",crit:t&&+t.crit>0?String(t.crit):"",holder:t?t.holder||"":"",loc:t?t.loc||"":"",corners:t&&+t.corners>0?String(t.corners):"1",trk:t?t.trk!==false:true,note:t?t.note||"":"",th:t?t.th||"":"",sup:t?t.sup||"":"",codes:t?(t.codes||[]).slice():[],mch:t?tlMachOf(t).slice():[],divs:t?(t.divs||[]).slice():[],grp:t?t.grp||"":"",eid:t?t.eid||"":"",ediv:t?t.ediv||"":"",elQ:"",tds:t?tlTdIds(t).slice():[],tdm:t?JSON.parse(JSON.stringify(t.tdm||{})):{},tdNew:[],tds0:t?tlTdIds(t).slice():[]};
+    tlDraft={div:t?t._div:(tlDiv!=="all"?tlDiv:window.__DIV),kind:t?(t.kind==="e"?"e":"t"):(kind==="e"?"e":"t"),id:id||"",name:t?t.name||"":"",code:t?t.code||"":"",cat:t?t.cat||"":"",price:t&&+t.price>0?String(t.price):"",life:t&&+t.life>0?String(t.life):"",crit:t&&+t.crit>0?String(t.crit):"",holder:t?t.holder||"":"",loc:t?t.loc||"":"",corners:t&&+t.corners>0?String(t.corners):"1",trk:t?t.trk!==false:true,note:t?t.note||"":"",th:t?t.th||"":"",sup:t?t.sup||"":"",codes:t?(t.codes||[]).slice():[],mch:t?tlMachOf(t).slice():[],divs:t?(t.divs||[]).slice():[],grp:t?t.grp||"":"",els:t?tlElLinks(t):[],elQ:"",tds:t?tlTdIds(t).slice():[],tdm:t?JSON.parse(JSON.stringify(t.tdm||{})):{},tdNew:[],tds0:t?tlTdIds(t).slice():[]};
     tlGo("tlform",id||null);
   }
   function tlProdPickRows(ps){
@@ -33224,6 +33339,7 @@ function plzAutoReset(){
     if(b.id==="tlnewe"||b.id==="tlnewe0"){tlFrom=""; tlOpenForm("","e"); return}
     if(b.dataset.tlin){tlFrom=""; tlGo("tlin",b.dataset.tlin); return}
     if(b.dataset.tlmt){tlFrom=""; tlGo("tlmt",b.dataset.tlmt); return}
+    if(b.dataset.tlelc){tlFrom=""; tlOpenEC(b.dataset.tlelc,b.dataset.mt||""); return}
     if(b.dataset.tluse){var m1=tmoves.filter(function(x){return x.id===b.dataset.tluse})[0]; tlMt=b.dataset.tluse; tlFrom=""; tlGo("tluse",m1?m1.tid:tlId); return}
     if(b.dataset.tlend){var m2=tmoves.filter(function(x){return x.id===b.dataset.tlend})[0]; tlMt=b.dataset.tlend; tlWhy="bitti"; tlFrom=""; tlGo("tlend",m2?m2.tid:tlId); return}
     if(b.dataset.tld){tlFrom=""; tlGo("tldet",b.dataset.tld); return}
@@ -33267,7 +33383,9 @@ function plzAutoReset(){
     if(b.dataset.tltdv){var tv=tools.filter(function(x){return x.id===b.dataset.tltdv})[0]; if(tv)tlTdOpen(tv,+(b.dataset.i||0)); return}
     if(b.dataset.tlftdv!==undefined&&tlDraft){tlTdOpen({tds:tlDraft.tds,tdm:tlDraft.tdm,name:tlDraft.name||($("tlf-name")||{}).value,_div:tlDraft.div},+b.dataset.tlftdv); return}
     if(b.dataset.tlftdrm&&tlDraft){tlFKeep(); var ri=tlDraft.tds.indexOf(b.dataset.tlftdrm); if(ri>-1)tlDraft.tds.splice(ri,1); tlMsg=""; renderSheet(); return}
-    if(b.dataset.tlfel!==undefined&&tlDraft){tlFKeep(); var ev=b.dataset.tlfel, ci=ev.indexOf(":"); if(!ev){tlDraft.eid=""; tlDraft.ediv=""} else{tlDraft.ediv=ev.slice(0,ci); tlDraft.eid=ev.slice(ci+1); tlDraft.elQ=""} renderSheet(); return}
+    if(b.dataset.tlfel!==undefined&&tlDraft){tlFKeep(); var ev=b.dataset.tlfel, ci=ev.indexOf(":"), L0=tlDraft.els=tlDraft.els||[]; if(ev){var edv=ev.slice(0,ci), eid0=ev.slice(ci+1), ix=-1; L0.forEach(function(l,i){if(l.id===eid0&&(!l.div||l.div===edv))ix=i}); if(ix>-1)L0.splice(ix,1); else{L0.push({id:eid0,div:edv,q:1,pos:""}); tlDraft.elQ=""}} renderSheet(); return}
+    if(b.dataset.tlfelrm!==undefined&&tlDraft){tlFKeep(); (tlDraft.els||[]).splice(+b.dataset.tlfelrm,1); renderSheet(); return}
+    if(b.dataset.tlfelqb&&tlDraft){tlElKeep(); var qp=b.dataset.tlfelqb.split(":"), li=(tlDraft.els||[])[+qp[0]]; if(li){li.q=Math.max(1,(+li.q||1)+(+qp[1])); var qi=$("tlf-eln"+qp[0]); if(qi)qi.value=li.q; tlFKeep(); renderSheet()} return}
     if(b.dataset.tledit){tlFrom="det"; tlOpenForm(b.dataset.tledit); return}
     if(b.dataset.tlpo){var poid=b.dataset.tlpo; closeSheet(); poTab=poTabOf(poid); navGo("po"); setTimeout(function(){poOpen(poid); window.scrollTo(0,0)},80); return}
     if(b.dataset.tlin){tlFrom="det"; tlGo("tlin",b.dataset.tlin); return}
@@ -33276,6 +33394,12 @@ function plzAutoReset(){
     if(b.dataset.tlmvk){tlMvK=b.dataset.tlmvk; tlKeep(["tlv-q","tlv-d","tlv-n","tlv-op","tlv-sh"]); return}
     if(b.dataset.tlfw){tlFWhy=b.dataset.tlfw; tlKeep(["tlv-q","tlv-d","tlv-n","tlv-op","tlv-sh"]); return}
     if(b.dataset.tluse){tlMt=b.dataset.tluse; tlFrom="det"; tlGo("tluse"); return}
+    if(b.dataset.tlelc){tlFrom="det"; tlOpenEC(b.dataset.tlelc,b.dataset.mt||""); return}
+    if(sheetMode==="tlelc"&&tlEC){
+      if(b.dataset.tlecs){tlECKeep(); var S0=tlEC.sel[b.dataset.tlecs]; if(S0){S0.on=!S0.on; if(S0.on&&!(S0.q>0))S0.q=1} tlMsg=""; renderSheet(); return}
+      if(b.dataset.tlecqb){tlECKeep(); var qa=b.dataset.tlecqb.split("|"), S1=tlEC.sel[qa[0]]; if(S1){S1.q=Math.max(0,(S1.q||0)+(+qa[1])); S1.on=S1.q>0} tlMsg=""; renderSheet(); return}
+      if(b.dataset.tlecw){tlECKeep(); tlEC.why=b.dataset.tlecw; renderSheet(); return}
+    }
     if(b.dataset.tlend){tlMt=b.dataset.tlend; tlWhy="bitti"; tlFrom="det"; tlGo("tlend"); return}
     if(b.dataset.tlwhy){tlWhy=b.dataset.tlwhy; tlKeep(["tle-u","tle-d","tle-op","tle-sh"]); return}
     if(b.dataset.tlcrm&&t){var nc=(t.codes||[]).filter(function(c){return c!==b.dataset.tlcrm}); tdb(t).doc("tools/"+t.id).set({codes:nc},{merge:true}).catch(function(){}); t.codes=nc; klTgVer++; renderSheet(); return}
@@ -33284,7 +33408,7 @@ function plzAutoReset(){
       tdb(t).doc("tools/"+t.id).set({codes:cs},{merge:true}).catch(function(){}); t.codes=cs; klTgVer++; renderSheet(); return;
     }
     var msg=function(m){tlMsg=m; var el=$("tlfmsg"); if(el)el.textContent=m};
-    if(!db&&/^tl(fsave|isave|msave|esave|usave|fdel|mvsave)$/.test(b.id)){msg("Bağlantı yok — kaydedilemedi."); return}
+    if(!db&&/^tl(fsave|isave|msave|esave|usave|fdel|mvsave|csave)$/.test(b.id)){msg("Bağlantı yok — kaydedilemedi."); return}
     if(b.dataset.tlfdiv){TL_FF.forEach(function(k){var el=$("tlf-"+k); if(el&&tlDraft)tlDraft[k]=el.value}); tlDraft.div=b.dataset.tlfdiv; renderSheet(); return}
     if(b.dataset.tlfmc){TL_FF.forEach(function(k){var el=$("tlf-"+k); if(el&&tlDraft)tlDraft[k]=el.value}); var mm=(tlDraft.mch||[]).slice(), mi=mm.indexOf(b.dataset.tlfmc); if(mi>-1)mm.splice(mi,1); else mm.push(b.dataset.tlfmc); tlDraft.mch=mm; renderSheet(); return}
     if(b.dataset.tlfdv2){TL_FF.forEach(function(k){var el=$("tlf-"+k); if(el&&tlDraft)tlDraft[k]=el.value}); var dd=(tlDraft.divs||[]).slice(), di2=dd.indexOf(b.dataset.tlfdv2); if(di2>-1)dd.splice(di2,1); else dd.push(b.dataset.tlfdv2); tlDraft.divs=dd; renderSheet(); return}
@@ -33298,7 +33422,9 @@ function plzAutoReset(){
       /* Grup değiştiyse tür (gtp) yeni grubunkine uyar; yeni adla açılan grup makine türünden belirlenir */
       (function(){var nk=fold(doc.grp||""), ok=t0g?tlGrpKey(t0g):""; if(nk===ok)return; var ex=nk&&tools.some(function(x){return x.id!==d.id&&tlGrpKey(x)===nk}); if(ex)doc.gtp=tlGType(nk); else if(!t0g||t0g.gtp)doc.gtp=""})();
       if(tlTdBusy){msg("Teknik resim yükleniyor, biraz bekle."); return}
-      doc.eid=doc.kind==="e"?"":(d.eid||""); doc.ediv=doc.eid?(d.ediv||""):"";
+      tlElKeep(); doc.els=doc.kind==="e"?[]:(d.els||[]).filter(function(x){return x&&x.id}).map(function(x){var o={id:x.id,div:x.div||"",q:Math.max(1,Math.round(+x.q||1))}; if(x.pos)o.pos=x.pos; return o});
+      /* eski sürümler için tek elmas alanı ilk elmasla senkron */
+      doc.eid=doc.els.length?doc.els[0].id:""; doc.ediv=doc.els.length?doc.els[0].div:"";
       doc.tds=d.tds.slice(); doc.tdm={}; d.tds.forEach(function(x){if(d.tdm[x])doc.tdm[x]=d.tdm[x]});
       var tdGone=d.tds0.filter(function(x){return d.tds.indexOf(x)<0}), tdMeta0=d.tdm, tdDb=dbDiv(d.div||window.__DIV)||db;
       var tdClean=function(){tdGone.forEach(function(x){tlTdDel(tdDb,x,(tdMeta0[x]||{}).n)})};
@@ -33353,6 +33479,17 @@ function plzAutoReset(){
       tlAdd(dd).then(function(){logActivity("Takım hareketi ("+tlMvK+"): "+t.name+" · "+nf.format(qv),"info"); tlBack()}).catch(function(){msg("Kaydedilemedi, tekrar dene.")});
       return;
     }
+    if(b.id==="tlcsave"&&tlEC){
+      tlECKeep(); var Ic=tlCalc()[t.id], V2=tlEC.v, midc=V2.mac||"", dc2=V2.d||todayIso, opc=(V2.op||"").trim(), shc=V2.sh||"", nc2=(V2.n||"").trim();
+      var pick=((Ic&&Ic.els)||[]).filter(function(x){var S=tlEC.sel[x.div+":"+x.id]; return x.e&&x.J&&S&&S.on&&S.q>0}).map(function(x){return {x:x,q:tlEC.sel[x.div+":"+x.id].q}});
+      if(!pick.length){msg("Değişen elmas seç ve adedini yaz."); return}
+      if(!midc){msg("Makine seç."); return}
+      var bad=pick.filter(function(p){return p.q>p.x.J.stock})[0]; if(bad){msg((bad.x.e.name||"Elmas")+": stok yetersiz — stokta "+nf.format(bad.x.J.stock)+" adet var. Önce giriş yap."); return}
+      Promise.all(pick.map(function(p){var dc={tid:p.x.e.id,t:"iss",q:p.q,mid:midc,d:dc2,tt:t.id,why:tlEC.why||"bitti"}; if(opc)dc.op=opc; if(shc)dc.sh=shc; if(nc2)dc.note=nc2; return tlAdd(dc)})).then(function(){
+        logActivity("Takım hareketi (elmas değişimi): "+t.name+" · "+pick.map(function(p){return p.q+"× "+(p.x.e.name||"Elmas")}).join(", ")+" → "+tlMacName(midc),"info",{tid:t.id}); tlEC=null; tlBack();
+      }).catch(function(){msg("Kaydedilemedi, tekrar dene.")});
+      return;
+    }
     if(b.id==="tlusave"){
       var uq=Math.round(tlNumP(($("tlu-q").value||"").replace(/^\s*-/,"-")));
       var raw=($("tlu-q").value||"").trim(); if(/^-/.test(raw))uq=-Math.abs(Math.round(tlNumP(raw.slice(1))));
@@ -33367,6 +33504,8 @@ function plzAutoReset(){
   });
   $("sheet").addEventListener("input",function(e){
     if(sheetMode==="tlform"&&e.target.id==="tlf-elq"&&tlDraft){tlDraft.elQ=e.target.value; var bx=$("tlell"); if(bx)bx.innerHTML=tlElPick(tlDraft); return}
+    if(sheetMode==="tlform"&&tlDraft&&e.target.dataset&&(e.target.dataset.tlfeln!==undefined||e.target.dataset.tlfelp!==undefined)){tlElKeep(); var lc=$("tlelcnt"), L1=tlDraft.els||[], t1=0; L1.forEach(function(l){t1+=l.q}); if(lc)lc.textContent=L1.length?' ('+L1.length+' çeşit · takımda toplam '+t1+' adet)':''; return}
+    if(sheetMode==="tlelc"&&tlEC&&e.target.dataset&&e.target.dataset.tlecq!==undefined){var sq=tlEC.sel[e.target.dataset.tlecq]; if(sq){var nq=Math.round(tlNumP(e.target.value)); sq.q=nq>0?nq:0} return}
     if(sheetMode==="tlgrp"&&tlGE&&e.target.id==="tlgeq"){tlGE.q=e.target.value; var gl=$("tlgelist"); if(gl)gl.innerHTML=tlGEList(tlCalc()); return}
     if(sheetMode==="tlgrp"&&tlGE&&e.target.id==="tlge-name"){tlGE.name=e.target.value; return}
     if(sheetMode!=="tlprod"||e.target.id!=="tlpq")return;
