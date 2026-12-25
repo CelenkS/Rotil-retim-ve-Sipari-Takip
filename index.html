@@ -2297,6 +2297,9 @@ span.pc{background:none!important;border:0!important;box-shadow:none!important;o
 .dleft{display:flex;flex-direction:column;gap:10px;min-width:0}
 .dsx{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;font:600 11px var(--font-ui);color:var(--ink2)}
 .dsx+.dsx{margin-top:3px}
+html:root:root:root:root:root #dash .dsec .dsx.dcs{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:2px 10px;margin-top:6px;font:600 11.5px var(--font-ui);color:var(--ink2);letter-spacing:0}html:root:root:root:root:root #dash .dsec .dsx.dcs b{position:static;display:inline;margin:0;font:700 12px var(--font-num);letter-spacing:0;color:var(--ink);white-space:nowrap}
+.ecs{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px 12px;margin:-4px 0 10px;font:600 12px var(--font-ui);color:var(--ink2)}.ecs b{color:var(--ink);white-space:nowrap}.ecs span{white-space:nowrap}.wsum .wcs{flex-basis:100%;font-size:12px;color:var(--ink2)}
+.dsx.dcs{flex-wrap:wrap;justify-content:flex-start;gap:2px 10px}.dsx.dcs span{white-space:nowrap}.dsx.dcs b{color:var(--ink)}.dsx.dcs span+span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:2px;background:#e8a24b;margin-right:4px;vertical-align:1px}.dsx.dcs span:first-child::before{content:"";display:inline-block;width:7px;height:7px;border-radius:2px;background:#2f5fd8;margin-right:4px;vertical-align:1px}
 .dsx b{font:800 11.5px var(--font-num);color:var(--ink)}
 .dsx .dtp{margin-left:auto}
 .dsec .dav3{margin-top:3px}
@@ -8603,6 +8606,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
       <div><small>Seçili gün</small><h2 id="edate"></h2></div>
       <div class="dtotal"><span class="pill"><b id="etotal">0</b><span class="tgt" id="etg"></span> adet</span><span class="pill m"><b id="erev">0 ₺</b><span class="tgt" id="erg"></span></span></div>
     </div>
+    <div class="ecs" id="ecs" hidden></div>
     <div class="sec"><h3>Yapılan ürünler</h3><button class="btn" id="addItem">+ Ürün ekle</button></div>
     <div class="dpbox" id="dayplanbox" hidden></div>
     <div class="osearch" id="lsearchwrap" style="margin-bottom:10px"><input class="search" id="lsearch" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Kod, müşteri veya kategori ara (tüm günler)…" aria-label="Yapılan üründe ara"></div>
@@ -9551,7 +9555,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
   }
   function rvals(iso){
     var a=mrvals(iso).slice();
-    lines(iso).forEach(function(l){var ek=effK(l); if(ek>-1&&ek<a.length)a[ek]+=l.q*l.p});
+    lines(iso).forEach(function(l){var ek=effK(l); if(ek>-1&&ek<a.length)a[ek]+=lnR(l)});
     return a;
   }
   function sum(a){var t=0;for(var i=0;i<a.length;i++)t+=(a[i]||0);return t}
@@ -9559,7 +9563,10 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
   // TÜM üretim satırları (kategorisi bu cihazdaki kategori listesinin dışında kalan / "Kategori dışı" satırlar dahil).
   // vals()/rvals() kategori dağılımı içindir; toplamlar (takvim, günlük/haftalık/aylık özet) bundan okunur.
   function dayA(iso){var t=sum(mvals(iso)); lines(iso).forEach(function(l){t+=lqA(l)}); return t}
-  function dayR(iso){var t=sum(mrvals(iso)); lines(iso).forEach(function(l){t+=(+l.q||0)*(+l.p||0)}); return t}
+  function dayR(iso){var t=sum(mrvals(iso)); lines(iso).forEach(function(l){t+=lnR(l)}); return t}
+  function dayS(iso){var t=0; lines(iso).forEach(function(l){t+=lnRS(l)}); return t}   // günün stok cirosu (dayR'ın parçası)
+  function ecsHtml(tot,stk){return tot?'<span>Müşteri <b>'+money(tot-stk)+' ₺</b></span><span>Stok <b>'+money(stk)+' ₺</b></span>':''}
+  function ecsSet(tot,stk){var el=$("ecs"); if(!el)return; el.innerHTML=ecsHtml(tot,stk); el.hidden=!tot}
   // Arama için Türkçe uyumlu normalleştirme: büyük/küçük harf, ı/İ/I → i, ş→s, ç→c, ğ→g, ö→o, ü→u
   function fold(s){return String(s==null?"":s).replace(/[İIı]/g,"i").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
   function money(n){return nf.format(Math.round(n*100)/100)}
@@ -9637,7 +9644,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
         if((l.u||"")!==name)return;
         var key=l.c+"|"+l.k;
         if(!byCode[key]){byCode[key]={c:l.c,k:l.k,q:0,r:0,days:{},last:iso,o:{}};order.push(key)}
-        var e=byCode[key]; e.q+=lqA(l); e.r+=l.q*l.p; e.days[iso]=(e.days[iso]||0)+lqA(l); if(iso>e.last)e.last=iso; if(l.o)e.o[l.o]=1;
+        var e=byCode[key]; e.q+=lqA(l); e.r+=lnR(l); e.days[iso]=(e.days[iso]||0)+lqA(l); if(iso>e.last)e.last=iso; if(l.o)e.o[l.o]=1;
       });
     });
     order.sort(function(x,y){return byCode[y].q-byCode[x].q});
@@ -9674,7 +9681,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
       lines(iso).forEach(function(l){
         if(l.k!==i)return;
         if(!byCode[l.c]){byCode[l.c]={q:0,r:0,custs:{},last:iso};order.push(l.c)}
-        var e=byCode[l.c]; e.q+=lqA(l); e.r+=l.q*l.p;
+        var e=byCode[l.c]; e.q+=lqA(l); e.r+=lnR(l);
         if(iso>e.last)e.last=iso;
         var cn=l.u||"Müşteri yok"; e.custs[cn]=(e.custs[cn]||0)+l.q;
       });
@@ -9724,7 +9731,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     ds.forEach(function(iso){
       lines(iso).forEach(function(l){
         if(l.k!==catIdx||l.c!==code)return;
-        rows.push({iso:iso,l:l}); tQ+=lqA(l); tR+=l.q*l.p;
+        rows.push({iso:iso,l:l}); tQ+=lqA(l); tR+=lnR(l);
       });
     });
     rows.sort(function(a,b){return a.iso!==b.iso?(a.iso<b.iso?1:-1):((b.l.t||0)-(a.l.t||0))});
@@ -9737,7 +9744,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
       '<button type="button" class="catback" id="drillEditProd" data-code="'+esc(code)+'" style="margin-top:2px">'+(match?'✎ Ürünü düzenle (görsel/detay)':'+ Ürün listesine ekle')+'</button>';
     var body=rows.map(function(r){
       var l=r.l;
-      return '<button type="button" class="drow" data-jump="'+r.iso+'"><div class="ltop"><span class="code">'+esc(fmtD(r.iso))+' · '+fmtTime(l.t)+'</span><span class="amt">'+money(l.q*l.p)+' ₺</span></div>'+
+      return '<button type="button" class="drow" data-jump="'+r.iso+'"><div class="ltop"><span class="code">'+esc(fmtD(r.iso))+' · '+fmtTime(l.t)+'</span><span class="amt">'+money(lnR(l))+' ₺</span></div>'+
         '<div class="dsub">'+nf.format(l.q)+' adet · '+esc(l.u||"Müşteri yok")+'</div></button>';
     }).join("");
     return head+(body||'<div class="empty" style="border-color:rgba(255,255,255,.3);color:rgba(255,255,255,.85)">Bu dönemde bu üründen kayıt yok.</div>');
@@ -10001,7 +10008,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
       hA+=dayA(iso); hR+=dayR(iso);
       var mv=sum(mvals(iso)), mr=sum(mrvals(iso));
       if(mv||mr)addC("",mv,mr);
-      lines(iso).forEach(function(l){addC(l.u||"",lqA(l),l.q*l.p)});
+      lines(iso).forEach(function(l){addC(l.u||"",lqA(l),lnR(l))});
     });
     var byR=false, tA=hA, tR=hR, t=byR?tR:tA;
     $("plabel").textContent=periodLabel();
@@ -10460,15 +10467,15 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
   function renderWeekSum(){
     var p=selParts(), w=(new Date(p.y,p.m,p.d).getDay()+6)%7;
     var first=Math.max(1,p.d-w), last=Math.min(dim(),p.d-w+6);
-    var pa=0,pr=0;
-    for(var d=first;d<=last;d++){pa+=dayA(isoOf(d)); pr+=dayR(isoOf(d))}
+    var pa=0,pr=0,ps=0;
+    for(var d=first;d<=last;d++){pa+=dayA(isoOf(d)); pr+=dayR(isoOf(d)); ps+=dayS(isoOf(d))}
     $("wsum").innerHTML='<span>Bu hafta · '+(first===last?first:first+"–"+last)+' '+AY[p.m]+'</span>'+
-      '<span><b>'+nf.format(pa)+'</b> adet · <b class="m">'+money(pr)+' ₺</b></span>';
+      '<span><b>'+nf.format(pa)+'</b> adet · <b class="m">'+money(pr)+' ₺</b></span>'+(pr?'<span class="wcs">müşteri '+money(pr-ps)+' ₺ · stok '+money(ps)+' ₺</span>':'');
   }
   function renderDayPills(){
     var T=targets, sa=dayA(selected), sr=dayR(selected), p=selParts(), w=(new Date(p.y,p.m,p.d).getDay()+6)%7;
     var skip=(w>=5&&!sa&&!sr);
-    $("etotal").textContent=nf.format(sa); $("erev").textContent=money(sr)+" ₺";
+    $("etotal").textContent=nf.format(sa); $("erev").textContent=money(sr)+" ₺"; ecsSet(sr,dayS(selected));
     $("etotal").className=st(sa,T.da,selected,selected,skip)?"s-"+st(sa,T.da,selected,selected,skip):"";
     $("erev").className=st(sr,T.dr,selected,selected,skip)?"s-"+st(sr,T.dr,selected,selected,skip):"";
     $("etg").textContent=T.da?" / "+nf.format(T.da):""; $("erg").textContent=T.dr?" / "+money(T.dr)+" ₺":"";
@@ -10480,8 +10487,8 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     var sh3=document.querySelector("#app .sec h3"); if(sh3)sh3.textContent=mon?"Ayın ürünleri":wkm?"Haftanın ürünleri":"Yapılan ürünler";
     $("edate").textContent=wkm?periodLabel(cardMode):p.d+" "+AY[p.m]+" "+GUN[w];
     if(wkm){
-      var wa=0, wr=0; periodDays(cardMode).forEach(function(iso){wa+=dayA(iso); wr+=dayR(iso)});
-      $("etotal").textContent=nf.format(wa); $("erev").textContent=money(wr)+" ₺";
+      var wa=0, wr=0, ws=0; periodDays(cardMode).forEach(function(iso){wa+=dayA(iso); wr+=dayR(iso); ws+=dayS(iso)});
+      $("etotal").textContent=nf.format(wa); $("erev").textContent=money(wr)+" ₺"; ecsSet(wr,ws);
       $("etotal").className=""; $("erev").className="";
       var tga=mon?targets.ma:targets.wa, tgr=mon?targets.mr:targets.wr;
       $("etg").textContent=tga?" / "+nf.format(tga):""; $("erg").textContent=tgr?" / "+money(tgr)+" ₺":"";
@@ -10570,7 +10577,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
       var html=matches.map(function(m){
         var l=m.l, catName=COLS[l.k]||"";
         return '<button type="button" class="gline d'+l.k+'" data-date="'+m.iso+'">'+
-          '<div class="ltop"><span class="code">'+esc(cvTi(l.c))+(l.o?'<span class="ot">Sipariş</span>':'')+'</span><span class="ltime">'+fmtD(m.iso)+' · '+fmtTime(l.t)+'</span><span class="amt">'+money(l.q*l.p)+' ₺</span></div>'+
+          '<div class="ltop"><span class="code">'+esc(cvTi(l.c))+(l.o?'<span class="ot">Sipariş</span>':'')+'</span><span class="ltime">'+fmtD(m.iso)+' · '+fmtTime(l.t)+'</span><span class="amt">'+money(lnR(l))+' ₺</span></div>'+
           '<div class="gsub"><span class="gcat">'+esc(catName)+'</span> · '+esc(l.u||"Müşteri yok")+' · '+nf.format(l.q)+' adet</div>'+
           '</button>';
       }).join("");
@@ -10621,7 +10628,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
           '<div class="dcb"><div class="dcc"><b>'+esc(cvTi(l.c))+'</b>'+(l.o?'<span class="ot">Sipariş</span>':'')+'</div>'+
           '<div class="dcu">'+esc(l.u||"Müşteri yok")+'</div>'+
           ((emp||mac||tm||(l.a&&l.b))?'<div class="dcm">'+(tm?'<span>🕒 '+tm+'</span>':'')+(wkNetX(l.a,l.b)?'<span>⏱ '+esc(l.a)+'–'+esc(l.b)+(wkNetX(l.a,l.b).nd?' (ertesi gün)':'')+' · net '+wkFmt(wkNetX(l.a,l.b).net)+'</span>':'')+(mac?'<span>⚙ '+esc(mac)+'</span>':'')+(emp?'<span>👤 '+esc(emp)+'</span>':'')+'</div>':'')+'</div>'+
-          '<div class="dcr"><b>'+nf.format(l.q)+'</b><small>adet</small><em>'+money(l.q*l.p)+' ₺</em></div>'+
+          '<div class="dcr"><b>'+nf.format(l.q)+'</b><small>adet</small><em>'+money(lnR(l))+' ₺</em></div>'+
           lineOrdHtml(l)+
           '<button type="button" class="dced" data-sedit="'+x.i+'">✎ Düzenle</button></div>';
       });
@@ -10669,7 +10676,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
         if(!(l.q>0))return;
         var ek=effK(l), key=(l.o||"")+"|"+l.c+"|"+(l.u||"")+"|"+(ek>-1?ek:l.k)+"|"+(l.sd||""), g=map[key];
         if(!g){g=map[key]={l:Object.assign({},l,{q:0},ek>-1?{k:ek}:{}),rev:0,days:[]}; out.push(g)}
-        g.l.q+=l.q; g.rev+=l.q*l.p; g.days.push({iso:iso,q:l.q}); if((l.t||0)>(g.l.t||0))g.l.t=l.t;
+        g.l.q+=l.q; g.rev+=lnR(l); g.days.push({iso:iso,q:l.q}); if((l.t||0)>(g.l.t||0))g.l.t=l.t;
       });
     });
     out.forEach(function(g){g.l.p=g.l.q?g.rev/g.l.q:g.l.p});
@@ -10767,8 +10774,8 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     if(lineQ.trim())return; // arama modundayken bu liste ayrı bir yolla (renderGlobalSearch) çiziliyor
     var ls=lines(selected), a=zero(), r=zero();
     ls.forEach(function(l,i){
-      var ek=effK(l); if(ek>-1){a[ek]+=lqA(l); r[ek]+=l.q*l.p}
-      var el=$("la"+i); if(el)el.textContent=money(l.q*l.p)+" ₺";
+      var ek=effK(l); if(ek>-1){a[ek]+=lqA(l); r[ek]+=lnR(l)}
+      var el=$("la"+i); if(el)el.textContent=money(lnR(l))+" ₺";
       var te=$("lt"+i); if(te)te.textContent=fmtTime(l.t);
       var tn=$("ln"+i); if(tn)tn.innerHTML=wkLineInfo(l.a,l.b,l.q,opStdLine(l,sec.id));
       var lo=$("lo"+i);
@@ -12571,11 +12578,20 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
   }
   var pmTg={};    // sid|ay -> hedefler {da,dr,wa,wr,ma,mr}
   var pmDay={};   // sid|ay -> {iso:{a:adet,r:ciro}} — ana sayfadaki "dünün cirosu" için
+  /* {a, r, s}: r = toplam ciro, s = stok cirosu (r − s = müşteri cirosu). r ve s satırlardan her okunuşta hesaplanır
+     (stok işi siparişleri sonradan yüklense de doğru sınıflansın diye). */
+  function revSum(m0,L){
+    var e={a:0,m:m0||0,L:L||[]};
+    Object.defineProperty(e,"r",{enumerable:true,get:function(){var t=e.m; for(var i=0;i<e.L.length;i++)t+=lnR(e.L[i]); return t}});
+    Object.defineProperty(e,"s",{enumerable:true,get:function(){var t=0; for(var i=0;i<e.L.length;i++)t+=lnRS(e.L[i]); return t}});
+    Object.defineProperty(e,"m",{enumerable:false,writable:true,value:e.m}); Object.defineProperty(e,"L",{enumerable:false,writable:true,value:e.L});
+    return e;
+  }
   function daySums(d,l,r){
-    var m={}; function g(i){return m[i]||(m[i]={a:0,r:0})}
+    var m={}; function g(i){return m[i]||(m[i]=revSum(0,[]))}
     Object.keys(d||{}).forEach(function(i){g(i).a+=sum(d[i])});
-    Object.keys(r||{}).forEach(function(i){g(i).r+=sum(r[i])});
-    Object.keys(l||{}).forEach(function(i){(l[i]||[]).forEach(function(x){var e=g(i); if(!x.cj&&x.sd!=="k")e.a+=x.q; e.r+=x.q*x.p})});
+    Object.keys(r||{}).forEach(function(i){g(i).m+=sum(r[i])});
+    Object.keys(l||{}).forEach(function(i){(l[i]||[]).forEach(function(x){var e=g(i); if(!x.cj&&x.sd!=="k")e.a+=x.q; e.L.push(x)})});
     return m;
   }
   function extractSums(lm){
@@ -12584,7 +12600,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
       (lm[iso]||[]).forEach(function(l){
         var kk=l.o||(l.cj?"cj|"+l.cj:""); if(!kk)return;
         var a=acc[kk]||(acc[kk]={q:0,r:0,e:[]});
-        a.q+=l.q; a.r+=l.q*l.p;
+        a.q+=l.q; a.r+=lnR(l);
         if(l.sd){a.s=a.s||{}; a.s[l.sd]=(a.s[l.sd]||0)+l.q}
         var last=a.e[a.e.length-1];
         var lm=l.m||"", lsd=(IS_RT&&l.sd)||"";
@@ -14178,6 +14194,36 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
   // Z-Rot gövde: tüm Z-Rot ürünlerinde (kategori 0) üründe 2 adet kullanılır. İstisna ürünler gelince kodları buraya yazılır (küçük harf): {"kod":1}
   var ZS_NOGOV={}, ZS_GOV_Q=2;
   function zsOn(){return !IS_RZ&&!IS_CV&&window.__DIV==="rotil"}
+  /* ---------- Stok cirosu ----------
+     Stoğa üretim satırı: (a) "Z-Rot stok" / "Stoğa üret" sekmesinden girilen satır (l.zs = "zs_…" ya da "ps_…"),
+     (b) planlamadaki "Stoğa üret" iş emrine (sipariş o.stk) bağlı satır. Diğer her satır (siparişli, siparişsiz
+     müşteri satırı, elle girilen kategori değeri) müşteri cirosudur.
+     Z-Rot aşık / gövde stoğa üretildiğinde her parça, kodundan bağımsız STOK_BIRIM_ZROT ₺ sayılır:
+       - Z-Rot stok kalemleri (ZS_IT: gövde, 23/27/30 mm aşık, hazır aşık),
+       - ürün kartı kategorisi "Z-Rot Gövde" olan ürün,
+       - kodu / adı "Z-Rot" + "aşık" ya da "gövde" geçen ürün (ya da "Z-Rot" kategorisinde adı aşık / gövde olan ürün).
+     Diğer stok satırları kendi fiyatıyla (genelde 0 ₺) kalır ama stok cirosuna sayılır. */
+  var STOK_BIRIM_ZROT=50;
+  var _skOM=null,_skOMSrc=null;
+  function skOrd(id){if(_skOMSrc!==orders){_skOMSrc=orders;_skOM={}; (orders||[]).forEach(function(o){if(o&&o.id)_skOM[o.id]=o})} return _skOM[id]||null}
+  function lnStk(l){if(!l)return false; if(l.zs)return true; if(l.o){var o=skOrd(l.o); return !!(o&&o.stk)} return false}
+  function zrPartKind(code){
+    var p=null; try{p=prodByCode(code)}catch(e){}
+    var cn=(p&&p.cat!=null&&typeof PR_CATS!=="undefined")?fold(PR_CATS[+p.cat]||""):"", t=fold(String(code||"")+" "+((p&&(p.name||p.ad))||"")).replace(/[\s_.\-]+/g,"");
+    if(cn==="z-rot govde")return "g";
+    var zr=/zrot/.test(t)||cn==="z-rot";
+    if(!zr)return "";
+    return /asik/.test(t)?"a":/govde/.test(t)?"g":"";
+  }
+  function zrStokKind(l){
+    if(!lnStk(l))return "";
+    if(l.zs&&/^zs_/.test(l.zs)){var it=ZS_IT.filter(function(x){return x.id===l.zs})[0]; return it?it.k:""}
+    if(l.o){var o=skOrd(l.o); if(o&&o.zs){var it2=ZS_IT.filter(function(x){return x.id===o.zs})[0]; if(it2)return it2.k} return zrPartKind((o&&o.code)||l.c)}
+    return zrPartKind(l.c);
+  }
+  function lnP(l){return zrStokKind(l)?STOK_BIRIM_ZROT:(+(l&&l.p)||0)}
+  function lnR(l){return (+(l&&l.q)||0)*lnP(l)}
+  function lnRS(l){return lnStk(l)?lnR(l):0}   // satırın stok cirosu (müşteri satırında 0)
   /* hangi bölümde stoğa eklenebilir: gövde → gövde işleme · aşık → pres/CNC/diş-delik · hazır aşık (pres baskısı yok) → CNC/diş-delik */
   function zsSecOk(x,secId){return x.k==="g"?["cncg","disacma"].indexOf(secId)>-1:x.k==="h"?["cnca","disacma"].indexOf(secId)>-1:["cnca","pres","disacma"].indexOf(secId)>-1}
   function zsItem(id){return ZS_IT.filter(function(x){return x.id===id})[0]||null}
@@ -20256,7 +20302,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
           var o=l.o?asOrd(l.o):null, nm=o?(oTi(o)||o.code||"Ürün"):(l.cj?("Bileşen "+(l.n||l.cj)):"Ürün"), k=nm+"|"+(o&&o.cust||"")+"|"+(l.m||"")+"|"+(l.sd||"");
           var e=by[k]||(by[k]={urun:nm,musteri:(o&&o.cust)||"",kategori:(o&&ORDER_CATS[o.cat])||"",adet:0,makine:l.m||""}); if(l.sd==="k")e.kisim="kanallı"; else if(l.sd==="o")e.kisim="ön"; e.adet+=(+l.q||0);
         });
-        if(tot.a||tot.r||Object.keys(by).length)out.push({bolum:x.name,toplam_adet:Math.round(tot.a),ciro_TL:Math.round(tot.r),kalemler:Object.keys(by).map(function(k){return by[k]}).slice(0,80)});
+        if(tot.a||tot.r||Object.keys(by).length)out.push({bolum:x.name,toplam_adet:Math.round(tot.a),ciro_TL:Math.round(tot.r),stok_ciro_TL:Math.round(tot.s||0),musteri_ciro_TL:Math.round(tot.r-(tot.s||0)),kalemler:Object.keys(by).map(function(k){return by[k]}).slice(0,80)});
       });
     })).then(function(){return out});
   }
@@ -20276,7 +20322,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
           var o=l.o?om[l.o]:null, nm=o?(o.code||o.name||"Ürün"):(l.cj?("Bileşen "+(l.n||l.cj)):"Ürün"), k=nm+"|"+(o&&o.cust||"")+"|"+(l.m||"")+"|"+(l.sd||"");
           var e=by[k]||(by[k]={urun:nm,musteri:(o&&o.cust)||"",adet:0,makine:l.m||""}); if(l.sd==="k")e.kisim="kanallı"; else if(l.sd==="o")e.kisim="ön"; e.adet+=(+l.q||0);
         });
-        if(tot.a||tot.r||Object.keys(by).length)out.push({bolum:(PU_NAMES[div]||{})[sid]||sid,toplam_adet:Math.round(tot.a),ciro_TL:Math.round(tot.r),kalemler:Object.keys(by).map(function(k){return by[k]}).slice(0,80)});
+        if(tot.a||tot.r||Object.keys(by).length)out.push({bolum:(PU_NAMES[div]||{})[sid]||sid,toplam_adet:Math.round(tot.a),ciro_TL:Math.round(tot.r),stok_ciro_TL:Math.round(tot.s||0),musteri_ciro_TL:Math.round(tot.r-(tot.s||0)),kalemler:Object.keys(by).map(function(k){return by[k]}).slice(0,80)});
       });
       return out;
     });
@@ -20331,11 +20377,12 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     var mdays=new Date(+td.slice(0,4),+td.slice(5,7),0).getDate();
     return Promise.all(Object.keys(names).map(function(div){
       return Promise.all(Object.keys(mks).map(function(mk){return asMonthsOf(div,mks[mk])})).then(function(arr){
-        var rev={};
-        arr.forEach(function(md){(PU_SECIDS[div]||[]).forEach(function(sid){var data=md[sid]||{}, ds=daySums(data.days,data.lines,data.rev); Object.keys(ds).forEach(function(i){rev[i]=(rev[i]||0)+(ds[i].r||0)})})});
-        var dun=rev[yd]||0, hf=0, gh=0, ay=0;
-        Object.keys(rev).forEach(function(i){if(i>=ws&&i<=td)hf+=rev[i]; if(i>=pws&&i<=pwe)gh+=rev[i]; if(i.slice(0,7)===tm&&i<=td)ay+=rev[i]});
+        var rev={}, srv={};
+        arr.forEach(function(md){(PU_SECIDS[div]||[]).forEach(function(sid){var data=md[sid]||{}, ds=daySums(data.days,data.lines,data.rev); Object.keys(ds).forEach(function(i){rev[i]=(rev[i]||0)+(ds[i].r||0); srv[i]=(srv[i]||0)+(ds[i].s||0)})})});
+        var dun=rev[yd]||0, hf=0, gh=0, ay=0, sd=srv[yd]||0, sh=0, sa=0;
+        Object.keys(rev).forEach(function(i){if(i>=ws&&i<=td){hf+=rev[i]; sh+=srv[i]||0} if(i>=pws&&i<=pwe)gh+=rev[i]; if(i.slice(0,7)===tm&&i<=td){ay+=rev[i]; sa+=srv[i]||0}});
         var H=asHedOf(div), o={dun_ciro_TL:Math.round(dun),bu_hafta_ciro_TL:Math.round(hf),gecen_hafta_ciro_TL:Math.round(gh),bu_ay_ciro_TL:Math.round(ay)};
+        if(sd||sh||sa){o.stok_cirosu_TL={dun:Math.round(sd),bu_hafta:Math.round(sh),bu_ay:Math.round(sa)}; o.musteri_cirosu_TL={dun:Math.round(dun-sd),bu_hafta:Math.round(hf-sh),bu_ay:Math.round(ay-sa)}}
         if(H.g||H.h||H.a){o.hedefler_TL={gunluk:H.g,haftalik:H.h,aylik:H.a}; o.dun_hedef_yuzde=asPct(dun,H.g); o.bu_hafta_hedef_yuzde=asPct(hf,H.h); o.gecen_hafta_hedef_yuzde=asPct(gh,H.h); o.bu_ay_hedef_yuzde=asPct(ay,H.a)} else o.hedef="tanımlı değil";
         res[names[div]||div]=o; T.d+=dun; T.w+=hf; T.p+=gh; T.m+=ay; T.hg+=H.g; T.hh+=H.h; T.ha+=H.a;
       }).catch(function(){res[names[div]||div]={hata:"okunamadı"}});
@@ -32237,11 +32284,11 @@ function plzAutoReset(){
   if(window.claude&&window.claude.use){window.claude.use("downloads").then(function(d){downloadsApi=d||null}).catch(function(){})}
   function monthKeyNow(){return now.getFullYear()+"-"+pad(now.getMonth()+1)}
   function summarize(d,l,r){
-    var a=0,rv=0;
-    Object.keys(d||{}).forEach(function(k){a+=sum(d[k])});
-    Object.keys(r||{}).forEach(function(k){rv+=sum(r[k])});
-    Object.keys(l||{}).forEach(function(k){(l[k]||[]).forEach(function(x){if(!x.cj&&x.sd!=="k")a+=x.q;rv+=x.q*x.p})});
-    return {a:a,r:rv};
+    var e=revSum(0,[]);
+    Object.keys(d||{}).forEach(function(k){e.a+=sum(d[k])});
+    Object.keys(r||{}).forEach(function(k){e.m+=sum(r[k])});
+    Object.keys(l||{}).forEach(function(k){(l[k]||[]).forEach(function(x){if(!x.cj&&x.sd!=="k")e.a+=x.q; e.L.push(x)})});
+    return e;
   }
   function paintHome(id,sm){
     var el=$("hs-"+id); if(!el)return;
@@ -35315,10 +35362,10 @@ function plzAutoReset(){
     if(per==="gun"){mk=dashMonthOf(di); days=[di]}
     else if(per==="hafta"){mk=dashMonthOf(di); days=isoWeekRange(isoWeekMonday(di))}
     else{mk=dashMonKey(); days=null}
-    var tg=pmTg[id+"|"+mk]||{}, ta=+(per==="gun"?tg.da:per==="hafta"?tg.wa:tg.ma)||0, tr=+(per==="gun"?tg.dr:per==="hafta"?tg.wr:tg.mr)||0, a=0, r=0, miss=false;
-    if(days){days.forEach(function(iso){var m=pmDay[id+"|"+dashMonthOf(iso)]; if(!m){miss=true; return} var e=m[iso]; if(e){a+=e.a; r+=e.r}})}
-    else{var m=pmDay[id+"|"+mk]; if(!m)miss=true; Object.keys(m||{}).forEach(function(k){a+=m[k].a; r+=m[k].r})}
-    return {a:a,r:r,ta:ta,tr:tr,miss:miss,tgMiss:!pmTg[id+"|"+mk]};
+    var tg=pmTg[id+"|"+mk]||{}, ta=+(per==="gun"?tg.da:per==="hafta"?tg.wa:tg.ma)||0, tr=+(per==="gun"?tg.dr:per==="hafta"?tg.wr:tg.mr)||0, a=0, r=0, s=0, miss=false;
+    if(days){days.forEach(function(iso){var m=pmDay[id+"|"+dashMonthOf(iso)]; if(!m){miss=true; return} var e=m[iso]; if(e){a+=e.a; r+=e.r; s+=e.s||0}})}
+    else{var m=pmDay[id+"|"+mk]; if(!m)miss=true; Object.keys(m||{}).forEach(function(k){a+=m[k].a; r+=m[k].r; s+=m[k].s||0})}
+    return {a:a,r:r,s:s,ta:ta,tr:tr,miss:miss,tgMiss:!pmTg[id+"|"+mk]};
   }
   var tgFilled={};
   function tgHas(t){return !!t&&["da","dr","wa","wr","ma","mr"].some(function(k){return +t[k]>0})}
@@ -35349,13 +35396,15 @@ function plzAutoReset(){
       var l1=m.miss?'yükleniyor':(m.tr?'<span>Hedef <b>'+money(m.tr)+' ₺</b></span>'+pill(m.r,m.tr):'<span>hedef yok</span>');
       var l2=(!m.miss&&m.ta)?'<div class="dsx"><span>Adet <b>'+nf.format(Math.round(m.a))+' / '+nf.format(m.ta)+'</b></span>'+pill(m.a,m.ta)+'</div>':'';
       var l3=(!m.miss&&wdEl)?'<div class="dsx dav3"><span>günlük ort. <b>'+dashTr(m.r/wdEl)+'</b></span></div>':'';
+      /* müşteri / stok cirosu ayrımı: yalnız bu bölümde stoğa üretim cirosu varsa (toplam = müşteri + stok) */
+      var l0=(!m.miss&&m.s>0)?'<div class="dsx dcs" aria-label="'+esc("Müşteri cirosu "+money(Math.round(m.r-m.s))+" ₺, stok cirosu "+money(Math.round(m.s))+" ₺")+'"><span aria-hidden="true">Müşteri <b>'+money(Math.round(m.r-m.s))+' ₺</b></span><span aria-hidden="true">Stok <b>'+money(Math.round(m.s))+' ₺</b></span></div>':'';
       return '<button type="button" class="dsec" data-nav="sec:'+x.id+'" style="--c1:'+x.h1+';--c2:'+x.h2+'"><div class="dsh">'+dicon(x.id,"sm")+'</div>'+
-        '<small>'+esc(x.name)+'</small><b>'+(m.miss?'…':money(Math.round(m.r))+' ₺')+'</b><em>'+(m.miss?'yükleniyor':(m.a?nf.format(Math.round(m.a))+' adet':'üretim yok'))+'</em>'+
+        '<small>'+esc(x.name)+'</small><b>'+(m.miss?'…':money(Math.round(m.r))+' ₺')+'</b><em>'+(m.miss?'yükleniyor':(m.a?nf.format(Math.round(m.a))+' adet':'üretim yok'))+'</em>'+l0+
         '<u><i style="width:'+w+'%"></i></u><div class="dsx">'+l1+'</div>'+l2+l3+'</button>';
     }).join("");
     var oth=SECTIONS.filter(function(x){return DASH_SECS.indexOf(x.id)<0}).map(function(x){
       var m=ms[x.id];
-      return '<button type="button" class="doth" data-nav="sec:'+x.id+'" style="--c1:'+x.h1+';--c2:'+x.h2+'"><i></i><span>'+esc(x.name)+'</span><b>'+(m.miss?'…':money(Math.round(m.r))+' ₺')+'</b>'+(m.tr&&!m.miss?pill(m.r,m.tr):'<em>hedef yok</em>')+'</button>';
+      return '<button type="button" class="doth" data-nav="sec:'+x.id+'" style="--c1:'+x.h1+';--c2:'+x.h2+'"'+((!m.miss&&m.s>0)?' title="'+esc("Müşteri "+money(Math.round(m.r-m.s))+" ₺ · Stok "+money(Math.round(m.s))+" ₺")+'"':'')+'><i></i><span>'+esc(x.name)+'</span><b>'+(m.miss?'…':money(Math.round(m.r))+' ₺')+'</b>'+(m.tr&&!m.miss?pill(m.r,m.tr):'<em>hedef yok</em>')+'</button>';
     }).join("");
     return {html:'<div class="dsecs">'+big+'</div><div class="dothers">'+oth+'</div>',miss:miss,wdEl:wdEl,wdTot:wdTot};
   }
@@ -36009,7 +36058,7 @@ function plzAutoReset(){
       get floor(){return FLOOR_CIVATA.map(function(b){return Object.assign({},b,{secs:(b.secs||[]).slice()})})}, floorMachine:function(l){return floorMachine(l)},   /* kroki yerleşimi (salt okunur) */
       get mesai(){return {tot:dashMs.tot,who:dashMs.who,ym:dashMs.ym}},
       get dash(){return {tg:dashTg,day:dashDay,mon:dashMon,data:csD}},
-      fn:{codeThumb:codeThumb,doneOf:doneOf,need:need,muOf:muOf,stageIdx:stageIdx,isComplete:isComplete,completionDateOf:completionDateOf,orderTotal:orderTotal,effQty:effQty,
+      fn:{lnR:lnR,lnRS:lnRS,lnStk:lnStk,zrStok:function(l){return !!zrStokKind(l)},stokBirimZrot:function(){return STOK_BIRIM_ZROT},codeThumb:codeThumb,doneOf:doneOf,need:need,muOf:muOf,stageIdx:stageIdx,isComplete:isComplete,completionDateOf:completionDateOf,orderTotal:orderTotal,effQty:effQty,
         daysTo:daysTo,shLots:shLots,oTi:oTi,esc:esc,money:money,fmt:function(v){return nf.format(v)},dashMoney:dashMoney,fmtHM:fmtHM,
         isoAdd:isoAdd,isoWeekMonday:isoWeekMonday,isoWeekRange:isoWeekRange,isoDayLabel:isoDayLabel,isoWeekLabel:isoWeekLabel,wdCount:wdCount,monthKeyNow:monthKeyNow,AY:AY,
         dayRow:dashDayRow,weekRow:dashWeekRow,pickDay:dashPickDay,planSum:dashPlan,secMetric:dashMetric,secById:secById,macFault:macFault,greet:csGreet,icon:function(k){return HC_ICONS[k]||""},
