@@ -436,6 +436,55 @@
       if(+iso.slice(8)<=cut){r+=e.r||0; a+=e.a||0; if(ok)nd++}});
     return {mk:mk,M:AY(m),cut:Math.min(cut,dim(y,m)),full:cut>=dim(y,m),r:r,a:a,nd:nd,R:R,A:A,ND:ND};
   }
+  /* ---------- ortalamalar: bu ay (üretim yapılan gün başına) + önceki tamamlanmış ayların aylık ortalaması ----------
+     Görülen ay #rows tablosundan (takvimle aynı sayılar); önceki aylar uygulamanın gün önbelleğinden (UDY.dayTotals, aynı lnR/lnRS kuralı).
+     Eksik aylar tek seferde salt-okunur yükletilir (UDY.act.loadDash), yüklenene kadar "hesaplanıyor…". */
+  var AVN=6, avgAsk={};
+  function avgPrev(S){
+    var u=U(), sid=u.sec&&u.sec.id, dt=u.dayTotals||{}, ms=[], miss=[];
+    for(var i=1;i<=AVN;i++){var y=S.y, m=S.m-i; while(m<0){m+=12; y--} ms.push({y:y,m:m,mk:y+"-"+pad(m+1)})}
+    ms.forEach(function(x){var m0=dt[sid+"|"+x.mk]; if(!m0){miss.push(x.mk); return}
+      var a=0,r=0,nd=0; Object.keys(m0).forEach(function(iso){if(iso.slice(0,7)!==x.mk)return; var e=m0[iso]||{}, ea=+e.a||0, er=+e.r||0; a+=ea; r+=er; if(ea||er)nd++});
+      x.a=a; x.r=r; x.nd=nd});
+    if(miss.length){
+      var k=sid+"|"+miss.join(","), q=avgAsk[k]||(avgAsk[k]={n:0,t:0}), t=Date.now();
+      if(q.n>=8&&t-q.t>4000)return {fail:true};
+      if(t-q.t>1500&&q.n<8){q.n++; q.t=t; setTimeout(function(){try{u.act.loadDash(miss)}catch(e){}},0); setTimeout(schedule,2000)}
+      return {wait:true};
+    }
+    var used=ms.filter(function(x){return x.a||x.r}), A=0,R=0,ND=0;
+    used.forEach(function(x){A+=x.a; R+=x.r; ND+=x.nd});
+    var k2=used.length;
+    return {k:k2,used:used,A:A,R:R,ND:ND,mA:k2?A/k2:0,mR:k2?R/k2:0,dA:ND?A/ND:0,dR:ND?R/ND:0};
+  }
+  function avgCalc(S){
+    var cut=S.mk===S.today.slice(0,7)?S.today:"9999", a=0, r=0, nd=0;
+    S.days.forEach(function(d){if(d.iso>cut)return; a+=d.a; r+=d.c; if(d.a||d.c)nd++});
+    return {a:a,r:r,nd:nd,dA:nd?a/nd:0,dR:nd?r/nd:0,cur:cut!=="9999",P:avgPrev(S)};
+  }
+  function avgHtml(S,M){
+    var X=avgCalc(S), P=X.P, cA=AY(S.m);
+    function row(k,sm,a,r,cl,al){return '<div class="rw'+(cl?' '+cl:'')+'" role="listitem" aria-label="'+esc(al)+'"><span class="k" aria-hidden="true">'+esc(k)+(sm?'<small>'+esc(sm)+'</small>':'')+'</span><b aria-hidden="true" data-yav="a">'+a+'</b><b aria-hidden="true" data-yav="r">'+r+'</b></div>'}
+    function tl(v){return nf(v)+'<small>₺</small>'}
+    var rng=X.cur?"1–"+(+S.today.slice(8))+" "+cA:"ay tamamı";
+    var h='<hr class="avh"><div class="yav" role="group" aria-label="Ortalamalar">'+
+      '<div class="hd" aria-hidden="true"><span class="lb">Ortalamalar</span><span>Adet</span><span>Ciro</span></div><div role="list">'+
+      row(cA+" toplamı",rng,nf(X.a),tl(X.r),"",cA+" toplamı ("+rng+"): "+nf(X.a)+" adet, "+nf(X.r)+" ₺")+
+      row("Günlük ort.",X.nd?"üretim yapılan "+X.nd+" gün":"üretim yapılan gün yok",X.nd?nf(X.dA):"–",X.nd?tl(X.dR):"–","",X.nd?cA+" günlük ortalaması, üretim yapılan "+X.nd+" gün: "+nf(X.dA)+" adet, "+nf(X.dR)+" ₺":cA+" ayında üretim yapılan gün yok");
+    if(P.wait)h+='<div class="rw sep wt" role="listitem"><span class="k">Aylık ortalama<small>önceki aylar</small></span><span class="ld">hesaplanıyor…</span></div>';
+    else if(P.fail)h+='<div class="rw sep wt" role="listitem"><span class="k">Aylık ortalama<small>önceki aylar</small></span><span class="ld">şu an alınamadı</span></div>';
+    else if(!P.k)h+='<div class="rw sep wt" role="listitem"><span class="k">Aylık ortalama<small>son '+AVN+' ay</small></span><span class="ld">önceki aylarda kayıt yok</span></div>';
+    else{
+      var o=P.used[P.used.length-1], n=P.used[0], span=(P.k>1?String(AY(o.m)).slice(0,3)+"–":"")+String(AY(n.m)).slice(0,3);
+      var nm=P.used.slice().reverse().map(function(x){return AY(x.m)+" "+x.y}).join(", ");
+      h+=row("Aylık ortalama","son "+P.k+" ay · "+span,nf(P.mA),tl(P.mR),"sep","Aylık ortalama, son "+P.k+" ay ("+nm+"): ayda "+nf(P.mA)+" adet, "+nf(P.mR)+" ₺")+
+        row("Günlük ort.","bu "+P.k+" ayda "+P.ND+" üretim günü",P.ND?nf(P.dA):"–",P.ND?tl(P.dR):"–","",P.ND?"Son "+P.k+" ayın günlük ortalaması, "+P.ND+" üretim günü: "+nf(P.dA)+" adet, "+nf(P.dR)+" ₺":"");
+      h+='</div>';
+      if(X.nd&&P.ND)h+='<div class="cmpv">'+esc(cA)+' günlük ortalaması, son '+P.k+' ayın günlük ortalamasına göre: <span>adet '+delta(X.dA,P.dA)+'</span> <span>ciro '+delta(X.dR,P.dR)+'</span></div>';
+      return h+'</div>';
+    }
+    return h+'</div></div>';
+  }
   function calHtml(S,M,curMo){
     // takvim: günlük ciro/adet, hafta toplamı, ay özeti (sayılar #rows tablosundan, uygulamanın kendi hesabı)
     var km=st.calK==="a"?"a":"c", mx=0, mn=0, best=null;
@@ -470,7 +519,7 @@
     var skDays=cells.indexOf(' sk')>-1;
     var gc=num(S.grand.c), wd=S.days.filter(function(d){return d.iso<=S.today&&(d.a||d.c)}).length;
     var sc='<span class="sc" aria-hidden="true">az<i class="lv1"></i><i class="lv2"></i><i class="lv3"></i><i class="lv4"></i><i class="lv5"></i>çok</span>';
-    var h='<hr class="calh"><div class="calw'+(st.calOpen?' open':'')+'">'+
+    var h=avgHtml(S,M)+'<hr class="calh"><div class="calw'+(st.calOpen?' open':'')+'">'+
       '<div class="calt"><button type="button" class="ctg" data-ycalo="1" aria-expanded="'+(!!st.calOpen)+'"><span class="lb">'+esc(M)+' takvimi</span><span class="ch" aria-hidden="true">'+(st.calOpen?'Gizle':'Göster')+'</span></button>'+
         '<div class="ksg" role="group" aria-label="Takvimde ne gösterilsin"><button type="button" data-ycalk="c" aria-pressed="'+(km==="c")+'">Ciro</button><button type="button" data-ycalk="a" aria-pressed="'+(km==="a")+'">Adet</button></div></div>'+
       '<div class="cal">'+GK.map(function(x,i){return '<span class="h'+(i>=5?' we':'')+'">'+x+'</span>'}).join("")+'<span class="h hw">Hafta</span>'+cells+'</div>'+
@@ -947,6 +996,13 @@
   P+' .yu-sum .legend .k.sk{background:#3b3733;position:relative}'+P+' .yu-sum .legend .k.sk::after{content:"";position:absolute;left:3px;bottom:3px;width:6px;height:6px;border-radius:2px;background:#e8a24b}',
   /* ay özeti */
   P+' .yu-sum .mtot{margin-top:14px;padding:12px 14px;border-radius:14px;background:#2a2825}',
+  P+' .yu-sum .yav .hd,'+P+' .yu-sum .yav .rw{display:grid;grid-template-columns:minmax(0,1fr) minmax(52px,auto) minmax(86px,auto);column-gap:12px;align-items:baseline}',
+  P+' .yu-sum .yav .hd{margin-bottom:2px}'+P+' .yu-sum .yav .hd > span:not(.lb){font-size:11.5px;color:#8d887f;text-align:right;letter-spacing:.02em}',
+  P+' .yu-sum .yav .rw{padding:5px 0;font-size:12.5px;color:#cfcac2}'+P+' .yu-sum .yav .rw.sep{margin-top:4px;padding-top:9px;border-top:1px solid #3a3733}',
+  P+' .yu-sum .yav .k{min-width:0}'+P+' .yu-sum .yav .k small{display:block;font-size:11.5px;color:#8d887f;line-height:1.3}',
+  P+' .yu-sum .yav .rw b{text-align:right;color:#f4f2ee;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}'+P+' .yu-sum .yav .rw b small{font-size:11px;color:#a9a49b;font-weight:500;margin-left:2px}',
+  P+' .yu-sum .yav .rw.wt .ld{grid-column:2 / -1;text-align:right;color:#a9a49b;font-style:italic}',
+  P+' .yu-sum .yav .cmpv{margin-top:6px;font-size:11.5px;color:#a9a49b;line-height:1.45}'+P+' .yu-sum .yav .cmpv span{white-space:nowrap;margin-right:6px;color:#cfcac2}',
   P+' .yu-sum .mtot .r1{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13.5px;color:#cfcac2}',
   P+' .yu-sum .mtot .r1 b{font-size:22px;font-weight:500;color:#f4f2ee;white-space:nowrap;font-variant-numeric:tabular-nums}'+P+' .yu-sum .mtot .r1 b small{font-size:14px;color:#a9a49b;margin-left:3px}',
   P+' .yu-sum .mtot .r2{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:4px;font-size:12.5px;color:#a9a49b}'+P+' .yu-sum .mtot .r2 b{color:#f4f2ee;font-weight:600}',
