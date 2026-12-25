@@ -249,9 +249,9 @@
     return h;
   }
   function barHtml(kb){
-    var A=all(), cities={}, tags={}, R=reps(); A.forEach(function(f){f.addrs.forEach(function(a){if(a.city)cities[fold(a.city)]=a.city}); f.tags.forEach(function(t){tags[fold(t)]=t})});
+    var A=all(), cities={}, tags={}, R=reps(); var cityN={}, tabF=S.tab==="tedarikci"?isSup:S.tab==="musteri"?isCust:null; A.forEach(function(f){var seen={}; f.addrs.forEach(function(a){if(a.city){var ck=fold(a.city); cities[ck]=a.city; if(!seen[ck]&&(!tabF||tabF(f))&&(!S.stage||f.stage===S.stage)&&(!S.div||(f.divs||[]).indexOf(S.div)>=0)){seen[ck]=1; cityN[ck]=(cityN[ck]||0)+1}}}); f.tags.forEach(function(t){tags[fold(t)]=t})});
     var h='<div class="fm-bar"><input class="fm-in fm-q nocap" id="fmq" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Ara" placeholder="Firma, kişi, telefon, şehir ara…" value="'+esc(S.q)+'">'+
-      '<select class="fm-in" data-fsel="city" aria-label="İl">'+opts(Object.keys(cities).sort(function(a,b){return a.localeCompare(b,"tr")}).map(function(k){return [k,cities[k]]}),S.city,"Tüm iller")+'</select>'+
+      '<select class="fm-in" data-fsel="city" aria-label="İl">'+opts(Object.keys(cities).sort(function(a,b){return a.localeCompare(b,"tr")}).map(function(k){return [k,cities[k]+" ("+(cityN[k]||0)+")"]}),S.city,"Tüm iller")+'</select>'+
       (kb||S.tab==="tedarikci"?'':'<select class="fm-in" data-fsel="stage" aria-label="Aşama">'+opts(STG.map(function(x){return [x[0],x[1]]}),S.stage,"Tüm aşamalar")+'</select>')+
       '<select class="fm-in" data-fsel="tag" aria-label="Etiket">'+opts(Object.keys(tags).sort().map(function(k){return [k,tags[k]]}),S.tag,"Tüm etiketler")+'</select>'+
       '<select class="fm-in" data-fsel="rep" aria-label="Temsilci">'+opts(Object.keys(R).sort().map(function(k){return [k,R[k]]}),S.rep,"Tüm temsilciler")+'</select>'+
