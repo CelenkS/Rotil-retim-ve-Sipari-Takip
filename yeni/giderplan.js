@@ -10,7 +10,7 @@
   var A=window.__finPlanApi; if(!A||window.FinPlan)return;
   var D=document, COLP="fin_ay/giderplan/plans", LSK="gp_plans_local", LSC="gp_cur";
   var plans={}, order=[], curId="", unsub=null, watched=false, dirty={}, saveT=null, status="", localMode=false, root=null;
-  var sel={}, pick=null, modal=null, pendingRender=false, delArm="";
+  var sel={}, pick=null, modal=null, pendingRender=false, delArm="", natOpen=false;
   var VI="#7B5CC4";
   function esc(s){return A.esc(String(s==null?"":s))}
   function money(n){return A.money(+n||0)}
@@ -107,6 +107,12 @@
   '#fin .gp-x.rm:hover{color:var(--bad,#c0392b)}',
   '#fin .gp-empty{padding:18px 12px;text-align:center;font:600 13px var(--font-ui);color:var(--ink2);border-radius:14px;background:var(--soft)}',
   '#fin .gp-dtw{overflow-x:auto}','#fin .gp-dt{width:100%;border-collapse:collapse;font:600 13px var(--font-ui);color:var(--ink)}','#fin .gp-dt th{font:700 11px var(--font-ui);color:var(--ink2);text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}','#fin .gp-dt th:first-child,#fin .gp-dt td:first-child{text-align:left}','#fin .gp-dt td{text-align:right;padding:9px 8px;border-bottom:1px solid var(--line);font-family:var(--font-num);white-space:nowrap}','#fin .gp-dt td:first-child{font-family:var(--font-ui);white-space:normal}','#fin .gp-dt td small{display:block;font:600 11px var(--font-ui);color:var(--ink2)}','#fin .gp-dt .hm{color:var(--ink2)}','#fin .gp-dt .u{color:#C0392B}','#fin .gp-dt .d{color:#1E8449}','#fin .gp-dt tfoot td{border-bottom:0;border-top:2px solid var(--line);font-weight:800}','@media(max-width:600px){#fin .gp-dt .hm{display:none}#fin .gp-dt td,#fin .gp-dt th{padding:8px 5px;font-size:12px}}','#fin .gp-sub{display:flex;justify-content:space-between;gap:10px;padding-top:10px;margin-top:4px;border-top:2px solid var(--line);font:800 14px var(--font-num);color:var(--ink)}',
+  '#fin .gp-nat{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 14px}',
+  '#fin .gp-nat .nc{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface,#fff);font:600 13px var(--font-ui);color:var(--ink2)}',
+  '#fin .gp-nat .nc b{font:700 14px var(--font-ui);color:var(--ink)}',
+  '#fin .gp-nat button.nc{cursor:pointer}','#fin .gp-nat button.nc:hover,#fin .gp-nat button.nc[aria-expanded="true"]{border-color:var(--gpl);color:var(--gp)}',
+  '#fin .gp-nat .nd{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-radius:14px;background:var(--soft)}',
+  '#fin .gp-nat .nd span{font:600 13px var(--font-ui);color:var(--ink2);padding:4px 10px;border-radius:999px;background:var(--surface,#fff)}','#fin .gp-nat .nd span b{color:var(--ink)}',
   '#fin .gp-sub small{font:700 12px var(--font-ui);color:var(--ink2)}',
   '#fin .gp-mes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:end}',
   '#fin .gp-mes label span{display:block;font:700 10.5px var(--font-ui);color:var(--ink2);letter-spacing:.04em;margin-bottom:3px}',
@@ -231,6 +237,18 @@
   }
 
   /* ---------- gerçek veriden KOPYA (tek yön) ---------- */
+  /* uyruk özeti: Türk / yabancı (tıklayınca uyruklara göre) */
+  function natHtml(p,em){
+    var t=0,y=0,b=0,hy=0,by={};
+    p.kisi.forEach(function(k){if(k.e==="@el")return; if(!k.e){hy++;return} var e=em[k.e], n=e&&e.nat||"";
+      if(!n)b++; else if(n==="Türk")t++; else {y++; by[n]=(by[n]||0)+1}});
+    if(!t&&!y&&!b&&!hy)return "";
+    var ks=Object.keys(by).sort(function(a,c){return by[c]-by[a]||a.localeCompare(c,"tr")});
+    return '<div class="gp-nat"><span class="nc"><b>'+t+'</b> Türk</span>'+
+      (y?'<button type="button" class="nc" data-gp-act="nat" aria-expanded="'+natOpen+'" aria-controls="gp-natd"><b>'+y+'</b> Yabancı '+(natOpen?'▴':'▾')+'</button>':'<span class="nc"><b>0</b> Yabancı</span>')+
+      (b?'<span class="nc"><b>'+b+'</b> uyruk girilmemiş</span>':'')+(hy?'<span class="nc"><b>'+hy+'</b> hayali</span>':'')+
+      (y&&natOpen?'<div class="nd" id="gp-natd">'+ks.map(function(n){return '<span><b>'+by[n]+'</b> '+esc(n)+'</span>'}).join("")+'</div>':'')+'</div>';
+  }
   function empMap(){var o={}; A.employees.forEach(function(e){o[e.id]=e}); return o}
   function addEmp(p,e){
     if(p.kisi.some(function(k){return k.e===e.id}))return;
@@ -361,6 +379,7 @@
     var nsel=p.kisi.filter(function(k){return sel[k.r]}).length;
     h+='<div class="gp-card"><div class="gp-sh"><h3>Kişiler<small>'+p.kisi.length+' kişi</small></h3><div class="gp-acts"><button type="button" class="gp-b pri" data-gp-act="pick">👥 Elemanlardan seç</button><button type="button" class="gp-b" data-gp-act="hypo">✦ Hayali kişi ekle</button></div></div>';
     if(p.kisi.length){
+      h+=natHtml(p,em);
       h+='<div class="gp-raise"><label><input type="checkbox" data-gp-all'+(nsel&&nsel===p.kisi.length?' checked':'')+'> Tümünü seç</label><span style="flex:1"></span><span id="gp-nsel">'+(nsel?nsel+' kişi seçili':'Zam için kişi seç')+'</span>'+
         '<input type="text" inputmode="decimal" id="gp-pct" placeholder="%10" aria-label="Zam yüzdesi"><label><input type="checkbox" id="gp-pcts" checked> sigortaya da</label><button type="button" class="gp-b pri" data-gp-act="raise"'+(nsel?'':' disabled')+'>% zam uygula</button></div>';
       h+=p.kisi.map(function(k){return staffRow(k,em)}).join("");
@@ -443,6 +462,7 @@
       if(a==="dup"){var c=clean(p); c.ad=p.ad+" (kopya)"; c.ts=Date.now(); c.upd=Date.now(); var id="p"+rid(); var np=norm(c); np.__new=1; plans[id]=np; reorder(); setCur(id); touch(id); render(); flash("Plan kopyalandı"); return}
       if(a==="del"){if(delArm!==curId){delArm=curId; render(); setTimeout(function(){if(delArm){delArm=""; render()}},4000); return} delArm=""; removePlan(curId); render(); return}
       if(a==="pick"){openPick(); return}
+      if(a==="nat"){natOpen=!natOpen; render(); return}
       if(a==="hypo"){var nr={r:rid(),e:"",ad:"",rol:"",n:0,s:0}; p.kisi.push(nr); touch(curId); render(); var f=D.querySelector('[data-gp-r="'+nr.r+'"][data-gp-k="ad"]'); if(f)f.focus(); return}
       if(a==="item"){var ni={r:rid(),k:"",ad:"",v:0}; p.gider.push(ni); touch(curId); render(); var f2=D.querySelector('[data-gp-r="'+ni.r+'"][data-gp-k="ad"]'); if(f2)f2.focus(); return}
       if(a==="copy"){copyReal(p); touch(curId); render(); return}
