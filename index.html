@@ -8653,7 +8653,7 @@ html:root:root:root:root #fin #fincontent>.brsum .brtiles{grid-template-columns:
 html:root:root:root:root #fin #fincontent>.brsum .brexp .otabs{flex:0 1 380px}
 html:root:root:root:root #fin #fincontent>.otabs.fmsub{max-width:none}
 }
-@media (min-width:1000px) and (max-width:1279px){html:root:root:root:root #fin.wrap>.hero.ohero{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"eye tot back" "mon tot back" "brk brk brk"}}
+@media (min-width:1000px) and (max-width:1799px){html:root:root:root:root #fin.wrap>.hero.ohero{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"eye tot back" "mon tot back" "brk brk brk"}}
 /* Eleman ve makineler: tam ekran (özet kutusu üstte yatay şerit, liste tüm genişlikte) */
 @media (min-width:900px){
 html:root:root:root:root #staff.wrap:not([hidden]){display:block!important;max-width:none!important;width:100%}
@@ -8927,7 +8927,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     </section>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 28.12 12:49</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 28.12 12:52</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -23024,9 +23024,12 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
      Kişiler: o ay maaşı girilmiş elemanlar; yabancı = uyruğu Türk olmayan. */
   var YEMEK_FIYAT=200, YEMEK_PAY=3;
   function finYemekAuto(mk){
+    var tr=0, yb=0; (employees||[]).forEach(function(e){if(!(finMaasOf(e.id,mk).n>0))return; if(msForeign(e))yb++; else tr++});
+    return finYemekCalc(mk,tr,yb);
+  }
+  function finYemekCalc(mk,tr,yb){
     var p=String(mk).split("-"), y=+p[0], m=+p[1], nd=new Date(y,m,0).getDate(), wd=0, we=0;
     for(var d=1;d<=nd;d++){var w=new Date(y,m-1,d).getDay(); if(w===0||w===6)we++; else wd++}
-    var tr=0, yb=0; (employees||[]).forEach(function(e){if(!(finMaasOf(e.id,mk).n>0))return; if(msForeign(e))yb++; else tr++});
     var og=wd*(tr+yb+YEMEK_PAY), ak=(wd+we)*(yb+YEMEK_PAY), ogun=og+ak;
     return {v:ogun*YEMEK_FIYAT, tr:tr, yb:yb, wd:wd, we:we, og:og, ak:ak, ogun:ogun};
   }
@@ -23712,6 +23715,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     maas:function(eid,mk){var m=finMaasOf(eid,mk); return {n:m.n,s:m.s}},
     totals:function(mk){var t=finTotals(mk); return {n:t.n,s:t.s,man:t.man,mn:t.mn,ms:t.ms,me:t.me,total:t.total}},
     mesai:function(mk){var m=finMesai(mk); return {min:m.min,who:m.who,rate:m.rate,amt:m.amt,loaded:m.loaded}},
+    yemek:function(mk,tr,yb){return finYemekCalc(mk,+tr||0,+yb||0)},
     gider:function(mk){var g=finGd(mk), o={}; FIN_ITEMS.concat([["maasEl"],["sigEl"]]).forEach(function(it){o[it[0]]=+g[it[0]]||0}); return o},
     items:FIN_ITEMS.map(function(it){return [it[0],it[1]]}), col:Object.assign({},FIN_COL), icon:Object.assign({},FIN_ICON),
     money:money, esc:esc, initial:finInitial, moneyStr:finMoneyStr, moneyParse:finMoneyParse,

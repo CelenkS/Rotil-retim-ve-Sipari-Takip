@@ -274,8 +274,18 @@
     if(!silent)flash("Bu ayın gerçek giderleri plana kopyalandı (gerçek kayıtlar değişmedi)");
   }
 
+  /* Yemek: plandaki kişilere göre aynı formül (öğün 200 ₺, her öğüne +3). Hayali / uyruğu girilmemiş kişi Türk sayılır. Elle yazılırsa (el) o geçerli. */
+  function planYemek(p){
+    var em=empMap(), tr=0, yb=0;
+    p.kisi.forEach(function(k){if(k.e==="@el")return; var e=k.e&&em[k.e], n=e&&e.nat||""; if(n&&n!=="Türk")yb++; else tr++});
+    return A.yemek?A.yemek(mk(),tr,yb):null;
+  }
+  function syncYemek(p){
+    var r=p.gider.filter(function(x){return x.k==="yemek"})[0]; if(!r||r.el)return; var y=planYemek(p); if(y)r.v=y.v;
+  }
   /* ---------- hesap ---------- */
   function calc(p){
+    syncYemek(p);
     var n=0,s=0,it={},oz=0,man=0;
     p.kisi.forEach(function(k){n+=+k.n||0; s+=+k.s||0});
     p.gider.forEach(function(g){var v=+g.v||0; man+=v; if(g.k)it[g.k]=(it[g.k]||0)+v; else oz+=v});
@@ -342,6 +352,7 @@
   function avCol(e){var i=A.depts.indexOf(e.dept); return i<0?"#8892A6":AVC[i%AVC.length]}
   function giderHint(g){
     if(!g.k)return 'yeni kalem<em class="hy">plan</em>';
+    if(g.k==="yemek"){var p0=cur(), y=p0&&planYemek(p0); if(y)return (g.el?'elle girildi · formül: '+money(y.v)+' ₺':'formül: '+y.ogun+' öğün × 200 ₺ · '+y.tr+' Türk, '+y.yb+' yabancı, her öğüne +3')+' · gerçek: '+money(A.gider(mk()).yemek||0)+' ₺'}
     var rv=A.gider(mk())[g.k]||0, em=Math.abs((+g.v||0)-rv)<1?'':'<em class="'+((+g.v||0)>rv?"u":"d")+'">'+pctTxt(pct(+g.v||0,rv))+'</em>';
     return 'gerçek: '+money(rv)+' ₺'+em;
   }
@@ -424,7 +435,8 @@
     var pc=calc(p), kt=D.getElementById("gp-kt"), gt=D.getElementById("gp-gt"), me=D.getElementById("gp-me");
     if(kt)kt.textContent=money(pc.n+pc.s)+" ₺"; if(gt)gt.textContent=money(pc.man)+" ₺"; if(me)me.textContent="= "+money(pc.me)+" ₺";
     p.kisi.forEach(function(k){var h=D.querySelector('[data-gp-hint="'+k.r+'"]'); if(h&&k.e)h.innerHTML=(k.e!=="@el"&&!empMap()[k.e]?'eleman kaydı silinmiş · ':'')+staffHint(k); revState(k.r,(function(){var r=realOfRow(k); return r&&(Math.abs(k.n-r.n)>=1||Math.abs(k.s-r.s)>=1)})())});
-    p.gider.forEach(function(g){var h=D.querySelector('[data-gp-hint="'+g.r+'"]'); if(h)h.innerHTML=giderHint(g); if(g.k)revState(g.r,Math.abs(g.v-(A.gider(mk())[g.k]||0))>=1)});
+    p.gider.forEach(function(g){var h=D.querySelector('[data-gp-hint="'+g.r+'"]'); if(h)h.innerHTML=giderHint(g);
+      if(g.k==="yemek"&&!g.el){var yi=D.querySelector('[data-gp-k="v"][data-gp-r="'+g.r+'"]'); if(yi&&yi!==D.activeElement)yi.value=A.moneyStr(g.v)} if(g.k)revState(g.r,Math.abs(g.v-(A.gider(mk())[g.k]||0))>=1)});
   }
   function revState(r,on){var b=D.querySelector('[data-gp-rev="'+r+'"]'); if(b){b.disabled=!on; b.style.opacity=on?"":".35"}}
   function render(el){
@@ -453,7 +465,7 @@
         p.kisi=p.kisi.filter(function(k){return k.r!==d.gpRm}); p.gider=p.gider.filter(function(x){return x.r!==d.gpRm}); delete sel[d.gpRm]; touch(curId); render(); return}
       if(d.gpRev&&p){
         var k=rowOf(p,d.gpRev); if(!k)return;
-        if("v" in k){k.v=A.gider(mk())[k.k]||0} else {var r=realOfRow(k); if(r){k.n=r.n; k.s=r.s}}
+        if("v" in k){k.v=A.gider(mk())[k.k]||0; if(k.k==="yemek"){k.el=false; syncYemek(cur())}} else {var r=realOfRow(k); if(r){k.n=r.n; k.s=r.s}}
         touch(curId); render(); return}
       var a=d.gpAct; if(!a)return;
       if(a==="new"){openNew(); return}
@@ -490,6 +502,7 @@
     if(t.dataset.gpM){var m=t.dataset.gpM; p.mesai[m]=m==="saat"?(function(v){v=parseFloat(String(v).replace(/\./g,"").replace(",",".")); return isFinite(v)&&v>0?Math.round(v*100)/100:0})(t.value):num(t.value); return}
     var k=rowOf(p,t.dataset.gpR), f=t.dataset.gpK; if(!k)return;
     if(f==="ad"||f==="rol")k[f]=String(t.value).slice(0,80); else k[f]=num(t.value);
+    if(f==="v"&&k.k==="yemek")k.el=true;
   }
   function selPaint(){
     var p=cur(); if(!p)return; var n=p.kisi.filter(function(k){return sel[k.r]}).length;
