@@ -1,4 +1,4 @@
-// Maaşlar › Mesailer: kişi başı mesai saat ücreti (maaş ÷ 30 ÷ 10 × 1,5) ve hafta içi / hafta sonu ayrımı
+// Maaşlar › Mesailer: kişi başı mesai saat ücreti (maaş ÷ 30 ÷ 10 × 1,5) — ekranda tek mesai (hafta içi / hafta sonu ayrılmaz)
 // Çalıştır: node testler/mesai-ucret.test.cjs
 // Uydurma veri kullanır; index.html içindeki işlevleri olduğu gibi çekip dener.
 const fs=require('fs'), path=require('path'), vm=require('vm'), assert=require('assert');
@@ -18,11 +18,19 @@ const src=[
 ].join('\n');
 const ctx={}; vm.createContext(ctx); vm.runInContext(src,ctx);
 const {msUcret,msTutar,msAyir,msSaatParse,msSaatStr,MS_UCRET}=ctx.T;
-const kr=v=>Math.round(v*100)/100;
+const kr=v=>Math.round(v*100)/100; const yak=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,a+' ≠ '+b);
 let n=0; const t=(ad,f)=>{f(); n++; console.log('✓',ad)};
 
-t('formül sabitleri: 30 gün, 10 saat, 1,5 kat (hafta içi = hafta sonu)',()=>{
-  assert.strictEqual(MS_UCRET.ayGun,30); assert.strictEqual(MS_UCRET.gunSaat,10); assert.strictEqual(MS_UCRET.kat,1.5); assert.strictEqual(MS_UCRET.katHs,1.5);
+t('formül sabitleri: 30 gün, 10 saat, tek 1,5 kat (ayrı hafta sonu katı yok)',()=>{
+  assert.strictEqual(MS_UCRET.ayGun,30); assert.strictEqual(MS_UCRET.gunSaat,10); assert.strictEqual(MS_UCRET.kat,1.5); assert.strictEqual(MS_UCRET.katHs,undefined);
+  assert.strictEqual(msUcret(30000,true),msUcret(30000,false));
+});
+t('tek mesai: tutar = mesai ücreti × toplam saat, eski h.içi + h.sonu ile kuruşu kuruşuna aynı',()=>{
+  [[17002,12.5,3],[28000,0,7.25],[41234.56,9,9],[60000,22.75,0],[33333,1/3,2/3]].forEach(([m,hi,hs])=>{
+    const r=msTutar(m,hi,hs), tek=msTutar(m,hi+hs,0);
+    yak(r.t,r.ui*(hi+hs)); yak(tek.t,r.t); assert.strictEqual(r.ui,r.us);
+    yak(r.t,m/30/10*1.5*(hi+hs));   // Excel: maaş/30/10 × 1,5 × saat
+  });
 });
 t('30.000 ₺ maaş → günlük 1.000, saat 100, mesai saati 150 ₺',()=>{
   assert.strictEqual(msUcret(30000,false),150); assert.strictEqual(msUcret(30000,true),150);
