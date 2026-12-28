@@ -8927,7 +8927,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     </section>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 28.12 12:46</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 28.12 12:49</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -20945,7 +20945,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
         if((employees.length&&Object.keys(finDocs).length)||n>14){
           clearInterval(iv);
           if(!Object.keys(finDocs).length){res({hata:"Maaş ve gider verisi okunamadı (bağlantı ya da yetki)."}); return}
-          var t=finTotals(mk), g=(finDocs[mk]||{}).gider||{}, by={}, kisi=[];
+          var t=finTotals(mk), g=finGd(mk), by={}, kisi=[];
           employees.forEach(function(e){
             var m=finMaasOf(e.id,mk); if(!(m.n||m.s))return;
             var d=msDeptKey(e), x=by[d]||(by[d]={bolum:d,kisi:0,net_maas_TL:0,sigorta_TL:0,toplam_TL:0}); x.kisi++; x.net_maas_TL+=m.n; x.sigorta_TL+=m.s; x.toplam_TL+=m.n+m.s;
@@ -23019,6 +23019,21 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
   // fin_ay/{ay} = {gider:{kira,elektrik,yemek,mazot,kart,genel}, maas:{eleman_id:{n:net maaş, s:sigorta}}}
   // Maaş girilmemiş bir ayda, o elemanın en son girilmiş (önceki ay) değeri geçerli sayılır.
   var FIN_RULES_OK=true; // gizlilik katmanı (Firebase kuralları / şifreleme) kurulunca true yapılacak
+  /* Yemek formülü (elle girilmediyse): öğün başı 200 ₺, her öğüne +3 kişi pay.
+     Hafta içi öğlen: Türk + yabancı + 3 · hafta içi akşam: yabancı + 3 · hafta sonu (Cmt-Paz) akşam: yabancı + 3.
+     Kişiler: o ay maaşı girilmiş elemanlar; yabancı = uyruğu Türk olmayan. */
+  var YEMEK_FIYAT=200, YEMEK_PAY=3;
+  function finYemekAuto(mk){
+    var p=String(mk).split("-"), y=+p[0], m=+p[1], nd=new Date(y,m,0).getDate(), wd=0, we=0;
+    for(var d=1;d<=nd;d++){var w=new Date(y,m-1,d).getDay(); if(w===0||w===6)we++; else wd++}
+    var tr=0, yb=0; (employees||[]).forEach(function(e){if(!(finMaasOf(e.id,mk).n>0))return; if(msForeign(e))yb++; else tr++});
+    var og=wd*(tr+yb+YEMEK_PAY), ak=(wd+we)*(yb+YEMEK_PAY), ogun=og+ak;
+    return {v:ogun*YEMEK_FIYAT, tr:tr, yb:yb, wd:wd, we:we, og:og, ak:ak, ogun:ogun};
+  }
+  function finYemekSub(g){var a=finYemekAuto(finMonth); if(g.yemekEl)return 'Elle girildi · formül '+esc(finTL(a.v))+' ₺';
+    return esc('Formül: '+a.ogun+' öğün × '+YEMEK_FIYAT+' ₺ · '+a.tr+' Türk, '+a.yb+' yabancı, her öğüne +'+YEMEK_PAY)}
+  /* ayın gider nesnesi; Yemek elle girilmediyse formülden */
+  function finGd(mk){var g=Object.assign({},(finDocs[mk]||{}).gider||{}); if(!g.yemekEl)g.yemek=finYemekAuto(mk).v; return g}
   var FIN_ITEMS=[["kira","Kira"],["elektrik","Elektrik"],["yemek","Yemek"],["mazot","Mazot"],["kart","Kart"],["genel","Genel giderler"]];
   var finMonth="", finTab="gider", finDocs={}, unsubFin=null;
   function finNowKey(){return now.getFullYear()+"-"+pad(now.getMonth()+1)}
@@ -23095,7 +23110,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
   }
   function finTotals(mk){
     var n=0,s=0; employees.forEach(function(e){var m=finMaasOf(e.id,mk); n+=m.n; s+=m.s});
-    var g=(finDocs[mk]||{}).gider||{}, man=0; FIN_ITEMS.forEach(function(it){man+=+g[it[0]]||0});
+    var g=finGd(mk), man=0; FIN_ITEMS.forEach(function(it){man+=+g[it[0]]||0});
     var mn=+g.maasEl||0, ms=+g.sigEl||0; // elle girilen ek maaş / sigorta (eleman kaydı gerekmez)
     n+=mn; s+=ms;
     var me=finMesai(mk).amt;
@@ -23172,7 +23187,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     return (d>0?"▲ %"+Math.round(d)+" arttı":"▼ %"+Math.abs(Math.round(d))+" azaldı")+" (geçen aya göre)";
   }
   function finCompHtml(){
-    var t=finTotals(finMonth), g=(finDocs[finMonth]||{}).gider||{};
+    var t=finTotals(finMonth), g=finGd(finMonth);
     var segs=[["maas","Maaşlar",t.n],["sigorta","Sigorta",t.s],["mesai","Mesai",t.me||0]].concat(FIN_ITEMS.map(function(it){return [it[0],it[1],+g[it[0]]||0]})).filter(function(s){return s[2]>0});
     if(!t.total)return '<div class="fcbar"><i style="width:100%;background:var(--line)"></i></div><div class="fcleg"><span>Bu ay için henüz tutar girilmedi</span></div>';
     return '<div class="fcbar">'+segs.map(function(s){return '<i style="width:'+(s[2]/t.total*100)+'%;background:'+FIN_COL[s[0]]+'"></i>'}).join("")+'</div>'+
@@ -23203,7 +23218,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
       paintFinTotals(); return;
     }
     try{finMesaiWatch(finMonth)}catch(e){}
-    var t=finTotals(finMonth), g=(finDocs[finMonth]||{}).gider||{}, pg=(finDocs[finShift(finMonth,-1)]||{}).gider||{}, h="";
+    var t=finTotals(finMonth), g=finGd(finMonth), pg=finGd(finShift(finMonth,-1)), h="";
     if(finTab==="gider"){
       h+='<div class="fcompbox" id="fcompbox">'+finCompHtml()+'</div>';
       h+='<div class="fsec">Otomatik (Maaşlar sekmesinden)</div>';
@@ -23217,8 +23232,8 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
       h+='<div class="fcard"><div class="fgo" style="cursor:default"><span class="fic" style="--c:'+FIN_COL.sigorta+'">✍️</span><span class="ftx"><b>Elle ek sigorta</b><small>eleman kaydı olmadan, toplama eklenir</small></span></div>'+finInp('data-fg="sigEl" aria-label="Elle ek sigorta"',+g.sigEl||0)+'</div>';
       h+='<div class="fsec">'+(finRO()?'Elle girilen giderler':'Elle girdiklerin')+'</div>';
       FIN_ITEMS.forEach(function(it){
-        h+='<div class="fcard"><button type="button" class="fgo" data-fgi="'+it[0]+'"><span class="fic" style="--c:'+FIN_COL[it[0]]+'">'+FIN_ICON[it[0]]+'</span><span class="ftx"><b>'+esc(it[1])+'</b><small>'+esc(finDelta(+g[it[0]]||0,+pg[it[0]]||0))+'</small></span></button>'+
-          finInp('data-fg="'+it[0]+'" aria-label="'+esc(it[1])+'"',+g[it[0]]||0)+'<button type="button" class="fchev fgo2" data-fgi="'+it[0]+'" aria-label="Detay">›</button></div>';
+        h+='<div class="fcard"><button type="button" class="fgo" data-fgi="'+it[0]+'"><span class="fic" style="--c:'+FIN_COL[it[0]]+'">'+FIN_ICON[it[0]]+'</span><span class="ftx"><b>'+esc(it[1])+'</b><small>'+(it[0]==="yemek"?finYemekSub(g):esc(finDelta(+g[it[0]]||0,+pg[it[0]]||0)))+'</small></span></button>'+
+          finInp('data-fg="'+it[0]+'" aria-label="'+esc(it[1])+'"',+g[it[0]]||0)+'<button type="button" class="fchev fgo2" data-fgi="'+it[0]+'" aria-label="Detay">›</button></div>'+(it[0]==="yemek"&&g.yemekEl&&finEdit()?'<button type="button" class="tpill fymauto" data-fymauto="1">↺ Yemeği formülle hesapla</button>':'');
       });
     }else if(finMsub!=="kisi"&&FIN_MSUB_R[finMsub]){
       h+=finMsubSeg()+FIN_MSUB_R[finMsub]();
@@ -23379,6 +23394,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     if(d.fmsub){finMsub=d.fmsub; finMsQ=""; renderFin(); return}
     if(d.fmsx){var c=b.closest(".fmsc"), op=!finMsOpen[d.fmsx]; if(op)finMsOpen[d.fmsx]=1; else delete finMsOpen[d.fmsx]; if(c)c.classList.toggle("open",op); b.setAttribute("aria-expanded",op); return}
     if(d.fmsnone){finMsNoneOpen=!finMsNoneOpen; var g=b.closest(".fmsnone"); if(g)g.classList.toggle("open",finMsNoneOpen); b.setAttribute("aria-expanded",finMsNoneOpen); return}
+    if(d.fymauto){if(!finEdit())return; var gd=(finDocs[finMonth]=finDocs[finMonth]||{}); gd.gider=Object.assign({},gd.gider,{yemekEl:false}); finSave({gider:{yemekEl:false}}); renderFin(); return}
     if(d.fmsauto){if(!finEdit())return; finMsoSave(d.fmsauto,null); renderFin(); return}
   });
   $("fincontent").addEventListener("input",function(e){var t=e.target; if(t&&t.id==="fmsq"){finMsQ=t.value; finMsFilter()}});
@@ -23696,7 +23712,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     maas:function(eid,mk){var m=finMaasOf(eid,mk); return {n:m.n,s:m.s}},
     totals:function(mk){var t=finTotals(mk); return {n:t.n,s:t.s,man:t.man,mn:t.mn,ms:t.ms,me:t.me,total:t.total}},
     mesai:function(mk){var m=finMesai(mk); return {min:m.min,who:m.who,rate:m.rate,amt:m.amt,loaded:m.loaded}},
-    gider:function(mk){var g=(finDocs[mk]||{}).gider||{}, o={}; FIN_ITEMS.concat([["maasEl"],["sigEl"]]).forEach(function(it){o[it[0]]=+g[it[0]]||0}); return o},
+    gider:function(mk){var g=finGd(mk), o={}; FIN_ITEMS.concat([["maasEl"],["sigEl"]]).forEach(function(it){o[it[0]]=+g[it[0]]||0}); return o},
     items:FIN_ITEMS.map(function(it){return [it[0],it[1]]}), col:Object.assign({},FIN_COL), icon:Object.assign({},FIN_ICON),
     money:money, esc:esc, initial:finInitial, moneyStr:finMoneyStr, moneyParse:finMoneyParse,
     owner:function(){return finOwner()}, db:function(){return db}, rerender:function(){if(!$("fin").hidden)renderFin()}
@@ -23796,7 +23812,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
   function finGidSheetHtml(){
     var it=FIN_ITEMS.filter(function(x){return x[0]===finGid})[0];
     if(!it)return '<div class="shead"><div><h2 id="sh-title">Bulunamadı</h2></div><button class="btn" id="fdclose">Kapat</button></div>';
-    var v=+((finDocs[finMonth]||{}).gider||{})[it[0]]||0, pv=+((finDocs[finShift(finMonth,-1)]||{}).gider||{})[it[0]]||0;
+    var v=+(finGd(finMonth))[it[0]]||0, pv=+(finGd(finShift(finMonth,-1)))[it[0]]||0;
     return '<div class="shead"><div style="display:flex;align-items:center;gap:12px;min-width:0"><span class="fic" style="--c:'+FIN_COL[it[0]]+'">'+FIN_ICON[it[0]]+'</span><div style="min-width:0"><h2 id="sh-title">'+esc(it[1])+'</h2><small>'+esc(finMonLabel(finMonth))+'</small></div></div><button class="btn" id="fdclose">Kapat</button></div>'+
       '<div class="form"><div><label class="fl" for="fgval">'+esc(finMonLabel(finMonth))+' tutarı (₺)</label><input class="fin" id="fgval" type="text" inputmode="decimal" data-money="1" autocomplete="off" value="'+finMoneyStr(v)+'" placeholder="0"></div>'+
       '<div class="note" id="fgdelta">'+esc(finDelta(v,pv))+'</div>'+
@@ -23850,7 +23866,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     return {ops:ops,lab:lab,labTotal:labTotal,gt:gt,auto:auto,qty:qty,gp:gp,total:lab+gp,dbl:dbl};
   }
   function calcPullLines(mk){
-    var t=finTotals(mk), g=(finDocs[mk]||{}).gider||{};
+    var t=finTotals(mk), g=finGd(mk);
     return [{id:uid(),n:"Maaşlar (net)",v:t.n,ex:0},{id:uid(),n:"Sigortalar",v:t.s,ex:0}].concat(FIN_ITEMS.map(function(it){return {id:uid(),n:it[1],v:calcN(g[it[0]]),ex:0}}));
   }
   // Hazır şablonlar: uygulamadaki standart üretim aşamaları (Gövde, Pres aşık, CNC aşık, Kaynak, Kaplama, Montaj); sayı = üründe kaç tane gerekiyor
@@ -30867,7 +30883,7 @@ function plzAutoReset(){
     }else if(sheetMode==="fgdet"&&el.id==="fgval"){
       var v=finMoneyParse(el.value), gd=(finDocs[finMonth]=finDocs[finMonth]||{}); gd.gider=Object.assign({},gd.gider); gd.gider[finGid]=v;
       var p2={gider:{}}; p2.gider[finGid]=v; finSave(p2);
-      $("fgdelta").textContent=finDelta(v,+((finDocs[finShift(finMonth,-1)]||{}).gider||{})[finGid]||0);
+      $("fgdelta").textContent=finDelta(v,+(finGd(finShift(finMonth,-1)))[finGid]||0);
       $("fdhist").innerHTML=finHist(finGidVals(finGid),FIN_COL[finGid]);
       renderFin();
     }
@@ -30879,8 +30895,8 @@ function plzAutoReset(){
     var el=e.target; if(!el||el.tagName!=="INPUT"||!finEdit())return;
     var v=finMoneyParse(el.value);
     if(el.dataset.fg){
-      var gd=(finDocs[finMonth]=finDocs[finMonth]||{}); gd.gider=Object.assign({},gd.gider); gd.gider[el.dataset.fg]=v;
-      var p={gider:{}}; p.gider[el.dataset.fg]=v; finSave(p);
+      var gd=(finDocs[finMonth]=finDocs[finMonth]||{}); gd.gider=Object.assign({},gd.gider); gd.gider[el.dataset.fg]=v; if(el.dataset.fg==="yemek")gd.gider.yemekEl=true;
+      var p={gider:{}}; p.gider[el.dataset.fg]=v; if(el.dataset.fg==="yemek")p.gider.yemekEl=true; finSave(p);
     }else if(el.dataset.fe){
       var eid=el.dataset.fe, f=el.dataset.ff, cur=finMaasOf(eid,finMonth);
       var md=(finDocs[finMonth]=finDocs[finMonth]||{}); md.maas=Object.assign({},md.maas);
