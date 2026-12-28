@@ -1059,6 +1059,12 @@ body *:has(.brfs){transform:none!important;animation:none!important;filter:none!
 .bravc{display:inline-flex;align-items:center;justify-content:flex-end;gap:6px;min-height:40px;min-width:92px;width:100%;padding:0 8px;border:1px dashed color-mix(in srgb,#C0563C 45%,var(--line));border-radius:10px;background:color-mix(in srgb,#C0563C 7%,transparent);color:var(--ink);font:700 12.5px var(--font-num);cursor:pointer;white-space:nowrap}
 .bravc:hover{background:color-mix(in srgb,#C0563C 14%,transparent)}
 .bravc.none{color:var(--ink2);font:700 12px var(--font-ui);border-color:var(--line);background:none}
+/* muhasebe izleyicisi (salt okunur): kilitli kutular yazı gibi görünür, avans hücresi düğme değil */
+html input.finroin,html input.finroin:disabled,html textarea.finroin:disabled{opacity:1;-webkit-text-fill-color:currentColor;color:var(--ink);background:transparent;border-color:transparent;box-shadow:none;cursor:default;pointer-events:none}
+span.bravc.ro{border-style:solid;border-color:transparent;background:none;cursor:default}
+html button[data-brm]:disabled,html button[data-fnat]:disabled{cursor:default;opacity:.55}
+html button[data-brm][aria-pressed="true"]:disabled,html button[data-fnat][aria-pressed="true"]:disabled{opacity:1}
+.finrob{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);font:700 11px var(--font-ui);letter-spacing:.04em;text-transform:none;color:inherit;white-space:nowrap}
 .brcnt{font:800 10.5px var(--font-ui);font-style:normal;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#C0563C;color:#fff;display:inline-grid;place-items:center;box-sizing:border-box}
 .brt .brav.finlbt{width:34px;height:34px}
 .brav.finlbt:not(.ph){display:grid;place-items:center;background:var(--c,#8892A6);color:#fff;font:800 11px var(--font-ui);letter-spacing:.02em}
@@ -8915,7 +8921,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     </section>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 28.12 12:38</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 28.12 12:43</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -9250,7 +9256,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
 </div>
 <div class="wrap" id="fin" hidden style="--hero1:#2F7D5B;--hero2:#16402F">
   <section class="hero ohero">
-    <div class="hirow"><div class="oeyebrow">Sadece sana özel · 🔒</div><button class="tbtn" id="finback">‹ Ana sayfa</button></div>
+    <div class="hirow"><div class="oeyebrow" id="fineyebrow">Sadece sana özel · 🔒</div><button class="tbtn" id="finback">‹ Ana sayfa</button></div>
     <div class="finmon"><button type="button" class="finnav" id="finprev" aria-label="Önceki ay">‹</button><b id="finmonlbl"></b><button type="button" class="finnav" id="finnext" aria-label="Sonraki ay">›</button></div>
     <div class="obig"><span class="obl">Bu ayın toplam gideri</span><b id="fintotal">0 ₺</b><span class="obs" id="finsub"></span></div>
     <div class="finbrk" id="finbrk" aria-label="Gider dağılımı"></div>
@@ -11308,6 +11314,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
       else shStack.push(mode);
     }
     var r=renderSheetRaw.apply(this,arguments);
+    if(mode==="fempdet"||mode==="fgdet")try{finRoApply(sh)}catch(e){}   // muhasebe izleyicisi: eleman / gider detayı salt okunur
     sh.classList.toggle("pcwide",mode==="prview");
     sh.classList.toggle("ofull",mode==="oform"); $("ov").classList.toggle("ovf",mode==="oform");
     if(IS_RZ&&mode==="oform")opRender();
@@ -11576,7 +11583,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
           '<div style="border:1.5px solid var(--line);border-radius:14px;padding:12px"><span class="fl">Kıyafet ve ayakkabı bedenleri</span><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px">'+EC_KIT.map(function(it){return '<div><label class="fl" for="emsz-'+it.k+'">'+it.s+'</label><input class="fin" id="emsz-'+it.k+'" list="emszl-'+it.k+'" autocomplete="off" value="'+esc(sz[it.k]||"")+'" placeholder="'+it.ph+'"><datalist id="emszl-'+it.k+'">'+EC_SZ[it.k].map(function(v){return '<option value="'+v+'">'}).join("")+'</datalist></div>'}).join("")+'</div></div>'})()+
         '<div><span class="fl">Çalıştığı bölüm(ler)</span><div class="chiprow">'+SECTIONS.map(function(x){return '<button type="button" data-empsec="'+x.id+'" aria-pressed="'+(empSecsDraft.indexOf(x.id)>-1)+'">'+esc(x.name)+'</button>'}).join("")+'</div></div>'+
         (empMacOptions.length?'<div><span class="fl">Atandığı makine(ler)</span><div class="chiprow">'+empMacOptions.map(function(m){return '<button type="button" data-empmac="'+m.id+'" aria-pressed="'+(empMacsDraft.indexOf(m.id)>-1)+'">'+esc(macLabel(m))+'</button>'}).join("")+'</div></div>':(empSecsDraft.length?'<div class="note">Bu bölüm(ler)de henüz makine tanımlı değil.</div>':''))+
-        ((empFromFin&&finOwner())?(function(){var mm=empEditId?finMaasOf(empEditId,finMonth||finNowKey()):{n:0,s:0}; return '<div style="border:2px dashed var(--accent);border-radius:14px;padding:10px"><span class="fl">🔒 Maaş ve sigorta (sadece sen görürsün, Elemanlar ekranında görünmez)</span><div style="display:flex;gap:8px;margin-top:6px"><div style="flex:1"><label class="fl" for="emnet">Net maaş (₺)</label><input class="fin" id="emnet" type="text" inputmode="decimal" data-money="1" autocomplete="off" value="'+finMoneyStr(mm.n)+'" placeholder="0"></div><div style="flex:1"><label class="fl" for="emsig">Sigorta (₺)</label><input class="fin" id="emsig" type="text" inputmode="decimal" data-money="1" autocomplete="off" value="'+finMoneyStr(mm.s)+'" placeholder="0"></div></div><small style="color:var(--ink2)">'+esc((function(){var a=(finMonth||finNowKey()).split("-"); return AY[+a[1]-1]+" "+a[0]})())+' ayı için kaydedilir, sonraki aylara taşınır</small></div>'})():'')+
+        ((empFromFin&&finEdit())?(function(){var mm=empEditId?finMaasOf(empEditId,finMonth||finNowKey()):{n:0,s:0}; return '<div style="border:2px dashed var(--accent);border-radius:14px;padding:10px"><span class="fl">🔒 Maaş ve sigorta (sadece sen görürsün, Elemanlar ekranında görünmez)</span><div style="display:flex;gap:8px;margin-top:6px"><div style="flex:1"><label class="fl" for="emnet">Net maaş (₺)</label><input class="fin" id="emnet" type="text" inputmode="decimal" data-money="1" autocomplete="off" value="'+finMoneyStr(mm.n)+'" placeholder="0"></div><div style="flex:1"><label class="fl" for="emsig">Sigorta (₺)</label><input class="fin" id="emsig" type="text" inputmode="decimal" data-money="1" autocomplete="off" value="'+finMoneyStr(mm.s)+'" placeholder="0"></div></div><small style="color:var(--ink2)">'+esc((function(){var a=(finMonth||finNowKey()).split("-"); return AY[+a[1]-1]+" "+a[0]})())+' ayı için kaydedilir, sonraki aylara taşınır</small></div>'})():'')+
         '<div><label class="fl" for="emnote">Not</label><textarea class="fin" id="emnote" rows="2" placeholder="ör. vardiye, iletişim…">'+esc(em.note||"")+'</textarea></div>'+
         '<div class="frow"><button class="btn" id="emsave">Kaydet</button><button class="btn ghost" id="emcancel">Vazgeç</button>'+(empEditId?'<button class="btn danger" id="emdel">Elemanı sil</button>':"")+'</div></div>';
     }else if(sheetMode==="macform"){
@@ -12486,7 +12493,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
       var eRef=empEditId?db.doc("employees/"+empEditId):db.collection("employees").doc();
       eRef.set(edata,{merge:true}).catch(function(){});
       // Maaş SADECE "İşçilik ve maliyet"ten açılan formda ve sahibe yazılır; özel fin_ay koleksiyonuna gider, employees belgesine ASLA.
-      if(empFromFin&&finOwner()&&$("emnet")){
+      if(empFromFin&&finEdit()&&$("emnet")){
         var sn2=finMoneyParse($("emnet").value), ss2=finMoneyParse($("emsig").value);
         var fmk=finMonth||finNowKey();
         var fdoc=(finDocs[fmk]=finDocs[fmk]||{}); fdoc.maas=Object.assign({},fdoc.maas); fdoc.maas[eRef.id]={n:sn2,s:ss2};
@@ -22968,6 +22975,23 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
   var FIN_OWNERS=["yusufselim.123@outlook.com"];
   function finOwner(){var m=""; try{m=(firebase.auth().currentUser.email||"").toLowerCase()}catch(e){} return !!m&&FIN_OWNERS.indexOf(m)>-1}
   window.__finOwner=finOwner; // yenilikler.json'daki "sahip" maddeleri için (sadece evet/hayır döner)
+  /* Salt okunur izleyici (muhasebe): SADECE "Maaş ve giderler" ekranını görür (Giderler + Maaşlar; Plan hariç), hiçbir şey yazamaz.
+     finOwner() = yalnız sahip (yazma, Plan, ekran dışındaki her şey) · finViewer() = sahip ya da izleyici (ekranı açma, gezinme, Excel'e aktar) */
+  var FIN_VIEWERS=["burcucskun@gmail.com"];
+  function finViewer(){if(finOwner())return true; var m=""; try{m=(firebase.auth().currentUser.email||"").toLowerCase()}catch(e){} return !!m&&FIN_VIEWERS.indexOf(m)>-1}
+  function finAcc(){return !finOwner()&&finViewer()}   /* muhasebe: Giderler + Maaşlar'ı görür ve değiştirir; Plan ve ekran dışı yok */
+  function finEdit(){return finViewer()}
+  function finRO(){return false}
+  /* izleyicide: yazan kutular kilitlenir (değer görünür), yazan düğmeler gizlenir; arama kutuları açık kalır */
+  var FIN_RO_HIDE="#finnewemp,#fdeptmgr,#fimport,[data-fadd],.bravnew,.bravact,[data-brgauto],[data-fmsauto],.fmslink,#fdedit,.brhint";
+  function finRoApply(root){
+    if(!root||!finRO())return;
+    Array.prototype.forEach.call(root.querySelectorAll("input,textarea,select"),function(el){if(el.type==="search"||el.id==="fksq"||el.id==="fmsq"||el.id==="brq")return; el.disabled=true; el.readOnly=true; el.classList.add("finroin"); if(!el.value&&el.placeholder)el.placeholder="—"});
+    Array.prototype.forEach.call(root.querySelectorAll(FIN_RO_HIDE),function(el){el.hidden=true; el.style.display="none"});
+    Array.prototype.forEach.call(root.querySelectorAll("[data-brm],[data-fnat]"),function(el){el.disabled=true});
+    Array.prototype.forEach.call(root.querySelectorAll("button.bravc"),function(b){var sp=document.createElement("span"); sp.className=b.className+" ro"; sp.title=b.title&&b.title!=="Avans ekle"?b.title:""; sp.innerHTML=b.classList.contains("none")?"—":b.innerHTML; b.parentNode.replaceChild(sp,b)});
+    Array.prototype.forEach.call(root.querySelectorAll(".fmsa small"),function(el){el.textContent=el.textContent.replace(/ · değiştirirsen bu ay için elle düzeltilir/,"")});
+  }
   // ---- İşçilik ve maliyet: aylık giderler + maaşlar (özel koleksiyon "fin_ay", belge = "YYYY-MM") ----
   // fin_ay/{ay} = {gider:{kira,elektrik,yemek,mazot,kart,genel}, maas:{eleman_id:{n:net maaş, s:sigorta}}}
   // Maaş girilmemiş bir ayda, o elemanın en son girilmiş (önceki ay) değeri geçerli sayılır.
@@ -23141,13 +23165,16 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
       '<span class="fam">'+(tot?money(tot)+' ₺<small>net '+money(m.n)+(m.s?' · sig. '+money(m.s):'')+'</small>':'<span class="fwarn">maaş girilmedi</span>')+'</span><span class="fchev">›</span></button></div>';
   }
   function renderFin(){
-    if(!finOwner())return;
+    if(!finViewer())return;
+    var ro=finAcc(); if(ro&&finTab==="plan")finTab="gider";   // Plan sadece sahibin: izleyici ne düğmeyi görür ne de oraya geçebilir
+    $("fin").classList.toggle("finro",ro); if($("finTabP"))$("finTabP").hidden=ro;
+    var eb=$("fineyebrow"); if(eb)eb.innerHTML=ro?'Muhasebe · 🔒':'Sadece sana özel · 🔒';
     if(!finMonth)finMonth=finNowKey();
     $("finmonlbl").textContent=finMonLabel(finMonth);
     $("finwarn").hidden=FIN_RULES_OK;
     $("finTabG").setAttribute("aria-pressed",finTab==="gider"); $("finTabM").setAttribute("aria-pressed",finTab==="maas");
     if($("finTabP"))$("finTabP").setAttribute("aria-pressed",finTab==="plan"); $("fin").classList.toggle("finplan",finTab==="plan");
-    if(finTab==="plan"){ /* Gider planı (hayali, yeni/giderplan.js): gerçek maaş/gider verisine YAZMAZ, sadece kopyalayarak okur */
+    if(finTab==="plan"&&finOwner()){ /* Gider planı (hayali, yeni/giderplan.js): gerçek maaş/gider verisine YAZMAZ, sadece kopyalayarak okur */
       try{finMesaiWatch(finMonth)}catch(e){}
       if(window.FinPlan)window.FinPlan.render($("fincontent")); else{$("fincontent").innerHTML='<div class="empty">Plan yükleniyor…</div>'; finPlanLoad()}
       paintFinTotals(); return;
@@ -23162,10 +23189,10 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
       var fm=finMesai(finMonth);
       h+='<div class="fcard"><button type="button" class="fgo" data-ftab="maas" data-fmsgo="mesai"><span class="fic" style="--c:'+FIN_COL.mesai+'">'+FIN_ICON.mesai+'</span><span class="ftx"><b>Mesai</b><small>'+(fm.loaded?(fm.who?msSaatStr(fm.min/60)+' saat · '+fm.who+' kişi · kişi başı saat ücreti':'bu ay mesai girilmemiş'):'yükleniyor…')+'</small>'+(fm.eksik?'<small class="fwarn">'+fm.eksik+' kişinin maaşı girilmemiş, tutara katılmadı</small>':'')+'</span><span class="fam">'+finTL(fm.amt)+' ₺</span><span class="fchev">›</span></button></div>';
       h+='<div class="note fmsnote">Mesai saat ücreti artık herkes için ayrı: <b>maaş ÷ 30 ÷ 10 × 1,5</b>. Saatler Eleman › Mesai kayıtlarından gelir; kişi kişi Maaşlar › Mesailer’de.</div>';
-      h+='<div class="fsec">Maaş / sigortayı elle de ekleyebilirsin</div>';
+      h+='<div class="fsec">'+(finRO()?'Elle eklenen maaş / sigorta':'Maaş / sigortayı elle de ekleyebilirsin')+'</div>';
       h+='<div class="fcard"><div class="fgo" style="cursor:default"><span class="fic" style="--c:'+FIN_COL.maas+'">✍️</span><span class="ftx"><b>Elle ek maaş</b><small>eleman kaydı olmadan, toplama eklenir</small></span></div>'+finInp('data-fg="maasEl" aria-label="Elle ek maaş"',+g.maasEl||0)+'</div>';
       h+='<div class="fcard"><div class="fgo" style="cursor:default"><span class="fic" style="--c:'+FIN_COL.sigorta+'">✍️</span><span class="ftx"><b>Elle ek sigorta</b><small>eleman kaydı olmadan, toplama eklenir</small></span></div>'+finInp('data-fg="sigEl" aria-label="Elle ek sigorta"',+g.sigEl||0)+'</div>';
-      h+='<div class="fsec">Elle girdiklerin</div>';
+      h+='<div class="fsec">'+(finRO()?'Elle girilen giderler':'Elle girdiklerin')+'</div>';
       FIN_ITEMS.forEach(function(it){
         h+='<div class="fcard"><button type="button" class="fgo" data-fgi="'+it[0]+'"><span class="fic" style="--c:'+FIN_COL[it[0]]+'">'+FIN_ICON[it[0]]+'</span><span class="ftx"><b>'+esc(it[1])+'</b><small>'+esc(finDelta(+g[it[0]]||0,+pg[it[0]]||0))+'</small></span></button>'+
           finInp('data-fg="'+it[0]+'" aria-label="'+esc(it[1])+'"',+g[it[0]]||0)+'<button type="button" class="fchev fgo2" data-fgi="'+it[0]+'" aria-label="Detay">›</button></div>';
@@ -23219,7 +23246,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
       }
     }
     var ae=document.activeElement, ksf=ae&&ae.id==="fksq"?[ae.selectionStart,ae.selectionEnd]:null;
-    $("fincontent").innerHTML=h; paintFinTotals();
+    $("fincontent").innerHTML=h; finRoApply($("fincontent")); paintFinTotals();
     if(ksf){var ki=$("fksq"); if(ki){try{ki.focus({preventScroll:true}); ki.setSelectionRange(ksf[0],ksf[1])}catch(x){}}}
   }
   /* ---- Maaşlar › Kişiler: eleman arama (tüm gruplarda, Türkçe harf duyarsız: "sukru" → "Şükrü") ---- */
@@ -23316,6 +23343,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     var nm=box.querySelector(".fmsnomatch"); if(nm)nm.hidden=!q||n>0;
   }
   function finMsoSave(eid,o){   // o=null → otomatiğe dön (alan silinir)
+    if(!finEdit())return;
     var mk=finMonth, d=(finDocs[mk]=finDocs[mk]||{}), p={mso:{}};
     d.mso=Object.assign({},d.mso);
     if(o){d.mso[eid]=o; p.mso[eid]=o} else {delete d.mso[eid]; p.mso[eid]=firebase.firestore.FieldValue.delete()}
@@ -23323,16 +23351,16 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
   }
   function finMsLater(){finMsPend=true; setTimeout(function(){var ae=document.activeElement; if(finMsPend&&!(ae&&ae.tagName==="INPUT"&&$("fincontent").contains(ae))){finMsPend=false; renderFin()}},350)}
   $("fincontent").addEventListener("click",function(e){
-    if(!finOwner())return;
+    if(!finViewer())return;
     var b=e.target.closest("button"); if(!b)return; var d=b.dataset;
     if(d.fmsub){finMsub=d.fmsub; finMsQ=""; renderFin(); return}
     if(d.fmsx){var c=b.closest(".fmsc"), op=!finMsOpen[d.fmsx]; if(op)finMsOpen[d.fmsx]=1; else delete finMsOpen[d.fmsx]; if(c)c.classList.toggle("open",op); b.setAttribute("aria-expanded",op); return}
     if(d.fmsnone){finMsNoneOpen=!finMsNoneOpen; var g=b.closest(".fmsnone"); if(g)g.classList.toggle("open",finMsNoneOpen); b.setAttribute("aria-expanded",finMsNoneOpen); return}
-    if(d.fmsauto){finMsoSave(d.fmsauto,null); renderFin(); return}
+    if(d.fmsauto){if(!finEdit())return; finMsoSave(d.fmsauto,null); renderFin(); return}
   });
   $("fincontent").addEventListener("input",function(e){var t=e.target; if(t&&t.id==="fmsq"){finMsQ=t.value; finMsFilter()}});
   $("fincontent").addEventListener("change",function(e){
-    var t=e.target; if(!t||!t.dataset||!t.dataset.msoE||!finOwner())return;
+    var t=e.target; if(!t||!t.dataset||!t.dataset.msoE||!finEdit())return;
     var eid=t.dataset.msoE, emp=employees.filter(function(x){return x.id===eid})[0]; if(!emp)return;
     var x=finMesaiKisi(emp,finMonth), auto=x.auto.i+x.auto.s, raw=t.value.trim(), v;
     if(raw===msSaatStr(x.h))return;                       // değişmedi (eski {i,s} düzeltmesi aynen kalır)
@@ -23399,6 +23427,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     });
   }
   function finBrSave(eid,patch){
+    if(!finEdit())return;
     var mk=finMonth, d=(finDocs[mk]=finDocs[mk]||{}), loc=Object.assign({},d.bordro&&d.bordro[eid]), sp={};
     Object.keys(patch).forEach(function(k){if(patch[k]===null){delete loc[k]; sp[k]=firebase.firestore.FieldValue.delete()} else {loc[k]=patch[k]; sp[k]=patch[k]}});   // null = alanı sil
     d.bordro=Object.assign({},d.bordro); d.bordro[eid]=loc;
@@ -23522,7 +23551,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
   }
   function brAvFilter(){var sh=$("bravsh"); if(!sh)return; var q=finMsKey(brAv.q), n=0; Array.prototype.forEach.call(sh.querySelectorAll("[data-bravpick]"),function(b){var ok=!q||b.getAttribute("data-q").indexOf(q)>-1; b.hidden=!ok; if(ok)n++}); var nn=sh.querySelector(".bravnone"); if(nn)nn.hidden=n>0}
   function brAvOpen(eid){
-    if(!finOwner())return;
+    if(!finEdit())return;
     brAv={eid:eid||"",pick:!eid,q:""};
     var ov=$("bravov"); if(!ov){ov=document.createElement("div"); ov.id="bravov"; ov.className="ov bravov"; ov.innerHTML='<div class="sheet bravsh" id="bravsh" role="dialog" aria-modal="true" aria-labelledby="bravh"></div>'; document.body.appendChild(ov);
       ov.addEventListener("click",brAvClick); ov.addEventListener("input",function(e){if(e.target&&e.target.id==="bravq"){brAv.q=e.target.value; brAvFilter()}});
@@ -23531,8 +23560,9 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
   }
   function brAvClose(){var ov=$("bravov"); if(ov)ov.hidden=true}
   function brRerender(){if(!$("fin").hidden&&finTab==="maas"&&finMsub==="bordro"){var y=window.scrollY; renderFin(); window.scrollTo(0,y)} else paintFinTotals()}
-  function brAvSet(eid,list){finBrSave(eid,{av:list,a:brAvSum(list)}); brRerender()}
+  function brAvSet(eid,list){if(!finEdit())return; finBrSave(eid,{av:list,a:brAvSum(list)}); brRerender()}
   function brAvSave(){
+    if(!finEdit())return;
     var e=brAvEmp(brAv.eid); if(!e)return; var amt=finMoneyParse(($("bravamt")||{}).value), dt=(($("bravdt")||{}).value||"").trim(), nt=(($("bravnt")||{}).value||"").trim().slice(0,60);
     if(!(amt>0)){var m=$("bravmsg"); if(m){m.textContent="Önce tutarı yaz."; m.className="bravmsg err"} try{$("bravamt").focus()}catch(x){} return}
     if(!/^\d{4}-\d{2}-\d{2}$/.test(dt))dt=brAvDefDate(finMonth);
@@ -23541,12 +23571,13 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     var m2=$("bravmsg"); if(m2){m2.textContent="✓ Kaydedildi: "+finTL(amt)+" ₺"; m2.className="bravmsg ok"}
   }
   function brAvDel(i){
+    if(!finEdit())return;
     var e=brAvEmp(brAv.eid); if(!e)return; var eid=e.id, mk=finMonth, list=finBrOf(eid,mk).av.slice(), gone=list[i]; if(!gone)return;
     list.splice(i,1); brAvSet(eid,list); brAvPaint();
     brToast("Avans silindi · "+finTL(gone.a)+" ₺",function(){if(finMonth!==mk)return; var l2=finBrOf(eid,mk).av.slice(); l2.splice(Math.min(i,l2.length),0,gone); brAvSet(eid,l2); if($("bravov")&&!$("bravov").hidden&&brAv.eid===eid&&!brAv.pick)brAvPaint(); brToast("Geri alındı")});
   }
   function brAvClick(e){
-    if(!finOwner())return;
+    if(!finEdit())return;
     if(e.target.id==="bravov"){brAvClose(); return}
     var b=e.target.closest("button"); if(!b)return; var d=b.dataset;
     if(d.bravx){brAvClose(); return}
@@ -23602,22 +23633,22 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
   var brRenderFin0=renderFin; renderFin=function(){var r=brRenderFin0.apply(this,arguments); brNavSync(); return r};
   $("finprev").addEventListener("click",function(e){if(finTab==="maas"&&finMsub==="bordro"&&finMonth&&finMonth<=BR_BASLANGIC){e.preventDefault(); e.stopImmediatePropagation(); brNavSync()}},true);
   $("fincontent").addEventListener("click",function(e){
-    if(!finOwner()||finMsub!=="bordro")return;
+    if(!finViewer()||finMsub!=="bordro")return;
     var b=e.target.closest("button"); if(!b)return; var d=b.dataset;
-    if(d.brav!=null){brAvOpen(d.brav); return}
+    if(d.brav!=null){if(finEdit())brAvOpen(d.brav); return}
     if(d.brgo){finMonth=BR_BASLANGIC; renderFin(); return}
-    if(d.brgauto){finBrSave(d.brgauto,{g:null,gm:null}); renderFin(); return}
+    if(d.brgauto){if(!finEdit())return; finBrSave(d.brgauto,{g:null,gm:null}); renderFin(); return}
     if(d.brx){var c=b.closest(".brc"), op=!finBrOpen[d.brx]; if(op)finBrOpen[d.brx]=1; else delete finBrOpen[d.brx]; if(c)c.classList.toggle("open",op); b.setAttribute("aria-expanded",op); return}
     if(d.brv){finBrView=d.brv; finBrFull=d.brv==="tablo"; renderFin(); return}
     if(d.brsort!==undefined){var k0=d.brsort, first=k0==="AD"?1:-1; if(brSort.k!==k0)brSort={k:k0,d:first}; else if(brSort.d===first)brSort.d=-first; else brSort={k:"",d:-1}; brScroll.t=0; renderFin(); return}
     if(d.brfs){finBrFull=!finBrFull; renderFin(); return}
-    if(d.brm&&d.bre){var cur=finBrOf(d.bre,finMonth); finBrSave(d.bre,{bm:d.brm,bv:cur.bv,bx:cur.bx}); renderFin(); return}
+    if(d.brm&&d.bre){if(!finEdit())return; var cur=finBrOf(d.bre,finMonth); finBrSave(d.bre,{bm:d.brm,bv:cur.bv,bx:cur.bx}); renderFin(); return}
     if(b.id==="brxls"){finBrDownload(); return}
   });
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&finBrFull&&document.querySelector(".brfs")){finBrFull=false; renderFin()}});
   $("fincontent").addEventListener("input",function(e){var t=e.target; if(t&&t.id==="brq"){finMsQ=t.value; finBrFilter()}});
   $("fincontent").addEventListener("change",function(e){
-    var t=e.target; if(!t||!t.dataset||!t.dataset.brE||!finOwner())return;
+    var t=e.target; if(!t||!t.dataset||!t.dataset.brE||!finEdit())return;
     var eid=t.dataset.brE, f=t.dataset.brF, v, p={};
     if(f==="g"){
       var rw=finBrRows(finMonth).filter(function(x){return x.e.id===eid})[0]; if(!rw)return;
@@ -23733,7 +23764,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
       '<div class="fdtotbox"><small>'+esc(finMonLabel(finMonth))+' · aylık maliyet</small><b id="fdtot">'+money(m.n+m.s)+' ₺</b><small id="fdsrc">'+(carried?'önceki aydan taşındı ('+AY[+m.from.split("-")[1]-1]+')':(own?'bu ay girildi':'henüz girilmedi'))+'</small></div>'+
       '<div class="frow" style="gap:10px"><div style="flex:1"><label class="fl" for="fdnet">Net maaş (₺)</label><input class="fin" id="fdnet" type="text" inputmode="decimal" data-money="1" autocomplete="off" value="'+finMoneyStr(m.n)+'" placeholder="0"></div>'+
       '<div style="flex:1"><label class="fl" for="fdsig">Sigorta (₺)</label><input class="fin" id="fdsig" type="text" inputmode="decimal" data-money="1" autocomplete="off" value="'+finMoneyStr(m.s)+'" placeholder="0"></div></div>'+
-      '<div class="note">Girdiğin tutar '+esc(finMonLabel(finMonth))+' ayı için kaydedilir, sonraki aylara aynen taşınır.</div>'+
+      (finRO()?'':'<div class="note">Girdiğin tutar '+esc(finMonLabel(finMonth))+' ayı için kaydedilir, sonraki aylara aynen taşınır.</div>')+
       '<div><span class="fl">Son 6 ay (maaş + sigorta)</span><div class="fhist" id="fdhist">'+finHist(finEmpHistVals(e.id),col)+'</div></div>'+
       '<div><span class="fl">Uyruk</span><div class="chiprow">'+EMP_NATS.map(function(n){return '<button type="button" data-fnat="'+esc(n)+'" aria-pressed="'+(e.nat===n)+'">'+esc(n)+'</button>'}).join("")+'</div></div>'+
       (secs?'<div class="note">Üretimde çalıştığı bölümler: <b>'+esc(secs)+'</b></div>':'')+
@@ -23749,12 +23780,13 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
       '<div><span class="fl">Son 6 ay</span><div class="fhist" id="fdhist">'+finHist(finGidVals(it[0]),FIN_COL[it[0]])+'</div></div></div>';
   }
   function finSave(patch){
-    if(!db||!finOwner()){$("finstatus").textContent="Bağlantı yok, kaydedilemedi";return}
+    if(!finEdit())return;
+    if(!db){$("finstatus").textContent="Bağlantı yok, kaydedilemedi";return}
     $("finstatus").textContent="Kaydediliyor…";
     db.doc("fin_ay/"+finMonth).set(patch,{merge:true}).then(function(){$("finstatus").textContent="Kaydedildi"}).catch(function(){$("finstatus").textContent="Kaydedilemedi, tekrar dene"});
   }
   function openFin(){
-    if(!finOwner())return;
+    if(!finViewer())return;
     closeSheet(); $("home").hidden=true; $("prods").hidden=true; $("ords").hidden=true; $("app").hidden=true; $("plans").hidden=true; $("notifs").hidden=true; $("stock").hidden=true; $("purch").hidden=true; $("notes").hidden=true; $("staff").hidden=true; $("calc").hidden=true; $("fin").hidden=false; window.scrollTo(0,0);
     if(!finMonth)finMonth=finNowKey();
     watchEmployees(); watchFin(); renderFin();
@@ -30664,7 +30696,7 @@ function plzAutoReset(){
   $("finprev").addEventListener("click",function(){finMonth=finShift(finMonth||finNowKey(),-1);renderFin()});
   $("finnext").addEventListener("click",function(){finMonth=finShift(finMonth||finNowKey(),1);renderFin()});
   $("fincontent").addEventListener("click",function(e){
-    if(!finOwner())return;
+    if(!finViewer())return;
     var b=e.target.closest("button"); if(!b)return;
     var d=b.dataset;
     if(d.ftab){finTab=d.ftab; finNav={g:null,sub:null}; if(d.fmsgo)finMsub=d.fmsgo; renderFin(); window.scrollTo(0,0); return}
@@ -30673,6 +30705,7 @@ function plzAutoReset(){
     if(d.fback!==undefined){finBack(); renderFin(); window.scrollTo(0,0); return}
     if(d.femp){finEmpId=d.femp; sheetMode="fempdet"; $("ov").hidden=false; renderSheet(); return}
     if(d.fgi){finGid=d.fgi; sheetMode="fgdet"; $("ov").hidden=false; renderSheet(); return}
+    if((b.id==="fimport"||b.id==="fdeptmgr"||b.id==="finnewemp"||d.fadd!==undefined)&&!finEdit())return;   // izleyici: yazan düğmeler (zaten gizli)
     if(b.id==="fimport"){finImpOpen(); return}
     if(b.id==="fdeptmgr"){sheetMode="deptmgr"; $("ov").hidden=false; renderSheet(); return}
     if(b.id==="finnewemp"||d.fadd!==undefined){
@@ -30706,7 +30739,7 @@ function plzAutoReset(){
     var t=e.target.closest("button"); if(!t)return;
     if(t.id==="fimpclose"){sheetMode="list"; closeSheet(); renderFin(); return}
     if(t.id==="fimpgo"){
-      if(!finOwner()||!db||finImp.busy)return;
+      if(!finEdit()||!db||finImp.busy)return;
       var use=finImp.rows.filter(function(r){return !r.dupe}); if(!use.length)return;
       finImp.busy=true; t.disabled=true; t.textContent="Ekleniyor…";
       var mk=finMonth||finNowKey(), bt=db.batch(), maas={};
@@ -30787,20 +30820,20 @@ function plzAutoReset(){
     var t=e.target.closest("button"); if(!t)return;
     if(t.id==="fdclose"){sheetMode="list"; closeSheet(); return}
     if(t.dataset.fnat!==undefined&&sheetMode==="fempdet"){
-      var ne=employees.filter(function(x){return x.id===finEmpId})[0]; if(!ne||!db)return;
+      var ne=employees.filter(function(x){return x.id===finEmpId})[0]; if(!ne||!db||!finEdit())return;
       var nv=ne.nat===t.dataset.fnat?"":t.dataset.fnat; ne.nat=nv;
       db.doc("employees/"+ne.id).update({nat:nv}).catch(function(){});
       [].forEach.call($("sheet").querySelectorAll("[data-fnat]"),function(b){b.setAttribute("aria-pressed",b.dataset.fnat===nv)});
       renderFin(); return;
     }
-    if(t.id==="fdedit"&&finOwner()){
+    if(t.id==="fdedit"&&finEdit()){
       var ee=employees.filter(function(x){return x.id===finEmpId})[0]; if(!ee)return;
       empFromFin=true; floorMacId=null; empEditId=ee.id; empSecsDraft=(ee.secs||[]).slice(); empMacsDraft=(ee.machines||[]).slice();
       sheetMode="empform"; renderSheet();
     }
   });
   $("sheet").addEventListener("change",function(e){
-    var el=e.target; if(!el||!finOwner())return;
+    var el=e.target; if(!el||!finEdit())return;
     if(sheetMode==="fempdet"&&(el.id==="fdnet"||el.id==="fdsig")){
       var eid=finEmpId, nw={n:finMoneyParse($("fdnet").value),s:finMoneyParse($("fdsig").value)};
       var md=(finDocs[finMonth]=finDocs[finMonth]||{}); md.maas=Object.assign({},md.maas); md.maas[eid]=nw;
@@ -30818,9 +30851,9 @@ function plzAutoReset(){
   });
   $("finTabG").addEventListener("click",function(){finTab="gider";renderFin()});
   $("finTabM").addEventListener("click",function(){finTab="maas";renderFin()});
-  $("finTabP").addEventListener("click",function(){finTab="plan";renderFin()});
+  $("finTabP").addEventListener("click",function(){if(!finOwner())return; finTab="plan";renderFin()});
   $("fincontent").addEventListener("change",function(e){
-    var el=e.target; if(!el||el.tagName!=="INPUT")return;
+    var el=e.target; if(!el||el.tagName!=="INPUT"||!finEdit())return;
     var v=finMoneyParse(el.value);
     if(el.dataset.fg){
       var gd=(finDocs[finMonth]=finDocs[finMonth]||{}); gd.gider=Object.assign({},gd.gider); gd.gider[el.dataset.fg]=v;
@@ -36315,6 +36348,7 @@ function plzAutoReset(){
       '<div class="sngrp">'+esc(window.__DIVO.name)+' bölümü</div>'+it("orders","orders","Siparişler")+it("prods","prods","Ürünlerim")+it("plans","plans","Planlar")+SECTIONS.map(function(x){return it("sec:"+x.id,x.id,x.name)}).join("")+
       '<div class="sngrp">Tüm bölümler (ortak)</div>'+it("stock","stock","Stok")+it("purch","purch","İhtiyaçlar")+it("po","po","Satın Alma")+it("firms","firms","Firmalar")+it("gg","gg","Genel giderler")+it("sl","sl","Satış")+it("pu","pu","Puantaj")+it("tools","tools","Takımlar ve elmaslar")+it("staff","staff","Eleman, makine ve mesai")+it("notes","notes","Notlarım")+(ckOn()?it("ck","ck","Çelik kapıcılar"):"")+(finOwner()?it("cams","cam","Kameralar"):"")+it("fab","fab","Sanal fabrika")+
       '<div class="sngrp">Sana özel</div>'+(finOwner()?it("as","as","Asistanım")+it("mts","mts","Toplantılarım")+(sfOn()?it("saha","saha","Saha satış"):"")+it("fv","fv","Finans Merkezi")+it("fin","fin","Maaş ve giderler")+it("calc","calc","İşçilik hesaplama"):"")+
+      (finAcc()?'<div class="sngrp">Muhasebe</div>'+it("fin","fin","Maaş ve giderler"):"")+
       '<div class="snsp"></div><button type="button" class="snitem" data-nav="div"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>Bölüm değiştir</span></button><button type="button" class="snitem" data-nav="look"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Görünüm: '+({glass:"Cam koyu",glasslight:"Cam aydınlık",glassfrost:"Buzlu cam"}[lookNow()]||"")+' ›</span></button>';
     nv.innerHTML=h; [].forEach.call(nv.querySelectorAll(".snitem"),function(b){var sp=b.querySelector("span"); if(sp)b.title=sp.textContent}); var fd=$("fbdiv"); if(fd)fd.textContent=window.__DIVO.name; paintSideActive();
   }
@@ -36724,7 +36758,7 @@ function plzAutoReset(){
     var puC='<button type="button" class="hcard ordc puc" data-pu="1">'+hcIcon("pu")+'<div><div class="hk">Eleman · makine · hedef</div><div class="hn">Puantaj</div><div class="hs" id="hs-pu">Günlük eleman performansı ve aylık renk özeti</div></div><span class="go">›</span></button>';
     var stockC='<button type="button" class="hcard ordc stkc" data-stock="1">'+hcIcon("stock")+'<div><div class="hk">Hammadde</div><div class="hn">Stok</div><div class="hs" id="hs-stock">Malzeme stoğu ve ürün reçeteleri</div></div><span class="go">›</span></button>';
     var fvC=finOwner()?'<button type="button" class="hcard ordc fvc" data-fv="1">'+hcIcon("fv")+'<div><div class="hk">Sadece sana özel · şifreli kasa</div><div class="hn">Finans Merkezi</div><div class="hs">🔐 Borç, alacak, çek, vade ve takvim</div></div><span class="go">›</span></button>':"";
-    var finC=finOwner()?'<button type="button" class="hcard ordc finc" data-fin="1">'+hcIcon("fin")+'<div><div class="hk">Sadece sana özel</div><div class="hn">Maaş ve giderler</div><div class="hs">🔒 Sadece senin girişinde görünür</div></div><span class="go">›</span></button>':"";
+    var finC=finAcc()?'<button type="button" class="hcard ordc finc" data-fin="1">'+hcIcon("fin")+'<div><div class="hk">Muhasebe</div><div class="hn">Maaş ve giderler</div><div class="hs">👁 Giderler ve maaşlar, değişiklik yapılamaz</div></div><span class="go">›</span></button>':finOwner()?'<button type="button" class="hcard ordc finc" data-fin="1">'+hcIcon("fin")+'<div><div class="hk">Sadece sana özel</div><div class="hn">Maaş ve giderler</div><div class="hs">🔒 Sadece senin girişinde görünür</div></div><span class="go">›</span></button>':"";
     var calcC=finOwner()?'<button type="button" class="hcard ordc calcc" data-calc="1">'+hcIcon("calc")+'<div><div class="hk">Sadece sana özel · gelecek planı</div><div class="hn">İşçilik hesaplama</div><div class="hs">🧮 Adet başı maliyet senaryoları</div></div><span class="go">›</span></button>':"";
     var camC=!finOwner()?"":'<button type="button" class="hcard ordc camc" data-cams="1">'+hcIcon("cam")+'<div><div class="hk">Canlı görüntü</div><div class="hn">Kameralar</div><div class="hs">Fabrikadaki kameraları izle</div></div><span class="go">›</span></button>';
     var sahaC=!sfOn()?"":'<button type="button" class="hcard ordc sahac" data-saha="1">'+hcIcon("saha")+'<div><div class="hk">Sadece sana özel · tamirci ağı</div><div class="hn">Saha satış</div><div class="hs">Servisler, ziyaretler, rota, harita</div></div><span class="go">›</span></button>';
@@ -36753,7 +36787,7 @@ function plzAutoReset(){
     try{paintMyName()}catch(e){}
     try{csHome()}catch(e){}
   }
-  window.__finFix=function(){ if(homeView==="main"&&(!document.querySelector("[data-fin]")||!document.querySelector("[data-calc]"))&&finOwner())buildHome() };
+  window.__finFix=function(){ if(homeView==="main"&&((!document.querySelector("[data-fin]")&&finViewer())||(!document.querySelector("[data-calc]")&&finOwner())))buildHome() };
   function setHomeView(v){
     homeView=v; buildHome(); window.scrollTo(0,0);
     try{paintStockHome();paintPurchHome();paintPoHome();try{ggPaintHome()}catch(e){}try{ckPaintHome()}catch(e){}try{asHomePaint()}catch(e){}try{paintSlHome()}catch(e){}paintPuHome();paintNotesHome();paintStaffHome();paintMyName()}catch(e){}
@@ -36848,6 +36882,7 @@ function plzAutoReset(){
       P("Tüm bölümler","cams","cam","Kameralar");
       P("Sana özel","as","as","Asistanım"); P("Sana özel","mts","mts","Toplantılarım"); if(sfOn())P("Sana özel","saha","saha","Saha satış"); P("Sana özel","fv","fv","Finans Merkezi"); P("Sana özel","fin","fin","Maaş ve giderler"); P("Sana özel","calc","calc","İşçilik hesaplama");
     }
+    if(finAcc())P("Muhasebe","fin","fin","Maaş ve giderler");
     return L;
   }
   function csRailHtml(){
