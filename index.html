@@ -8736,7 +8736,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     </section>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 28.12 09:33</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 28.12 10:05</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -37026,6 +37026,7 @@ html:root:root:root[data-ui="celsan"][data-gmode="light"][data-csc="sakin"] #app
 #zv .zvs{flex:1;position:relative;overflow:hidden;cursor:grab}
 #zv .zvs.drag{cursor:grabbing}
 #zv .zvs img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;max-height:none;will-change:transform;-webkit-user-drag:none;image-rendering:auto}
+#zv .zvs .zvpdfm{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:rgba(20,20,30,.75);border-radius:10px;padding:6px 10px;font:700 12px var(--font-ui,system-ui);pointer-events:none}
 #zv .zvs .zvmsg{position:absolute;inset:0;display:grid;place-items:center;font:600 14px var(--font-ui,system-ui);opacity:.8}
 #zv .zvs iframe{position:absolute;inset:60px 12px 12px;width:calc(100% - 24px);height:calc(100% - 72px);border:0;border-radius:10px;background:#fff}
 #zv .zvnav{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:46px;height:64px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(20,20,30,.55);font:800 30px/1 var(--font-ui,system-ui)}
@@ -37073,7 +37074,7 @@ html:root:root:root[data-ui="celsan"][data-gmode="light"][data-csc="sakin"] #app
     var put=function(u){
       if(!V||V.tok!==tok)return;
       if(!u){S.innerHTML='<div class="zvmsg">Görsel yüklenemedi</div>'; return}
-      if(/^data:application\/pdf/.test(u)||it.pdf){S.innerHTML='<iframe title="PDF"></iframe>'; try{var bs=atob(u.split(",")[1]),ba=new Uint8Array(bs.length);for(var q=0;q<bs.length;q++)ba[q]=bs.charCodeAt(q); S.firstChild.src=URL.createObjectURL(new Blob([ba],{type:"application/pdf"}))}catch(e){S.firstChild.src=u} PC.textContent="PDF"; return}
+      if(/^data:application\/pdf/.test(u)||it.pdf){zvPdf(u,tok,it); return}
       var im=new Image(); im.alt=it.name||""; im.draggable=false;
       im.onload=function(){if(!V||V.tok!==tok)return; S.innerHTML=""; S.appendChild(im); img=im; nw=im.naturalWidth||1; nh=im.naturalHeight||1; im.style.width=nw+"px"; im.style.height=nh+"px"; fitNow()};
       im.onerror=function(){if(V&&V.tok===tok)S.innerHTML='<div class="zvmsg">Görsel yüklenemedi</div>'};
@@ -37081,13 +37082,46 @@ html:root:root:root[data-ui="celsan"][data-gmode="light"][data-csc="sakin"] #app
     };
     if(it.src&&!it.load)put(it.src); else if(it.load){if(it.src)put(it.src); try{it.load(function(u){if(u&&u!==it.src)put(u); else if(!it.src)put(u)})}catch(e){if(!it.src)put(null)}} else put(null);
   }
+  /* PDF: pdf.js ile sayfaları resme çevirip yakınlaştırıcıda göster (telefonda iframe sığmıyordu); yüklenemezse eski iframe */
+  var pdfLib=null;
+  function pdfLoad(){if(pdfLib)return pdfLib; pdfLib=new Promise(function(ok,no){if(window.pdfjsLib)return ok(window.pdfjsLib); var sc=document.createElement("script"); sc.src="vendor/pdfjs/pdf.min.js"; sc.onload=function(){try{window.pdfjsLib.GlobalWorkerOptions.workerSrc="vendor/pdfjs/pdf.worker.min.js"; ok(window.pdfjsLib)}catch(e){no(e)}}; sc.onerror=function(e){pdfLib=null; no(e)}; document.head.appendChild(sc)}); return pdfLib}
+  function pdfBytes(u){if(/^data:/.test(u)){var bs=atob(u.split(",")[1]),ba=new Uint8Array(bs.length);for(var q=0;q<bs.length;q++)ba[q]=bs.charCodeAt(q); return Promise.resolve(ba)} return fetch(u).then(function(r){if(!r.ok)throw new Error("http"); return r.arrayBuffer()}).then(function(b){return new Uint8Array(b)})}
+  function zvPdfFrame(u,tok){if(!V||V.tok!==tok)return; S.innerHTML='<iframe title="PDF"></iframe>'; pdfBytes(u).then(function(ba){if(V&&V.tok===tok&&S.firstChild)S.firstChild.src=URL.createObjectURL(new Blob([ba],{type:"application/pdf"}))}).catch(function(){if(S.firstChild)S.firstChild.src=u}); PC.textContent="PDF"}
+  function zvPdf(u,tok,it){
+    var cache=it._pdfImg; if(cache)return zvPdfShow(cache,tok,it);
+    Promise.all([pdfLoad(),pdfBytes(u)]).then(function(r){return r[0].getDocument({data:r[1]}).promise}).then(function(doc){
+      if(!V||V.tok!==tok)return;
+      var W=1800, MAXA=15e6, gap=24, pages=[], n=Math.min(doc.numPages,20);
+      var step=function(i){
+        if(i>n||!V||V.tok!==tok)return done();
+        return doc.getPage(i).then(function(pg){var v0=pg.getViewport({scale:1}), sc=W/v0.width, vp=pg.getViewport({scale:sc});
+          var tot=pages.reduce(function(a,p){return a+p.width*(p.height+gap)},0); if(pages.length&&tot+vp.width*vp.height>MAXA)return done();
+          var c=document.createElement("canvas"); c.width=Math.round(vp.width); c.height=Math.round(vp.height); var cx=c.getContext("2d"); cx.fillStyle="#fff"; cx.fillRect(0,0,c.width,c.height);
+          return pg.render({canvasContext:cx,viewport:vp}).promise.then(function(){pages.push(c); return step(i+1)})});
+      };
+      var done=function(){
+        if(!pages.length||!V||V.tok!==tok)return;
+        var w=Math.max.apply(null,pages.map(function(p){return p.width})), h=pages.reduce(function(a,p){return a+p.height},0)+gap*(pages.length-1);
+        var out=pages[0]; if(pages.length>1){out=document.createElement("canvas"); out.width=w; out.height=h; var ox=out.getContext("2d"); ox.fillStyle="#3a3a44"; ox.fillRect(0,0,w,h); var yy=0; pages.forEach(function(p){ox.drawImage(p,(w-p.width)/2,yy); yy+=p.height+gap})}
+        out.toBlob(function(b){if(!b)return zvPdfFrame(u,tok); var url=URL.createObjectURL(b); it._pdfImg={url:url,pages:pages.length,all:doc.numPages}; zvPdfShow(it._pdfImg,tok,it)},"image/png");
+      };
+      return step(1);
+    }).catch(function(){zvPdfFrame(u,tok)});
+  }
+  function zvPdfShow(c,tok,it){
+    if(!V||V.tok!==tok)return; var im=new Image(); im.alt=it.name||"PDF"; im.draggable=false;
+    im.onload=function(){if(!V||V.tok!==tok)return; S.innerHTML=""; S.appendChild(im); img=im; nw=im.naturalWidth||1; nh=im.naturalHeight||1; im.style.width=nw+"px"; im.style.height=nh+"px"; im.style.background="#fff"; fitNow();
+      if(c.all>c.pages){var m=document.createElement("div"); m.className="zvpdfm"; m.textContent="İlk "+c.pages+" / "+c.all+" sayfa gösteriliyor"; S.appendChild(m)}};
+    im.onerror=function(){if(V&&V.tok===tok)S.innerHTML='<div class="zvmsg">PDF açılamadı</div>'};
+    im.src=c.url;
+  }
   window.zvOpen=function(items,i,title){
     items=(items||[]).filter(Boolean); if(!items.length)return;
     ret=document.activeElement; V={items:items,i:0,title:title||""}; R.hidden=false;
     ST.innerHTML=items.length>1?items.map(function(it,j){return '<button type="button" class="zvth" data-zvi="'+j+'" aria-label="'+(j+1)+'. görsel">'+(it.thumb||(it.src&&!/^data:application\/pdf/.test(it.src))?'<img alt="" src="'+(it.thumb||it.src)+'">':(it.pdf?'PDF':(j+1)))+'</button>'}).join(""):"";
     show(Math.max(0,Math.min(items.length-1,i||0))); setTimeout(function(){var b=R.querySelector('[data-zv="x"]'); b&&b.focus()},30);
   };
-  function close(){if(!V)return; [].forEach.call(S.querySelectorAll("iframe"),function(f){try{URL.revokeObjectURL(f.src)}catch(e){}}); V=null; img=null; R.hidden=true; S.innerHTML=""; ST.innerHTML=""; try{ret&&ret.focus&&ret.focus()}catch(e){}}
+  function close(){if(!V)return; [].forEach.call(S.querySelectorAll("iframe"),function(f){try{URL.revokeObjectURL(f.src)}catch(e){}}); V.items.forEach(function(it){if(it&&it._pdfImg){try{URL.revokeObjectURL(it._pdfImg.url)}catch(e){} delete it._pdfImg}}); V=null; img=null; R.hidden=true; S.innerHTML=""; ST.innerHTML=""; try{ret&&ret.focus&&ret.focus()}catch(e){}}
   window.zvClose=close;
   document.addEventListener("keydown",function(e){if(V||(e.key!=="Enter"&&e.key!==" "))return; var t=e.target; if(t&&t.hasAttribute&&t.hasAttribute("data-pczoom")){e.preventDefault(); t.click()}});
   R.addEventListener("click",function(e){var b=e.target.closest("[data-zv],[data-zvi]"); if(!b||!V)return; e.stopPropagation();
