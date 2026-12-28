@@ -998,9 +998,34 @@ tr.grand td.s-good,tr.grand td.s-bad,tr.grand td.s-warn{color:#fff}
 .brt thead th{position:sticky;top:0;z-index:2;background:var(--soft);font:800 11px var(--font-ui);color:var(--ink2);text-align:right;white-space:normal;min-width:72px;vertical-align:bottom}
 .brt tbody th,.brt tfoot th,.brt thead th:first-child{position:sticky;left:0;z-index:1;background:var(--surface);text-align:left;font:800 12.5px var(--font-ui);min-width:120px;max-width:150px;overflow:hidden;text-overflow:ellipsis;box-shadow:1px 0 0 var(--line)}
 .brt thead th:first-child{z-index:3;background:var(--soft)}
+.brnm{display:flex;align-items:center;gap:8px;min-width:0}.brnm>span:last-child{overflow:hidden;text-overflow:ellipsis}
+.brav{width:28px;height:28px;border-radius:50%;flex:none;object-fit:cover;background:var(--soft)}
+.brav.ini{display:grid;place-items:center;background:var(--c,#8892A6);color:#fff;font:800 10.5px var(--font-ui);letter-spacing:.02em}
+.brtl{font-weight:600;opacity:.7}
+.brt tbody th,.brt tfoot th,.brt thead th:first-child{min-width:170px!important;max-width:220px!important}
 .brt td.g{color:#2F9E6E;font-weight:800}.brt td.k{color:#3C82C9}
 .brt tfoot td,.brt tfoot th{position:sticky;bottom:0;background:var(--soft);font-weight:800;border-bottom:0}
 .brt tfoot th{z-index:3}
+.brfs{position:fixed;inset:0;z-index:250;background:linear-gradient(var(--bg),var(--bg)),var(--brbase,#fff);overflow:hidden;display:flex;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 12px)}
+.brfs .brsum{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center}
+.brfs .brtiles{grid-template-columns:repeat(4,minmax(0,1fr));margin:0}
+.brfs .brexp{grid-column:1/-1;margin-top:4px}
+.brfs .fmswarn,.brfs .fmsq{margin:0}
+.brfs #brlist{flex:1;min-height:0;display:flex;flex-direction:column}
+.brfs .brtw{flex:1;max-height:none;min-height:0;background:linear-gradient(var(--surface),var(--surface)),var(--brbase,#fff)}
+.brfs .brt{min-width:100%}
+.brfs .brt thead th,.brfs .brt tfoot td,.brfs .brt tfoot th{background:linear-gradient(var(--soft),var(--soft)),linear-gradient(var(--surface),var(--surface)),var(--brbase,#fff)}
+.brfs .brt tbody th{background:linear-gradient(var(--surface),var(--surface)),var(--brbase,#fff)}
+.brfs .brsum,.brfs .fmsq,.brfs .fmswarn{background-color:var(--brbase,#fff);background-image:linear-gradient(var(--surface),var(--surface))}
+.brfs .fmswarn{background-image:none}
+body:has(.brfs){overflow:hidden}
+body *:has(.brfs){transform:none!important;animation:none!important;filter:none!important;contain:none!important;backdrop-filter:none!important}
+@media (max-width:760px){.brfs{padding:calc(env(safe-area-inset-top,0px) + 8px) 10px calc(env(safe-area-inset-bottom,0px) + 8px);gap:6px}
+.brfs .brsum{grid-template-columns:minmax(0,1fr);padding:10px 12px;border-radius:16px}
+.brfs .brst b{font-size:21px}.brfs .brst span{display:none}
+.brfs .brtiles{grid-template-columns:1fr 1fr;gap:5px}.brfs .brtiles div{padding:5px 8px;border-radius:10px}.brfs .brtiles small{font-size:10px}.brfs .brtiles b{font-size:13.5px;margin-top:0}
+.brfs .brexp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}.brfs .brexp .otabs{grid-column:1/-1;min-width:0}.brfs .brexp .btn{padding:8px 10px;font-size:12.5px;white-space:nowrap;min-width:0}
+.brfs .fmswarn{font-size:12px;padding:7px 10px}}
 @media (max-width:360px){.brin3{grid-template-columns:1fr 1fr}.brst b{font-size:24px}.brtiles b{font-size:14px}}
 /* ===== /BORDRO ===== */
 .fhist{display:flex;gap:8px;align-items:stretch;height:130px;margin:6px 0 2px}
@@ -8711,7 +8736,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     </section>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 28.12 09:12</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 28.12 09:33</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -23109,7 +23134,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
   }
   function brToplam(rows){var o={K:0,I:0,T:0,S:0,L:0,F:0,G:0,J:0,C:0}; rows.forEach(function(r){Object.keys(o).forEach(function(k){o[k]+=r[k]})}); o.elden=o.T; o.banka=o.K; o.toplam=o.T+o.K; return o}
   /* ---- veri ---- */
-  var finBrOpen={}, finBrView="kart";
+  var finBrOpen={}, finBrView="kart", finBrFull=false;
   function finBrOf(eid,mk){
     var cur=((finDocs[mk]||{}).bordro||{})[eid]||{}, car={};
     var ks=Object.keys(finDocs).filter(function(k){return /^\d{4}-\d{2}$/.test(k)&&k<=mk}).sort().reverse();
@@ -23162,9 +23187,10 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
   }
   function finBrTable(rows,tt){
     var cols=[["Maaş","C"],["Gün. ücret","D"],["Gelmediği gün","E",1],["Kesinti","F"],["Hak ettiği","G"],["BES","H"],["Avans","I"],["Dağıtılacak toplam","J"],["Bankaya yatan","K"],["Elden maaş","L"],["H.içi saat ücr.","M"],["H.sonu saat ücr.","N"],["H.içi saat","O",1],["H.sonu saat","P",1],["H.içi tutar","Q"],["H.sonu tutar","R"],["Mesai toplam","S"],["Toplam elden","T"]];
-    var f=function(v,hr){return hr?msSaatStr(v):brN(v)}, sum={}; cols.forEach(function(c){sum[c[1]]=0}); rows.forEach(function(r){cols.forEach(function(c){sum[c[1]]+=r[c[1]]})});
+    var f=function(v,hr){return hr?msSaatStr(v):brN(v)+'<span class="brtl"> ₺</span>'}, sum={};
+    var av=function(e){var ph=(typeof e.photo==="string"&&e.photo.indexOf("data:image")===0)?e.photo:""; return ph?'<img class="brav" src="'+ph+'" alt="" loading="lazy">':'<span class="brav ini" style="--c:'+finGCol(finGi(e))+'">'+esc(finInitial(e.name))+'</span>'}; cols.forEach(function(c){sum[c[1]]=0}); rows.forEach(function(r){cols.forEach(function(c){sum[c[1]]+=r[c[1]]})});
     return '<div class="brtw" tabindex="0" aria-label="Bordro tablosu"><table class="brt"><thead><tr><th>Ad</th>'+cols.map(function(c){return '<th>'+c[0]+'</th>'}).join("")+'</tr></thead><tbody>'+
-      rows.map(function(r){return '<tr data-q="'+esc(finMsKey(r.e.name))+'"><th>'+esc(r.e.name)+'</th>'+cols.map(function(c){return '<td class="'+(c[1]==="T"?'g':c[1]==="K"?'k':'')+'">'+f(r[c[1]],c[2])+'</td>'}).join("")+'</tr>'}).join("")+
+      rows.map(function(r){return '<tr data-q="'+esc(finMsKey(r.e.name))+'"><th><span class="brnm">'+av(r.e)+'<span>'+esc(r.e.name)+'</span></span></th>'+cols.map(function(c){return '<td class="'+(c[1]==="T"?'g':c[1]==="K"?'k':'')+'">'+f(r[c[1]],c[2])+'</td>'}).join("")+'</tr>'}).join("")+
       '</tbody><tfoot><tr><th>Toplam</th>'+cols.map(function(c){return '<td>'+(c[1]==="D"||c[1]==="M"||c[1]==="N"?'':f(sum[c[1]],c[2]))+'</td>'}).join("")+'</tr></tfoot></table></div>';
   }
   function finBordroHtml(){
@@ -23174,7 +23200,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
       '<div class="brtiles"><div class="cash"><small>💵 Elden dağıtılacak</small><b>'+brN(tt.elden)+' ₺</b></div><div class="bank"><small>🏦 Bankaya yatan</small><b>'+brN(tt.banka)+' ₺</b></div>'+
       '<div><small>Avans (verilmiş)</small><b>'+brN(tt.I)+' ₺</b></div><div class="ms"><small>⏱️ Mesai (eldene dahil)</small><b>'+brN(tt.S)+' ₺</b></div></div>'+
       '<div class="brexp"><div class="otabs sm" role="group" aria-label="Bordro görünümü"><button type="button" data-brv="kart" aria-pressed="'+(finBrView==="kart")+'">Kartlar</button><button type="button" data-brv="tablo" aria-pressed="'+(finBrView==="tablo")+'">Tablo</button></div>'+
-      '<button type="button" class="btn ghost" id="brxls">⬇ Excel’e aktar</button></div></section>';
+      '<button type="button" class="btn ghost" id="brxls">⬇ Excel’e aktar</button>'+(finBrView==="tablo"?'<button type="button" class="btn ghost brfsb" data-brfs="1">'+(finBrFull?'✕ Küçült':'⛶ Tam ekran')+'</button>':'')+'</div></section>';
     if(nos.length)h+='<div class="impnote err fmswarn">⚠ '+nos.length+' kişinin '+esc(finMonLabel(finMonth))+' maaşı girilmemiş, bordroya katılmadı: '+nos.map(function(r){return esc(r.e.name)}).join(", ")+'</div>';
     h+=finMsSearch(rows.length,"brq","Kişi ara");
     h+='<div class="fmslist'+(finMsQ?' q':'')+'" id="brlist">';
@@ -23182,6 +23208,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     else if(finBrView==="tablo")h+=finBrTable(rows,tt);
     else h+=rows.map(finBrCard).join("");
     h+='<div class="empty fmsnomatch" hidden>Eşleşen kişi yok.</div></div>';
+    if(finBrView==="tablo"&&finBrFull){var bb=getComputedStyle(document.body).backgroundColor||"#fff"; return '<div class="brfs" role="dialog" aria-label="Bordro tablosu, tam ekran" style="--brbase:'+esc(bb)+'">'+h+'</div>'}
     h+='<div class="note fmsnote">Excel’deki formüller: hak ettiği = maaş − (maaş ÷ 30 × gelmediği gün) · dağıtılacak = hak ettiği − avans · elden = dağıtılacak − banka · elden toplam = elden + mesai · toplam = elden + banka.</div>';
     return h;
   }
@@ -23218,10 +23245,12 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     if(!finOwner()||finMsub!=="bordro")return;
     var b=e.target.closest("button"); if(!b)return; var d=b.dataset;
     if(d.brx){var c=b.closest(".brc"), op=!finBrOpen[d.brx]; if(op)finBrOpen[d.brx]=1; else delete finBrOpen[d.brx]; if(c)c.classList.toggle("open",op); b.setAttribute("aria-expanded",op); return}
-    if(d.brv){finBrView=d.brv; renderFin(); return}
+    if(d.brv){finBrView=d.brv; finBrFull=d.brv==="tablo"; renderFin(); return}
+    if(d.brfs){finBrFull=!finBrFull; renderFin(); return}
     if(d.brm&&d.bre){var cur=finBrOf(d.bre,finMonth); finBrSave(d.bre,{bm:d.brm,bv:cur.bv,bx:cur.bx}); renderFin(); return}
     if(b.id==="brxls"){finBrDownload(); return}
   });
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&finBrFull&&document.querySelector(".brfs")){finBrFull=false; renderFin()}});
   $("fincontent").addEventListener("input",function(e){var t=e.target; if(t&&t.id==="brq"){finMsQ=t.value; finBrFilter()}});
   $("fincontent").addEventListener("change",function(e){
     var t=e.target; if(!t||!t.dataset||!t.dataset.brE||!finOwner())return;
