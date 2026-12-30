@@ -141,6 +141,9 @@
   P+' .ynu-b2:hover{border-color:#cfc9bf}',
   P+' .ynu-cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;background:var(--y-blue);color:#fff;border-radius:14px;white-space:nowrap}',
   P+' .ynu-cta:hover{background:#2752c2}',
+  P+' .ynu-cta2{background:transparent;color:var(--y-blue);border:1.5px solid var(--y-blue);margin-top:10px}',
+  P+' .ynu-cta2:hover{background:rgba(39,82,194,.07)}',
+  P+' .ynu-ph{display:block;max-width:420px;margin:8px auto 0;font-size:13px;color:#7a756e;line-height:1.45}',
   P+' .ynu-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:30;min-width:270px;background:var(--y-card);border:1px solid var(--y-line);border-radius:18px;padding:6px;box-shadow:0 18px 40px -18px rgba(29,28,26,.35)}',
   P+' .ynu-menu[hidden]{display:none}',
   P+' .ynu-menu button{display:flex;width:100%;align-items:center;min-height:44px;padding:0 12px;border-radius:12px;color:var(--y-ink2)}',
@@ -416,6 +419,7 @@
     if(a==="sort"){var m=sortKey(), L=SORTS[m], i=0; L.forEach(function(x,j){if(x[0]===sorts[m])i=j}); sorts[m]=L[(i+1)%L.length][0]; ls(KEY_SR,JSON.stringify(sorts)); schedule(); return}
     if(a==="more-rows"){shown+=60; schedule(); return}
     if(a==="newcat"){try{window.prNewFor(+v)}catch(x){} return}
+    if(a==="pullcat"){try{window.prPullCat(+v,t).then(function(n){if(n>0)schedule()})}catch(x){} return}
   }
 
   /* ---- araçlar (orijinal düğmeler) ---- */
@@ -518,7 +522,7 @@
     var L=$("ynu-lst"); L.className="ynu-card ynu-lst ynu-lpr";
     if(!list.length){
       var catEmpty=(d.k>=0||d.k===-10)&&!q()&&typeof window.prNewFor==="function";
-      L.innerHTML=catEmpty?'<div class="ynu-empty ynu-ce nocap"><b>Henüz ürün yok</b><span>'+esc(d.cat)+' kategorisinde kayıtlı ürün yok.</span><button type="button" class="ynu-cta" data-ynu="newcat" data-v="'+d.k+'">'+SV.plus+'Ürün ekle</button></div>'
+      L.innerHTML=catEmpty?'<div class="ynu-empty ynu-ce nocap"><b>Henüz ürün yok</b><span>'+esc(d.cat)+' kategorisinde kayıtlı ürün yok.</span><button type="button" class="ynu-cta" data-ynu="newcat" data-v="'+d.k+'">'+SV.plus+'Ürün ekle</button>'+(function(){var n=typeof window.prPullCount==="function"&&d.k>=4?window.prPullCount(d.k):0; return n?'<button type="button" class="ynu-cta ynu-cta2" data-ynu="pullcat" data-v="'+d.k+'">Bileşenlerden çek ('+n+')</button><span class="ynu-ph">Bileşenler listesindeki '+n+' kalem tek parça ürün kartı olur; sadece hammadde ve işçiliğini girersin. Kaydedince maliyeti bileşenin fiyatına yazılır.</span>':''})()+'</div>'
         :'<div class="ynu-empty">'+((UDY.products||[]).length?"Eşleşen ürün yok.":"Henüz ürün kartı yok. “Yeni ürün / maliyet” ile ekleyebilirsin.")+'</div>'; $("ynu-note").textContent=""; return}
     var rows=list.slice(0,shown); HOV={}; list.forEach(function(r){HOV[r.p.id]=r});
     function bar(r){
