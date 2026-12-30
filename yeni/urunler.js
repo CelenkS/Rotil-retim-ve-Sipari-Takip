@@ -438,6 +438,7 @@
     var tl=toolList();
     if(tl.length)h+='<button type="button" class="ynu-b2 ynu-mn" id="ynu-more" data-ynu="more" aria-expanded="'+menuOpen+'" aria-haspopup="true">'+SV.more+'Araçlar</button>';
     if(visible("prcnew"))h+='<button type="button" class="ynu-cta" data-ynu="orig" data-v="prcnew">'+SV.plus+'Yeni bileşen</button>';
+    else if(visible("prhnew"))h+='<button type="button" class="ynu-cta" data-ynu="orig" data-v="prhnew">'+SV.plus+'Yeni hammadde</button>';
     else if(visible("prnew"))h+='<button type="button" class="ynu-cta" data-ynu="orig" data-v="prnew">'+SV.plus+'<span class="lgx">Yeni ürün / maliyet</span><span class="smx">Yeni ürün</span></button>';
     if(tl.length)h+='<div class="ynu-menu" id="ynu-menu" role="menu"'+(menuOpen?'':' hidden')+'>'+tl.map(function(x,i){return '<button type="button" role="menuitem" data-ynu="tool" data-v="'+i+'">'+esc(x.l)+'</button>'}).join("")+'</div>';
     A.innerHTML=h; void m;
@@ -735,7 +736,7 @@
     obs.observe(pr,{attributes:true,attributeFilter:["hidden"]});
     ["prfilt","prlist","prcount","prsum"].forEach(function(id){var e=$(id); if(e)obs.observe(e,{childList:true,characterData:true,subtree:id==="prcount"})});
     TABS.forEach(function(x){var b=$(x[0]); if(b)obs.observe(b,{attributes:true,attributeFilter:["aria-pressed","hidden"]})});
-    ["prnew","prcnew","primp"].forEach(function(id){var b=$(id); if(b)obs.observe(b,{attributes:true,attributeFilter:["hidden"]})});
+    ["prnew","prcnew","prhnew","primp"].forEach(function(id){var b=$(id); if(b)obs.observe(b,{attributes:true,attributeFilter:["hidden"]})});
     return true;
   }
   /* ---- Üzerine gelince özet (masaüstü) / ⓘ ile alttan sayfa (telefon): görsel, maliyet kırılımı, fiyat, aktif sipariş, OEM çipleri ---- */
