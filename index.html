@@ -9273,7 +9273,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     </section>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 30.12 20:05</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 30.12 20:12</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -9708,6 +9708,23 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     Sp.setItem=function(k,v){return s0.call(this,K(this,k),v)};
     Sp.removeItem=function(k){return r0.call(this,K(this,k))};
   }
+  /* Kişi kişi izin: izinli/<e-posta> belgesinde div:{rotil,civata,rozet} ve ekr:{satis,satin,fin}. Yazılmamış = açık (fin hariç: fin açıkça verilir ya da eski muhasebe listesinden gelir). Sahip her şeyi görür */
+  var IZ_OWN=["yusufselim.123@outlook.com"];
+  function izMeE(){try{return (firebase.auth().currentUser.email||"").toLowerCase()}catch(e){return ""}}
+  window.izOwner=function(){return IZ_OWN.indexOf(izMeE())>-1};
+  window.izOk=function(k){
+    if(window.izOwner())return true; var z=window.__izin; if(!z)return true;
+    if(k==="rotil"||k==="civata"||k==="rozet")return !(z.div&&z.div[k]===false);
+    return !(z.ekr&&z.ekr[k]===false);
+  };
+  function izApply(email){
+    var R=document.documentElement; ["rotil","civata","rozet","satis","satin","fin"].forEach(function(k){R.setAttribute("data-iz-"+k,window.izOk(k)?"1":"0")});
+    if(!window.izOk(window.__DIV)){var ok=DIVS.filter(function(d){return window.izOk(d.id)})[0];
+      if(!ok){izBlock(email); return}
+      try{sessionStorage.setItem("ud_div",ok.id); localStorage.setItem("ud_div_pref",ok.id)}catch(e){} location.reload(); return}
+  }
+  document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-dvsw],.dvcard[data-dv]"); if(!b)return; var k=b.dataset.dvsw||b.dataset.dv; if(k&&window.izOk&&!window.izOk(k)){e.preventDefault(); e.stopImmediatePropagation()}},true);
+  (function(){var st=document.createElement("style"); st.textContent=["rotil","civata","rozet"].map(function(k){return 'html[data-iz-'+k+'="0"] [data-dvsw="'+k+'"],html[data-iz-'+k+'="0"] .dvcard[data-dv="'+k+'"]'}).join(",")+'{display:none!important}html[data-iz-satis="0"] [data-nav="sl"],html[data-iz-satin="0"] [data-nav="purch"],html[data-iz-satin="0"] [data-nav="po"]{display:none!important}'; document.head.appendChild(st)})();
   function izBlock(email){
     var d=document.getElementById("izblock"); if(d)return; d=document.createElement("div"); d.id="izblock"; d.setAttribute("role","alertdialog"); d.setAttribute("aria-modal","true");
     d.style.cssText="position:fixed;inset:0;z-index:2147483000;background:var(--bg,#f6f5f2);display:flex;align-items:center;justify-content:center;padding:24px";
@@ -9841,7 +9858,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
             }
           }catch(e){}
           /* Kilit kuralları açıkken listede olmayan hesap kendi izin belgesini bile okuyamaz → "izin yok" ekranı. Kurallar açılmadan önce okuma başarılı olur, kimse engellenmez */
-          try{fsDb.doc("izinli/"+String(user.email||"").toLowerCase()).get().catch(function(e){if(e&&e.code==="permission-denied")izBlock(user.email)})}catch(e){}
+          try{fsDb.doc("izinli/"+String(user.email||"").toLowerCase()).get().then(function(sn){window.__izin=sn.exists?(sn.data()||{}):null; izApply(user.email)},function(e){if(e&&e.code==="permission-denied")izBlock(user.email)})}catch(e){}
           dbResolve(divDb(fsDb,window.__DIV));
           setTimeout(function(){try{if(window.__finFix)window.__finFix()}catch(e){}},300);
         }else{
@@ -16285,6 +16302,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     el.textContent=purchases.length?(open.length+" bekleyen"+(urg?" · "+urg+" acil":"")):"İhtiyaç girişi ve sipariş takibi";
   }
   function openPurch(){
+    if(window.izOk&&!window.izOk("satin"))return;
     closeSheet(); $("home").hidden=true; $("prods").hidden=true; $("ords").hidden=true; $("app").hidden=true; $("plans").hidden=true; $("notifs").hidden=true; $("stock").hidden=true; $("purch").hidden=true; $("notes").hidden=true; $("staff").hidden=true; $("fin").hidden=true; $("calc").hidden=true; $("purch").hidden=false; window.scrollTo(0,0);
     watchPurch(); watchMaterials(); renderPurch();
     $("purstatus").textContent=db?"Güncel":"Bağlantı yok — kaydedilemez";
@@ -16554,6 +16572,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     el.textContent=pos.length?(q+" teklif · "+w+" teslim bekleyen"):"Tedarikçi, teklif, sipariş ve teslim alma";
   }
   function openPO(){
+    if(window.izOk&&!window.izOk("satin"))return;
     closeSheet(); NAV_WRAPS.forEach(function(i){var e=$(i); if(e)e.hidden=true}); $("po").hidden=false; window.scrollTo(0,0);
     watchPO(); watchAllMats(); watchSat(); try{tlWatch()}catch(e){} poView="list"; poRender(); if(poTab==="need"||poTab==="kat")satEnsure();
     $("postatus").textContent=poDb()?"Güncel":"Bağlantı yok — kaydedilemez";
@@ -18627,6 +18646,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     el.textContent=sls.length?(q+" teklif · "+w+" sevk bekleyen"):"Müşteri, teklif, sipariş ve sevk";
   }
   function openSL(){
+    if(window.izOk&&!window.izOk("satis"))return;
     closeSheet(); NAV_WRAPS.forEach(function(i){var e=$(i); if(e)e.hidden=true}); $("sl").hidden=false; window.scrollTo(0,0);
     watchSL(); try{watchSQ()}catch(e){} try{watchProducts(); stkWatchOth(); stkWatchRz()}catch(e){} slView="list"; if(slTab==="tk"){sqView="list"; sqEd=null; sqAp=null; sqRj=null} slRender(); [1200,3500].forEach(function(ms){setTimeout(function(){if(!$("sl").hidden&&slView==="list")slRender()},ms)});
     $("slstatus").textContent=slDb()?"Güncel":"Bağlantı yok — kaydedilemez";
@@ -23836,6 +23856,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     Promise.all([r.collection("izinli").get(),r.collection("appusers").get()]).then(function(a){
       izList={}; a[0].docs.forEach(function(d){izList[d.id]=d.data()||{}});
       izUsers=a[1].docs.map(function(d){var x=d.data()||{}; return {email:String(x.email||d.id).toLowerCase(),name:x.name||"",ts:x.ts||0}});
+      if(typeof FIN_VIEWERS!=="undefined")Object.keys(izList).forEach(function(e){var z=izList[e]; if(FIN_VIEWERS.indexOf(e)>-1&&!(z.ekr&&z.ekr.fin!==undefined)){z.ekr=Object.assign({},z.ekr,{fin:true}); r.doc("izinli/"+e).set({ekr:{fin:true}},{merge:true}).catch(function(){})}});
       izErr=""; if(sheetMode==="izinler")renderSheet();
     },function(e){izErr="Liste okunamadı: "+((e&&e.message)||"bağlantı hatası"); if(sheetMode==="izinler")renderSheet()});
   }
@@ -23851,17 +23872,28 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     var on=rows.filter(function(u){return u.email===me||izList[u.email]}).length;
     h+='<div class="note" style="text-align:left;margin:0 0 10px">'+on+' kişi izinli. Daha önce giriş yapmış herkes listede; izin vermediğin kişi kurallar açıldıktan sonra uygulamayı açamaz.</div>';
     h+='<div class="izlist" style="display:flex;flex-direction:column;gap:8px">'+rows.map(function(u){var own=u.email===me, ok=own||!!izList[u.email], bz=izBusy[u.email];
-      return '<div class="fcard" style="display:flex;align-items:center;gap:10px"><div class="ftx" style="flex:1;min-width:0"><b>'+esc(u.name||u.email.split("@")[0])+'</b><small style="word-break:break-all">'+esc(u.email)+(own?' · sen (sahip)':'')+'</small></div>'+
-        (own?'<span class="stfpill on">Her zaman izinli</span>':'<button type="button" class="btn'+(ok?'':' ghost')+'" data-izt="'+esc(u.email)+'"'+(bz?' disabled':'')+' aria-pressed="'+ok+'">'+(bz?'…':ok?'İzinli ✓':'İzin ver')+'</button>')+'</div>'}).join("")+'</div>';
+      return '<div class="fcard" style="display:block"><div style="display:flex;align-items:center;gap:10px"><div class="ftx" style="flex:1;min-width:0"><b>'+esc(u.name||u.email.split("@")[0])+'</b><small style="word-break:break-all">'+esc(u.email)+(own?' · sen (sahip)':'')+'</small></div>'+
+        (own?'<span class="stfpill on">Her zaman izinli</span>':'<button type="button" class="btn'+(ok?'':' ghost')+'" data-izt="'+esc(u.email)+'"'+(bz?' disabled':'')+' aria-pressed="'+ok+'">'+(bz?'…':ok?'İzinli ✓':'İzin ver')+'</button>')+'</div>'+(ok&&!own?izOptHtml(u.email):'')+'</div>'}).join("")+'</div>';
     h+='<div class="form" style="margin-top:14px"><div><label class="fl" for="izadd">Yeni kişi ekle (e-posta)</label><input class="fin" id="izadd" type="email" autocomplete="off" placeholder="ornek@eposta.com"></div><div class="frow"><button class="btn" id="izaddb">Ekle ve izin ver</button></div><div class="note" style="text-align:left">Kişinin hesabını Firebase konsolundan sen açarsın; burada sadece girişine izin verirsin.</div></div>';
     return h;
   }
+  var IZ_OPT=[["div","rotil","Rotil"],["div","civata","Cıvata"],["div","rozet","Rozet"],["ekr","satis","Satış"],["ekr","satin","Satın alma"],["ekr","fin","Maaş ve finans"]];
+  function izOptVal(email,g,k){var d=(izList[email]||{})[g]||{}; if(k==="fin")return d.fin===true||(d.fin===undefined&&typeof FIN_VIEWERS!=="undefined"&&FIN_VIEWERS.indexOf(email)>-1); return d[k]!==false}
+  function izOptHtml(email){
+    function grp(g,t){return '<div style="margin-top:8px"><small style="display:block;color:var(--ink2);margin-bottom:4px">'+t+'</small><div style="display:flex;flex-wrap:wrap;gap:6px">'+IZ_OPT.filter(function(o){return o[0]===g}).map(function(o){var v=izOptVal(email,o[0],o[1]), bz=izBusy[email+"|"+o[1]];
+      return '<button type="button" class="izchip" data-izo="'+esc(email)+'|'+o[0]+'|'+o[1]+'" aria-pressed="'+v+'"'+(bz?' disabled':'')+' style="border-radius:999px;padding:6px 12px;border:1px solid var(--line,#ddd);background:'+(v?'#1f1f1f':'transparent')+';color:'+(v?'#fff':'#6b6b6b')+';font:700 12.5px var(--font-ui)">'+(v?'✓ ':'')+o[2]+'</button>'}).join("")+'</div></div>'}
+    return grp("div","Görebileceği bölümler")+grp("ekr","Görebileceği ekranlar");
+  }
+  function izOpt(email,g,k){var r=izRaw(); if(!r)return; var nv=!izOptVal(email,g,k), key=email+"|"+k, up={}; up[g]={}; up[g][k]=nv; izBusy[key]=1; renderSheet();
+    r.doc("izinli/"+email).set(up,{merge:true}).then(function(){delete izBusy[key]; var L=izList[email]=izList[email]||{}; L[g]=Object.assign({},L[g]); L[g][k]=nv; renderSheet()},function(e){delete izBusy[key]; izErr="Kaydedilemedi: "+((e&&e.message)||""); renderSheet()});
+  }
   function izSet(email,ok){var r=izRaw(); if(!r||!email)return; email=email.toLowerCase(); izBusy[email]=1; renderSheet();
     var ref=r.doc("izinli/"+email), u=izUsers.filter(function(x){return x.email===email})[0];
-    (ok?ref.set({email:email,name:(u&&u.name)||"",by:izMe(),ts:Date.now()}):ref.delete()).then(function(){delete izBusy[email]; if(ok)izList[email]={email:email}; else delete izList[email]; renderSheet()},function(e){delete izBusy[email]; izErr="Kaydedilemedi: "+((e&&e.message)||""); renderSheet()});
+    (ok?ref.set({email:email,name:(u&&u.name)||"",by:izMe(),ts:Date.now(),ekr:{fin:typeof FIN_VIEWERS!=="undefined"&&FIN_VIEWERS.indexOf(email)>-1}},{merge:true}):ref.delete()).then(function(){delete izBusy[email]; if(ok)izList[email]={email:email,ekr:{fin:typeof FIN_VIEWERS!=="undefined"&&FIN_VIEWERS.indexOf(email)>-1}}; else delete izList[email]; renderSheet()},function(e){delete izBusy[email]; izErr="Kaydedilemedi: "+((e&&e.message)||""); renderSheet()});
   }
   $("izinset").addEventListener("click",function(){if(!finOwner())return; izList=null; izErr=""; sheetMode="izinler"; $("ov").hidden=false; renderSheet(); izLoad()});
-  document.addEventListener("click",function(e){if(sheetMode!=="izinler")return; var t=e.target.closest&&e.target.closest("#izclose,[data-izt],#izaddb"); if(!t)return;
+  document.addEventListener("click",function(e){if(sheetMode!=="izinler")return; var t=e.target.closest&&e.target.closest("#izclose,[data-izt],#izaddb,[data-izo]"); if(!t)return;
+    if(t.dataset.izo){var q=t.dataset.izo.split("|"); izOpt(q[0],q[1],q[2]); return}
     if(t.id==="izclose"){$("ov").hidden=true; sheetMode=""; return}
     if(t.dataset.izt){izSet(t.dataset.izt,!izList[t.dataset.izt]); return}
     if(t.id==="izaddb"){var v=String(($("izadd")||{}).value||"").trim().toLowerCase(); if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){izErr=""; var i=$("izadd"); if(i){i.setCustomValidity("Geçerli bir e-posta yaz"); i.reportValidity(); i.setCustomValidity("")} return} if(!izUsers.some(function(x){return x.email===v}))izUsers.push({email:v,name:""}); izSet(v,true)}
@@ -24080,7 +24112,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
   /* Salt okunur izleyici (muhasebe): SADECE "Maaş ve giderler" ekranını görür (Giderler + Maaşlar; Plan hariç), hiçbir şey yazamaz.
      finOwner() = yalnız sahip (yazma, Plan, ekran dışındaki her şey) · finViewer() = sahip ya da izleyici (ekranı açma, gezinme, Excel'e aktar) */
   var FIN_VIEWERS=["burcucskun@gmail.com"];
-  function finViewer(){if(finOwner())return true; var m=""; try{m=(firebase.auth().currentUser.email||"").toLowerCase()}catch(e){} return !!m&&FIN_VIEWERS.indexOf(m)>-1}
+  function finViewer(){if(finOwner())return true; var z=window.__izin; if(z&&z.ekr&&z.ekr.fin===false)return false; if(z&&z.ekr&&z.ekr.fin===true)return true; var m=""; try{m=(firebase.auth().currentUser.email||"").toLowerCase()}catch(e){} return !!m&&FIN_VIEWERS.indexOf(m)>-1}
   function finAcc(){return !finOwner()&&finViewer()}   /* muhasebe: Giderler + Maaşlar'ı görür ve değiştirir; Plan ve ekran dışı yok */
   function finEdit(){return finViewer()}
   function finRO(){return false}
@@ -37828,6 +37860,7 @@ function plzAutoReset(){
     try{csPaint(k)}catch(e){}
   }
   function navGo(k){
+    if((k==="sl"&&!window.izOk("satis"))||((k==="purch"||k==="po")&&!window.izOk("satin"))||(k==="fin"&&!finViewer()))return;
     if(k==="div"){window.divSwitch(); return}
     if(k==="look"){lookPickOpen(); return}
     if(k==="apps"){csLaunchOpen(); return}
