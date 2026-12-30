@@ -9272,7 +9272,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     </section>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 30.12 14:55</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 30.12 20:00</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -14521,7 +14521,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     unsubMat=db.collection("materials").onSnapshot(function(snap){
       materials=snap.docs.map(function(d){return Object.assign({id:d.id},d.data())}).filter(function(m){return m.free!==true});
       materials.sort(function(a,b){return (a.name||"").localeCompare(b.name||"","tr")});
-      matsLoaded=true; matSrv=!(snap.metadata&&snap.metadata.fromCache); try{dovRepair()}catch(e){} try{zrRepair()}catch(e){} try{katFill()}catch(e){} try{zsEnsure()}catch(e){} try{if(!$("stock").hidden)needAuto()}catch(e){}
+      matsLoaded=true; matSrv=!(snap.metadata&&snap.metadata.fromCache); try{dovRepair()}catch(e){} try{zrRepair()}catch(e){} try{rzMatNameRaw()}catch(e){} try{katFill()}catch(e){} try{zsEnsure()}catch(e){} try{if(!$("stock").hidden)needAuto()}catch(e){}
       if(IS_RZ&&!$("ords").hidden)renderCompNeeds();
       try{if(!$("ov").hidden&&((sheetMode==="list"&&addTab==="ps")||sheetMode==="odetail")&&!/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||"")){var sc0=$("sheet").scrollTop;renderSheet();$("sheet").scrollTop=sc0}}catch(e){}
     },function(){});
@@ -27284,7 +27284,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     unsubProd=db.collection("products").onSnapshot(function(snap){
       products=snap.docs.map(function(d){return Object.assign({id:d.id},d.data())});
       products.sort(function(a,b){return String(a.code||"").localeCompare(String(b.code||""),"tr",{numeric:true})});
-      prLoaded=true; prSrv=!(snap.metadata&&snap.metadata.fromCache); try{dovRepair()}catch(e){} try{zrRepair()}catch(e){} try{katFill()}catch(e){} try{if(IS_CV&&$("ords")&&!$("ords").hidden)renderOrders()}catch(e){}
+      prLoaded=true; prSrv=!(snap.metadata&&snap.metadata.fromCache); try{dovRepair()}catch(e){} try{zrRepair()}catch(e){} try{rzNameRaw()}catch(e){} try{katFill()}catch(e){} try{if(IS_CV&&$("ords")&&!$("ords").hidden)renderOrders()}catch(e){}
       if(!$("ov").hidden&&sheetMode==="oform"){try{opRender();ofInfo()}catch(e){}}
       if(!$("stock").hidden&&IS_RZ)renderStock(); try{if(!$("stock").hidden)needAuto(true)}catch(e){}
       if(!$("prods").hidden)renderProds();
@@ -27765,6 +27765,39 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     return {grade:kal,dim:dim,key:fold(kal)+"|"+dk,name:kal+" "+dim}
   }
   /* Hammaddeler sekmesinde 1040 çubuklar "AxB" kesim ölçüsü yerine çapıyla gösterilir: 1040 10x51 → 51lik 1040 Soğuk Çelik Mil (aynı çaptakiler tek hammadde) */
+  /* Rozet: adında "· DKP 0.50x91" gibi hammadde yazan ürünler — bu bilgi reçetedeki hammadde satırına (cins + ölçü) taşınır, addan çıkarılır: "10luk Siyah Tas · DKP 0.50x91" → "10luk Siyah Tas" */
+  var RZNR_RE=/^(.+?)\s*·\s*([^·]*?[A-Za-zÇĞİÖŞÜçğıöşü][^·]*?)\s+(\d+(?:[.,]\d+)?\s*[x×]\s*\d+(?:[.,]\d+)?)\s*$/;
+  function rzNameRawSplit(t){var m=String(t||"").trim().match(RZNR_RE); return m?{base:m[1].trim(),kal:m[2].trim(),dim:m[3].replace(/\s+/g,"").replace("×","x").replace(/,/g,".")}:null}
+  var _rznrBusy=false;
+  /* Aynısı bileşenler (materials) için: ad temizlenir, hammadde bağlanır (yoksa Hammaddeler'e cins + ölçüyle eklenir), "biz üretiyoruz" olur */
+  var _rzmnBusy=false;
+  function rzMatNameRaw(){
+    if(!IS_RZ||_rzmnBusy||!matSrv)return; var todo=[];
+    materials.forEach(function(m){if(m.kind==="ham")return; var sp=rzNameRawSplit(m.name); if(sp)todo.push([m,sp])});
+    if(!todo.length)return; _rzmnBusy=true; todo=todo.slice(0,200);
+    var ham={}; materials.forEach(function(m){if(m.kind==="ham")ham[fold(String(m.name||"").trim())]=m.id});
+    var b=db.batch(), n=0;
+    todo.forEach(function(t){var m=t[0], sp=t[1], rn=sp.kal+" "+sp.dim, k=fold(rn), hid=ham[k];
+      if(!hid){var r=db.collection("materials").doc(); hid=r.id; ham[k]=hid; b.set(r,{name:rn,cat:sp.kal,kind:"ham",unit:"kg",p:0,stock:0,pd:new Date().toISOString().slice(0,10)}); n++}
+      b.set(db.collection("materials").doc(m.id),{name:sp.base,hm:hid,src:"make",spec:Object.assign({},m.spec||{},{ham:rn})},{merge:true}); n++;
+    });
+    b.commit().then(function(){_rzmnBusy=false; _mmSrc=null},function(){_rzmnBusy=false});
+  }
+  function rzNameRaw(){
+    if(!IS_RZ||_rznrBusy||!prSrv)return; var ups=[];
+    products.forEach(function(p){
+      var sc=rzNameRawSplit(p.code), sn=rzNameRawSplit(p.name), sp=sc||sn; if(!sp)return;
+      var parts=(p.parts||[]).map(function(x){return Object.assign({},x)}), mi=-1;
+      parts.forEach(function(x,i){if(mi<0&&x&&x.k==="made")mi=i});
+      if(mi<0){parts.unshift({k:"made",n:"Sac",kal:sp.kal,nt:sp.dim,q:1}); mi=0}
+      else{parts[mi].kal=sp.kal; parts[mi].nt=sp.dim}
+      var d={parts:parts}; if(sc)d.code=sc.base; if(sn)d.name=sn.base; ups.push([p.id,d]);
+    });
+    if(!ups.length)return; _rznrBusy=true;
+    var ch=[]; for(var i=0;i<ups.length;i+=300)ch.push(ups.slice(i,i+300));
+    ch.reduce(function(pr,c){return pr.then(function(){var bt=db.batch(); c.forEach(function(o){bt.set(db.collection("products").doc(o[0]),o[1],{merge:true})}); return bt.commit()})},Promise.resolve())
+      .then(function(){_rznrBusy=false},function(){_rznrBusy=false});
+  }
   function rawGroupInfo(x){
     var i=rawInfo(x), m=i.dim.match(/^(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)$/);
     if(fold(i.grade)!=="1040"||!m)return i;
@@ -29571,10 +29604,23 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
       add("tek","⚙","Teknik bilgiler","Teknik Bilgiler","R",pcTechTable(p));
       add("sure","⏱","İşlem süreleri","Operasyonlar","R",opBoxHtml(p),any?"✓":"");
     }
+    (function(){var u=pcUsedList(p), comp=!!p.mid||(IS_RZ&&(+p.cat||0)>=4); if(u.length||comp)add("kul","🔗","Kullanıldığı ürünler","Kullanıldığı Yerler","R",pcUsedBody(p,u),u.length||"")})();
     (function(){var tb=tlForProdBody(p); if(tb)add("takim","⚙","Kullanılan takımlar ve elmaslar","Takımlar","R",tb.h,tb.n,false)})();
     (function(){var tk9=techKey(p.code||pcTitle(p)), tn=techIdx[tk9]!==undefined?techAll(tk9):null; add("tdr","📐","Teknik resim","Teknik Resim","L",pcTdBody(p),tn&&tn.length?tn.length:"")})();
     S.unshift({id:"not",ic:"📝",t:"Ürün notu",tl:"Not",col:"L",cnt:p.note?"●":"",nav:false,body:'<div class="pcnoteed"><textarea class="fin pcnta" id="pcnotei" rows="3" maxlength="600" data-orig="'+esc(p.note||"")+'" placeholder="Bu ürünle ilgili not: ör. özel kaplama, dikkat edilecek ölçü, standart aşık… Bu ürünten sipariş gelince siparişte de görünür.">'+esc(p.note||"")+'</textarea><div class="pcnotebar"><small id="pcnotest" class="nocap"></small><span class="pcnotehint nocap">Değişiklik yapınca kaydet düğmesi çıkar</span><button type="button" class="pcbtn pri pcnotebtn" id="pcnotesave" data-pid="'+p.id+'">Kaydet</button></div></div>'});
     return S;
+  }
+  /* Bu ürün (ya da bağlı bileşeni) hangi ürünlerin reçetesinde geçiyor: parça ürün kartına bağlı (pid), bağlı bileşen (mid) ya da aynı adlı bileşen */
+  function pcUsedList(p){
+    var mids={}; if(p.mid)mids[p.mid]=1; var nk=fold(String(p.name||p.code||"").trim());
+    if(nk)materials.forEach(function(m){if(fold(String(m.name||"").trim())===nk)mids[m.id]=1});
+    var out=[]; products.forEach(function(x){if(x.id===p.id)return; var q=0, rows=[]; (x.parts||[]).forEach(function(y){if(!y)return; if(y.pid===p.id||(y.m&&mids[y.m])){q+=pnum(y.q)||1; rows.push(y)}}); if(rows.length)out.push({p:x,q:q,rows:rows})});
+    return out.sort(function(a,b){return String(pTi(a.p)).localeCompare(String(pTi(b.p)),"tr",{numeric:true})});
+  }
+  function pcUsedBody(p,l){
+    if(!l.length)return '<div class="note" style="margin:0;text-align:left">Henüz hiçbir ürünün reçetesinde kullanılmıyor. Bir ürün kartında bileşen satırına bu kalemi seçince burada görünür.</div>';
+    return '<div class="pcused">'+l.map(function(u){var x=u.p, im=x.th||(typeof codeThumb==="function"?codeThumb(x.code):"");
+      return '<button type="button" class="fcard fgo pcusedr" data-pcopen="'+x.id+'" style="width:100%;text-align:left">'+(im?'<img class="rawpth" alt="" loading="lazy" src="'+esc(im)+'">':'<span class="rawpth none" aria-hidden="true">'+esc(String(prCatName(x.cat)||"?").charAt(0))+'</span>')+'<div class="ftx"><b>'+esc(pTi(x))+'</b><small>'+esc([prCatName(x.cat),x.cust].filter(Boolean).join(" · "))+'</small></div><span class="stfpill on">'+nf.format(u.q)+' adet</span></button>'}).join("")+'</div>';
   }
   function pcSecCard(x){return '<section class="pcs" id="pcs-'+x.id+'"><div class="pcsh"><span class="pcic">'+x.ic+'</span><b>'+x.t+'</b>'+(x.cnt!==""&&x.cnt!==undefined?'<i>'+x.cnt+'</i>':'')+'</div><div class="pcsb">'+x.body+'</div></section>'}
   function pcTop(p){
