@@ -8927,7 +8927,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
     </section>
   </div>
   <div class="logoutrow"><button type="button" id="logoutBtn">Çıkış yap</button></div>
-  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 28.12 12:52</div>
+  <div style="text-align:center;color:var(--ink2);font:600 11px var(--font-ui);margin-top:14px;opacity:.55">Sürüm: 30.12 09:36</div>
 </div>
 <div class="wrap" id="app" hidden>
   <section class="hero">
@@ -10320,7 +10320,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
   var TD_Z=[1,1.5,2,3,4,6];
   function tdShow(ids,i,coll,label,names){
     if(!ids||!ids.length)return;
-    if(window.zvOpen){var c0=coll||""; window.zvOpen(ids.map(function(id,j){return {name:(names&&names[id])||((label||"Teknik resim")+" "+(j+1)),pdf:techIsPdf(id),thumb:(!techIsPdf(id)&&techCache[id])||"",load:function(cb){var o=tdV; tdV={coll:c0}; try{tdLoad(id,cb)}finally{tdV=o}}}}),i||0,label||"Teknik resim"); return}
+    if(window.zvOpen){var c0=coll||""; window.zvOpen(ids.map(function(id,j){return {key:id,name:(names&&names[id])||((label||"Teknik resim")+" "+(j+1)),pdf:techIsPdf(id),thumb:(!techIsPdf(id)&&techCache[id])||"",load:function(cb){var o=tdV; tdV={coll:c0}; try{tdLoad(id,cb)}finally{tdV=o}}}}),i||0,label||"Teknik resim"); return}
     tdV={ids:ids,i:i||0,z:0,coll:coll||"",label:label||"Teknik resim",names:names||{},blob:""}; $("tdview").hidden=false; tdPaint();
   }
   function tdZoomApply(){var im=$("tdimg"); if(im&&tdV)im.style.width=(TD_Z[tdV.z]*100)+"%"}
@@ -28377,7 +28377,7 @@ html:root:root:root:root #staff .mk-note{font:500 12.5px/1.35 var(--font-ui);col
       var it=[], nm=techNames(k);
       if(p.th&&p.th.length>50)it.push({name:pcTitle(p),src:(IS_RZ&&typeof rzFull!=="undefined"&&rzFull[p.id])||p.th,thumb:p.th,load:function(cb){if(!db)return cb(null); db.doc("pimg/"+p.id).get().then(function(sn){cb(sn.exists&&sn.data()&&sn.data().d||null)}).catch(function(){cb(null)})}});
       var i0=0;
-      techGroups().forEach(function(g){techArr(k,g[0]).forEach(function(id,j){if(startTd&&startTd.g===g[0]&&startTd.i===j)i0=it.length; it.push({name:(nm[id]||g[1]+" "+(j+1)),pdf:techIsPdf(id),thumb:(!techIsPdf(id)&&techCache[id])||"",load:function(cb){var o=tdV; tdV={coll:""}; try{tdLoad(id,cb)}finally{tdV=o}}})})});
+      techGroups().forEach(function(g){techArr(k,g[0]).forEach(function(id,j){if(startTd&&startTd.g===g[0]&&startTd.i===j)i0=it.length; it.push({key:id,name:(nm[id]||g[1]+" "+(j+1)),pdf:techIsPdf(id),thumb:(!techIsPdf(id)&&techCache[id])||"",load:function(cb){var o=tdV; tdV={coll:""}; try{tdLoad(id,cb)}finally{tdV=o}}})})});
       if(it.length)window.zvOpen(it,i0,pcTitle(p));
     };
     if(techIdx[k]!==undefined||!db)go(); else db.doc("tech/"+k).get().then(function(sn){techApply(k,sn.exists?sn.data():{})}).catch(function(){techApply(k,{})}).then(go);
@@ -37699,7 +37699,7 @@ html:root:root:root[data-ui="celsan"][data-gmode="light"][data-csc="sakin"] #app
   <div class="zvh"><div class="zvt"><b id="zvtt"></b><small id="zvst"></small></div><button type="button" class="zvb" data-zv="x" aria-label="Kapat (Esc)">✕</button></div>
   <div class="zvs" id="zvs"></div>
   <button type="button" class="zvnav p" data-zv="prev" aria-label="Önceki">‹</button><button type="button" class="zvnav n" data-zv="next" aria-label="Sonraki">›</button>
-  <div class="zvf"><div class="zvtools"><button type="button" class="zvb" data-zv="out" aria-label="Uzaklaştır">−</button><span class="zvpc" id="zvpc">100%</span><button type="button" class="zvb" data-zv="in" aria-label="Yakınlaştır">+</button><button type="button" class="zvb" data-zv="fit" aria-label="Ekrana sığdır">⤢ Sığdır</button></div><div class="zvstrip" id="zvstrip"></div></div>
+  <div class="zvf"><div class="zvtools"><button type="button" class="zvb" data-zv="out" aria-label="Uzaklaştır">−</button><span class="zvpc" id="zvpc">100%</span><button type="button" class="zvb" data-zv="in" aria-label="Yakınlaştır">+</button><button type="button" class="zvb" data-zv="fit" aria-label="Ekrana sığdır">⤢ Sığdır</button><button type="button" class="zvb" data-zv="rot" aria-label="Sağa döndür" title="Sağa döndür (R)">⟳ Döndür</button></div><div class="zvstrip" id="zvstrip"></div></div>
 </div>
 <script>
 /* zvOpen(items, idx): items=[{src?:url, load?:function(cb){cb(url)}, thumb?:url, name?:string}] — tekerlek, çift tık, sürükle, iki parmak, düğmeler; en fazla 12x */
@@ -37713,6 +37713,12 @@ html:root:root:root[data-ui="celsan"][data-gmode="light"][data-csc="sakin"] #app
   function paint(){if(!img)return; clamp(); img.style.transform="translate("+x+"px,"+y+"px) scale("+s+")"; PC.textContent=Math.round(s/fit*100)+"%"}
   function fitNow(){if(!img||!nw)return; var W=S.clientWidth, H=S.clientHeight; fit=Math.min(W/nw,H/nh)*0.94; if(!(fit>0))fit=1; s=fit; x=(W-nw*s)/2; y=(H-nh*s)/2; paint()}
   function zoomAt(ns,cx,cy){if(!img)return; ns=Math.max(fit,Math.min(fit*MAXR,ns)); var k=ns/s; x=cx-(cx-x)*k; y=cy-(cy-y)*k; s=ns; paint()}
+  /* döndürme: dosya başına hatırlanır; kaydı olmayan PDF son seçilen yönle açılır (taranmış teknik resimler hep aynı yönde geliyor) */
+  function rotMap(){try{return JSON.parse(localStorage.getItem("zvRot")||"{}")||{}}catch(e){return {}}}
+  function rotKey(it){return it&&(it.key||it.src&&!/^data:/.test(it.src)&&it.src||it.name)||""}
+  function zvRot(it){var m=rotMap(), k=rotKey(it); if(k&&m[k]!=null)return +m[k]||0; if(it&&it.pdf){var l=+localStorage.getItem("zvRotLast"); return l===90||l===180||l===270?l:0} return 0}
+  function zvRotSet(it,r){try{var m=rotMap(), k=rotKey(it); if(k){m[k]=r; var ks=Object.keys(m); if(ks.length>500)delete m[ks[0]]; localStorage.setItem("zvRot",JSON.stringify(m))} if(it&&it.pdf)localStorage.setItem("zvRotLast",String(r))}catch(e){}}
+  function rotCanvas(src,w,h,r){var c=document.createElement("canvas"), q=r===90||r===270; c.width=q?h:w; c.height=q?w:h; var cx=c.getContext("2d"); cx.translate(c.width/2,c.height/2); cx.rotate(r*Math.PI/180); cx.drawImage(src,-w/2,-h/2); return c}
   function rel(e){var r=S.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top}}
   function show(i){
     if(!V)return; V.i=i; var it=V.items[i]||{}; img=null; nw=nh=0;
@@ -37728,7 +37734,7 @@ html:root:root:root[data-ui="celsan"][data-gmode="light"][data-csc="sakin"] #app
       if(!u){S.innerHTML='<div class="zvmsg">Görsel yüklenemedi</div>'; return}
       if(/^data:application\/pdf/.test(u)||it.pdf){zvPdf(u,tok,it); return}
       var im=new Image(); im.alt=it.name||""; im.draggable=false;
-      im.onload=function(){if(!V||V.tok!==tok)return; S.innerHTML=""; S.appendChild(im); img=im; nw=im.naturalWidth||1; nh=im.naturalHeight||1; im.style.width=nw+"px"; im.style.height=nh+"px"; fitNow()};
+      im.onload=function(){if(!V||V.tok!==tok)return; var el=im, r=zvRot(it); if(r){try{el=rotCanvas(im,im.naturalWidth,im.naturalHeight,r); el.setAttribute("aria-label",im.alt)}catch(e){el=im}} S.innerHTML=""; S.appendChild(el); img=el; nw=(el===im?im.naturalWidth:el.width)||1; nh=(el===im?im.naturalHeight:el.height)||1; el.style.width=nw+"px"; el.style.height=nh+"px"; fitNow()};
       im.onerror=function(){if(V&&V.tok===tok)S.innerHTML='<div class="zvmsg">Görsel yüklenemedi</div>'};
       im.src=u;
     };
@@ -37740,13 +37746,13 @@ html:root:root:root[data-ui="celsan"][data-gmode="light"][data-csc="sakin"] #app
   function pdfBytes(u){if(/^data:/.test(u)){var bs=atob(u.split(",")[1]),ba=new Uint8Array(bs.length);for(var q=0;q<bs.length;q++)ba[q]=bs.charCodeAt(q); return Promise.resolve(ba)} return fetch(u).then(function(r){if(!r.ok)throw new Error("http"); return r.arrayBuffer()}).then(function(b){return new Uint8Array(b)})}
   function zvPdfFrame(u,tok){if(!V||V.tok!==tok)return; S.innerHTML='<iframe title="PDF"></iframe>'; pdfBytes(u).then(function(ba){if(V&&V.tok===tok&&S.firstChild)S.firstChild.src=URL.createObjectURL(new Blob([ba],{type:"application/pdf"}))}).catch(function(){if(S.firstChild)S.firstChild.src=u}); PC.textContent="PDF"}
   function zvPdf(u,tok,it){
-    var cache=it._pdfImg; if(cache)return zvPdfShow(cache,tok,it);
+    var rot=zvRot(it), cache=it._pdfImg; if(cache&&cache.rot===rot)return zvPdfShow(cache,tok,it); if(cache){try{URL.revokeObjectURL(cache.url)}catch(e){} delete it._pdfImg}
     Promise.all([pdfLoad(),pdfBytes(u)]).then(function(r){return r[0].getDocument({data:r[1]}).promise}).then(function(doc){
       if(!V||V.tok!==tok)return;
       var W=1800, MAXA=15e6, gap=24, pages=[], n=Math.min(doc.numPages,20);
       var step=function(i){
         if(i>n||!V||V.tok!==tok)return done();
-        return doc.getPage(i).then(function(pg){var v0=pg.getViewport({scale:1}), sc=W/v0.width, vp=pg.getViewport({scale:sc});
+        return doc.getPage(i).then(function(pg){var rr=((pg.rotate||0)+rot)%360, v0=pg.getViewport({scale:1,rotation:rr}), sc=W/v0.width, vp=pg.getViewport({scale:sc,rotation:rr});
           var tot=pages.reduce(function(a,p){return a+p.width*(p.height+gap)},0); if(pages.length&&tot+vp.width*vp.height>MAXA)return done();
           var c=document.createElement("canvas"); c.width=Math.round(vp.width); c.height=Math.round(vp.height); var cx=c.getContext("2d"); cx.fillStyle="#fff"; cx.fillRect(0,0,c.width,c.height);
           return pg.render({canvasContext:cx,viewport:vp}).promise.then(function(){pages.push(c); return step(i+1)})});
@@ -37755,7 +37761,7 @@ html:root:root:root[data-ui="celsan"][data-gmode="light"][data-csc="sakin"] #app
         if(!pages.length||!V||V.tok!==tok)return;
         var w=Math.max.apply(null,pages.map(function(p){return p.width})), h=pages.reduce(function(a,p){return a+p.height},0)+gap*(pages.length-1);
         var out=pages[0]; if(pages.length>1){out=document.createElement("canvas"); out.width=w; out.height=h; var ox=out.getContext("2d"); ox.fillStyle="#3a3a44"; ox.fillRect(0,0,w,h); var yy=0; pages.forEach(function(p){ox.drawImage(p,(w-p.width)/2,yy); yy+=p.height+gap})}
-        out.toBlob(function(b){if(!b)return zvPdfFrame(u,tok); var url=URL.createObjectURL(b); it._pdfImg={url:url,pages:pages.length,all:doc.numPages}; zvPdfShow(it._pdfImg,tok,it)},"image/png");
+        out.toBlob(function(b){if(!b)return zvPdfFrame(u,tok); var url=URL.createObjectURL(b); it._pdfImg={url:url,pages:pages.length,all:doc.numPages,rot:rot}; zvPdfShow(it._pdfImg,tok,it)},"image/png");
       };
       return step(1);
     }).catch(function(){zvPdfFrame(u,tok)});
@@ -37774,17 +37780,18 @@ html:root:root:root[data-ui="celsan"][data-gmode="light"][data-csc="sakin"] #app
     show(Math.max(0,Math.min(items.length-1,i||0))); setTimeout(function(){var b=R.querySelector('[data-zv="x"]'); b&&b.focus()},30);
   };
   function close(){if(!V)return; [].forEach.call(S.querySelectorAll("iframe"),function(f){try{URL.revokeObjectURL(f.src)}catch(e){}}); V.items.forEach(function(it){if(it&&it._pdfImg){try{URL.revokeObjectURL(it._pdfImg.url)}catch(e){} delete it._pdfImg}}); V=null; img=null; R.hidden=true; S.innerHTML=""; ST.innerHTML=""; try{ret&&ret.focus&&ret.focus()}catch(e){}}
+  function rotate(){if(!V)return; var it=V.items[V.i]; if(!it)return; zvRotSet(it,(zvRot(it)+90)%360); show(V.i)}
   window.zvClose=close;
   document.addEventListener("keydown",function(e){if(V||(e.key!=="Enter"&&e.key!==" "))return; var t=e.target; if(t&&t.hasAttribute&&t.hasAttribute("data-pczoom")){e.preventDefault(); t.click()}});
   R.addEventListener("click",function(e){var b=e.target.closest("[data-zv],[data-zvi]"); if(!b||!V)return; e.stopPropagation();
     if(b.dataset.zvi!==undefined)return show(+b.dataset.zvi);
     var a=b.dataset.zv, c={x:S.clientWidth/2,y:S.clientHeight/2};
     if(a==="x")close(); else if(a==="prev"&&V.i>0)show(V.i-1); else if(a==="next"&&V.i<V.items.length-1)show(V.i+1);
-    else if(a==="in")zoomAt(s*1.5,c.x,c.y); else if(a==="out")zoomAt(s/1.5,c.x,c.y); else if(a==="fit")fitNow();
+    else if(a==="in")zoomAt(s*1.5,c.x,c.y); else if(a==="out")zoomAt(s/1.5,c.x,c.y); else if(a==="fit")fitNow(); else if(a==="rot")rotate();
   });
   document.addEventListener("keydown",function(e){if(!V)return; var c={x:S.clientWidth/2,y:S.clientHeight/2};
     if(e.key==="Escape"){e.preventDefault(); e.stopPropagation(); close()} else if(e.key==="ArrowLeft"&&V.i>0)show(V.i-1); else if(e.key==="ArrowRight"&&V.i<V.items.length-1)show(V.i+1);
-    else if(e.key==="+"||e.key==="=")zoomAt(s*1.5,c.x,c.y); else if(e.key==="-")zoomAt(s/1.5,c.x,c.y); else if(e.key==="0")fitNow(); else return;
+    else if(e.key==="+"||e.key==="=")zoomAt(s*1.5,c.x,c.y); else if(e.key==="-")zoomAt(s/1.5,c.x,c.y); else if(e.key==="0")fitNow(); else if((e.key==="r"||e.key==="R")&&!e.ctrlKey&&!e.metaKey)rotate(); else return;
   },true);
   S.addEventListener("wheel",function(e){if(!img)return; e.preventDefault(); var p=rel(e); zoomAt(s*Math.exp(-e.deltaY*(e.deltaMode===1?0.05:0.0022)),p.x,p.y)},{passive:false});
   S.addEventListener("dblclick",function(e){if(!img)return; var p=rel(e); if(s>fit*1.05)fitNow(); else zoomAt(fit*2,p.x,p.y)});
